@@ -1,6 +1,6 @@
 # ProxiMesh v0.4 — Desktop GUI + hard 2 m UWB transfer gate
 
-This release extends the user's **working v0.3** two-node ESP-NOW file-sharing system.
+This release extends the **working v0.3** two-node ESP-NOW file-sharing system.
 
 **Core changes**
 
