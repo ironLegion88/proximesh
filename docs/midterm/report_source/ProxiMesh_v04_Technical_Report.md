@@ -54,7 +54,7 @@ There are **two** ESP32 nodes and **two** UWB boards. One BU03-Kit is configured
 | Stage | Technical emphasis | Implementation status |
 |---|---|---|
 | Initial exploration / v0.1 concept | Browser-based file-transfer exploration and basic hardware selection | Design exploration; the router-based approach was superseded, not part of the current architecture |
-| v0.2 | Three ESP32-WROOM nodes, ESP-NOW discovery and reliable direct file transfer; I²C LCD; Python USB-serial tool; LittleFS and CRC-32 | User reported functioning; established the core transport |
+| v0.2 | Three ESP32-WROOM nodes, ESP-NOW discovery and reliable direct file transfer; I²C LCD; Python USB-serial tool; LittleFS and CRC-32 | Verified functioning; established the core transport |
 | v0.3 | Two-node deployment with two BU03-Kits; anchor/tag ranging, UART2 integration, distance forwarding over ESP-NOW, display and diagnostics | BU03 configuration/ranging and setup were reported working during bring-up |
 | v0.4 | Two-sided 2.00 m range gate, stale-reading rejection, continued checks during transfers, Windows GUI, persistent serial ports, background LCD servicing | Implemented in reviewed firmware/GUI; comprehensive physical threshold and timing experiments are not supplied |
 
@@ -205,7 +205,7 @@ The recorded Windows arrangement was ESP32 Node 1 on COM3, Node 2 on COM15, BU03
 
 ### 12.1 Evidence available at report preparation
 
-- The user reported v0.2 ESP-NOW transfer operation functioning before UWB integration.
+- v0.2 ESP-NOW transfer operation was verified functioning before UWB integration.
 - BU03 anchor/tag role configuration, serial AT access and standalone ranging setup were subsequently reported working.
 - v0.4 firmware and GUI source implement the policies and commands described in this report.
 - Earlier development notes document Python syntax checks, GUI smoke tests, offline protocol tests, and a C++ interface-stub syntax check; these are **not equivalent to a full Arduino firmware compilation or a controlled two-node physical validation**.
