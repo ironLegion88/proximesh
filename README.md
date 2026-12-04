@@ -1,188 +1,140 @@
-# ProxiMesh v0.3 — Two ESP32-WROOM Nodes + Two Ai-Thinker BU03-Kits
+# ProxiMesh v0.4 — Desktop GUI + hard 2 m UWB transfer gate
 
-This is a **standalone single-sketch firmware**; you do **not** need the older patcher/header to build it. It uses the previously working v0.2 protocol for `PC_INFO`, `PC_SEND`, `PC_GET` and adds UWB distance telemetry/diagnostics.
+This release extends the user's **working v0.3** two-node ESP-NOW file-sharing system.
 
-**No router, battery, microSD, ESP32-S3, buttons, or extra hardware is required.** The 1602A LCD and USB serial interface from v0.2 remain in use.
+**Core changes**
 
-## 1. What connects to what
+- Native Windows desktop GUI (`proximesh_gui.py`) that opens each ESP32 USB serial port *once* and keeps it open.
+- 2.00-metre **firmware-enforced** UWB proximity gate on both nodes. **No fresh measurement / peer unavailable = deny.**
+- Rechecks the gate before each outgoing file chunk and at the receiving node for BEGIN, DATA, END; discarded partial files if the range is lost during receive.
+- GUI displays node status, peers, measured + raw distances, freshness, whether transfers are enabled, transfer progress, and errors.
+- BU03-Kit query, distance read, and two-board role configuration from the GUI. Save live UWB readings to CSV.
+- LCD redraws during long operations instead of relying on only the outer `loop()`. A persistent serial session reduces repeated CP210x-triggered resets.
+- Direct CLI utility retained as fallback (`proximesh_host.py`).
 
-| Hardware | Node 1 — anchor | Node 2 — tag |
+## Hardware: unchanged from v0.3
+
+| Device | Windows COM | Connection |
 |---|---|---|
-| MCU | ESP32-WROOM dev board | ESP32-WROOM dev board |
-| LCD SDA | GPIO21 | GPIO21 |
-| LCD SCL | GPIO22 | GPIO22 |
-| BU03-Kit | factory TWR ANCHOR | factory TWR TAG |
-| BU03-Kit UART2 PA2 (TX) | connect to ESP32 GPIO16 (RX2) | not connected |
-| BU03-Kit GND | connect to ESP32 GND | optional, no wired data interface |
-| BU03-Kit power | independent USB-C supply | independent USB-C supply |
-| ESP32 power/program/PC data | ESP32 USB to Windows PC | ESP32 USB to Windows PC |
+| ESP32 Node 1 (anchor-side) | **COM3** | ESP32 USB/CP210x to Windows |
+| BU03-Kit Anchor | **COM12** | BU03 USB-C labelled **TTL** / CH340 |
+| ESP32 Node 2 (tag-side) | **COM15** | ESP32 USB/CP210x to Windows |
+| BU03-Kit Tag | **COM14** | BU03 USB-C labelled **TTL** / CH340 |
 
-LCD VCC/GND: connect to the appropriate power and GND for your LCD backpack. A 5V I2C backpack typically has 5V SDA/SCL pull-ups. **Use a bidirectional level shifter** before ESP32 GPIO if so; ESP32 pins are not 5V tolerant. Confirm the PA2 data line is at 3.3V logic before connecting. Do not connect BU03 3V3/5V pins to ESP32 power while both have separate USB supplies.
+**Node 1 ESP32**: LCD I²C SDA=GPIO21, SCL=GPIO22; BU03 anchor **PA2 UART2 TX → ESP32 GPIO16 RX2**, and **BU03 GND → ESP32 GND**. Power ESP32 and BU03 separately by USB; do not connect two powered 3.3/5 V rails. A 5 V LCD I²C backpack needs proper SDA/SCL level shifting if it pulls the bus up to 5 V.
 
-## 2. Configure BU03-Kits from Windows using TTL USB-C
+**Node 2**: same LCD-to-ESP32 I²C wiring. Tag BU03 needs power for ranging; ESP32 Node 2 learns the distance via ESP-NOW from Node 1. ESP32 Node 2 and tag BU03 need no signal wire for the current version.
 
-**You do not select the BU03-Kit as an Arduino board.** The BU03-Kit's STM32 runs Ai-Thinker factory firmware. You configure it over the USB-C connector marked `TTL`, which uses a CH340 serial port. For Arduino IDE Serial Monitor or Ai-Thinker Serial Debug Assistant use 115200 baud, 8N1, and **Both NL & CR** (CRLF) line ending. If no COM port appears, inspect Windows Device Manager > Ports (COM & LPT) and install a CH340 driver if necessary.
+**No router, batteries, microSD cards, or additional ESP-NOW accessories.** The BU03 TTL USB cables can remain plugged into the computer, but only the ESP32 COM ports are needed for ordinary transfers.
 
-Anchor kit (Node 1), one AT command per line, wait for OK:
+## Install
 
-```
-AT
-AT+SETUWBMODE=0
-AT+SETCFG=0,1,1,1
-AT+SAVE
-AT+GETUWBMODE
-AT+GETCFG
-```
-
-Tag kit (Node 2):
-
-```
-AT
-AT+SETUWBMODE=0
-AT+SETCFG=0,0,1,1
-AT+SAVE
-AT+GETUWBMODE
-AT+GETCFG
-```
-
-`AT+SETCFG=0,1,1,1` means UWB ID 0, anchor role, UWB channel 5, rate 6.8 Mbps. Note **UWB channel 5 is unrelated to ESP-NOW Wi-Fi channel 6**. Using UWB device ID 0 on both sides matches the manufacturer’s two-board TWR example; the ESP32 IDs are separate (1 and 2).
-
-Optional Windows script included:
+In PowerShell in the extracted folder (you can use the existing venv):
 
 ```powershell
 py -m pip install -r requirements.txt
-py bu03_config_windows.py --list
-py bu03_config_windows.py --port COM7 --role anchor
-py bu03_config_windows.py --port COM8 --role tag
 ```
 
-Assign the actual COM ports. This uses the BU03 **TTL COM ports** and does not touch the ESP32 firmware.
+ESP32 firmware uses Arduino IDE, Espressif **Arduino-ESP32 3.x** board package, and the existing `LiquidCrystal_I2C` library that worked for v0.3.
 
-**First verify the anchor BU03's built-in OLED shows a distance that changes when you move the kits** (if desired, query `AT+DISTANCE` on the anchor). Only then connect PA2/GND to Node 1 ESP32.
-
-## 3. Flash the same sketch twice
-
-Install Arduino IDE, the Espressif ESP32 board package **3.x** and the `LiquidCrystal_I2C` library that already works with your v0.2 project.
-
-Open `ProxiMesh_v03/ProxiMesh_v03.ino` in Arduino IDE:
-
-- Set `#define NODE_ID 1`, select ESP32 Dev Module/your WROOM board and Node 1 COM port, upload.
-- Change to `#define NODE_ID 2`, select Node 2 ESP32 COM port, upload.
-- Both nodes must use `#define ESPNOW_CHANNEL 6`.
-- LCD 1602A adapter address is set to `0x27`. If your display uses `0x3F`, change the constant.
-
-Two ESP32 devices plus two BU03-Kits = up to four USB cables (if separately powered). No router or Internet is used for inter-node traffic.
-
-## 4. Commands from Windows (use **ESP32** COM ports)
-
-Create a sample file:
+1. Open **`ProxiMesh_v04/ProxiMesh_v04.ino`** in Arduino IDE.
+2. Set `#define NODE_ID 1`, select ESP32 board and COM3, upload firmware to Node 1.
+3. Set `#define NODE_ID 2`, select the second ESP32 board and COM15, upload firmware to Node 2.
+4. **Flash both nodes:** UWB telemetry packet contents changed in v0.4. A mixed v0.3/v0.4 pair will not function correctly.
+5. Close both Arduino Serial Monitors. Keep the BU03 anchor and tag powered, with the roles already configured.
+6. Launch:
 
 ```powershell
-Set-Content -Path hello.txt -Value 'Hello from ProxiMesh v0.3' -NoNewline
+py proximesh_gui.py
 ```
 
-Assume Node 1 ESP32 = COM3, Node 2 ESP32 = COM4 (substitute your actual ports):
+7. In the GUI, Node 1 defaults to **COM3**, Node 2 to **COM15**. Click **Connect** on each. A short interruption *on initial connection* can still occur due to USB-UART driver reset behavior. The GUI keeps both ports open thereafter, avoiding repeated resets during every command.
+8. If UWB measurements are valid, both cards should show a distance and **WITHIN 2 M · TRANSFER ENABLED** when the devices are near.
+9. Click **Send file →** in the source node card, choose a file (maximum **128 KiB**), and let the node send it over ESP-NOW. Click **Download ↓** in the receiving node card to save the result to the PC. This final receiver-to-PC download uses USB serial and is **not** subject to the 2 m *node-to-node* proximity gate.
+10. Use **Record CSV** to save periodic proximity measurements for your research work.
+
+### BU03 operations in the same GUI
+
+The **BU03-KIT TOOLS** row defaults to **COM12** (anchor) and **COM14** (tag):
+
+- **Query anchor / Query tag:** read AT mode/configuration without changing them.
+- **Read range:** execute the anchor's `AT+DISTANCE` once.
+- **Configure roles...:** asks for confirmation, saves anchor/tag settings, waits for each reboot, verifies configuration. Do not use while transferring files.
+
+The separate `bu03_config_windows.py` is provided as a troubleshooting fallback if desired.
+
+## 2-metre rule — exactly what is guaranteed
+
+The gate is based on the **most recent usable UWB measurement**, not perfect geometric truth:
+
+- Both nodes require a live discovered ESP-NOW peer and a usable UWB measurement no older than **1.6 seconds**.
+- The anchor checks **both** its latest raw ranging value and its filtered distance against **2,000 mm**. The tag checks both readings forwarded by the anchor over ESP-NOW.
+- At file start, the sender and receiver independently check the gate.
+- During transfer, the sender checks before each chunk and the receiver checks every BEGIN/DATA/END packet. An out-of-range/stale condition aborts and removes the partially received file. A clear `SERIAL_SEND_DONE FAIL OUT_OF_RANGE` response is returned where possible.
+- The GUI disables the **Send file** button if its latest status shows disallowed, but **the firmware is authoritative**, so the rule also applies if someone bypasses the GUI and manually sends `PC_SEND`.
+- The gate can respond only as quickly and accurately as the UWB measurements and telemetry allow. Small measurement errors, filtering, frame validity, and transient propagation delay mean a physical *exact* 2.000 m cutoff cannot be guaranteed. The project does **not** provide safety-critical or security-grade proximity enforcement. Verify readings against an independent distance measurement before using the gate.
+
+**Compatibility note:** The UWB UART parser retains the v0.3 factory-firmware frame assumptions and its permissive checksum setting (`UWB_STRICT_CHECKSUM=false`), which was intended for bring-up. If you plan to use these readings as research ground truth or as a security boundary, verify the frame format and checksum on your exact firmware first, then enable strict validation. Do not claim that a plausible but unverified frame proves the physical distance.
+
+## Diagnosing apparent LCD/peer dropouts
+
+**Problem A: serial port resets.** Opening/closing a CP210x serial port can momentarily change DTR/RTS, resetting an ESP32 on some dev boards. The original command-line utilities reopened the COM port on *every operation*, hence discovery and LCD briefly started over. The GUI keeps the serial port open for the full session. pyserial requests inactive DTR/RTS before opening, but USB-UART/Windows can still produce a transient on first connection. The remedy for the final hardware revision is appropriate reset/auto-program circuitry, not aggressive software polling.
+
+**Problem B: LCD appears frozen during file send.** v0.3 refreshed LCD only from the top-level `loop()` (or status changes). Long serial/file-transfer operations block that path. v0.4 refreshes LCD in the background service routine and services ESP-NOW/UWB while serially downloading a file.
+
+**Problem C: peer disappears temporarily.** v0.3 used a 10 s peer heartbeat timeout; a brief flicker suggests reboot/reconnection rather than a genuine peer timeout. Look for `BOOT NODE=...` in the firmware log if diagnosing resets. The app keeps one persistent serial connection per ESP32.
+
+## Manual commands (only if you need to debug)
+
+Use Arduino Serial Monitor at **115200 baud** on an ESP32 COM port (close the GUI first):
+
+```text
+PC_STATUS          # single-line machine-readable status, peer/distance/gate
+PC_INFO            # peer MAC and discovery diagnostics
+PC_DISTANCES       # raw/filtered UWB diagnostics
+PC_UWB_BYTES       # recent anchor UART bytes
+PC_UWB_RAW ON      # optional hex debugging
+PC_UWB_RAW OFF
+PC_HELP
+```
+
+For binary file transfers, use the GUI or the included `proximesh_host.py` utility. Example fallback commands:
 
 ```powershell
-py -m pip install -r requirements.txt
-py proximesh_host.py --port COM3 info
-py proximesh_host.py --port COM4 info
-py uwb_status.py --port COM3 --count 10 --interval 1
-py uwb_status.py --port COM4 --count 10 --interval 1
 py proximesh_host.py --port COM3 send 2 hello.txt --progress
-py proximesh_host.py --port COM4 get --output from_node2.bin
-Get-FileHash .\hello.txt -Algorithm SHA256
-Get-FileHash .\from_node2.bin -Algorithm SHA256
+py proximesh_host.py --port COM15 get --output received_node2.bin
 ```
 
-To send reverse direction:
+**Do not open the GUI, Arduino Serial Monitor and another utility against the same COM port at the same time.**
+
+## Reproducible tests
+
+1. **1.0 m:** Move BU03 boards to ~1 m, wait for fresh readings; both cards show enabled, then transfer a small file from Node 1 to Node 2; download it and compare SHA-256 hashes.
+2. **2.5–3.0 m:** Move boards beyond 2 m and wait for fresh readings; GUI's send button disables. Try a direct `PC_SEND` command with a terminal/CLI (with GUI disconnected) and confirm firmware returns `OUT_OF_RANGE`.
+3. **Unknown/stale:** Switch off the anchor BU03; after the freshness timeout the send button disables and the firmware denies new files.
+4. **During transfer:** Begin with both boards around 1 m, then move to >2 m while sending a file near the 128 KiB limit. The transfer should fail, and the receiving node should not retain the incomplete file. The boundary may not be detected if the entire file finishes before a new UWB observation arrives; repeat with a longer operation or obstruct signal to cause freshness expiry.
+5. **Two directions:** Repeat with Node 2 as sender; enforcement must apply in both directions.
+6. **Repeated GUI interactions:** Refresh status, send, download multiple times. The nodes should not reboot every time; only initial GUI connect may cause a one-time USB serial reset.
+
+### Known limitations
+
+- Two nodes only; no k-NN beyond the trivial 1-neighbor case; no multi-hop routing yet.
+- The UART frame interpretation and checksum are not cryptographic, and there is no ESP-NOW authentication. An attacker can spoof telemetry; this is not a secure proximity access-control system.
+- File size limited to 128 KiB and one received file (`/received.bin`) stored in LittleFS.
+- No resumable transfer and no cancellation handshake yet. Transfers abort on distance loss, serial timeout or packet failure.
+- One client request at a time per USB port; the GUI's background worker makes UI responsive but serial operations on one node remain serialized.
+- Energy/battery and UWB sampling trade-off experiments are future work.
+
+## Development verification
+
+Python modules are syntax checked and the GUI is smoke-tested using a virtual display and mocked serial package. Actual ESP32 firmware compilation and hardware/ranging validation require your Arduino toolchain and connected boards. Do not interpret software-only tests as proof of the 2 m gate's physical accuracy.
+
+## Offline source checks (developer-oriented)
+
+To test the Python send/download protocol without hardware:
 
 ```powershell
-py proximesh_host.py --port COM4 send 1 hello.txt --progress
-py proximesh_host.py --port COM3 get --output from_node1.bin
+py -m unittest discover -s tests -v
 ```
 
-For CSV logging:
-
-```powershell
-py uwb_status.py --port COM3 --count 0 --interval 1 --csv uwb_data.csv
-```
-
-For raw UART frame inspection:
-
-```powershell
-py uwb_status.py --port COM3 --count 10 --interval 1 --raw
-```
-
-Do **not** have Arduino Serial Monitor and Python on the same COM port simultaneously.
-
-## 5. ESP32 Serial Monitor commands
-
-On the ESP32 COM port at 115200 baud with newline or CRLF line ending:
-
-| Command | Function |
-|---|---|
-| `PC_HELP` | List commands |
-| `PC_INFO` | ESP32 MAC/node ID/discovered peers |
-| `PC_DISTANCES` | Range value and diagnostics (anchor UART2 / tag ESP-NOW) |
-| `PC_NEIGHBORS` | Alias to distance diagnostic |
-| `PC_UWB_RAW ON` | Print approximately one UWB frame per second on anchor (if correctly framed) |
-| `PC_UWB_BYTES` | Print last 64 raw anchor UART bytes even if frame parsing fails |
-| `PC_UWB_RAW OFF` | Stop frame hex dumps |
-| `PC_GET` | Raw binary response; **use Python utility**, not human Serial Monitor |
-| `PC_SEND <node> <size>` | Binary upload handshake; **use Python utility**, not human Serial Monitor |
-
-The BU03 AT commands and ESP32 `PC_...` commands are sent to **different serial ports**; they are not interchangeable.
-
-Expected anchor response:
-
-```
-SERIAL_UWB ROLE=ANCHOR FRESH=1 DIST_M=1.230 AGE_MS=87 SOURCE=UART2
-SERIAL_UWB_DIAG UART_BYTES=... GOOD_FRAMES=... BAD_FORMAT=... BAD_CHECKSUM=... RAW_MM=... LOCAL_UPDATES=... STRICT_CHECK=0
-SERIAL_UWB_DONE
-```
-
-Expected tag response:
-
-```
-SERIAL_UWB ROLE=TAG FRESH=1 DIST_M=1.230 AGE_MS=... SOURCE=ESPNOW
-...
-SERIAL_UWB_DONE
-```
-
-Values above are **illustrations**, not guaranteed readings.
-
-## 6. Ranging caveat
-
-Vendor documentation gives UART2 a 37-byte frame: `AA`, one length byte, version, eight LE32 distances (32 bytes), checksum and `55`. Public documentation does not settle every firmware-version detail, including the exact checksum/length conventions and measurement units. The firmware accepts length 0x23/0x25, version 0x01, and interprets the first distance slot as LE32 millimeters. In default bring-up mode (`UWB_STRICT_CHECKSUM=false`), checksum discrepancies are counted but not rejected. **Before reporting experimental ranging accuracy, compare the values with the kit's OLED and use `PC_UWB_RAW ON` or `PC_UWB_BYTES` to validate the frame representation.** Change to `true` once confirmed. CRC32 on transferred files is a separate mechanism and remains in effect.
-
-## 7. Troubleshooting
-
-| Symptom | Likely cause |
-|---|---|
-| BU03 not listed in Arduino IDE | Expected: it is configured through COM port AT commands, not programmed as an Arduino board |
-| TTL COM port missing | Wrong USB-C port, charge-only cable, missing CH340 driver |
-| `AT` does not return `OK` | Wrong port, wrong line ending, wrong baud, port used elsewhere |
-| Anchor OLED shows no range | Tag not configured/powered, channel/role mismatch, antenna blocked |
-| Node 1 UART_BYTES=0 | PA2 TX/GND wiring missing, BU03 unpowered, wrong UART baud |
-| UART_BYTES>0 but GOOD_FRAMES=0 | Unexpected firmware UART frame format, cable/baud error |
-| BAD_CHECKSUM rises | Validate real UART frames; don't assume the decoder verified integrity |
-| Node 1 fresh but Node 2 stale | ESP-NOW peer discovery or distance telemetry failure |
-| Can't open COM | Arduino Serial Monitor or another process has exclusive access |
-| `LITTLEFS ERROR` | Wrong flash partition, mount failure; back up files before formatting |
-
-## 8. What v0.3 doesn't do
-
-- UWB independent ranging from the tag's ESP32; tag range arrives over ESP-NOW from Node 1.
-- Three-node k-NN (two nodes imply trivial k=1).
-- UWB-based access restrictions or multi-hop routing.
-- Authenticated/encrypted wireless file sharing.
-- Power measurement or battery management.
-
-All of those are follow-on features, not prerequisites for the v0.3 demonstration.
-
-## Documentation
-
-- Ai-Thinker TWR configuration: https://bbs.ai-thinker.com/forum.php?mod=viewthread&tid=46215
-- Ai-Thinker BU03-Kit hardware/UART2: https://bbs.ai-thinker.com/forum.php?mod=viewthread&tid=46196
-- Ai-Thinker serial tool: https://docs.ai-thinker.com/_media/tools/aithinker_serial_tool_v1.2.3.7z
+The included test suite exercises the GUI's status parser, firmware-distance-denial preflight, binary serial chunk handling, and exact binary file retrieval. ESP32 firmware syntax was also checked in a local C++ interface-stub environment, **not** by compiling a real Arduino-ESP32 build; successful flashing must be confirmed locally.

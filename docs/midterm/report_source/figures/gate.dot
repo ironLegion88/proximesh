@@ -1,0 +1,12 @@
+digraph gate {
+ graph [rankdir=TB,bgcolor="white",nodesep="0.34",ranksep="0.34",pad="0.12",splines=polyline];
+ node [fontname="DejaVu Sans", fontsize=10, shape=box, style="rounded,filled", fillcolor="#F2F6FA",color="#A7BDCF",fontcolor="#17384F", margin="0.13,0.09"];
+ edge [fontname="DejaVu Sans",fontsize=9, color="#6F8498", arrowsize=0.65];
+ a [label="Transfer request / next chunk", fillcolor="#DFEEF5"];
+ b [label="Expected peer present\nand alive?",shape=diamond];
+ c [label="Ranging sample\nvalid and fresh (≤1.6 s)?",shape=diamond];
+ d [label="Raw and filtered values\nwithin 0.05–2.00 m?",shape=diamond];
+ e [label="Permit / continue transfer",fillcolor="#DAEFE4",color="#71A48A"];
+ f [label="Reject / abort transfer\n(delete partial receive)",fillcolor="#FAE5E4",color="#CB8E8A"];
+ a->b; b->c[label="yes"];b->f[label="no"];c->d[label="yes"];c->f[label="no"];d->e[label="yes"];d->f[label="no"];
+}

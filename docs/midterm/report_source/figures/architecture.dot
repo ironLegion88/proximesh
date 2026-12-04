@@ -1,0 +1,19 @@
+digraph architecture {
+  graph [rankdir=LR, bgcolor="white", pad="0.16", nodesep="0.35", ranksep="0.58", splines=ortho];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11, penwidth=1.1, margin="0.17,0.11", color="#C1D1DF", fillcolor="#F1F6FA", fontcolor="#15324C"];
+  edge [fontname="DejaVu Sans", fontsize=9, color="#5E829B", arrowsize=0.7, penwidth=1.3];
+  pc1 [label="Windows GUI\nCOM3 / USB",fillcolor="#EAF4F3"];
+  esp1 [label="ESP32 NODE 1\nESP-NOW + range gate\nLCD + LittleFS", fillcolor="#DDF1F5", color="#5196B0"];
+  esp2 [label="ESP32 NODE 2\nESP-NOW + range gate\nLCD + LittleFS", fillcolor="#DDF1F5", color="#5196B0"];
+  pc2 [label="Windows GUI\nCOM15 / USB",fillcolor="#EAF4F3"];
+  uwb1 [label="BU03-Kit\nANCHOR", fillcolor="#FFF4E5",color="#D7A05B"];
+  uwb2 [label="BU03-Kit\nTAG",fillcolor="#FFF4E5",color="#D7A05B"];
+  pc1 -> esp1 [dir=both,label="serial bytes"];
+  esp1 -> esp2 [dir=both,label="ESP-NOW frames",color="#276E8B",penwidth=2];
+  esp2 -> pc2 [dir=both,label="serial bytes"];
+  uwb1 -> esp1 [label="UART2 range",color="#B88A44"];
+  uwb1 -> uwb2 [dir=both,label="UWB TWR",style=dashed,color="#B88A44",constraint=false];
+  esp1 -> esp2 [label="distance telemetry",style=dotted,color="#B88A44",constraint=false];
+  {rank=same; esp1; uwb1}
+  {rank=same; esp2; uwb2}
+}

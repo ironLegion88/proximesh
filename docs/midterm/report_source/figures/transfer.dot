@@ -1,0 +1,18 @@
+digraph transfer {
+ graph [rankdir=LR,bgcolor="white",pad="0.15",nodesep="0.35",ranksep="0.42",splines=polyline];
+ node [shape=box,style="rounded,filled",fontname="DejaVu Sans",fontsize=10,color="#B1C4D4",fillcolor="#F0F5F9",fontcolor="#18374D",margin="0.12,0.10"];
+ edge [fontname="DejaVu Sans",fontsize=8,color="#55819B",arrowsize=0.6];
+ a[label="Windows source\nselect file",fillcolor="#EAF4F3"];
+ b[label="Sender ESP32\nPC_SEND, preflight"];
+ c[label="FILE_BEGIN\n+ ACK",fillcolor="#E6F1FA"];
+ d[label="220-byte DATA\n+ matching ACK",fillcolor="#E6F1FA"];
+ e[label="FILE_END\n+ CRC-32 ACK",fillcolor="#E6F1FA"];
+ f[label="Receiver LittleFS\n/received.bin",fillcolor="#FFF3E3"];
+ g[label="Windows receiver\nPC_GET/download",fillcolor="#EAF4F3"];
+ a->b[label="USB serial"];
+ b->c[label="ESP-NOW"];
+ c->d[label="repeat"];
+ d->e[label="all chunks"];
+ e->f[label="verified"];
+ f->g[label="USB serial"];
+}

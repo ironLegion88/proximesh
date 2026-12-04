@@ -1,5 +1,5 @@
 /*
- ProxiMesh v0.3 - two-node UWB + ESP-NOW proof of concept
+ ProxiMesh v0.4 - two-node UWB-gated ESP-NOW + desktop GUI proof of concept
  Target: ESP32-WROOM-32, Arduino-ESP32 core 3.x
  Board 1: NODE_ID=1 + Ai-Thinker BU03-Kit configured as TWR ANCHOR
  Board 2: NODE_ID=2 + Ai-Thinker BU03-Kit configured as TWR TAG
@@ -9,9 +9,11 @@
  Node 2 BU03-Kit needs only UWB operation/power, no serial data line.
  Each BU03-Kit and ESP32 are powered independently by USB.
 
- Uses same PC_INFO, PC_SEND and PC_GET serial protocol as v0.2.
- Adds PC_DISTANCES, PC_UWB_RAW ON/OFF.
+ Retains PC_INFO, PC_SEND, PC_GET, PC_DISTANCES and UART diagnostics.
+ Adds PC_STATUS, a two-sided measured-distance gate (<=2.00 m), continuous
+ gate checks during each transfer, and LCD/background-service improvements.
  NO router, NO microSD, NO battery required. No encryption/authentication.
+ Install on BOTH nodes (the UWB telemetry payload changed from v0.3).
 
  Vendor UART2 framing documented as 0xAA, length, version, 32 data bytes,
  checksum, 0x55. Firmware variants differ in length/checksum conventions;
@@ -43,8 +45,12 @@
 // distances for bring-up. true = reject frames with checksum mismatch.
 static constexpr bool UWB_STRICT_CHECKSUM = false;
 static constexpr uint8_t UWB_FRAME_LENGTH = 37;
-static constexpr uint32_t UWB_FRESH_MS = 4000;
-static constexpr uint32_t UWB_TX_INTERVAL_MS = 700;
+// Fail closed if no recent, plausible UWB reading. Distance is not an exact
+// safety boundary: ranging uncertainty, reporting delay, and RF loss apply.
+static constexpr uint32_t UWB_FRESH_MS = 1600;
+static constexpr uint32_t UWB_TX_INTERVAL_MS = 250;
+static constexpr uint32_t UWB_MAX_TRANSFER_MM = 2000;
+
 static constexpr uint32_t UWB_MIN_MM = 50;
 static constexpr uint32_t UWB_MAX_MM = 50000;
 
@@ -126,11 +132,16 @@ uint32_t uwbBadFormat = 0, uwbBadChecksum = 0, uwbRawMm = 0;
 bool uwbRawEnabled = false, uwbValid = false;
 float uwbFilteredMm = 0;
 uint32_t uwbLocalUpdateAt = 0, uwbRemoteUpdateAt = 0;
-uint32_t uwbRemoteMm = 0, uwbUpdates = 0;
+uint32_t uwbRemoteMm = 0, uwbRemoteRawMm = 0, uwbUpdates = 0;
 uint32_t lastUwbTx = 0, lastUwbRawPrint = 0;
 uint8_t uartHistory[64] = {0};
 uint8_t uartHistoryNext = 0;
 uint8_t uartHistoryCount = 0;
+uint8_t lastReliableStatus = 0; // 0=OK,1=receiver error,2=range,3=timeout
+bool serialDownloading = false;
+uint32_t statusUntil = 0;
+uint32_t lastLcdService = 0;
+
 
 void pollIncomingPackets();
 void pollUwb();
@@ -138,10 +149,15 @@ void sendHello();
 void publishUwb();
 
 void lcdWriteLine(uint8_t row, const String &text) {
+  static String lastText[2] = {"", ""};
+  if (row > 1) return;
   String s = text.substring(0, 16);
   while (s.length() < 16) s += ' ';
+  // Avoid continuously rewriting identical HD44780 lines over slow I2C.
+  if (s == lastText[row]) return;
   lcd.setCursor(0, row);
   lcd.print(s);
+  lastText[row] = s;
 }
 uint8_t peerCount() {
   uint8_t count = 0;
@@ -157,23 +173,35 @@ bool uwbFresh() {
 float uwbDistanceM() {
   return NODE_ID == 1 ? uwbFilteredMm / 1000.0f : uwbRemoteMm / 1000.0f;
 }
+// An unfiltered recent sample is also checked: an EMA can lag when a peer
+// crosses the 2 m boundary. A peer must be freshly discovered as well.
+bool withinRange(uint8_t peerNode) {
+  if (peerNode != (NODE_ID == 1 ? 2U : 1U) || !uwbFresh()) return false;
+  if (peerCount() != 1) return false;
+  uint32_t raw = NODE_ID == 1 ? uwbRawMm : uwbRemoteRawMm;
+  uint32_t filtered = NODE_ID == 1 ? (uint32_t)(uwbFilteredMm + 0.5f) : uwbRemoteMm;
+  return raw >= UWB_MIN_MM && raw <= UWB_MAX_TRANSFER_MM &&
+         filtered >= UWB_MIN_MM && filtered <= UWB_MAX_TRANSFER_MM;
+}
 void refreshLCD() {
+  uint8_t other = NODE_ID == 1 ? 2U : 1U;
   lcdWriteLine(0, "ProxiMesh Node " + String(NODE_ID));
-  if (strcmp(displayStatus, "READY") != 0) {
+  if (receiveActive || (millis() < statusUntil && strcmp(displayStatus, "READY"))) {
     lcdWriteLine(1, String(displayStatus));
   } else if (uwbFresh()) {
     char text[17];
-    snprintf(text, sizeof(text), "N%u: %.2fm P%u",
-             NODE_ID == 1 ? 2U : 1U, (double)uwbDistanceM(), peerCount());
+    snprintf(text, sizeof(text), "N%u %.2fm %s", other, (double)uwbDistanceM(),
+             withinRange(other) ? "GO" : "BLOCK");
     lcdWriteLine(1, String(text));
   } else {
-    lcdWriteLine(1, "Peers:" + String(peerCount()) + " UWB:--");
+    lcdWriteLine(1, "N" + String(other) + " UWB:STALE");
   }
 }
 void setStatus(const char *status) {
   strncpy(displayStatus, status, sizeof(displayStatus)-1);
   displayStatus[sizeof(displayStatus)-1] = '\0';
-  Serial.printf("[N%u] %s\n", NODE_ID, displayStatus);
+  statusUntil = millis() + 1200;
+  if (!serialDownloading) Serial.printf("[N%u] %s\n", NODE_ID, displayStatus);
   refreshLCD();
 }
 void printMac(const uint8_t *mac, char *out, size_t size) {
@@ -201,7 +229,7 @@ void printUwbHex(const uint8_t *frame) {
   Serial.println();
 }
 void acceptUwbFrame(const uint8_t *f) {
-  if (uwbRawEnabled && millis()-lastUwbRawPrint >= 1000) {
+  if (uwbRawEnabled && !serialDownloading && millis()-lastUwbRawPrint >= 1000) {
     printUwbHex(f);
     lastUwbRawPrint = millis();
   }
@@ -352,19 +380,37 @@ void publishUwb() {
   uint8_t mac[6];
   if (!getPeerMac(2,mac)) return;
   uint32_t mm=(uint32_t)(uwbFilteredMm+0.5f);
-  uint8_t p[4] = {(uint8_t)mm,(uint8_t)(mm>>8),(uint8_t)(mm>>16),(uint8_t)(mm>>24)};
+  uint32_t raw=uwbRawMm;
+  uint8_t p[8] = {(uint8_t)mm,(uint8_t)(mm>>8),(uint8_t)(mm>>16),(uint8_t)(mm>>24),
+                  (uint8_t)raw,(uint8_t)(raw>>8),(uint8_t)(raw>>16),(uint8_t)(raw>>24)};
   sendRawPacket(mac,2,MSG_UWB_DISTANCE,0,0,p,sizeof(p));
+}
+void terminateReceive(const char *reason) {
+  if (!receiveActive) return;
+  if (receiveFile) receiveFile.close();
+  receiveActive = false;
+  if (LittleFS.exists(RECEIVED_PATH)) LittleFS.remove(RECEIVED_PATH);
+  setStatus(reason);
 }
 void serviceBackground() {
   pollIncomingPackets();
   pollUwb();
   publishUwb();
   if (millis()-lastHelloAt >= HELLO_INTERVAL_MS) sendHello();
+  if (receiveActive && !withinRange(NODE_ID == 1 ? 2 : 1))
+    terminateReceive("RANGE LOST");
+  if (millis()-lastLcdService >= 350) {
+    lastLcdService = millis();
+    refreshLCD();
+  }
 }
 bool sendReliable(uint8_t dst, const uint8_t *mac, uint8_t type,
                   uint16_t transferId, uint16_t sequence,
                   const uint8_t *payload, uint16_t n) {
+  lastReliableStatus = 3;
   for (uint8_t attempt=0; attempt<MAX_SEND_ATTEMPTS; ++attempt) {
+    serviceBackground();
+    if (!withinRange(dst)) { lastReliableStatus=2; return false; }
     ackReady=false;
     esp_err_t r=sendRawPacket(mac,dst,type,transferId,sequence,payload,n);
     if (r!=ESP_OK) { serviceBackground(); delay(20); continue; }
@@ -374,6 +420,7 @@ bool sendReliable(uint8_t dst, const uint8_t *mac, uint8_t type,
       if (ackReady && ackFrom==dst && ackTransferId==transferId &&
           ackSequence==sequence && ackedMessageType==type) {
         bool ok=(ackStatus==0);
+        lastReliableStatus = ackStatus;
         ackReady=false;
         return ok;
       }
@@ -403,6 +450,15 @@ void onNowReceive(const esp_now_recv_info_t *info,const uint8_t *data,int len) {
 
 // =============== FILE RECEIVER (unchanged protocol) ===============
 void handleFileBegin(const PacketHeader &h, const uint8_t *payload, const uint8_t *mac) {
+  if (serialDownloading) {
+    sendAck(mac,h.srcNode,MSG_FILE_BEGIN,h.transferId,h.sequence,1);
+    return;
+  }
+  if (!withinRange(h.srcNode)) {
+    sendAck(mac,h.srcNode,MSG_FILE_BEGIN,h.transferId,h.sequence,2);
+    setStatus("OUT OF RANGE");
+    return;
+  }
   if (h.payloadLength != sizeof(uint32_t)) {
     sendAck(mac,h.srcNode,MSG_FILE_BEGIN,h.transferId,h.sequence,1);
     return;
@@ -411,6 +467,10 @@ void handleFileBegin(const PacketHeader &h, const uint8_t *payload, const uint8_
   memcpy(&size,payload,sizeof(size));
   if (receiveActive && receiveTransferId==h.transferId) {
     sendAck(mac,h.srcNode,MSG_FILE_BEGIN,h.transferId,h.sequence,0);
+    return;
+  }
+  if (receiveActive) {
+    sendAck(mac,h.srcNode,MSG_FILE_BEGIN,h.transferId,h.sequence,1);
     return;
   }
   if (size > MAX_FILE_BYTES) {
@@ -444,6 +504,15 @@ void handleFileBegin(const PacketHeader &h, const uint8_t *payload, const uint8_
   sendAck(mac,h.srcNode,MSG_FILE_BEGIN,h.transferId,h.sequence,0);
 }
 void handleFileData(const PacketHeader &h, const uint8_t *payload, const uint8_t *mac) {
+  if (serialDownloading) {
+    sendAck(mac,h.srcNode,MSG_FILE_DATA,h.transferId,h.sequence,1);
+    return;
+  }
+  if (!withinRange(h.srcNode)) {
+    terminateReceive("OUT OF RANGE");
+    sendAck(mac,h.srcNode,MSG_FILE_DATA,h.transferId,h.sequence,2);
+    return;
+  }
   if (!receiveActive || h.transferId!=receiveTransferId) {
     sendAck(mac,h.srcNode,MSG_FILE_DATA,h.transferId,h.sequence,1);
     return;
@@ -469,6 +538,11 @@ void handleFileData(const PacketHeader &h, const uint8_t *payload, const uint8_t
   sendAck(mac,h.srcNode,MSG_FILE_DATA,h.transferId,h.sequence,0);
 }
 void handleFileEnd(const PacketHeader &h,const uint8_t *payload,const uint8_t *mac) {
+  if (serialDownloading || !withinRange(h.srcNode)) {
+    terminateReceive("OUT OF RANGE");
+    sendAck(mac,h.srcNode,MSG_FILE_END,h.transferId,h.sequence,2);
+    return;
+  }
   if (h.payloadLength!=sizeof(uint32_t)) {
     sendAck(mac,h.srcNode,MSG_FILE_END,h.transferId,h.sequence,1);
     return;
@@ -531,11 +605,16 @@ void dispatchPacket(const RxPacket &packet) {
       break;
     case MSG_UWB_DISTANCE:
       // Node 1 owns the measurement; Node 2 receives an unsigned LE32 mm value.
-      if (NODE_ID==2 && h.srcNode==1 && h.dstNode==2 && h.payloadLength==4) {
+      if (NODE_ID==2 && h.srcNode==1 && h.dstNode==2 && h.payloadLength==8) {
         uint32_t mm=(uint32_t)payload[0] | ((uint32_t)payload[1]<<8) |
                     ((uint32_t)payload[2]<<16) | ((uint32_t)payload[3]<<24);
+        uint32_t raw=(uint32_t)payload[4] | ((uint32_t)payload[5]<<8) |
+                     ((uint32_t)payload[6]<<16) | ((uint32_t)payload[7]<<24);
+        // Accept even invalid raw range as a fresh DENY state so Node 2 does
+        // not keep an earlier, falsely allowed measurement until timeout.
         if (mm>=UWB_MIN_MM && mm<=UWB_MAX_MM) {
           uwbRemoteMm=mm;
+          uwbRemoteRawMm=raw;
           uwbRemoteUpdateAt=millis();
           uwbValid=true;
         }
@@ -581,6 +660,9 @@ void sendAbort(const uint8_t *mac,uint8_t dst,uint16_t transferId) {
   sendRawPacket(mac,dst,MSG_FILE_ABORT,transferId,0,nullptr,0);
 }
 void commandSendFile(uint8_t dst,uint32_t fileSize) {
+  if (receiveActive || serialDownloading) {
+    Serial.println("SERIAL_SEND_DONE FAIL NODE_BUSY"); return;
+  }
   if (dst<1 || dst>2 || dst==NODE_ID) {
     Serial.println("SERIAL_SEND_DONE FAIL BAD_DESTINATION"); return;
   }
@@ -593,19 +675,31 @@ void commandSendFile(uint8_t dst,uint32_t fileSize) {
     setStatus("PEER NOT FOUND");
     Serial.println("SERIAL_SEND_DONE FAIL PEER_NOT_FOUND"); return;
   }
+  serviceBackground();
+  if (!withinRange(dst)) {
+    setStatus("OUT OF RANGE");
+    Serial.println("SERIAL_SEND_DONE FAIL OUT_OF_RANGE"); return;
+  }
   uint16_t transferId=(uint16_t)((millis()^(NODE_ID<<12)^++nextTransferId)&0xFFFFU);
   if (!transferId) transferId=++nextTransferId;
   setStatus("START TRANSFER");
   if (!sendReliable(dst,mac,MSG_FILE_BEGIN,transferId,0,
                     (const uint8_t *)&fileSize,sizeof(fileSize))) {
-    setStatus("BEGIN FAILED");
-    Serial.println("SERIAL_SEND_DONE FAIL BEGIN_FAILED"); return;
+    setStatus(lastReliableStatus == 2 ? "OUT OF RANGE" : "BEGIN FAILED");
+    Serial.println(lastReliableStatus == 2 ? "SERIAL_SEND_DONE FAIL OUT_OF_RANGE" :
+                   "SERIAL_SEND_DONE FAIL BEGIN_FAILED"); return;
   }
   Serial.printf("SERIAL_READY %lu\n",(unsigned long)fileSize);
   uint32_t remaining=fileSize, crc=0xFFFFFFFFUL;
   uint16_t sequence=0;
   uint8_t buffer[DATA_CHUNK];
   while (remaining) {
+    serviceBackground();
+    if (!withinRange(dst)) {
+      sendAbort(mac,dst,transferId);
+      setStatus("OUT OF RANGE");
+      Serial.println("SERIAL_SEND_DONE FAIL OUT_OF_RANGE"); return;
+    }
     uint16_t n=(uint16_t)min((uint32_t)DATA_CHUNK,remaining);
     Serial.printf("SERIAL_CHUNK %u\n",n);
     Serial.flush();
@@ -617,8 +711,9 @@ void commandSendFile(uint8_t dst,uint32_t fileSize) {
     crc=crc32Update(crc,buffer,n);
     if (!sendReliable(dst,mac,MSG_FILE_DATA,transferId,sequence,buffer,n)) {
       sendAbort(mac,dst,transferId);
-      setStatus("CHUNK SEND ERR");
-      Serial.println("SERIAL_SEND_DONE FAIL CHUNK_FAILED"); return;
+      setStatus(lastReliableStatus == 2 ? "OUT OF RANGE" : "CHUNK SEND ERR");
+      Serial.println(lastReliableStatus == 2 ? "SERIAL_SEND_DONE FAIL OUT_OF_RANGE" :
+                     "SERIAL_SEND_DONE FAIL CHUNK_FAILED"); return;
     }
     remaining-=n;
     ++sequence;
@@ -627,8 +722,9 @@ void commandSendFile(uint8_t dst,uint32_t fileSize) {
   if (!sendReliable(dst,mac,MSG_FILE_END,transferId,0,
                     (const uint8_t *)&finalCrc,sizeof(finalCrc))) {
     sendAbort(mac,dst,transferId);
-    setStatus("END/CRC FAILED");
-    Serial.println("SERIAL_SEND_DONE FAIL END_OR_CRC_FAILED"); return;
+    setStatus(lastReliableStatus == 2 ? "OUT OF RANGE" : "END/CRC FAILED");
+    Serial.println(lastReliableStatus == 2 ? "SERIAL_SEND_DONE FAIL OUT_OF_RANGE" :
+                   "SERIAL_SEND_DONE FAIL END_OR_CRC_FAILED"); return;
   }
   setStatus("SEND COMPLETE");
   Serial.printf("SERIAL_SEND_DONE OK %lu CRC32=%08lX\n",
@@ -636,14 +732,21 @@ void commandSendFile(uint8_t dst,uint32_t fileSize) {
   setStatus("READY");
 }
 void commandGetFile() {
+  if (receiveActive) {
+    Serial.println("SERIAL_ERROR RECEIVE_BUSY"); return;
+  }
   if (!LittleFS.exists(RECEIVED_PATH)) {
     Serial.println("SERIAL_ERROR NO_RECEIVED_FILE"); return;
   }
   File f=LittleFS.open(RECEIVED_PATH,"r");
   if (!f) {Serial.println("SERIAL_ERROR FILE_OPEN_FAILED"); return;}
+  // During the binary stream, suppress diagnostics to avoid corrupting the
+  // downloaded file, but keep UWB sensing and ESP-NOW peer state serviced.
+  serialDownloading = true;
+  uwbRawEnabled = false;
   Serial.printf("SERIAL_FILE %lu\n",(unsigned long)f.size());
   Serial.flush();
-  uint8_t buffer[512];
+  uint8_t buffer[256];
   while (f.available()) {
     size_t n=f.read(buffer,sizeof(buffer));
     if (!n) break;
@@ -651,11 +754,30 @@ void commandGetFile() {
     while (offset<n) {
       size_t wrote=Serial.write(buffer+offset,n-offset);
       if (!wrote) delay(1); else offset+=wrote;
+      pollIncomingPackets();
+      pollUwb();
+      publishUwb();
+      if (millis()-lastHelloAt>=HELLO_INTERVAL_MS) sendHello();
     }
+    serviceBackground();
   }
   f.close();
   Serial.print("\nSERIAL_FILE_DONE\n");
   Serial.flush();
+  serialDownloading = false;
+}
+void commandStatus() {
+  uint8_t other = NODE_ID == 1 ? 2U : 1U;
+  uint32_t age = NODE_ID == 1 ? millis()-uwbLocalUpdateAt : millis()-uwbRemoteUpdateAt;
+  Serial.printf("SERIAL_STATUS NODE=%u ROLE=%s PEER=%u FRESH=%u DIST_M=%.3f RAW_M=%.3f "
+                "ALLOWED=%u AGE_MS=%lu RX_FILE=%u RX_BUSY=%u LIMIT_M=2.000 UWB_FRAMES=%lu BAD_CHECKSUM=%lu\n",
+                NODE_ID, NODE_ID==1 ? "ANCHOR" : "TAG", peerCount(),
+                uwbFresh()?1U:0U, uwbFresh()?(double)uwbDistanceM():-1.0,
+                uwbFresh()?(double)(NODE_ID==1 ? uwbRawMm : uwbRemoteRawMm)/1000.0:-1.0,
+                withinRange(other)?1U:0U, (unsigned long)(uwbValid?age:0),
+                LittleFS.exists(RECEIVED_PATH)?1U:0U, receiveActive?1U:0U,
+                (unsigned long)uwbFrames,(unsigned long)uwbBadChecksum);
+  Serial.println("SERIAL_STATUS_DONE");
 }
 void commandInfo() {
   uint8_t macBytes[6];
@@ -685,6 +807,7 @@ void processSerialLine(const char *line) {
   }
   if (!strcmp(line,"PC_GET")) {commandGetFile();return;}
   if (!strcmp(line,"PC_INFO")) {commandInfo();return;}
+  if (!strcmp(line,"PC_STATUS")) {commandStatus();return;}
   if (!strcmp(line,"PC_DISTANCES") || !strcmp(line,"PC_NEIGHBORS")) {
     printUwbStatus();return;
   }
@@ -696,7 +819,7 @@ void processSerialLine(const char *line) {
     uwbRawEnabled=false;Serial.println("SERIAL_UWB_RAW OFF");return;
   }
   if (!strcmp(line,"PC_HELP")) {
-    Serial.println("SERIAL_HELP PC_INFO | PC_GET | PC_SEND <node> <bytes> | PC_DISTANCES | PC_NEIGHBORS | PC_UWB_BYTES | PC_UWB_RAW ON/OFF");
+    Serial.println("SERIAL_HELP PC_STATUS | PC_INFO | PC_GET | PC_SEND <node> <bytes> | PC_DISTANCES | PC_NEIGHBORS | PC_UWB_BYTES | PC_UWB_RAW ON/OFF");
     return;
   }
   Serial.println("SERIAL_ERROR UNKNOWN_COMMAND");
