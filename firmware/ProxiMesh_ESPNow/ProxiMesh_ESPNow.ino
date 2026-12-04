@@ -22,6 +22,7 @@
 #include <LiquidCrystal_I2C.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/queue.h>
+#include "ProxiMesh_UWB.h" // UWB_PATCH_V03
 #include <esp_mac.h>
 
 // ============================ CONFIG ============================
@@ -52,7 +53,8 @@ enum MessageType : uint8_t {
   MSG_FILE_DATA = 3,
   MSG_FILE_END = 4,
   MSG_FILE_ABORT = 5,
-  MSG_ACK = 6
+  MSG_ACK = 6,
+  MSG_UWB_DISTANCE = 7
 };
 
 struct __attribute__((packed)) PacketHeader {
@@ -132,7 +134,7 @@ uint8_t peerCount() {
 void refreshLCD() {
   lcdWriteLine(0, "ProxiMesh Node " + String(NODE_ID));
   if (strcmp(displayStatus, "READY") == 0) {
-    lcdWriteLine(1, "Peers: " + String(peerCount()) + "/2");
+    lcdWriteLine(1, UWB::lcdSummary(peerCount()));
   } else {
     lcdWriteLine(1, String(displayStatus));
   }
@@ -242,6 +244,7 @@ bool sendReliable(uint8_t destinationNode, const uint8_t *destinationMac,
                                      transferId, sequence, payload, payloadLength);
     if (result != ESP_OK) {
       pollIncomingPackets();
+    UWB::poll();
       delay(20);
       continue;
     }
@@ -249,6 +252,7 @@ bool sendReliable(uint8_t destinationNode, const uint8_t *destinationMac,
     uint32_t started = millis();
     while ((millis() - started) < ACK_TIMEOUT_MS) {
       pollIncomingPackets();
+    UWB::poll();
       if (ackReady && ackFrom == destinationNode &&
           ackTransferId == transferId && ackSequence == sequence &&
           ackedMessageType == type) {
@@ -266,6 +270,7 @@ bool waitForPeer(uint8_t nodeId, uint8_t *macOut, uint32_t timeoutMs) {
   uint32_t started = millis();
   while (millis() - started < timeoutMs) {
     pollIncomingPackets();
+    UWB::poll();
     if ((millis() - lastHelloAt) >= HELLO_INTERVAL_MS) sendHello();
     if (getPeerMac(nodeId, macOut, true)) return true;
     delay(5);
@@ -445,6 +450,10 @@ void dispatchPacket(const RxPacket &packet) {
       if (h.dstNode == NODE_ID) handleFileEnd(h, payload, packet.sourceMac);
       break;
 
+    case MSG_UWB_DISTANCE:
+      if (h.dstNode == NODE_ID) UWB::acceptRemote(h.srcNode, payload, h.payloadLength);
+      break;
+
     case MSG_FILE_ABORT:
       if (receiveActive && h.transferId == receiveTransferId) {
         if (receiveFile) receiveFile.close();
@@ -482,6 +491,7 @@ bool readSerialExact(uint8_t *buffer, size_t needed, uint32_t timeoutMs) {
       }
     } else {
       pollIncomingPackets();
+    UWB::poll();
       if ((millis() - lastHelloAt) >= HELLO_INTERVAL_MS) sendHello();
       if (millis() - lastProgress > timeoutMs) return false;
       delay(1);
@@ -639,6 +649,18 @@ void processSerialLine(const char *line) {
     commandInfo();
     return;
   }
+  if (strcmp(line, "PC_DISTANCES") == 0) {
+    UWB::printStatus();
+    return;
+  }
+  if (strcmp(line, "PC_UWB_RAW ON") == 0) {
+    UWB::setRawLogging(true);
+    return;
+  }
+  if (strcmp(line, "PC_UWB_RAW OFF") == 0) {
+    UWB::setRawLogging(false);
+    return;
+  }
   if (strcmp(line, "PC_HELP") == 0) {
     Serial.println("SERIAL_HELP PC_INFO | PC_GET | PC_SEND <destination-node-id> <size-bytes>");
     return;
@@ -661,6 +683,22 @@ void processSerialCommands() {
       Serial.println("SERIAL_ERROR COMMAND_TOO_LONG");
     }
   }
+}
+
+// UWB v0.3: send the anchor's filtered range to node 2 via ESP-NOW.
+// This is one-way telemetry. The factory BU03-Kit tag does not report ranges.
+void publishUwbToTag() {
+  if (NODE_ID != 1) return;
+  static uint32_t lastPublish = 0;
+  if (millis() - lastPublish < UWB::OUTPUT_INTERVAL_MS) return;
+  lastPublish = millis();
+  uint32_t mm = 0;
+  uint8_t tagMac[6];
+  if (!UWB::localDistanceForBroadcast(mm)) return;
+  if (!getPeerMac(2, tagMac, true)) return;
+  uint8_t payload[4] = {(uint8_t)mm, (uint8_t)(mm >> 8),
+                        (uint8_t)(mm >> 16), (uint8_t)(mm >> 24)};
+  sendRawPacket(tagMac, 2, MSG_UWB_DISTANCE, 0, 0, payload, sizeof(payload));
 }
 
 // ============================ SETUP / LOOP ============================
@@ -715,13 +753,16 @@ void setup() {
 
   nextTransferId = (uint16_t)((millis() + NODE_ID * 977U) & 0xFFFFU);
   if (nextTransferId == 0) nextTransferId = NODE_ID;
+  UWB::begin(NODE_ID);
   setStatus("READY");
   sendHello();
 }
 
 void loop() {
   pollIncomingPackets();
+    UWB::poll();
   processSerialCommands();
+  publishUwbToTag();
 
   if ((millis() - lastHelloAt) >= HELLO_INTERVAL_MS) sendHello();
 
