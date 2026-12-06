@@ -1,0 +1,104 @@
+[
+  {
+    "id": "Q01",
+    "question": "Direct Qorvo–BU03 compatibility, firmware access, PHY/frame/timing and role reversal",
+    "domain": "UWB",
+    "status": "OPEN"
+  },
+  {
+    "id": "Q02",
+    "question": "Exact board revisions, dimensions, pinout, electrical ratings, condition",
+    "domain": "hardware",
+    "status": "OPEN"
+  },
+  {
+    "id": "Q03",
+    "question": "Multi-mobile ranging schedule/capacity and measured update rate",
+    "domain": "spatial",
+    "status": "OPEN"
+  },
+  {
+    "id": "Q04",
+    "question": "Venue, reference placement/geometry, antenna height and ground truth",
+    "domain": "demo",
+    "status": "OPEN"
+  },
+  {
+    "id": "Q05",
+    "question": "Position computation location and distributed service semantics",
+    "domain": "architecture",
+    "status": "OPEN"
+  },
+  {
+    "id": "Q06",
+    "question": "Acquisition timestamp, clock uncertainty, observation identity and expiry",
+    "domain": "protocol",
+    "status": "OPEN"
+  },
+  {
+    "id": "Q07",
+    "question": "End-to-end versus per-hop proximity policy and contextual criteria",
+    "domain": "network",
+    "status": "OPEN"
+  },
+  {
+    "id": "Q08",
+    "question": "Queues/heap/flash, coexistence of optional bulk transfers and time-sensitive state",
+    "domain": "firmware",
+    "status": "OPEN"
+  },
+  {
+    "id": "Q09",
+    "question": "UGV actual Jetson link, message framing, ROS contract/coordinate transforms",
+    "domain": "integration",
+    "status": "OPEN"
+  },
+  {
+    "id": "Q10",
+    "question": "Battery topology, charger/protection, motor stall currents, converter suitability",
+    "domain": "electronics",
+    "status": "OPEN"
+  },
+  {
+    "id": "Q11",
+    "question": "Mechanical fit, antenna clearances, fabrication tolerances, STEP import and native feature history; asset-specific license applicability before redistribution (STEP supplied and rover license reported in S17/S18)",
+    "domain": "CAD",
+    "status": "OPEN"
+  },
+  {
+    "id": "Q12",
+    "question": "Simulation purpose, fidelity and framework",
+    "domain": "simulation",
+    "status": "OPEN"
+  },
+  {
+    "id": "Q13",
+    "question": "Installed SDKs, MCPs and free tool capabilities",
+    "domain": "tools",
+    "status": "OPEN"
+  },
+  {
+    "id": "Q14",
+    "question": "New amendment tags not individually approved; exact 49 historical tags recovered",
+    "domain": "scope",
+    "status": "OPEN"
+  },
+  {
+    "id": "Q15",
+    "question": "Which midterm report/deck actually submitted, missing earlier raw logs",
+    "domain": "provenance",
+    "status": "OPEN"
+  },
+  {
+    "id": "Q16",
+    "question": "UGV controller Wi-Fi channel coexistence, motor deadline/heap/bandwidth under bridge",
+    "domain": "integration",
+    "status": "OPEN"
+  },
+  {
+    "id": "Q17",
+    "question": "Rubric/deadline and physical demonstration acceptance conditions",
+    "domain": "course",
+    "status": "OPEN"
+  }
+]
