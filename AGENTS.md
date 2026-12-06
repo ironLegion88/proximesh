@@ -1,0 +1,9 @@
+# ProxiMesh agent instructions
+
+Read [START-HERE.md](START-HERE.md) first. The active specification is `docs/engineering/SPECIFICATION.md` and its scope register; historical `docs/midterm/`, submitted `docs/final-project/` and optional sibling archive are evidence, not competing current requirements. No plan or implementation is approved merely by onboarding. Read only relevant context; never load entire private transcripts by default.
+
+- Follow `docs/engineering/WORKFLOW.md` and `docs/engineering/STYLE-AND-GIT.md`. Human owns decisions, scope, fabrication, safety and release; no self-approval. Separate planner, producer, independent reviewer and QA sessions; independent integration/evidence/report/release review where applicable. Record exact base/candidate SHA or artifact hash.
+- Preserve existing v0.4 code/tests/history. No broad refactor or transport/SDK/architecture selection without reviewed plan. Retain original scope tags and separately proposed amendments. Treat mixed UWB compatibility, physical hardware and performance as unverified.
+- UGV changes belong to the sibling live repository, under upstream rules and explicit task authorization. Read `docs/engineering/UGV-INTEGRATION.md`. No regression; no silent Wi-Fi/channel, motor, safety, flash or toolchain changes. Dedicated bridge fallback.
+- Only free additional tools; verify installed capabilities, permissions and license. No fabrication, flashing, vehicle motion, battery wiring, remote writes or protected branch actions without applicable authorization. Never put secret material, private transcripts, third-party originals or local paths in public artifacts. No invented test/evidence.
+- Read `docs/engineering/REPOSITORY-MAP.md` to locate work; update it after approved structural changes. Use `docs/engineering/templates/` for scoped handoffs. Record unresolved choices in the active decision/question registers rather than guessing.
