@@ -1,0 +1,52 @@
+[
+  {
+    "tool": "Claude Code",
+    "status": "user available",
+    "limitations": "Provider adapter not selected"
+  },
+  {
+    "tool": "Codex",
+    "status": "user available",
+    "limitations": "Provider adapter not selected"
+  },
+  {
+    "tool": "Antigravity Gemini",
+    "status": "user available",
+    "limitations": "Provider adapter not selected"
+  },
+  {
+    "tool": "KiCad",
+    "status": "user available",
+    "limitations": "Native programmatic capability unverified"
+  },
+  {
+    "tool": "Onshape",
+    "status": "user available",
+    "limitations": "Free tier and native access constraints verify"
+  },
+  {
+    "tool": "xTool F2 Ultra",
+    "status": "lab reported",
+    "limitations": "Single-layer process; tolerance and safety verify"
+  },
+  {
+    "tool": "Arduino-ESP32 3.x",
+    "status": "historical implementation",
+    "limitations": "Exact dependency version and build unverified"
+  },
+  {
+    "tool": "Qorvo SDK",
+    "status": "unverified",
+    "limitations": "Select exact compatible release"
+  },
+  {
+    "tool": "BU03 AT tools",
+    "status": "existing source",
+    "limitations": "Factory frame checksum needs validation"
+  },
+  {
+    "tool": "Other tools/MCPs",
+    "status": "candidate",
+    "limitations": "Must be free; verify existence, version, permissions, operation and validation"
+  }
+]

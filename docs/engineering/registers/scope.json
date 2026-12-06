@@ -1,0 +1,578 @@
+[
+  {
+    "id": "A01",
+    "scope": "A",
+    "priority": "P0",
+    "deliverable": "Six UWB-equipped nodes",
+    "classification": "Revised baseline",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "A02",
+    "scope": "A",
+    "priority": "P0",
+    "deliverable": "Mixed-vendor UWB interoperability",
+    "classification": "Core",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "A03",
+    "scope": "A",
+    "priority": "P0",
+    "deliverable": "Peer discovery and node configuration",
+    "classification": "Core",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "A04",
+    "scope": "A",
+    "priority": "P0",
+    "deliverable": "Reliable multi-hop mesh networking",
+    "classification": "Core",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "A05",
+    "scope": "A",
+    "priority": "P0",
+    "deliverable": "Multi-node ranging scheduler",
+    "classification": "Core",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "A06",
+    "scope": "A",
+    "priority": "P0",
+    "deliverable": "Position estimation and tracking quality",
+    "classification": "Core",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "A07",
+    "scope": "A",
+    "priority": "P0",
+    "deliverable": "Two tracked mobile platforms",
+    "classification": "Revised baseline",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "A08",
+    "scope": "A",
+    "priority": "P0",
+    "deliverable": "Shared-zone coordination",
+    "classification": "Core",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "A09",
+    "scope": "A",
+    "priority": "P0",
+    "deliverable": "Simple fixed-route demonstration car",
+    "classification": "Revised baseline",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "A10",
+    "scope": "A",
+    "priority": "P0",
+    "deliverable": "UGV raw-data and service API",
+    "classification": "Core",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "A11",
+    "scope": "A",
+    "priority": "P0",
+    "deliverable": "UGV live tracking and integration",
+    "classification": "External dependency",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "A12",
+    "scope": "A",
+    "priority": "P1",
+    "deliverable": "Perfboard integration",
+    "classification": "Fallback hardware",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "A13",
+    "scope": "A",
+    "priority": "P1",
+    "deliverable": "Monitoring dashboard",
+    "classification": "Core",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "A14",
+    "scope": "A",
+    "priority": "P1",
+    "deliverable": "Quantitative evaluation",
+    "classification": "Core",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "A15",
+    "scope": "A",
+    "priority": "P1",
+    "deliverable": "Nine-node communication mesh",
+    "classification": "Inventory dependent",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "A16",
+    "scope": "A",
+    "priority": "P2",
+    "deliverable": "Nine UWB-equipped nodes",
+    "classification": "Expansion",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "A17",
+    "scope": "A",
+    "priority": "P2",
+    "deliverable": "Three simultaneous mobile participants",
+    "classification": "Expansion",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "B01",
+    "scope": "B",
+    "priority": "P1",
+    "deliverable": "Universal custom carrier PCB",
+    "classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "B02",
+    "scope": "B",
+    "priority": "P1",
+    "deliverable": "Variant-specific UWB adapters, if needed",
+    "classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "B03",
+    "scope": "B",
+    "priority": "P1",
+    "deliverable": "Modular 3D-printed enclosures",
+    "classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "B04",
+    "scope": "B",
+    "priority": "P1",
+    "deliverable": "Rechargeable self-contained nodes",
+    "classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "B05",
+    "scope": "B",
+    "priority": "P1",
+    "deliverable": "Battery monitoring and protection",
+    "classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "B06",
+    "scope": "B",
+    "priority": "P1",
+    "deliverable": "Standardized connectors and mounting",
+    "classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "B07",
+    "scope": "B",
+    "priority": "P1",
+    "deliverable": "Physical smart-intersection arena",
+    "classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "B08",
+    "scope": "B",
+    "priority": "P1",
+    "deliverable": "Custom demonstration vehicle chassis",
+    "classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "B09",
+    "scope": "B",
+    "priority": "P1",
+    "deliverable": "Structured FreeRTOS firmware architecture",
+    "classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "B10",
+    "scope": "B",
+    "priority": "P1",
+    "deliverable": "Hardware abstraction layer",
+    "classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "B11",
+    "scope": "B",
+    "priority": "P1",
+    "deliverable": "Documented communication protocols",
+    "classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "B12",
+    "scope": "B",
+    "priority": "P1",
+    "deliverable": "Versioned external API and client SDK",
+    "classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "B13",
+    "scope": "B",
+    "priority": "P1",
+    "deliverable": "Repeatable fault-recovery demonstrations",
+    "classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "B14",
+    "scope": "B",
+    "priority": "P1",
+    "deliverable": "Advanced monitoring and diagnostics",
+    "classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "B15",
+    "scope": "B",
+    "priority": "P1",
+    "deliverable": "Hardware design and fabrication documentation",
+    "classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "B16",
+    "scope": "B",
+    "priority": "P1",
+    "deliverable": "Assembly and deployment documentation",
+    "classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "B17",
+    "scope": "B",
+    "priority": "P2",
+    "deliverable": "Additional lightweight applications",
+    "classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "C01",
+    "scope": "C",
+    "priority": "P2",
+    "deliverable": "Locally computed k-nearest neighbours",
+    "classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "C02",
+    "scope": "C",
+    "priority": "P2",
+    "deliverable": "Adaptive reference selection",
+    "classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "C03",
+    "scope": "C",
+    "priority": "P2",
+    "deliverable": "Geometry-aware ranging selection",
+    "classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "C04",
+    "scope": "C",
+    "priority": "P3",
+    "deliverable": "Adaptive ranging schedules",
+    "classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "C05",
+    "scope": "C",
+    "priority": "P3",
+    "deliverable": "Spatially informed routing",
+    "classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "C06",
+    "scope": "C",
+    "priority": "P3",
+    "deliverable": "Link-quality-aware forwarding",
+    "classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "C07",
+    "scope": "C",
+    "priority": "P3",
+    "deliverable": "Energy-aware networking and operation",
+    "classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "C08",
+    "scope": "C",
+    "priority": "P3",
+    "deliverable": "Comparative coordination strategies",
+    "classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "C09",
+    "scope": "C",
+    "priority": "P3",
+    "deliverable": "Uncertainty-aware coordination",
+    "classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "C10",
+    "scope": "C",
+    "priority": "P3",
+    "deliverable": "Automatic coordinator failover",
+    "classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "C11",
+    "scope": "C",
+    "priority": "P3",
+    "deliverable": "Tighter UWB–SLAM fusion",
+    "classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "C12",
+    "scope": "C",
+    "priority": "P3",
+    "deliverable": "All-UWB communication architecture",
+    "classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "C13",
+    "scope": "C",
+    "priority": "P3",
+    "deliverable": "Consolidation onto UWB controllers",
+    "classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "C14",
+    "scope": "C",
+    "priority": "P3",
+    "deliverable": "Extended experimental characterization",
+    "classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "C15",
+    "scope": "C",
+    "priority": "P3",
+    "deliverable": "Research paper preparation",
+    "classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "source": "S05: lines 2260–2330"
+  },
+  {
+    "id": "X01",
+    "scope": "B",
+    "priority": "P2",
+    "deliverable": "Vehicle interface PCB",
+    "classification": "conditional",
+    "authority": "AMENDMENT_OR_PROPOSED_TAG",
+    "source": "S05 subsequent hardware discussion"
+  },
+  {
+    "id": "X02",
+    "scope": "A",
+    "priority": "P0",
+    "deliverable": "Proximity-gated messaging / bounded payloads",
+    "classification": "core policy; exact tag synthesized",
+    "authority": "AMENDMENT_OR_PROPOSED_TAG",
+    "source": "S12"
+  },
+  {
+    "id": "X03",
+    "scope": "B",
+    "priority": "P1",
+    "deliverable": "Unified demonstration dashboard and live topology / spatial visualizations",
+    "classification": "expanded monitoring",
+    "authority": "AMENDMENT_OR_PROPOSED_TAG",
+    "source": "S12"
+  },
+  {
+    "id": "X04",
+    "scope": "B",
+    "priority": "P1",
+    "deliverable": "Demonstration orchestration",
+    "classification": "expanded monitoring",
+    "authority": "AMENDMENT_OR_PROPOSED_TAG",
+    "source": "S12"
+  },
+  {
+    "id": "X05",
+    "scope": "B",
+    "priority": "P2",
+    "deliverable": "Recorded demonstration replay",
+    "classification": "expanded monitoring",
+    "authority": "AMENDMENT_OR_PROPOSED_TAG",
+    "source": "S12"
+  },
+  {
+    "id": "X06",
+    "scope": "B",
+    "priority": "P2",
+    "deliverable": "Illustrative large-scale application simulations",
+    "classification": "approved workstream; proposed tag",
+    "authority": "AMENDMENT_OR_PROPOSED_TAG",
+    "source": "S12"
+  },
+  {
+    "id": "X07",
+    "scope": "C",
+    "priority": "P3",
+    "deliverable": "Engineering and experimentally calibrated simulation",
+    "classification": "conditional on physical data for calibration",
+    "authority": "AMENDMENT_OR_PROPOSED_TAG",
+    "source": "S12"
+  },
+  {
+    "id": "X08",
+    "scope": "B",
+    "priority": "P2",
+    "deliverable": "Direct / multi-hop file sharing",
+    "classification": "conditional, may be dropped for final",
+    "authority": "AMENDMENT_OR_PROPOSED_TAG",
+    "source": "S12"
+  },
+  {
+    "id": "X09",
+    "scope": "B",
+    "priority": "P2",
+    "deliverable": "SD storage and extended autonomous logging",
+    "classification": "optional only if justified",
+    "authority": "AMENDMENT_OR_PROPOSED_TAG",
+    "source": "S12"
+  },
+  {
+    "id": "X10",
+    "scope": "C",
+    "priority": "P3",
+    "deliverable": "Store-carry-forward",
+    "classification": "suggestion only",
+    "authority": "AMENDMENT_OR_PROPOSED_TAG",
+    "source": "S12"
+  },
+  {
+    "id": "X11",
+    "scope": "B",
+    "priority": "P1",
+    "deliverable": "Portable ProxiMesh core and OS abstraction",
+    "classification": "approved direction, implementation unselected",
+    "authority": "AMENDMENT_OR_PROPOSED_TAG",
+    "source": "S12"
+  },
+  {
+    "id": "X12",
+    "scope": "B",
+    "priority": "P1",
+    "deliverable": "Linux / ARM64 runtime and common Qorvo host protocol",
+    "classification": "approved direction, physical validation pending",
+    "authority": "AMENDMENT_OR_PROPOSED_TAG",
+    "source": "S12"
+  },
+  {
+    "id": "X13",
+    "scope": "B",
+    "priority": "P1",
+    "deliverable": "Reusable ESP-NOW bridge and shared UGV controller integration",
+    "classification": "preferred conditional architecture; preserve UGV behavior",
+    "authority": "AMENDMENT_OR_PROPOSED_TAG",
+    "source": "S12"
+  },
+  {
+    "id": "X14",
+    "scope": "B",
+    "priority": "P1",
+    "deliverable": "ROS 2 adapter and cross-platform protocol verification",
+    "classification": "preferred candidate interfaces, exact contracts open",
+    "authority": "AMENDMENT_OR_PROPOSED_TAG",
+    "source": "S12"
+  },
+  {
+    "id": "X15",
+    "scope": "C",
+    "priority": "P3",
+    "deliverable": "Native Linux ESP-NOW and comparative heterogeneous evaluation",
+    "classification": "research only",
+    "authority": "AMENDMENT_OR_PROPOSED_TAG",
+    "source": "S12"
+  }
+]

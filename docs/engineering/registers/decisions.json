@@ -1,0 +1,191 @@
+[
+  {
+    "id": "D01",
+    "topic": "Primary controller",
+    "decision": "Glyph S3 Standard; no PSRAM; verify board revision",
+    "authority": "APPROVED",
+    "source": "S07/S12"
+  },
+  {
+    "id": "D02",
+    "topic": "UWB baseline",
+    "decision": "4 Qorvo + 2 BU03; 7 Qorvo historical",
+    "authority": "APPROVED",
+    "source": "S05/S07"
+  },
+  {
+    "id": "D03",
+    "topic": "Communication scale",
+    "decision": "Six UWB nodes; up to nine communication nodes target",
+    "authority": "APPROVED_TARGET",
+    "source": "S05/S07"
+  },
+  {
+    "id": "D04",
+    "topic": "Mobile baseline",
+    "decision": "One UGV + one fixed-route car; three mobile expansion retained",
+    "authority": "APPROVED",
+    "source": "S05/S12"
+  },
+  {
+    "id": "D05",
+    "topic": "Removable storage",
+    "decision": "Not mandatory; only if meaningful",
+    "authority": "APPROVED",
+    "source": "S12"
+  },
+  {
+    "id": "D06",
+    "topic": "File sharing",
+    "decision": "Conditional; may omit if firmware/resource impact; preserve v0.4",
+    "authority": "APPROVED",
+    "source": "S12"
+  },
+  {
+    "id": "D07",
+    "topic": "Multi-hop",
+    "decision": "Messaging, state forwarding and context services remain core",
+    "authority": "APPROVED",
+    "source": "S05/S12"
+  },
+  {
+    "id": "D08",
+    "topic": "Logging",
+    "decision": "Bounded local + host storage candidate; SD optional",
+    "authority": "PROVISIONAL",
+    "source": "S12"
+  },
+  {
+    "id": "D09",
+    "topic": "Display",
+    "decision": "TFT primary candidate, OLED alternative, buttons baseline",
+    "authority": "PROVISIONAL",
+    "source": "S05/S12"
+  },
+  {
+    "id": "D10",
+    "topic": "Power",
+    "decision": "Glyph onboard vs external UPS unresolved; no approved wiring",
+    "authority": "PROVISIONAL",
+    "source": "S12"
+  },
+  {
+    "id": "D11",
+    "topic": "PCB",
+    "decision": "Single-layer carrier B P1, perfboard A P1 fallback",
+    "authority": "APPROVED_TARGET",
+    "source": "S05"
+  },
+  {
+    "id": "D12",
+    "topic": "Mechanical",
+    "decision": "Modular Flipper-inspired enclosure, adapted rover reference",
+    "authority": "APPROVED_DIRECTION",
+    "source": "S12"
+  },
+  {
+    "id": "D13",
+    "topic": "External API",
+    "decision": "Raw data and services core A P0; versioned API B P1",
+    "authority": "APPROVED",
+    "source": "S05"
+  },
+  {
+    "id": "D14",
+    "topic": "Dashboard",
+    "decision": "Unified laptop live, replay, simulation; no central dependency",
+    "authority": "APPROVED_DIRECTION",
+    "source": "S12"
+  },
+  {
+    "id": "D15",
+    "topic": "Scope",
+    "decision": "49 exact historical entries retained; additions separately tagged",
+    "authority": "APPROVED",
+    "source": "S05/S12"
+  },
+  {
+    "id": "D16",
+    "topic": "Research",
+    "decision": "Prior-art deferred; historical directions retained",
+    "authority": "APPROVED",
+    "source": "S12"
+  },
+  {
+    "id": "D17",
+    "topic": "Tools",
+    "decision": "LLM-agnostic; free additional tools, verify MCPs",
+    "authority": "APPROVED",
+    "source": "S12"
+  },
+  {
+    "id": "D18",
+    "topic": "Repos",
+    "decision": "Archive and existing implementation separate",
+    "authority": "APPROVED",
+    "source": "S12"
+  },
+  {
+    "id": "D19",
+    "topic": "Course",
+    "decision": "Report, presentation, demo",
+    "authority": "APPROVED",
+    "source": "S12"
+  },
+  {
+    "id": "D20",
+    "topic": "Priority",
+    "decision": "Functional integrated evaluated course project first",
+    "authority": "APPROVED",
+    "source": "S12"
+  },
+  {
+    "id": "D21",
+    "topic": "Jetson",
+    "decision": "Direct Qorvo, native Linux runtime; portable shared logic candidate",
+    "authority": "APPROVED_DIRECTION",
+    "source": "S12"
+  },
+  {
+    "id": "D22",
+    "topic": "UGV bridge",
+    "decision": "Reuse existing UGV Glyph ESP-NOW bridge conditionally; owner writes integration; NO change existing firmware behavior",
+    "authority": "APPROVED_DIRECTION",
+    "source": "S12 latest statement"
+  },
+  {
+    "id": "D23",
+    "topic": "Fallback",
+    "decision": "Dedicated bridge then standalone node; no whole-network redesign",
+    "authority": "APPROVED_DIRECTION",
+    "source": "S12"
+  },
+  {
+    "id": "D24",
+    "topic": "Authority",
+    "decision": "No fabrication or detailed implementation planning approved by export",
+    "authority": "APPROVED",
+    "source": "S12"
+  },
+  {
+    "id": "D25",
+    "topic": "UGV workspace",
+    "decision": "Live sibling UGV clone for maintainer-authored bridge changes and upstream PRs; S09 remains immutable; follow upstream rules.",
+    "authority": "APPROVED",
+    "source": "S18"
+  },
+  {
+    "id": "D26",
+    "topic": "Archive review",
+    "decision": "Maintainer accepts reviewed archives; amend incrementally rather than regenerate. Independent technical review distinct.",
+    "authority": "APPROVED",
+    "source": "S18"
+  },
+  {
+    "id": "D27",
+    "topic": "Rover CAD provenance",
+    "decision": "STEP supplied; CC BY-NC-SA 4.0 reported; preserve attribution, noncommercial and share-alike obligations; native CAD history not supplied.",
+    "authority": "APPROVED",
+    "source": "S17/S18"
+  }
+]

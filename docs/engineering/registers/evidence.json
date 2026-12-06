@@ -1,0 +1,121 @@
+[
+  {
+    "id": "E01",
+    "claim": "v0.4 two-node ESP-NOW discovery and direct transfer",
+    "implementation": "IMPLEMENTED",
+    "verification": "SOURCE_REVIEWED",
+    "provenance": "S01 firmware source"
+  },
+  {
+    "id": "E02",
+    "claim": "BU03 pairwise range and telemetry",
+    "implementation": "IMPLEMENTED",
+    "verification": "BENCH_OBSERVED_REPORTED",
+    "provenance": "S01 README and reports; no raw run record"
+  },
+  {
+    "id": "E03",
+    "claim": "2m gate and interruption",
+    "implementation": "IMPLEMENTED",
+    "verification": "BENCH_OBSERVED_REPORTED",
+    "provenance": "S01 reports; physical accuracy/latency unmeasured"
+  },
+  {
+    "id": "E04",
+    "claim": "Four host protocol tests",
+    "implementation": "IMPLEMENTED",
+    "verification": "OFFLINE_VERIFIED",
+    "provenance": "S01 tests/test_protocol.py fresh test execution"
+  },
+  {
+    "id": "E05",
+    "claim": "Two fixtures equal 21494 bytes",
+    "implementation": "IMPLEMENTED",
+    "verification": "OFFLINE_VERIFIED",
+    "provenance": "S01 tests/fixtures; SHA c0cc2217a9db7728ffcfe93f200980595b767a636b89cfe4ccd6fd2e00675411"
+  },
+  {
+    "id": "E06",
+    "claim": "Acquisition freshness",
+    "implementation": "PARTIAL",
+    "verification": "SOURCE_REVIEWED",
+    "provenance": "S01 forwarded observation receipt time vs S02 FR-05"
+  },
+  {
+    "id": "E07",
+    "claim": "Generalized routing, localization and coordination",
+    "implementation": "NOT_IMPLEMENTED",
+    "verification": "NOT_VERIFIED",
+    "provenance": "S01 source / S02 target"
+  },
+  {
+    "id": "E08",
+    "claim": "Mixed-vendor ranging",
+    "implementation": "NOT_IMPLEMENTED",
+    "verification": "NOT_VERIFIED",
+    "provenance": "S02 requirement; no combined run"
+  },
+  {
+    "id": "E09",
+    "claim": "Current inventory quantities",
+    "implementation": "UNKNOWN",
+    "verification": "DOCUMENT_REVIEWED",
+    "provenance": "S07 reported count; S08 photos partial corroboration"
+  },
+  {
+    "id": "E10",
+    "claim": "PCB/CAD/battery final integration",
+    "implementation": "NOT_IMPLEMENTED",
+    "verification": "NOT_VERIFIED",
+    "provenance": "S01 absence of final designs; S12 direction"
+  },
+  {
+    "id": "E11",
+    "claim": "UGV existing architecture",
+    "implementation": "IMPLEMENTED_EXTERNAL",
+    "verification": "SOURCE_REVIEWED",
+    "provenance": "S09 exact ZIP comment; no combined physical tests"
+  },
+  {
+    "id": "E12",
+    "claim": "Jetson native runtime/shared bridge",
+    "implementation": "NOT_IMPLEMENTED",
+    "verification": "NOT_VERIFIED",
+    "provenance": "S12 preferred approved direction"
+  },
+  {
+    "id": "E13",
+    "claim": "40 or 30 observations/s candidate demand",
+    "implementation": "NOT_APPLICABLE",
+    "verification": "DERIVED",
+    "provenance": "4 or 3 anchors × 2 mobiles × 5 Hz; not capacity"
+  },
+  {
+    "id": "E14",
+    "claim": "Unified dashboard and simulation",
+    "implementation": "NOT_IMPLEMENTED",
+    "verification": "NOT_VERIFIED",
+    "provenance": "S12 requested; S10 external reference only"
+  },
+  {
+    "id": "E15",
+    "claim": "Target position error/rate/age/runtime",
+    "implementation": "NOT_APPLICABLE",
+    "verification": "NOT_VERIFIED",
+    "provenance": "S02 formal engineering targets; not results"
+  },
+  {
+    "id": "E16",
+    "claim": "Reference rover STEP supplied and file structure markers inspected",
+    "implementation": "NOT_APPLICABLE",
+    "verification": "SOURCE_REVIEWED",
+    "provenance": "S17 SHA-256 and STEP header/terminator; no geometry import or fit verification"
+  },
+  {
+    "id": "E17",
+    "claim": "Maintainer reviewed and accepted archives; reports rover license",
+    "implementation": "NOT_APPLICABLE",
+    "verification": "DOCUMENT_REVIEWED",
+    "provenance": "S18; no independent technical review or asset-specific license audit"
+  }
+]

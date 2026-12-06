@@ -32,12 +32,12 @@ This release extends the **working v0.3** two-node ESP-NOW file-sharing system.
 In PowerShell in the extracted folder (you can use the existing venv):
 
 ```powershell
-py -m pip install -r requirements.txt
+py -m pip install -r host/requirements.txt
 ```
 
 ESP32 firmware uses Arduino IDE, Espressif **Arduino-ESP32 3.x** board package, and the existing `LiquidCrystal_I2C` library that worked for v0.3.
 
-1. Open **`ProxiMesh_v04/ProxiMesh_v04.ino`** in Arduino IDE.
+1. Open **`firmware/ProxiMesh/ProxiMesh.ino`** in Arduino IDE.
 2. Set `#define NODE_ID 1`, select ESP32 board and COM3, upload firmware to Node 1.
 3. Set `#define NODE_ID 2`, select the second ESP32 board and COM15, upload firmware to Node 2.
 4. **Flash both nodes:** UWB telemetry packet contents changed in v0.4. A mixed v0.3/v0.4 pair will not function correctly.
@@ -45,7 +45,7 @@ ESP32 firmware uses Arduino IDE, Espressif **Arduino-ESP32 3.x** board package, 
 6. Launch:
 
 ```powershell
-py proximesh_gui.py
+py host/proximesh_gui.py
 ```
 
 7. In the GUI, Node 1 defaults to **COM3**, Node 2 to **COM15**. Click **Connect** on each. A short interruption *on initial connection* can still occur due to USB-UART driver reset behavior. The GUI keeps both ports open thereafter, avoiding repeated resets during every command.
@@ -101,8 +101,8 @@ PC_HELP
 For binary file transfers, use the GUI or the included `proximesh_host.py` utility. Example fallback commands:
 
 ```powershell
-py proximesh_host.py --port COM3 send 2 hello.txt --progress
-py proximesh_host.py --port COM15 get --output received_node2.bin
+py host/proximesh_host.py --port COM3 send 2 hello.txt --progress
+py host/proximesh_host.py --port COM15 get --output received_node2.bin
 ```
 
 **Do not open the GUI, Arduino Serial Monitor and another utility against the same COM port at the same time.**
