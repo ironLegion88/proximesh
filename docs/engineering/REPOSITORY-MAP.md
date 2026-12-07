@@ -7,6 +7,8 @@ Three sibling repositories, no parent Git repo or submodules: `proximesh/` (this
 | `firmware/ProxiMesh/ProxiMesh.ino` | Legacy v0.4 implementation; preserve behavior |
 | `host/` | Serial GUI/CLI, BU03 setup and launch tools |
 | `tests/` | Four existing mocked host tests and binary fixtures |
+| `core/loc/` | Positioning library (C99): range ingest, 2-D snapshot solver, ROUTE_1D estimator; standalone CMake and CTest |
+| `host/uwb/` | UWB tooling: stock-output parsers (BU03, provisional Qorvo), synthetic range generator, bench checklist |
 | `docs/midterm/` | Historical submitted/recovered artifacts; identity limitations apply |
 | `docs/final-project/` | Original specification and planned BoM; immutable historical input |
 | `docs/engineering/` | Current requirements/context after approval; new work only under plan |
