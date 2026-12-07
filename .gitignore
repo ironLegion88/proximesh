@@ -16,3 +16,9 @@ dist/
 Thumbs.db
 .vscode/
 .idea/
+
+# ESP-IDF app build output
+apps/*/sdkconfig
+apps/*/sdkconfig.old
+apps/*/managed_components/
+apps/*/dependencies.lock
