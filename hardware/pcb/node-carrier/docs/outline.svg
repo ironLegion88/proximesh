@@ -49,6 +49,8 @@
 <text x="0" y="87.0" font-size="2.4" fill="#444">Holes: 3.2 mm (M3 clearance), not plated. Dashed circle: 4 mm radius, no copper except the GND pour.</text>
 <text x="0" y="94.0" font-size="2.4" fill="#444">Boxes are part bodies and pad extents; check heights against the enclosure.</text>
 <text x="0" y="90.5" font-size="2.4" fill="#444">Board: 1.6 mm FR4, single-sided copper on the back (B.Cu). Every part is on the top (component) side.</text>
+<rect x="46.2" y="30" width="5.8" height="24" fill="#c00" fill-opacity="0.12" stroke="#c00" stroke-width="0.2" stroke-dasharray="1 0.8"/>
+<text x="49.1" y="57.2" font-size="1.9" text-anchor="middle" fill="#c00">antenna keep-out, no copper</text>
 <path d="M 0 76.0 H 100.0 M 0 74.8 V 77.2 M 100.0 74.8 V 77.2" stroke="#036" stroke-width="0.2" fill="none"/>
 <text x="50.0" y="74.5" font-size="2.6" text-anchor="middle" fill="#036">100.0</text>
 <path d="M 0 81.0 H 4.5 M 0 79.8 V 82.2 M 4.5 79.8 V 82.2" stroke="#036" stroke-width="0.2" fill="none"/>
