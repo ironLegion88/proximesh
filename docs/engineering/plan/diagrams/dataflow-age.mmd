@@ -1,0 +1,14 @@
+%% Observation age accounting (ED-09, PROPOSED). Each hop adds residence time; retransmission never refreshes age.
+sequenceDiagram
+  participant M as UWB module (module clock)
+  participant H as Mobile host (estimator)
+  participant N1 as Relay 1
+  participant N2 as Relay 2
+  participant C as Consumer (coordinator / Jetson)
+  M->>H: RANGE{t_acq_module, t_out_module, range, status}
+  Note over H: age0 = (t_rx_host - t_out_module) + (t_out - t_acq), +/- u0
+  H->>N1: POSE/RANGE_SET{age=age0+proc, u}
+  Note over N1: age += residence (rx->tx), u += clock bound
+  N1->>N2: forward (duplicate suppressed, hop limit, expiry)
+  N2->>C: forward
+  Note over C: use only if age + u <= expiry (500 ms default), otherwise STALE (u per IF-COORDINATION 4.13)

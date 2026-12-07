@@ -1,0 +1,29 @@
+%% Generated from registers/tasks.json and milestones.json. An arrow means a task of the later milestone depends on a task
+%% of the earlier one; the transitive reduction is drawn. Dashed: MF reports B results only when MB is reached.
+%% Milestones are capability sets; M3-M6 run partly in parallel.
+flowchart LR
+  M0["M0: Plan accepted and foundations ready<br/>gates G00, G01, G02"]
+  M1["M1: Bring-up and baselines<br/>gates G03, G04, G07, G17"]
+  M2["M2: Host-verified core, contracts and tooling<br/>gates G08"]
+  M3["M3: Embedded network slice<br/>gates G09, G10, G11, G19, G31"]
+  M4["M4: Spatial slice<br/>gates G05, G06, G12, G13"]
+  M5["M5: Coordination and fixed-route car slice<br/>gates G14, G15, G16"]
+  M6["M6: External integration slice<br/>gates G18"]
+  MA["MA: Configuration A acceptance<br/>gates G25"]
+  MB["MB: Configuration B acceptance<br/>gates G20, G21, G22, G23, G24, G26"]
+  MF["MF: Final submission<br/>gates G27, G28, G29"]
+  MC["MC: Configuration C extensions (gated)<br/>gates G30"]
+  M0 --> M1
+  M1 --> M2
+  M2 --> M3
+  M3 --> M4
+  M3 --> M6
+  M4 --> M5
+  M5 --> MA
+  M6 --> MA
+  MA --> MB
+  MA --> MF
+  MB --> MC
+  MB -.-> MF
+  classDef acc fill:#eef,stroke:#335;
+  class MA,MB,MF acc;

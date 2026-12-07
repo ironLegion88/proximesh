@@ -1,0 +1,35 @@
+%% ProxiMesh system context (PROPOSED). Observation plane never feeds the core planes.
+flowchart LR
+  subgraph UWB["UWB ranging plane (WS03)"]
+    Q["4x Qorvo DWM3001CDK\n(custom DS-TWR or stock FiRa)"]
+    B["2x BU03-Kit\n(custom responder or stock AT)"]
+  end
+  subgraph MESH["Mesh plane: Glyph ESP32-S3 nodes (WS02/WS04)"]
+    R["Reference hosts R1-R4"]
+    RL["Relays"]
+    CO["Coordinator host"]
+    CS["Car spatial node\n(estimator, WS05)"]
+    GW["Gateway (non-critical)"]
+  end
+  subgraph CAR["Demo car (WS10)"]
+    CC["Car controller Glyph\nPWM, encoders, watchdog"]
+  end
+  subgraph UGV["UGV (external)"]
+    UC["UGV controller Glyph\n(pmbridge, gated by G18)"]
+    J["Jetson: proximeshd + ROS 2 adapter (WS09)"]
+  end
+  subgraph OBS["Observation plane (WS11/WS12)"]
+    D["Dashboard + recorder\n(observer only)"]
+  end
+  Q -- "UART/USB contract IF-04" --> R
+  Q -- "USB IF-04" --> J
+  B -- "UART IF-04" --> R
+  Q -- "UART IF-04" --> CS
+  R <-- "ESP-NOW IF-01" --> RL
+  RL <-- "ESP-NOW" --> CO
+  CO <-- "ESP-NOW grants IF-03" --> CS
+  CS -- "local link IF-11" --> CC
+  RL <-- "ESP-NOW" --> UC
+  UC -- "pm.* lines IF-05" --> J
+  GW -- "host link IF-10 (one-way export)" --> D
+  J -. "local API IF-06" .-> D
