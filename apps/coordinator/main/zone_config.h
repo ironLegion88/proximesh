@@ -10,20 +10,22 @@
  *  - POSITION_EST records count only if their frame_id equals ZC_REG_VERSION;
  *    any other frame_id is treated as unknown occupancy (inside).
  *  - ROUTE_1D positions are along-route s of the car's antenna, in mm, in the same
- *    route frame as the car's stop line (car_config.h stop_line_m).
+ *    route frame as the car's stop and exit lines (both apps take the lines from
+ *    apps/common/demo_registration.h).
  */
 #ifndef ZONE_CONFIG_H
 #define ZONE_CONFIG_H
 
+#include "demo_registration.h"
 #include "pm_zone.h"
 
-/* Mesh identity of the coordinator host (G07). PLACEHOLDER until the role binding. */
-#define ZC_COORD_NODE_ID 7u
+/* Node IDs, zone ID, registration version and route lines: apps/common/demo_registration.h. */
+#define ZC_COORD_NODE_ID DEMO_COORD_NODE_ID
 #define ZC_FW_VERSION 0x0100u /* 1.0 */
 
-/* Registered mobiles. PLACEHOLDER IDs until the role binding. */
-#define ZC_CAR_ID 6u  /* car controller (G06) */
-#define ZC_UGV_ID 30u /* UGV mesh leaf */
+/* Registered mobiles. */
+#define ZC_CAR_ID DEMO_CAR_ID
+#define ZC_UGV_ID DEMO_UGV_ID
 
 /* 0: register only the car (car-only rehearsal without UGV position estimates).
  * Every registered mobile must be confirmed outside before anyone else is granted,
@@ -32,8 +34,8 @@
 #define ZC_REGISTER_UGV 1
 #endif
 
-#define ZC_ZONE_ID 1u
-#define ZC_REG_VERSION 1u
+#define ZC_ZONE_ID DEMO_ZONE_ID
+#define ZC_REG_VERSION DEMO_REG_VERSION
 
 /* OPERATOR_CLEAR: BOOT button (GPIO0, active low) held this long. */
 #define ZC_CLEAR_GPIO 0
@@ -58,9 +60,9 @@ static inline void zone_config_load(pm_zone_timing_t *t, pm_zone_geom_t *g) {
     *g = (pm_zone_geom_t){
         .zone_id = ZC_ZONE_ID,
         .reg_version = ZC_REG_VERSION,
-        /* Car route, along-route s (mm). PLACEHOLDER: lane survey. The stop line must be more
+        /* Car route, along-route s (mm), shared with the car. The stop line must be more
          * than l_front + delta_max (here 120 + 568 mm) before the entry line (X-02 check). */
-        .s_stop_mm = 3000, .s_entry_mm = 3800, .s_exit_mm = 4600,
+        .s_stop_mm = DEMO_ROUTE_STOP_MM, .s_entry_mm = DEMO_ROUTE_ENTRY_MM, .s_exit_mm = DEMO_ROUTE_EXIT_MM,
         /* Zone rectangle in the arena frame for planar mobiles (mm). PLACEHOLDER: survey. */
         .x_min_mm = 2600, .x_max_mm = 3400, .y_min_mm = 1100, .y_max_mm = 1900,
         .k_x100 = 245, /* k = 2.45 */
