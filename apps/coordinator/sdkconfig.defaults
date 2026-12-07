@@ -1,0 +1,10 @@
+CONFIG_IDF_TARGET="esp32s3"
+CONFIG_PARTITION_TABLE_SINGLE_APP=y
+# Decision log and status lines on the native USB (USB Serial/JTAG)
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+# 1 ms ticks so the 2 ms receive wait in the main loop really blocks
+CONFIG_FREERTOS_HZ=1000
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+# A hung main loop resets the chip; the reboot goes through BOOT_GRACE
+CONFIG_ESP_TASK_WDT_EN=y
+CONFIG_ESP_TASK_WDT_PANIC=y

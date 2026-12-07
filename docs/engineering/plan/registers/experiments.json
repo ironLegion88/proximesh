@@ -1,0 +1,422 @@
+{
+ "schema": "proximesh.plan.experiments/1",
+ "status": "CANDIDATE — PROPOSED, NOT APPROVED",
+ "description": "Experiment catalogue. Acceptance values are proposals until frozen by EVAL-01 before any run.",
+ "planning_base": {
+  "proximesh_develop": "865d11e50edc82ba557bc97e33258b673a8f48ab",
+  "proximesh_main": "87395ce776a518876c4b5cc62aa0924f2ca5c888",
+  "ugv_main": "996ad7ac738fb95154acea464272d281e3fe7c22"
+ },
+ "items": [
+  {
+   "id": "EXP-00",
+   "family": "Instrumentation",
+   "objective": "Survey, camera reference and clock-sync uncertainties are small relative to targets",
+   "requirements": "A14",
+   "priority": "P0",
+   "environment": "LIVE",
+   "tasks": [
+    "EVAL-13",
+    "MECH-07"
+   ],
+   "gate": "G12",
+   "proposed_acceptance": "survey σ ≤3 cm; camera error p95 ≤5 cm; sync uncertainty u reported"
+  },
+  {
+   "id": "EXP-01",
+   "family": "Ranging",
+   "objective": "BU03↔BU03 bias/σ/availability versus distance (stock path)",
+   "requirements": "FR-02",
+   "priority": "P0",
+   "environment": "LIVE",
+   "tasks": [
+    "UWB-05"
+   ],
+   "gate": "G04",
+   "proposed_acceptance": "characterisation"
+  },
+  {
+   "id": "EXP-02",
+   "family": "Ranging",
+   "objective": "Qorvo↔Qorvo bias/σ/availability versus distance",
+   "requirements": "FR-02",
+   "priority": "P0",
+   "environment": "LIVE",
+   "tasks": [
+    "UWB-03",
+    "UWB-08"
+   ],
+   "gate": "G04",
+   "proposed_acceptance": "characterisation; custom vs stock within thresholds of UWB-08"
+  },
+  {
+   "id": "EXP-03",
+   "family": "Ranging / interop",
+   "objective": "Valid mixed Qorvo↔BU03 TWR in both role directions, repeatable across power cycles (Q01)",
+   "requirements": "FR-02, A02",
+   "priority": "P0",
+   "environment": "LIVE",
+   "tasks": [
+    "UWB-11",
+    "UWB-23"
+   ],
+   "gate": "G05",
+   "proposed_acceptance": "G05 criteria within the ED-20 timebox; otherwise fallback with A02 disposition"
+  },
+  {
+   "id": "EXP-04",
+   "family": "Ranging (obstructed)",
+   "objective": "Effect of body/obstacle NLOS and orientation",
+   "requirements": "T-07",
+   "priority": "P1",
+   "environment": "LIVE",
+   "tasks": [
+    "UWB-13"
+   ],
+   "gate": "—",
+   "proposed_acceptance": "characterisation, reported separately"
+  },
+  {
+   "id": "EXP-05",
+   "family": "Ranging schedule",
+   "objective": "≥5 Hz valid estimates per mobile for 2 mobiles with 3–4 references",
+   "requirements": "A05, T-01, T-02",
+   "priority": "P0",
+   "environment": "LIVE",
+   "tasks": [
+    "UWB-15",
+    "UWB-18"
+   ],
+   "gate": "G06",
+   "proposed_acceptance": "≥95% of 1-s windows with ≥5 valid estimates per mobile (definition Q18)"
+  },
+  {
+   "id": "EXP-06",
+   "family": "Localization static",
+   "objective": "Unobstructed static error median ≤0.25 m, p95 ≤0.50 m",
+   "requirements": "FR-03, FR-04, A06, A07, T-03",
+   "priority": "P0",
+   "environment": "LIVE",
+   "tasks": [
+    "LOC-13"
+   ],
+   "gate": "G14",
+   "proposed_acceptance": "pooled median ≤0.25 m AND p95 ≤0.50 m; VALID integrity per G14"
+  },
+  {
+   "id": "EXP-07",
+   "family": "Localization dynamic",
+   "objective": "Moving error and validity with two mobiles moving",
+   "requirements": "FR-04, FR-05, A07",
+   "priority": "P0",
+   "environment": "LIVE",
+   "tasks": [
+    "LOC-14"
+   ],
+   "gate": "—",
+   "proposed_acceptance": "same thresholds reported with motion conditions; cross-track error on the lane is the minimum ground truth (P0 minimum: known-path cross-track; camera reference P1)"
+  },
+  {
+   "id": "EXP-08",
+   "family": "Localization obstructed / reference loss",
+   "objective": "Explicit degradation and bounded recovery under obstruction or reference loss",
+   "requirements": "FR-05, NFR-02, T-07",
+   "priority": "P1",
+   "environment": "LIVE",
+   "tasks": [
+    "LOC-13"
+   ],
+   "gate": "—",
+   "proposed_acceptance": "no VALID estimate with <3 fresh independent ranges; recovery reported"
+  },
+  {
+   "id": "EXP-09",
+   "family": "Freshness",
+   "objective": "Observation age p95 ≤250 ms with uncertainty; expiry enforced; duplicates never refresh age",
+   "requirements": "FR-05, T-04, T-05",
+   "priority": "P0",
+   "environment": "LIVE",
+   "tasks": [
+    "NET-13",
+    "EVAL-05"
+   ],
+   "gate": "G11",
+   "proposed_acceptance": "p95(age)+u ≤250 ms; 0 uses beyond expiry; 0 age resets by duplicates"
+  },
+  {
+   "id": "EXP-10",
+   "family": "Proximity gate",
+   "objective": "Gate decisions vs ground-truth distance: false admission and interruption latency",
+   "requirements": "X02",
+   "priority": "P0",
+   "environment": "LIVE",
+   "tasks": [
+    "APP-08"
+   ],
+   "gate": "—",
+   "proposed_acceptance": "0 admissions beyond threshold + declared combined uncertainty; latency reported"
+  },
+  {
+   "id": "EXP-11",
+   "family": "Communication",
+   "objective": "Multi-hop forwarding with duplicate suppression, hop limits and expiry",
+   "requirements": "FR-07, A04, A15",
+   "priority": "P0",
+   "environment": "LIVE",
+   "tasks": [
+    "NET-12",
+    "SYS-13"
+   ],
+   "gate": "G10",
+   "proposed_acceptance": "forwarding observed without direct link; 0 duplicate deliveries; every non-delivery has a drop reason; topology mode labelled"
+  },
+  {
+   "id": "EXP-12",
+   "family": "Fault recovery",
+   "objective": "Relay loss: recovery within bound or explicit unavailable state",
+   "requirements": "NFR-02, B13",
+   "priority": "P0",
+   "environment": "LIVE",
+   "tasks": [
+    "NET-12"
+   ],
+   "gate": "G10",
+   "proposed_acceptance": "recovery ≤ declared bound; unavailable state emitted; 0 silent losses"
+  },
+  {
+   "id": "EXP-13",
+   "family": "Network load",
+   "objective": "Load response on ≤9 nodes; monitoring class impact bounded",
+   "requirements": "A15, NFR-01",
+   "priority": "P1",
+   "environment": "LIVE",
+   "tasks": [
+    "NET-12"
+   ],
+   "gate": "—",
+   "proposed_acceptance": "characterisation; no extrapolation beyond tested nodes"
+  },
+  {
+   "id": "EXP-14",
+   "family": "Embedded timing/resources",
+   "objective": "Task periods, bounded queues and heap under nominal and stress",
+   "requirements": "NFR-01, B09",
+   "priority": "P0",
+   "environment": "LIVE",
+   "tasks": [
+    "FW-11"
+   ],
+   "gate": "G09",
+   "proposed_acceptance": "no queue overflow or missed update under nominal; stress reported (P0 for counters; logic-analyser timing P1)"
+  },
+  {
+   "id": "EXP-15",
+   "family": "Power",
+   "objective": "Each node type runs ≥30 min on battery with full functions",
+   "requirements": "T-06, B04, B05",
+   "priority": "P0",
+   "environment": "LIVE",
+   "tasks": [
+    "ELEC-07",
+    "EVAL-06"
+   ],
+   "gate": "G07",
+   "proposed_acceptance": "≥30 min continuous without reset or brown-out"
+  },
+  {
+   "id": "EXP-16",
+   "family": "Coordination",
+   "objective": "No conflicting grants; wait/proceed obeyed",
+   "requirements": "FR-08, FR-09, FR-10, A08, A09",
+   "priority": "P0",
+   "environment": "LIVE",
+   "tasks": [
+    "CRD-10",
+    "VEH-08"
+   ],
+   "gate": "G16",
+   "proposed_acceptance": "0 conflicting grants; 0 entries without valid grant"
+  },
+  {
+   "id": "EXP-17",
+   "family": "Coordination faults",
+   "objective": "Coordinator loss → no new grants; expiry → car stops within bound; uncertain occupancy unresolved",
+   "requirements": "NFR-03, FR-10",
+   "priority": "P0",
+   "environment": "LIVE",
+   "tasks": [
+    "CRD-10",
+    "VEH-06"
+   ],
+   "gate": "G15",
+   "proposed_acceptance": "0 grants during loss; stop latency ≤ declared bound; 0 false clearances"
+  },
+  {
+   "id": "EXP-18",
+   "family": "Independence",
+   "objective": "Operator/laptop disconnect does not interrupt tracking/coordination; gateway reset characterised",
+   "requirements": "NFR-04, CON-04",
+   "priority": "P0",
+   "environment": "LIVE",
+   "tasks": [
+    "DASH-12",
+    "EVAL-08"
+   ],
+   "gate": "G31",
+   "proposed_acceptance": "no core gap > nominal period; gateway role non-critical if it resets"
+  },
+  {
+   "id": "EXP-19",
+   "family": "Dashboard",
+   "objective": "Ingest, latency, drops, provenance/freshness correctness, replay fidelity",
+   "requirements": "A13, X03, X05",
+   "priority": "P0",
+   "environment": "SW+LIVE",
+   "tasks": [
+    "DASH-12"
+   ],
+   "gate": "G31",
+   "proposed_acceptance": "recorder lossless; display latency p95 ≤500 ms (proposal); 100% panels labelled"
+  },
+  {
+   "id": "EXP-20",
+   "family": "UGV regression",
+   "objective": "Bridge disabled/idle/loaded does not regress UGV timing or safety",
+   "requirements": "X13, A11, CON-03",
+   "priority": "P1",
+   "environment": "LIVE (bench, no motion)",
+   "tasks": [
+    "BRG-07"
+   ],
+   "gate": "G18",
+   "proposed_acceptance": "limits agreed with UGV maintainer before testing (ED-35)"
+  },
+  {
+   "id": "EXP-21",
+   "family": "UGV integration",
+   "objective": "UGV consumes ranges/pose with documented latency and rate",
+   "requirements": "FR-11, A10, A11",
+   "priority": "P1",
+   "environment": "LIVE",
+   "tasks": [
+    "ROS-07",
+    "LNX-11",
+    "LNX-07"
+   ],
+   "gate": "—",
+   "proposed_acceptance": "characterisation; no motion without approval"
+  },
+  {
+   "id": "EXP-22",
+   "family": "Demo rehearsal",
+   "objective": "Run-sheet executes within budget; fallbacks exercised",
+   "requirements": "B13, CON-01",
+   "priority": "P0",
+   "environment": "LIVE",
+   "tasks": [
+    "SYS-06",
+    "DOC-06"
+   ],
+   "gate": "G25",
+   "proposed_acceptance": "2 consecutive clean rehearsals; fallback switch ≤60 s"
+  },
+  {
+   "id": "EXP-23",
+   "family": "Legacy regression",
+   "objective": "v0.4 behaviour preserved (4 host tests; bench transfer/gate if hardware allows)",
+   "requirements": "CON-02",
+   "priority": "P1",
+   "environment": "SW+LIVE",
+   "tasks": [
+    "FW-13",
+    "BLD-06"
+   ],
+   "gate": "—",
+   "proposed_acceptance": "all pass; otherwise NOT_RUN/BLOCKED stated"
+  },
+  {
+   "id": "EXP-24",
+   "family": "Simulation validation",
+   "objective": "Engineering model predictions match held-out physical runs within CI",
+   "requirements": "X07",
+   "priority": "P3",
+   "environment": "SW+DATA",
+   "tasks": [
+    "SIM-07"
+   ],
+   "gate": "—",
+   "proposed_acceptance": "within measurement CI, else validity envelope narrowed"
+  },
+  {
+   "id": "EXP-C1",
+   "family": "Research C01–C03",
+   "objective": "Geometry/quality-aware reference selection vs fixed/nearest-k at equal ranging budget",
+   "requirements": "C01, C02, C03",
+   "priority": "P2",
+   "environment": "SW→LIVE",
+   "tasks": [
+    "LOC-17",
+    "APP-05",
+    "EVAL-12"
+   ],
+   "gate": "G30",
+   "proposed_acceptance": "predeclared effect size or 'no detected difference'"
+  },
+  {
+   "id": "EXP-C2",
+   "family": "Research C05–C07",
+   "objective": "Delivery/hop/energy-aware forwarding vs proximity forwarding at equal airtime",
+   "requirements": "C05, C06, C07",
+   "priority": "P3",
+   "environment": "SW→LIVE",
+   "tasks": [
+    "NET-15",
+    "EVAL-12"
+   ],
+   "gate": "G30",
+   "proposed_acceptance": "as EXP-C1"
+  },
+  {
+   "id": "EXP-C3",
+   "family": "Research C08/C09",
+   "objective": "Age/uncertainty-aware coordination vs latest-position",
+   "requirements": "C08, C09",
+   "priority": "P3",
+   "environment": "SW→LIVE",
+   "tasks": [
+    "CRD-11",
+    "CRD-12",
+    "EVAL-12"
+   ],
+   "gate": "G30",
+   "proposed_acceptance": "as EXP-C1"
+  },
+  {
+   "id": "EXP-C4",
+   "family": "Research C10",
+   "objective": "Automatic coordinator failover time and grant safety",
+   "requirements": "C10",
+   "priority": "P3",
+   "environment": "LIVE",
+   "tasks": [
+    "CRD-13",
+    "EVAL-12"
+   ],
+   "gate": "G30",
+   "proposed_acceptance": "0 conflicting grants"
+  },
+  {
+   "id": "EXP-C5",
+   "family": "Research C04/C07",
+   "objective": "Adaptive ranging/duty cycling energy vs error",
+   "requirements": "C04, C07",
+   "priority": "P3",
+   "environment": "LIVE",
+   "tasks": [
+    "EVAL-12"
+   ],
+   "gate": "G30",
+   "proposed_acceptance": "characterisation"
+  }
+ ]
+}

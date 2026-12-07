@@ -1,0 +1,7 @@
+fastapi==0.165.2
+uvicorn==0.56.0
+websockets==17.4
+pyserial==3.5
+# test only
+httpx==0.29.0
+pytest==9.2.0

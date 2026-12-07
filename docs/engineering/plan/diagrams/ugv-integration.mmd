@@ -1,0 +1,18 @@
+%% UGV integration options (ED-35, PROPOSED). Preferred shared controller only after G18.
+flowchart LR
+  MESH["ProxiMesh ESP-NOW mesh"]
+  subgraph PREF["Preferred (gated by G17 + G18)"]
+    UC["UGV controller Glyph\npmbridge under TINK_PROXIMESH_BRIDGE\n(flag-off build byte-identical)"]
+  end
+  subgraph FALLBACK1["Fallback 1"]
+    DB["Dedicated bridge Glyph\non Jetson USB (BRG-09)"]
+  end
+  subgraph FALLBACK2["Fallback 2"]
+    SN["Standalone ProxiMesh node on UGV\n(no Jetson link)"]
+  end
+  J["Jetson: proximeshd\nlocal API v1, ROS 2 adapter"]
+  QV["Qorvo mobile Q3 (USB)"]
+  MESH <--> UC -- "J6 UART or USB CDC, pm.* <= 448 B lines" --> J
+  MESH <--> DB -- "USB CDC, COBS frames" --> J
+  MESH <--> SN
+  QV --> J

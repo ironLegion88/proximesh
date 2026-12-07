@@ -1,0 +1,7029 @@
+{
+ "schema": "proximesh.plan.issues/1",
+ "status": "CANDIDATE — PROPOSED, NOT APPROVED",
+ "description": "Proposed GitHub issue hierarchy. Do not create until the plan is approved; create in milestone waves.",
+ "planning_base": {
+  "proximesh_develop": "865d11e50edc82ba557bc97e33258b673a8f48ab",
+  "proximesh_main": "87395ce776a518876c4b5cc62aa0924f2ca5c888",
+  "ugv_main": "996ad7ac738fb95154acea464272d281e3fe7c22"
+ },
+ "items": [
+  {
+   "key": "EPIC-WS01",
+   "kind": "EPIC",
+   "title": "epic(ws01): System architecture, requirements and dependencies",
+   "labels": [
+    "epic",
+    "ws01"
+   ],
+   "children": [
+    "SYS-01",
+    "SYS-02",
+    "SYS-03",
+    "SYS-04",
+    "SYS-05",
+    "SYS-06",
+    "SYS-07",
+    "SYS-08",
+    "SYS-09",
+    "SYS-10",
+    "SYS-11",
+    "SYS-12",
+    "SYS-13"
+   ],
+   "wave": "M0"
+  },
+  {
+   "key": "EPIC-WS02",
+   "kind": "EPIC",
+   "title": "epic(ws02): Embedded firmware, FreeRTOS, memory and HAL",
+   "labels": [
+    "epic",
+    "ws02"
+   ],
+   "children": [
+    "FW-01",
+    "FW-02",
+    "FW-03",
+    "FW-04",
+    "FW-06",
+    "FW-07",
+    "FW-08",
+    "FW-09",
+    "FW-10",
+    "FW-11",
+    "FW-12",
+    "FW-13",
+    "FW-15"
+   ],
+   "wave": "M0"
+  },
+  {
+   "key": "EPIC-WS03",
+   "kind": "EPIC",
+   "title": "epic(ws03): UWB (Qorvo DWM3001CDK and Ai-Thinker BU03)",
+   "labels": [
+    "epic",
+    "ws03"
+   ],
+   "children": [
+    "UWB-01",
+    "UWB-02",
+    "UWB-03",
+    "UWB-04",
+    "UWB-05",
+    "UWB-06",
+    "UWB-07",
+    "UWB-08",
+    "UWB-09",
+    "UWB-10",
+    "UWB-11",
+    "UWB-12",
+    "UWB-13",
+    "UWB-14",
+    "UWB-15",
+    "UWB-16",
+    "UWB-17",
+    "UWB-18",
+    "UWB-19",
+    "UWB-20",
+    "UWB-21",
+    "UWB-22",
+    "UWB-23"
+   ],
+   "wave": "M0"
+  },
+  {
+   "key": "EPIC-WS04",
+   "kind": "EPIC",
+   "title": "epic(ws04): Networking, ESP-NOW, routing and freshness",
+   "labels": [
+    "epic",
+    "ws04"
+   ],
+   "children": [
+    "NET-01",
+    "NET-02",
+    "NET-03",
+    "NET-04",
+    "NET-05",
+    "NET-06",
+    "NET-07",
+    "NET-08",
+    "NET-09",
+    "NET-10",
+    "NET-11",
+    "NET-12",
+    "NET-13",
+    "NET-15",
+    "NET-16"
+   ],
+   "wave": "M0"
+  },
+  {
+   "key": "EPIC-WS05",
+   "kind": "EPIC",
+   "title": "epic(ws05): Position estimation and registration",
+   "labels": [
+    "epic",
+    "ws05"
+   ],
+   "children": [
+    "LOC-01",
+    "LOC-02",
+    "LOC-03",
+    "LOC-04",
+    "LOC-05",
+    "LOC-06",
+    "LOC-07",
+    "LOC-08",
+    "LOC-09",
+    "LOC-10",
+    "LOC-12",
+    "LOC-13",
+    "LOC-14",
+    "LOC-15",
+    "LOC-16",
+    "LOC-17",
+    "LOC-18"
+   ],
+   "wave": "M0"
+  },
+  {
+   "key": "EPIC-WS06",
+   "kind": "EPIC",
+   "title": "epic(ws06): Coordination and application services",
+   "labels": [
+    "epic",
+    "ws06"
+   ],
+   "children": [
+    "CRD-01",
+    "CRD-02",
+    "CRD-03",
+    "CRD-04",
+    "CRD-05",
+    "CRD-06",
+    "CRD-07",
+    "CRD-08",
+    "CRD-09",
+    "CRD-10",
+    "CRD-11",
+    "CRD-12",
+    "CRD-13",
+    "APP-01",
+    "APP-02",
+    "APP-03",
+    "APP-04",
+    "APP-05",
+    "APP-06",
+    "APP-07",
+    "APP-08"
+   ],
+   "wave": "M0"
+  },
+  {
+   "key": "EPIC-WS07",
+   "kind": "EPIC",
+   "title": "epic(ws07): Electrical, power, GPIO and carrier PCB",
+   "labels": [
+    "epic",
+    "ws07"
+   ],
+   "children": [
+    "ELEC-01",
+    "ELEC-02",
+    "ELEC-03",
+    "ELEC-04",
+    "ELEC-05",
+    "ELEC-06",
+    "ELEC-07",
+    "ELEC-08",
+    "ELEC-09",
+    "ELEC-10",
+    "ELEC-11",
+    "ELEC-12",
+    "ELEC-13",
+    "ELEC-14"
+   ],
+   "wave": "M0"
+  },
+  {
+   "key": "EPIC-WS08",
+   "kind": "EPIC",
+   "title": "epic(ws08): Mechanical, enclosures, arena and CAD",
+   "labels": [
+    "epic",
+    "ws08"
+   ],
+   "children": [
+    "MECH-01",
+    "MECH-02",
+    "MECH-03",
+    "MECH-04",
+    "MECH-05",
+    "MECH-06",
+    "MECH-07",
+    "MECH-08",
+    "MECH-09"
+   ],
+   "wave": "M0"
+  },
+  {
+   "key": "EPIC-WS09",
+   "kind": "EPIC",
+   "title": "epic(ws09): Portable core on Linux, Jetson, bridge and ROS 2",
+   "labels": [
+    "epic",
+    "ws09"
+   ],
+   "children": [
+    "BRG-01",
+    "BRG-02",
+    "BRG-03",
+    "BRG-04",
+    "BRG-05",
+    "BRG-06",
+    "BRG-07",
+    "BRG-08",
+    "BRG-09",
+    "BRG-10",
+    "LNX-01",
+    "LNX-02",
+    "LNX-03",
+    "LNX-04",
+    "LNX-05",
+    "LNX-06",
+    "LNX-07",
+    "LNX-08",
+    "LNX-09",
+    "LNX-10",
+    "LNX-11",
+    "ROS-01",
+    "ROS-02",
+    "ROS-03",
+    "ROS-04",
+    "ROS-05",
+    "ROS-06",
+    "ROS-07"
+   ],
+   "wave": "M0"
+  },
+  {
+   "key": "EPIC-WS10",
+   "kind": "EPIC",
+   "title": "epic(ws10): Demonstration vehicle, actuation and failsafe",
+   "labels": [
+    "epic",
+    "ws10"
+   ],
+   "children": [
+    "VEH-01",
+    "VEH-02",
+    "VEH-03",
+    "VEH-04",
+    "VEH-05",
+    "VEH-06",
+    "VEH-07",
+    "VEH-08",
+    "VEH-09",
+    "VEH-10"
+   ],
+   "wave": "M0"
+  },
+  {
+   "key": "EPIC-WS11",
+   "kind": "EPIC",
+   "title": "epic(ws11): Dashboard, orchestration, replay and simulation",
+   "labels": [
+    "epic",
+    "ws11"
+   ],
+   "children": [
+    "DASH-01",
+    "DASH-02",
+    "DASH-03",
+    "DASH-04",
+    "DASH-05",
+    "DASH-06",
+    "DASH-07",
+    "DASH-08",
+    "DASH-09",
+    "DASH-10",
+    "DASH-11",
+    "DASH-12",
+    "DASH-13",
+    "SIM-01",
+    "SIM-04",
+    "SIM-06",
+    "SIM-07",
+    "SIM-08"
+   ],
+   "wave": "M0"
+  },
+  {
+   "key": "EPIC-WS12",
+   "kind": "EPIC",
+   "title": "epic(ws12): Evaluation, instrumentation and evidence",
+   "labels": [
+    "epic",
+    "ws12"
+   ],
+   "children": [
+    "EVAL-01",
+    "EVAL-02",
+    "EVAL-04",
+    "EVAL-05",
+    "EVAL-06",
+    "EVAL-07",
+    "EVAL-08",
+    "EVAL-09",
+    "EVAL-10",
+    "EVAL-11",
+    "EVAL-12",
+    "EVAL-14",
+    "EVAL-13"
+   ],
+   "wave": "M0"
+  },
+  {
+   "key": "EPIC-WS13",
+   "kind": "EPIC",
+   "title": "epic(ws13): Build, CI, testing and release",
+   "labels": [
+    "epic",
+    "ws13"
+   ],
+   "children": [
+    "BLD-01",
+    "BLD-02",
+    "BLD-03",
+    "BLD-04",
+    "BLD-05",
+    "BLD-06",
+    "BLD-07",
+    "BLD-08",
+    "BLD-09"
+   ],
+   "wave": "M0"
+  },
+  {
+   "key": "EPIC-WS14",
+   "kind": "EPIC",
+   "title": "epic(ws14): Documentation, report, presentation and demonstration",
+   "labels": [
+    "epic",
+    "ws14"
+   ],
+   "children": [
+    "DOC-01",
+    "DOC-02",
+    "DOC-03",
+    "DOC-04",
+    "DOC-05",
+    "DOC-06",
+    "DOC-07",
+    "DOC-08",
+    "DOC-09",
+    "DOC-10"
+   ],
+   "wave": "M0"
+  },
+  {
+   "key": "TRACK-M0",
+   "kind": "MILESTONE_TRACKER",
+   "title": "milestone M0: Plan accepted and foundations ready",
+   "labels": [
+    "milestone"
+   ],
+   "gates": [
+    "G00",
+    "G01",
+    "G02"
+   ],
+   "children": [
+    "EVAL-10",
+    "DOC-01",
+    "ELEC-01",
+    "MECH-02",
+    "BLD-01",
+    "BLD-02",
+    "BLD-03",
+    "BLD-04",
+    "BLD-06",
+    "FW-13",
+    "BRG-01",
+    "BRG-02",
+    "UWB-01",
+    "SYS-01",
+    "SYS-02",
+    "SYS-04",
+    "SYS-11",
+    "SYS-12"
+   ],
+   "wave": "M0"
+  },
+  {
+   "key": "TRACK-M1",
+   "kind": "MILESTONE_TRACKER",
+   "title": "milestone M1: Bring-up and baselines",
+   "labels": [
+    "milestone"
+   ],
+   "gates": [
+    "G03",
+    "G04",
+    "G07",
+    "G17"
+   ],
+   "children": [
+    "ELEC-02",
+    "ELEC-03",
+    "ELEC-04",
+    "ELEC-05",
+    "ELEC-06",
+    "ELEC-07",
+    "MECH-01",
+    "MECH-03",
+    "VEH-01",
+    "VEH-02",
+    "BLD-05",
+    "NET-10",
+    "FW-01",
+    "LNX-01",
+    "UWB-02",
+    "UWB-03",
+    "UWB-04",
+    "UWB-05",
+    "UWB-06",
+    "UWB-07",
+    "UWB-09",
+    "UWB-16",
+    "UWB-17",
+    "SYS-05",
+    "UWB-22",
+    "EVAL-14"
+   ],
+   "wave": "M1"
+  },
+  {
+   "key": "TRACK-M2",
+   "kind": "MILESTONE_TRACKER",
+   "title": "milestone M2: Host-verified core, contracts and tooling",
+   "labels": [
+    "milestone"
+   ],
+   "gates": [
+    "G08"
+   ],
+   "children": [
+    "DASH-01",
+    "DASH-02",
+    "DASH-03",
+    "DASH-04",
+    "DASH-05",
+    "DASH-07",
+    "EVAL-01",
+    "EVAL-02",
+    "EVAL-07",
+    "EVAL-09",
+    "DOC-02",
+    "VEH-05",
+    "BLD-08",
+    "BLD-09",
+    "NET-01",
+    "NET-02",
+    "NET-03",
+    "NET-04",
+    "NET-05",
+    "NET-06",
+    "NET-07",
+    "NET-08",
+    "NET-09",
+    "LOC-01",
+    "LOC-02",
+    "LOC-03",
+    "LOC-04",
+    "LOC-05",
+    "LOC-06",
+    "LOC-09",
+    "LOC-12",
+    "LOC-15",
+    "LOC-16",
+    "LOC-18",
+    "CRD-01",
+    "CRD-02",
+    "CRD-03",
+    "CRD-04",
+    "CRD-05",
+    "APP-01",
+    "APP-02",
+    "APP-03",
+    "LNX-02",
+    "LNX-03",
+    "SYS-03",
+    "SYS-10"
+   ],
+   "wave": "M2"
+  },
+  {
+   "key": "TRACK-M3",
+   "kind": "MILESTONE_TRACKER",
+   "title": "milestone M3: Embedded network slice",
+   "labels": [
+    "milestone"
+   ],
+   "gates": [
+    "G09",
+    "G10",
+    "G11",
+    "G19",
+    "G31"
+   ],
+   "children": [
+    "DASH-06",
+    "DASH-08",
+    "DASH-12",
+    "EVAL-05",
+    "EVAL-06",
+    "ELEC-08",
+    "ELEC-09",
+    "NET-11",
+    "NET-12",
+    "NET-13",
+    "NET-16",
+    "FW-02",
+    "FW-03",
+    "FW-04",
+    "FW-06",
+    "FW-07",
+    "FW-08",
+    "FW-09",
+    "FW-10",
+    "FW-11",
+    "LOC-07",
+    "APP-04",
+    "BRG-09",
+    "SYS-13",
+    "FW-15"
+   ],
+   "wave": "M3"
+  },
+  {
+   "key": "TRACK-M4",
+   "kind": "MILESTONE_TRACKER",
+   "title": "milestone M4: Spatial slice",
+   "labels": [
+    "milestone"
+   ],
+   "gates": [
+    "G05",
+    "G06",
+    "G12",
+    "G13"
+   ],
+   "children": [
+    "EVAL-04",
+    "MECH-06",
+    "MECH-07",
+    "LOC-10",
+    "APP-08",
+    "UWB-08",
+    "UWB-10",
+    "UWB-11",
+    "UWB-12",
+    "UWB-13",
+    "UWB-14",
+    "UWB-15",
+    "UWB-18",
+    "UWB-19",
+    "UWB-20",
+    "UWB-21",
+    "UWB-23",
+    "EVAL-13"
+   ],
+   "wave": "M4"
+  },
+  {
+   "key": "TRACK-M5",
+   "kind": "MILESTONE_TRACKER",
+   "title": "milestone M5: Coordination and fixed-route car slice",
+   "labels": [
+    "milestone"
+   ],
+   "gates": [
+    "G14",
+    "G15",
+    "G16"
+   ],
+   "children": [
+    "VEH-03",
+    "VEH-04",
+    "VEH-06",
+    "VEH-07",
+    "VEH-08",
+    "LOC-13",
+    "LOC-14",
+    "CRD-06",
+    "CRD-07",
+    "CRD-09",
+    "CRD-10",
+    "VEH-10"
+   ],
+   "wave": "M5"
+  },
+  {
+   "key": "TRACK-M6",
+   "kind": "MILESTONE_TRACKER",
+   "title": "milestone M6: External integration slice",
+   "labels": [
+    "milestone"
+   ],
+   "gates": [
+    "G18"
+   ],
+   "children": [
+    "MECH-08",
+    "BLD-07",
+    "LOC-08",
+    "CRD-08",
+    "BRG-03",
+    "BRG-04",
+    "BRG-05",
+    "BRG-06",
+    "BRG-07",
+    "BRG-10",
+    "LNX-04",
+    "LNX-05",
+    "LNX-06",
+    "LNX-07",
+    "LNX-08",
+    "LNX-09",
+    "LNX-11",
+    "ROS-01",
+    "ROS-02",
+    "ROS-03",
+    "ROS-07"
+   ],
+   "wave": "M6"
+  },
+  {
+   "key": "TRACK-MA",
+   "kind": "MILESTONE_TRACKER",
+   "title": "milestone MA: Configuration A acceptance",
+   "labels": [
+    "milestone"
+   ],
+   "gates": [
+    "G25"
+   ],
+   "children": [
+    "EVAL-08",
+    "DOC-03",
+    "SYS-06"
+   ],
+   "wave": "MA"
+  },
+  {
+   "key": "TRACK-MB",
+   "kind": "MILESTONE_TRACKER",
+   "title": "milestone MB: Configuration B acceptance",
+   "labels": [
+    "milestone"
+   ],
+   "gates": [
+    "G20",
+    "G21",
+    "G22",
+    "G23",
+    "G24",
+    "G26"
+   ],
+   "children": [
+    "DASH-09",
+    "DASH-10",
+    "DASH-13",
+    "SIM-01",
+    "SIM-04",
+    "SIM-06",
+    "SIM-08",
+    "EVAL-11",
+    "ELEC-10",
+    "ELEC-11",
+    "ELEC-12",
+    "ELEC-13",
+    "ELEC-14",
+    "MECH-04",
+    "MECH-05",
+    "MECH-09",
+    "VEH-09",
+    "FW-12",
+    "APP-06",
+    "APP-07",
+    "BRG-08",
+    "LNX-10",
+    "ROS-04",
+    "ROS-05",
+    "ROS-06",
+    "SYS-07"
+   ],
+   "wave": "MB"
+  },
+  {
+   "key": "TRACK-MF",
+   "kind": "MILESTONE_TRACKER",
+   "title": "milestone MF: Final submission",
+   "labels": [
+    "milestone"
+   ],
+   "gates": [
+    "G27",
+    "G28",
+    "G29"
+   ],
+   "children": [
+    "DASH-11",
+    "DOC-04",
+    "DOC-05",
+    "DOC-06",
+    "DOC-07",
+    "DOC-08",
+    "SYS-09",
+    "DOC-09",
+    "DOC-10"
+   ],
+   "wave": "MF"
+  },
+  {
+   "key": "TRACK-MC",
+   "kind": "MILESTONE_TRACKER",
+   "title": "milestone MC: Configuration C extensions (gated)",
+   "labels": [
+    "milestone"
+   ],
+   "gates": [
+    "G30"
+   ],
+   "children": [
+    "SIM-07",
+    "EVAL-12",
+    "NET-15",
+    "LOC-17",
+    "CRD-11",
+    "CRD-12",
+    "CRD-13",
+    "APP-05",
+    "SYS-08"
+   ],
+   "wave": "MC"
+  },
+  {
+   "key": "ISS-APP-01",
+   "kind": "TASK",
+   "task": "APP-01",
+   "title": "feat(app): proximity policy spec (resolves Q07)",
+   "type": "feat",
+   "wave": "M2",
+   "epic": "EPIC-WS06",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws06",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-SYS-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-proximity-policy-spec-resolves-q07",
+   "allowed_paths": [
+    "core/app/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-APP-02",
+   "kind": "TASK",
+   "task": "APP-02",
+   "title": "feat(app): policy evaluator (DIRECT/DERIVED/ZONE, hysteresis, unknown→deny) and v0.4-equivalent gate (absorbs NET-14)",
+   "type": "feat",
+   "wave": "M2",
+   "epic": "EPIC-WS06",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws06",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-APP-01",
+    "ISS-LOC-01"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-policy-evaluator-direct-derived-zone",
+   "allowed_paths": [
+    "core/app/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-APP-03",
+   "kind": "TASK",
+   "task": "APP-03",
+   "title": "feat(app): neighbor/spatial table (five layers, explicit missing, bounded)",
+   "type": "feat",
+   "wave": "M2",
+   "epic": "EPIC-WS06",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws06",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-LOC-01",
+    "ISS-NET-04"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-neighbor-spatial-table-five-layers",
+   "allowed_paths": [
+    "core/app/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-APP-04",
+   "kind": "TASK",
+   "task": "APP-04",
+   "title": "feat(app): GATED_MSG/GATED_BLOB service over mesh",
+   "type": "feat",
+   "wave": "M3",
+   "epic": "EPIC-WS06",
+   "milestone_tracker": "TRACK-M3",
+   "labels": [
+    "ws06",
+    "p0",
+    "config-a",
+    "software_then_hardware"
+   ],
+   "blocked_by": [
+    "ISS-APP-02",
+    "ISS-APP-03",
+    "ISS-NET-06"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-gated-msg-gated-blob-service",
+   "allowed_paths": [
+    "core/app/"
+   ],
+   "create_when": "wave M3 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-APP-05",
+   "kind": "TASK",
+   "task": "APP-05",
+   "title": "feat(app): C01 k-NN function + display hook",
+   "type": "feat",
+   "wave": "MC",
+   "epic": "EPIC-WS06",
+   "milestone_tracker": "TRACK-MC",
+   "labels": [
+    "ws06",
+    "p2",
+    "config-c",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-APP-03",
+    "ISS-SYS-08"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-c01-k-nn-function-display",
+   "allowed_paths": [
+    "core/app/"
+   ],
+   "create_when": "wave MC opens (after plan approval)"
+  },
+  {
+   "key": "ISS-APP-06",
+   "kind": "TASK",
+   "task": "APP-06",
+   "title": "feat(app): B17 apps (zone alert, message board)",
+   "type": "feat",
+   "wave": "MB",
+   "epic": "EPIC-WS06",
+   "milestone_tracker": "TRACK-MB",
+   "labels": [
+    "ws06",
+    "p2",
+    "config-b",
+    "hardware"
+   ],
+   "blocked_by": [
+    "ISS-APP-04",
+    "ISS-CRD-05"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-b17-apps-zone-alert-message",
+   "allowed_paths": [
+    "core/app/"
+   ],
+   "create_when": "wave MB opens (after plan approval)"
+  },
+  {
+   "key": "ISS-APP-07",
+   "kind": "TASK",
+   "task": "APP-07",
+   "title": "test(app): X08 go/no-go measurement (G24)",
+   "type": "test",
+   "wave": "MB",
+   "epic": "EPIC-WS06",
+   "milestone_tracker": "TRACK-MB",
+   "labels": [
+    "ws06",
+    "p2",
+    "config-b",
+    "hardware"
+   ],
+   "blocked_by": [
+    "ISS-FW-11",
+    "ISS-APP-04",
+    "ISS-EVAL-14"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-x08-go-no-go-measurement",
+   "allowed_paths": [
+    "core/app/"
+   ],
+   "create_when": "wave MB opens (after plan approval)"
+  },
+  {
+   "key": "ISS-APP-08",
+   "kind": "TASK",
+   "task": "APP-08",
+   "title": "test(app): Proximity-gate experiment (EXP-10) on the deployed ranging configuration",
+   "type": "test",
+   "wave": "M4",
+   "epic": "EPIC-WS06",
+   "milestone_tracker": "TRACK-M4",
+   "labels": [
+    "ws06",
+    "p0",
+    "config-a",
+    "hardware"
+   ],
+   "blocked_by": [
+    "ISS-APP-02",
+    "ISS-APP-04",
+    "ISS-FW-15",
+    "ISS-UWB-12",
+    "ISS-EVAL-01",
+    "ISS-EVAL-02",
+    "ISS-UWB-19"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-proximity-gate-experiment-exp-10",
+   "allowed_paths": [
+    "core/app/"
+   ],
+   "create_when": "wave M4 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-BLD-01",
+   "kind": "TASK",
+   "task": "BLD-01",
+   "title": "chore(ci): toolchain enablement on the data volume",
+   "type": "chore",
+   "wave": "M0",
+   "epic": "EPIC-WS13",
+   "milestone_tracker": "TRACK-M0",
+   "labels": [
+    "ws13",
+    "p0",
+    "config-a",
+    "software",
+    "needs-approval:tool_install"
+   ],
+   "blocked_by": [
+    "ISS-SYS-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "chore/<issue#>-toolchain-enablement-data-volume",
+   "allowed_paths": [
+    ".github/workflows/",
+    "CMakePresets.json",
+    "tools/"
+   ],
+   "create_when": "wave M0 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-BLD-02",
+   "kind": "TASK",
+   "task": "BLD-02",
+   "title": "chore(ci): repo skeleton + presets",
+   "type": "chore",
+   "wave": "M0",
+   "epic": "EPIC-WS13",
+   "milestone_tracker": "TRACK-M0",
+   "labels": [
+    "ws13",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-SYS-01",
+    "ISS-SYS-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "chore/<issue#>-repo-skeleton-presets",
+   "allowed_paths": [
+    ".github/workflows/",
+    "CMakePresets.json",
+    "tools/"
+   ],
+   "create_when": "wave M0 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-BLD-03",
+   "kind": "TASK",
+   "task": "BLD-03",
+   "title": "ci(ci): CI python + registers",
+   "type": "ci",
+   "wave": "M0",
+   "epic": "EPIC-WS13",
+   "milestone_tracker": "TRACK-M0",
+   "labels": [
+    "ws13",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-BLD-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "chore/<issue#>-ci-python-registers",
+   "allowed_paths": [
+    ".github/workflows/",
+    "CMakePresets.json",
+    "tools/"
+   ],
+   "create_when": "wave M0 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-BLD-04",
+   "kind": "TASK",
+   "task": "BLD-04",
+   "title": "ci(ci): CI core host + arm64",
+   "type": "ci",
+   "wave": "M0",
+   "epic": "EPIC-WS13",
+   "milestone_tracker": "TRACK-M0",
+   "labels": [
+    "ws13",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-BLD-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "chore/<issue#>-ci-core-host-arm64",
+   "allowed_paths": [
+    ".github/workflows/",
+    "CMakePresets.json",
+    "tools/"
+   ],
+   "create_when": "wave M0 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-BLD-05",
+   "kind": "TASK",
+   "task": "BLD-05",
+   "title": "ci(ci): CI firmware",
+   "type": "ci",
+   "wave": "M1",
+   "epic": "EPIC-WS13",
+   "milestone_tracker": "TRACK-M1",
+   "labels": [
+    "ws13",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-FW-01",
+    "ISS-BLD-01"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "chore/<issue#>-ci-firmware",
+   "allowed_paths": [
+    ".github/workflows/",
+    "CMakePresets.json",
+    "tools/"
+   ],
+   "create_when": "wave M1 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-BLD-06",
+   "kind": "TASK",
+   "task": "BLD-06",
+   "title": "ci(ci): CI legacy v0.4",
+   "type": "ci",
+   "wave": "M0",
+   "epic": "EPIC-WS13",
+   "milestone_tracker": "TRACK-M0",
+   "labels": [
+    "ws13",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-SYS-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "chore/<issue#>-ci-legacy-v0-4",
+   "allowed_paths": [
+    ".github/workflows/",
+    "CMakePresets.json",
+    "tools/"
+   ],
+   "create_when": "wave M0 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-BLD-07",
+   "kind": "TASK",
+   "task": "BLD-07",
+   "title": "ci(ci): CI bridge compat",
+   "type": "ci",
+   "wave": "M6",
+   "epic": "EPIC-WS13",
+   "milestone_tracker": "TRACK-M6",
+   "labels": [
+    "ws13",
+    "p1",
+    "config-b",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-NET-11"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "chore/<issue#>-ci-bridge-compat",
+   "allowed_paths": [
+    ".github/workflows/",
+    "CMakePresets.json",
+    "tools/"
+   ],
+   "create_when": "wave M6 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-BLD-08",
+   "kind": "TASK",
+   "task": "BLD-08",
+   "title": "chore(ci): static analysis, format, fuzz",
+   "type": "chore",
+   "wave": "M2",
+   "epic": "EPIC-WS13",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws13",
+    "p1",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-NET-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "chore/<issue#>-static-analysis-format-fuzz",
+   "allowed_paths": [
+    ".github/workflows/",
+    "CMakePresets.json",
+    "tools/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-BLD-09",
+   "kind": "TASK",
+   "task": "BLD-09",
+   "title": "chore(ci): version stamping",
+   "type": "chore",
+   "wave": "M2",
+   "epic": "EPIC-WS13",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws13",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-BLD-05"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "chore/<issue#>-version-stamping",
+   "allowed_paths": [
+    ".github/workflows/",
+    "CMakePresets.json",
+    "tools/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-BRG-01",
+   "kind": "TASK",
+   "task": "BRG-01",
+   "title": "feat(bridge): specify bridge protocol",
+   "type": "feat",
+   "wave": "M0",
+   "epic": "EPIC-WS09",
+   "milestone_tracker": "TRACK-M0",
+   "labels": [
+    "ws09",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-SYS-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-specify-bridge-protocol",
+   "allowed_paths": [
+    "platform/arduino-bridge/",
+    "tools/ugv-regression/",
+    "(UGV fork: firmware/src/pmbridge*)"
+   ],
+   "create_when": "wave M0 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-BRG-02",
+   "kind": "TASK",
+   "task": "BRG-02",
+   "title": "feat(bridge): upstream engagement",
+   "type": "feat",
+   "wave": "M0",
+   "epic": "EPIC-WS09",
+   "milestone_tracker": "TRACK-M0",
+   "labels": [
+    "ws09",
+    "p0",
+    "config-a",
+    "software",
+    "needs-approval:remote_write"
+   ],
+   "blocked_by": [
+    "ISS-BRG-01"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-upstream-engagement",
+   "allowed_paths": [
+    "platform/arduino-bridge/",
+    "tools/ugv-regression/",
+    "(UGV fork: firmware/src/pmbridge*)"
+   ],
+   "create_when": "wave M0 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-BRG-03",
+   "kind": "TASK",
+   "task": "BRG-03",
+   "title": "test(bridge): baseline characterisation",
+   "type": "test",
+   "wave": "M6",
+   "epic": "EPIC-WS09",
+   "milestone_tracker": "TRACK-M6",
+   "labels": [
+    "ws09",
+    "p1",
+    "config-a",
+    "hardware",
+    "needs-approval:tool_install",
+    "needs-approval:ugv_hardware"
+   ],
+   "blocked_by": [
+    "ISS-BRG-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-baseline-characterisation",
+   "allowed_paths": [
+    "platform/arduino-bridge/",
+    "tools/ugv-regression/",
+    "(UGV fork: firmware/src/pmbridge*)"
+   ],
+   "create_when": "wave M6 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-BRG-04",
+   "kind": "TASK",
+   "task": "BRG-04",
+   "title": "feat(bridge): implement bridge module",
+   "type": "feat",
+   "wave": "M6",
+   "epic": "EPIC-WS09",
+   "milestone_tracker": "TRACK-M6",
+   "labels": [
+    "ws09",
+    "p1",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-BRG-01",
+    "ISS-BRG-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-implement-bridge-module",
+   "allowed_paths": [
+    "platform/arduino-bridge/",
+    "tools/ugv-regression/",
+    "(UGV fork: firmware/src/pmbridge*)"
+   ],
+   "create_when": "wave M6 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-BRG-05",
+   "kind": "TASK",
+   "task": "BRG-05",
+   "title": "feat(bridge): Compiled-out equivalence",
+   "type": "feat",
+   "wave": "M6",
+   "epic": "EPIC-WS09",
+   "milestone_tracker": "TRACK-M6",
+   "labels": [
+    "ws09",
+    "p1",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-BRG-04"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-compiled-out-equivalence",
+   "allowed_paths": [
+    "platform/arduino-bridge/",
+    "tools/ugv-regression/",
+    "(UGV fork: firmware/src/pmbridge*)"
+   ],
+   "create_when": "wave M6 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-BRG-06",
+   "kind": "TASK",
+   "task": "BRG-06",
+   "title": "feat(bridge): functional tests on spare hardware",
+   "type": "feat",
+   "wave": "M6",
+   "epic": "EPIC-WS09",
+   "milestone_tracker": "TRACK-M6",
+   "labels": [
+    "ws09",
+    "p1",
+    "config-a",
+    "hardware",
+    "needs-approval:flash"
+   ],
+   "blocked_by": [
+    "ISS-BRG-04",
+    "ISS-LNX-05",
+    "ISS-NET-11"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-functional-tests-spare-hardware",
+   "allowed_paths": [
+    "platform/arduino-bridge/",
+    "tools/ugv-regression/",
+    "(UGV fork: firmware/src/pmbridge*)"
+   ],
+   "create_when": "wave M6 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-BRG-07",
+   "kind": "TASK",
+   "task": "BRG-07",
+   "title": "test(bridge): regression gate on the UGV controller",
+   "type": "test",
+   "wave": "M6",
+   "epic": "EPIC-WS09",
+   "milestone_tracker": "TRACK-M6",
+   "labels": [
+    "ws09",
+    "p1",
+    "config-a",
+    "hardware",
+    "needs-approval:ugv_hardware"
+   ],
+   "blocked_by": [
+    "ISS-BRG-03",
+    "ISS-BRG-05",
+    "ISS-BRG-06",
+    "ISS-EVAL-14"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-regression-gate-ugv-controller",
+   "allowed_paths": [
+    "platform/arduino-bridge/",
+    "tools/ugv-regression/",
+    "(UGV fork: firmware/src/pmbridge*)"
+   ],
+   "create_when": "wave M6 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-BRG-08",
+   "kind": "TASK",
+   "task": "BRG-08",
+   "title": "feat(bridge): upstream PR",
+   "type": "feat",
+   "wave": "MB",
+   "epic": "EPIC-WS09",
+   "milestone_tracker": "TRACK-MB",
+   "labels": [
+    "ws09",
+    "p1",
+    "config-b",
+    "software",
+    "needs-approval:remote_write"
+   ],
+   "blocked_by": [
+    "ISS-BRG-07"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-upstream-pr",
+   "allowed_paths": [
+    "platform/arduino-bridge/",
+    "tools/ugv-regression/",
+    "(UGV fork: firmware/src/pmbridge*)"
+   ],
+   "create_when": "wave MB opens (after plan approval)"
+  },
+  {
+   "key": "ISS-BRG-09",
+   "kind": "TASK",
+   "task": "BRG-09",
+   "title": "feat(bridge): dedicated bridge firmware (fallback A)",
+   "type": "feat",
+   "wave": "EARLY",
+   "epic": "EPIC-WS09",
+   "milestone_tracker": "TRACK-M3",
+   "labels": [
+    "ws09",
+    "p0",
+    "config-a",
+    "software_then_hardware",
+    "needs-approval:flash"
+   ],
+   "blocked_by": [
+    "ISS-BRG-01",
+    "ISS-NET-11"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-dedicated-bridge-firmware-fallback",
+   "allowed_paths": [
+    "platform/arduino-bridge/",
+    "tools/ugv-regression/",
+    "(UGV fork: firmware/src/pmbridge*)"
+   ],
+   "create_when": "with the first wave (M0–M2) after plan approval"
+  },
+  {
+   "key": "ISS-BRG-10",
+   "kind": "TASK",
+   "task": "BRG-10",
+   "title": "feat(bridge): Mesh-side channel handling",
+   "type": "feat",
+   "wave": "M6",
+   "epic": "EPIC-WS09",
+   "milestone_tracker": "TRACK-M6",
+   "labels": [
+    "ws09",
+    "p1",
+    "config-a",
+    "hardware"
+   ],
+   "blocked_by": [
+    "ISS-NET-10",
+    "ISS-BRG-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-mesh-side-channel-handling",
+   "allowed_paths": [
+    "platform/arduino-bridge/",
+    "tools/ugv-regression/",
+    "(UGV fork: firmware/src/pmbridge*)"
+   ],
+   "create_when": "wave M6 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-CRD-01",
+   "kind": "TASK",
+   "task": "CRD-01",
+   "title": "feat(coord): protocol specification: messages, state machines, invariants, timing parameters (interfaces/IF-COORDINATION.md)",
+   "type": "feat",
+   "wave": "M2",
+   "epic": "EPIC-WS06",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws06",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-SYS-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-protocol-specification-messages-state-machines",
+   "allowed_paths": [
+    "core/coord/",
+    "tools/model-check/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-CRD-02",
+   "kind": "TASK",
+   "task": "CRD-02",
+   "title": "feat(coord): Pure-function coordinator, client and safety kernel (reference)",
+   "type": "feat",
+   "wave": "M2",
+   "epic": "EPIC-WS06",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws06",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-CRD-01",
+    "ISS-LOC-01"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-pure-function-coordinator-client-safety",
+   "allowed_paths": [
+    "core/coord/",
+    "tools/model-check/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-CRD-03",
+   "kind": "TASK",
+   "task": "CRD-03",
+   "title": "feat(coord): Explicit-state explorer, network fault model, invariant checks and seeded random walks (absorbs SIM-05)",
+   "type": "feat",
+   "wave": "M2",
+   "epic": "EPIC-WS06",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws06",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-CRD-02",
+    "ISS-CRD-05"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-explicit-state-explorer-network-fault",
+   "allowed_paths": [
+    "core/coord/",
+    "tools/model-check/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-CRD-04",
+   "kind": "TASK",
+   "task": "CRD-04",
+   "title": "feat(coord): (Optional) TLA+ model as an independent second check",
+   "type": "feat",
+   "wave": "M2",
+   "epic": "EPIC-WS06",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws06",
+    "p2",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-CRD-01"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-optional-tla-model-as-independent",
+   "allowed_paths": [
+    "core/coord/",
+    "tools/model-check/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-CRD-05",
+   "kind": "TASK",
+   "task": "CRD-05",
+   "title": "feat(coord): zone geometry + inflated occupancy predicate (+ ROUTE_1D variant)",
+   "type": "feat",
+   "wave": "M2",
+   "epic": "EPIC-WS06",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws06",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-LOC-01"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-zone-geometry-inflated-occupancy-predicate",
+   "allowed_paths": [
+    "core/coord/",
+    "tools/model-check/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-CRD-06",
+   "kind": "TASK",
+   "task": "CRD-06",
+   "title": "feat(coord): embedded coordinator on a dedicated Glyph: heartbeat, decisions log, operator CLEAR button",
+   "type": "feat",
+   "wave": "M5",
+   "epic": "EPIC-WS06",
+   "milestone_tracker": "TRACK-M5",
+   "labels": [
+    "ws06",
+    "p0",
+    "config-a",
+    "hardware",
+    "needs-approval:flash"
+   ],
+   "blocked_by": [
+    "ISS-CRD-02",
+    "ISS-CRD-03",
+    "ISS-NET-06",
+    "ISS-FW-02",
+    "ISS-SYS-03",
+    "ISS-FW-08"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-embedded-coordinator-dedicated-glyph-heartbeat",
+   "allowed_paths": [
+    "core/coord/",
+    "tools/model-check/"
+   ],
+   "create_when": "wave M5 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-CRD-07",
+   "kind": "TASK",
+   "task": "CRD-07",
+   "title": "feat(coord): car client + watchdog integration (with vehicle workstream)",
+   "type": "feat",
+   "wave": "M5",
+   "epic": "EPIC-WS06",
+   "milestone_tracker": "TRACK-M5",
+   "labels": [
+    "ws06",
+    "p0",
+    "config-a",
+    "software_then_hardware"
+   ],
+   "blocked_by": [
+    "ISS-CRD-02",
+    "ISS-VEH-10",
+    "ISS-SYS-03"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-car-client-watchdog-integration-vehicle",
+   "allowed_paths": [
+    "core/coord/",
+    "tools/model-check/"
+   ],
+   "create_when": "wave M5 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-CRD-08",
+   "kind": "TASK",
+   "task": "CRD-08",
+   "title": "feat(coord): UGV constraint semantics in API (with UGV workstream)",
+   "type": "feat",
+   "wave": "M6",
+   "epic": "EPIC-WS06",
+   "milestone_tracker": "TRACK-M6",
+   "labels": [
+    "ws06",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-CRD-01",
+    "ISS-LOC-08"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-ugv-constraint-semantics-api-ugv",
+   "allowed_paths": [
+    "core/coord/",
+    "tools/model-check/"
+   ],
+   "create_when": "wave M6 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-CRD-09",
+   "kind": "TASK",
+   "task": "CRD-09",
+   "title": "feat(coord): Fault-injection hooks (drop/delay/duplicate per message type, coordinator kill, stale replay, clock skew) in test builds",
+   "type": "feat",
+   "wave": "M5",
+   "epic": "EPIC-WS06",
+   "milestone_tracker": "TRACK-M5",
+   "labels": [
+    "ws06",
+    "p0",
+    "config-a",
+    "hardware"
+   ],
+   "blocked_by": [
+    "ISS-CRD-06"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-fault-injection-hooks-drop-delay",
+   "allowed_paths": [
+    "core/coord/",
+    "tools/model-check/"
+   ],
+   "create_when": "wave M5 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-CRD-10",
+   "kind": "TASK",
+   "task": "CRD-10",
+   "title": "test(coord): coordination scenario experiments (EXP-16 and EXP-17) + independent log reconstruction",
+   "type": "test",
+   "wave": "M5",
+   "epic": "EPIC-WS06",
+   "milestone_tracker": "TRACK-M5",
+   "labels": [
+    "ws06",
+    "p0",
+    "config-a",
+    "live",
+    "needs-approval:vehicle_motion"
+   ],
+   "blocked_by": [
+    "ISS-CRD-06",
+    "ISS-CRD-07",
+    "ISS-CRD-09",
+    "ISS-LOC-07",
+    "ISS-MECH-07",
+    "ISS-VEH-08",
+    "ISS-EVAL-01",
+    "ISS-EVAL-02",
+    "ISS-LOC-13"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-coordination-scenario-experiments-exp-16",
+   "allowed_paths": [
+    "core/coord/",
+    "tools/model-check/"
+   ],
+   "create_when": "wave M5 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-CRD-11",
+   "kind": "TASK",
+   "task": "CRD-11",
+   "title": "feat(coord): C08 policy comparison (simulation first)",
+   "type": "feat",
+   "wave": "MC",
+   "epic": "EPIC-WS06",
+   "milestone_tracker": "TRACK-MC",
+   "labels": [
+    "ws06",
+    "p3",
+    "config-c",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-CRD-03",
+    "ISS-SYS-08"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-c08-policy-comparison-simulation-first",
+   "allowed_paths": [
+    "core/coord/",
+    "tools/model-check/"
+   ],
+   "create_when": "wave MC opens (after plan approval)"
+  },
+  {
+   "key": "ISS-CRD-12",
+   "kind": "TASK",
+   "task": "CRD-12",
+   "title": "feat(coord): C09 reachability/uncertainty-aware occupancy vs baseline",
+   "type": "feat",
+   "wave": "MC",
+   "epic": "EPIC-WS06",
+   "milestone_tracker": "TRACK-MC",
+   "labels": [
+    "ws06",
+    "p3",
+    "config-c",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-CRD-03",
+    "ISS-LOC-05",
+    "ISS-SYS-08"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-c09-reachability-uncertainty-aware-occupancy",
+   "allowed_paths": [
+    "core/coord/",
+    "tools/model-check/"
+   ],
+   "create_when": "wave MC opens (after plan approval)"
+  },
+  {
+   "key": "ISS-CRD-13",
+   "kind": "TASK",
+   "task": "CRD-13",
+   "title": "feat(coord): C10 automatic failover (model-checked first)",
+   "type": "feat",
+   "wave": "MC",
+   "epic": "EPIC-WS06",
+   "milestone_tracker": "TRACK-MC",
+   "labels": [
+    "ws06",
+    "p3",
+    "config-c",
+    "software_then_hardware"
+   ],
+   "blocked_by": [
+    "ISS-CRD-03",
+    "ISS-SYS-08"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-c10-automatic-failover-model-checked",
+   "allowed_paths": [
+    "core/coord/",
+    "tools/model-check/"
+   ],
+   "create_when": "wave MC opens (after plan approval)"
+  },
+  {
+   "key": "ISS-DASH-01",
+   "kind": "TASK",
+   "task": "DASH-01",
+   "title": "feat(dash): event envelope v1",
+   "type": "feat",
+   "wave": "M2",
+   "epic": "EPIC-WS11",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws11",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-SYS-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-event-envelope-v1",
+   "allowed_paths": [
+    "dashboard/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-DASH-02",
+   "kind": "TASK",
+   "task": "DASH-02",
+   "title": "feat(dash): hub, sessions, WebSocket/REST state, seeded mock",
+   "type": "feat",
+   "wave": "M2",
+   "epic": "EPIC-WS11",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws11",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-DASH-01"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-hub-sessions-websocket-rest-state",
+   "allowed_paths": [
+    "dashboard/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-DASH-03",
+   "kind": "TASK",
+   "task": "DASH-03",
+   "title": "feat(dash): recorder, raw tap, manifest writer",
+   "type": "feat",
+   "wave": "M2",
+   "epic": "EPIC-WS11",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws11",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-DASH-01",
+    "ISS-EVAL-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-recorder-raw-tap-manifest-writer",
+   "allowed_paths": [
+    "dashboard/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-DASH-04",
+   "kind": "TASK",
+   "task": "DASH-04",
+   "title": "feat(dash): replay",
+   "type": "feat",
+   "wave": "M2",
+   "epic": "EPIC-WS11",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws11",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-DASH-02",
+    "ISS-DASH-03"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-replay",
+   "allowed_paths": [
+    "dashboard/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-DASH-05",
+   "kind": "TASK",
+   "task": "DASH-05",
+   "title": "feat(dash): serial ingest and legacy adapter",
+   "type": "feat",
+   "wave": "M2",
+   "epic": "EPIC-WS11",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws11",
+    "p0",
+    "config-a",
+    "mixed",
+    "needs-approval:tool_install"
+   ],
+   "blocked_by": [
+    "ISS-DASH-01",
+    "ISS-DASH-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-serial-ingest-legacy-adapter",
+   "allowed_paths": [
+    "dashboard/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-DASH-06",
+   "kind": "TASK",
+   "task": "DASH-06",
+   "title": "feat(dash): Wire-format adapter",
+   "type": "feat",
+   "wave": "M3",
+   "epic": "EPIC-WS11",
+   "milestone_tracker": "TRACK-M3",
+   "labels": [
+    "ws11",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-DASH-05",
+    "ISS-NET-02",
+    "ISS-FW-10"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-wire-format-adapter",
+   "allowed_paths": [
+    "dashboard/"
+   ],
+   "create_when": "wave M3 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-DASH-07",
+   "kind": "TASK",
+   "task": "DASH-07",
+   "title": "feat(dash): UI shell and provenance rendering",
+   "type": "feat",
+   "wave": "M2",
+   "epic": "EPIC-WS11",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws11",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-DASH-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-ui-shell-provenance-rendering",
+   "allowed_paths": [
+    "dashboard/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-DASH-08",
+   "kind": "TASK",
+   "task": "DASH-08",
+   "title": "feat(dash): P0 panels",
+   "type": "feat",
+   "wave": "M3",
+   "epic": "EPIC-WS11",
+   "milestone_tracker": "TRACK-M3",
+   "labels": [
+    "ws11",
+    "p0",
+    "config-a",
+    "mixed"
+   ],
+   "blocked_by": [
+    "ISS-DASH-07",
+    "ISS-LOC-01",
+    "ISS-LOC-09"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-p0-panels",
+   "allowed_paths": [
+    "dashboard/"
+   ],
+   "create_when": "wave M3 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-DASH-09",
+   "kind": "TASK",
+   "task": "DASH-09",
+   "title": "feat(dash): P1 panels",
+   "type": "feat",
+   "wave": "MB",
+   "epic": "EPIC-WS11",
+   "milestone_tracker": "TRACK-MB",
+   "labels": [
+    "ws11",
+    "p1",
+    "config-b",
+    "mixed"
+   ],
+   "blocked_by": [
+    "ISS-DASH-08",
+    "ISS-NET-01",
+    "ISS-CRD-01",
+    "ISS-APP-01"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-p1-panels",
+   "allowed_paths": [
+    "dashboard/"
+   ],
+   "create_when": "wave MB opens (after plan approval)"
+  },
+  {
+   "key": "ISS-DASH-10",
+   "kind": "TASK",
+   "task": "DASH-10",
+   "title": "test(dash): command service and experiment console",
+   "type": "test",
+   "wave": "MB",
+   "epic": "EPIC-WS11",
+   "milestone_tracker": "TRACK-MB",
+   "labels": [
+    "ws11",
+    "p1",
+    "config-b",
+    "mixed"
+   ],
+   "blocked_by": [
+    "ISS-DASH-02",
+    "ISS-CRD-09"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-command-service-experiment-console",
+   "allowed_paths": [
+    "dashboard/"
+   ],
+   "create_when": "wave MB opens (after plan approval)"
+  },
+  {
+   "key": "ISS-DASH-11",
+   "kind": "TASK",
+   "task": "DASH-11",
+   "title": "feat(dash): presentation and embedding",
+   "type": "feat",
+   "wave": "MF",
+   "epic": "EPIC-WS11",
+   "milestone_tracker": "TRACK-MF",
+   "labels": [
+    "ws11",
+    "p1",
+    "config-b",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-DASH-07"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-presentation-embedding",
+   "allowed_paths": [
+    "dashboard/"
+   ],
+   "create_when": "wave MF opens (after plan approval)"
+  },
+  {
+   "key": "ISS-DASH-12",
+   "kind": "TASK",
+   "task": "DASH-12",
+   "title": "test(dash): dashboard QA campaign",
+   "type": "test",
+   "wave": "M3",
+   "epic": "EPIC-WS11",
+   "milestone_tracker": "TRACK-M3",
+   "labels": [
+    "ws11",
+    "p0",
+    "config-a",
+    "live"
+   ],
+   "blocked_by": [
+    "ISS-DASH-04",
+    "ISS-DASH-06",
+    "ISS-DASH-08",
+    "ISS-EVAL-14",
+    "ISS-EVAL-02",
+    "ISS-EVAL-01"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-dashboard-qa-campaign",
+   "allowed_paths": [
+    "dashboard/"
+   ],
+   "create_when": "wave M3 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-DASH-13",
+   "kind": "TASK",
+   "task": "DASH-13",
+   "title": "feat(dash): tablet read-only view (optional)",
+   "type": "feat",
+   "wave": "MB",
+   "epic": "EPIC-WS11",
+   "milestone_tracker": "TRACK-MB",
+   "labels": [
+    "ws11",
+    "p2",
+    "config-b",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-DASH-08"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-tablet-read-only-view-optional",
+   "allowed_paths": [
+    "dashboard/"
+   ],
+   "create_when": "wave MB opens (after plan approval)"
+  },
+  {
+   "key": "ISS-DOC-01",
+   "kind": "TASK",
+   "task": "DOC-01",
+   "title": "docs(report): report skeleton",
+   "type": "docs",
+   "wave": "M0",
+   "epic": "EPIC-WS14",
+   "milestone_tracker": "TRACK-M0",
+   "labels": [
+    "ws14",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-SYS-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "docs/<issue#>-report-skeleton",
+   "allowed_paths": [
+    "docs/report/",
+    "docs/presentation/"
+   ],
+   "create_when": "wave M0 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-DOC-02",
+   "kind": "TASK",
+   "task": "DOC-02",
+   "title": "docs(report): document toolchain",
+   "type": "docs",
+   "wave": "M2",
+   "epic": "EPIC-WS14",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws14",
+    "p0",
+    "config-a",
+    "software",
+    "needs-approval:tool_install"
+   ],
+   "blocked_by": [
+    "ISS-DOC-01"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "docs/<issue#>-document-toolchain",
+   "allowed_paths": [
+    "docs/report/",
+    "docs/presentation/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-DOC-03",
+   "kind": "TASK",
+   "task": "DOC-03",
+   "title": "docs(report): design chapters",
+   "type": "docs",
+   "wave": "MA",
+   "epic": "EPIC-WS14",
+   "milestone_tracker": "TRACK-MA",
+   "labels": [
+    "ws14",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-DOC-01",
+    "ISS-NET-01",
+    "ISS-CRD-01",
+    "ISS-LOC-01",
+    "ISS-BRG-01"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "docs/<issue#>-design-chapters",
+   "allowed_paths": [
+    "docs/report/",
+    "docs/presentation/"
+   ],
+   "create_when": "wave MA opens (after plan approval)"
+  },
+  {
+   "key": "ISS-DOC-04",
+   "kind": "TASK",
+   "task": "DOC-04",
+   "title": "docs(report): results chapters",
+   "type": "docs",
+   "wave": "MF",
+   "epic": "EPIC-WS14",
+   "milestone_tracker": "TRACK-MF",
+   "labels": [
+    "ws14",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-EVAL-08",
+    "ISS-EVAL-09",
+    "ISS-DOC-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "docs/<issue#>-results-chapters",
+   "allowed_paths": [
+    "docs/report/",
+    "docs/presentation/"
+   ],
+   "create_when": "wave MF opens (after plan approval)"
+  },
+  {
+   "key": "ISS-DOC-05",
+   "kind": "TASK",
+   "task": "DOC-05",
+   "title": "docs(report): deck",
+   "type": "docs",
+   "wave": "MF",
+   "epic": "EPIC-WS14",
+   "milestone_tracker": "TRACK-MF",
+   "labels": [
+    "ws14",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-DOC-04"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "docs/<issue#>-deck",
+   "allowed_paths": [
+    "docs/report/",
+    "docs/presentation/"
+   ],
+   "create_when": "wave MF opens (after plan approval)"
+  },
+  {
+   "key": "ISS-DOC-06",
+   "kind": "TASK",
+   "task": "DOC-06",
+   "title": "docs(report): Run-sheet and fallback kit",
+   "type": "docs",
+   "wave": "MF",
+   "epic": "EPIC-WS14",
+   "milestone_tracker": "TRACK-MF",
+   "labels": [
+    "ws14",
+    "p0",
+    "config-a",
+    "live"
+   ],
+   "blocked_by": [
+    "ISS-DASH-04",
+    "ISS-SYS-06"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "docs/<issue#>-run-sheet-fallback-kit",
+   "allowed_paths": [
+    "docs/report/",
+    "docs/presentation/"
+   ],
+   "create_when": "wave MF opens (after plan approval)"
+  },
+  {
+   "key": "ISS-DOC-07",
+   "kind": "TASK",
+   "task": "DOC-07",
+   "title": "docs(report): independent reviews",
+   "type": "docs",
+   "wave": "MF",
+   "epic": "EPIC-WS14",
+   "milestone_tracker": "TRACK-MF",
+   "labels": [
+    "ws14",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-DOC-04",
+    "ISS-DOC-05"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "docs/<issue#>-independent-reviews",
+   "allowed_paths": [
+    "docs/report/",
+    "docs/presentation/"
+   ],
+   "create_when": "wave MF opens (after plan approval)"
+  },
+  {
+   "key": "ISS-DOC-08",
+   "kind": "TASK",
+   "task": "DOC-08",
+   "title": "docs(report): release package",
+   "type": "docs",
+   "wave": "MF",
+   "epic": "EPIC-WS14",
+   "milestone_tracker": "TRACK-MF",
+   "labels": [
+    "ws14",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-DOC-07",
+    "ISS-EVAL-10",
+    "ISS-SYS-06",
+    "ISS-DOC-06"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "docs/<issue#>-release-package",
+   "allowed_paths": [
+    "docs/report/",
+    "docs/presentation/"
+   ],
+   "create_when": "wave MF opens (after plan approval)"
+  },
+  {
+   "key": "ISS-DOC-09",
+   "kind": "TASK",
+   "task": "DOC-09",
+   "title": "docs(report): reduced submission drafting for a cut-line horizon",
+   "type": "docs",
+   "wave": "EARLY",
+   "epic": "EPIC-WS14",
+   "milestone_tracker": "TRACK-MF",
+   "labels": [
+    "ws14",
+    "p0",
+    "config-a",
+    "documentation"
+   ],
+   "blocked_by": [
+    "ISS-DOC-01",
+    "ISS-SYS-12"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "docs/<issue#>-reduced-submission-drafting-cut-line",
+   "allowed_paths": [
+    "docs/report/",
+    "docs/presentation/"
+   ],
+   "create_when": "with the first wave (M0–M2) after plan approval"
+  },
+  {
+   "key": "ISS-DOC-10",
+   "kind": "TASK",
+   "task": "DOC-10",
+   "title": "docs(report): Cut-line results, claims review and release (T−5 to T)",
+   "type": "docs",
+   "wave": "EARLY",
+   "epic": "EPIC-WS14",
+   "milestone_tracker": "TRACK-MF",
+   "labels": [
+    "ws14",
+    "p0",
+    "config-a",
+    "mixed",
+    "needs-approval:remote_write"
+   ],
+   "blocked_by": [
+    "ISS-DOC-09",
+    "ISS-EVAL-10",
+    "ISS-SYS-05",
+    "ISS-UWB-03",
+    "ISS-UWB-05",
+    "ISS-LOC-03",
+    "ISS-EVAL-14"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "docs/<issue#>-cut-line-results-claims-review",
+   "allowed_paths": [
+    "docs/report/",
+    "docs/presentation/"
+   ],
+   "create_when": "with the first wave (M0–M2) after plan approval"
+  },
+  {
+   "key": "ISS-ELEC-01",
+   "kind": "TASK",
+   "task": "ELEC-01",
+   "title": "feat(elec): incoming inspection",
+   "type": "feat",
+   "wave": "M0",
+   "epic": "EPIC-WS07",
+   "milestone_tracker": "TRACK-M0",
+   "labels": [
+    "ws07",
+    "p0",
+    "config-a",
+    "hardware"
+   ],
+   "blocked_by": [
+    "ISS-SYS-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-incoming-inspection",
+   "allowed_paths": [
+    "hardware/pcb/",
+    "hardware/records/"
+   ],
+   "create_when": "wave M0 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-ELEC-02",
+   "kind": "TASK",
+   "task": "ELEC-02",
+   "title": "test(elec): glyph characterisation (USB-powered)",
+   "type": "test",
+   "wave": "M1",
+   "epic": "EPIC-WS07",
+   "milestone_tracker": "TRACK-M1",
+   "labels": [
+    "ws07",
+    "p0",
+    "config-a",
+    "hardware"
+   ],
+   "blocked_by": [
+    "ISS-ELEC-01",
+    "ISS-EVAL-14"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-glyph-characterisation-usb-powered",
+   "allowed_paths": [
+    "hardware/pcb/",
+    "hardware/records/"
+   ],
+   "create_when": "wave M1 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-ELEC-03",
+   "kind": "TASK",
+   "task": "ELEC-03",
+   "title": "test(elec): glyph charging characterisation",
+   "type": "test",
+   "wave": "M1",
+   "epic": "EPIC-WS07",
+   "milestone_tracker": "TRACK-M1",
+   "labels": [
+    "ws07",
+    "p0",
+    "config-a",
+    "hardware",
+    "needs-approval:battery"
+   ],
+   "blocked_by": [
+    "ISS-ELEC-02",
+    "ISS-EVAL-14"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-glyph-charging-characterisation",
+   "allowed_paths": [
+    "hardware/pcb/",
+    "hardware/records/"
+   ],
+   "create_when": "wave M1 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-ELEC-04",
+   "kind": "TASK",
+   "task": "ELEC-04",
+   "title": "test(elec): UWB kit power + UART characterisation",
+   "type": "test",
+   "wave": "M1",
+   "epic": "EPIC-WS07",
+   "milestone_tracker": "TRACK-M1",
+   "labels": [
+    "ws07",
+    "p0",
+    "config-a",
+    "hardware"
+   ],
+   "blocked_by": [
+    "ISS-ELEC-01",
+    "ISS-UWB-02",
+    "ISS-UWB-04",
+    "ISS-EVAL-14"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-uwb-kit-power-uart-characterisation",
+   "allowed_paths": [
+    "hardware/pcb/",
+    "hardware/records/"
+   ],
+   "create_when": "wave M1 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-ELEC-05",
+   "kind": "TASK",
+   "task": "ELEC-05",
+   "title": "test(elec): HW-465A characterisation (fallback)",
+   "type": "test",
+   "wave": "M1",
+   "epic": "EPIC-WS07",
+   "milestone_tracker": "TRACK-M1",
+   "labels": [
+    "ws07",
+    "p1",
+    "config-a",
+    "hardware",
+    "needs-approval:battery"
+   ],
+   "blocked_by": [
+    "ISS-ELEC-01",
+    "ISS-EVAL-14"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-hw-465a-characterisation-fallback",
+   "allowed_paths": [
+    "hardware/pcb/",
+    "hardware/records/"
+   ],
+   "create_when": "wave M1 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-ELEC-06",
+   "kind": "TASK",
+   "task": "ELEC-06",
+   "title": "test(elec): TFT characterisation and display identification (absorbs FW-05)",
+   "type": "test",
+   "wave": "M1",
+   "epic": "EPIC-WS07",
+   "milestone_tracker": "TRACK-M1",
+   "labels": [
+    "ws07",
+    "p0",
+    "config-a",
+    "hardware"
+   ],
+   "blocked_by": [
+    "ISS-ELEC-02",
+    "ISS-EVAL-14"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-tft-characterisation-display-identification-absorbs",
+   "allowed_paths": [
+    "hardware/pcb/",
+    "hardware/records/"
+   ],
+   "create_when": "wave M1 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-ELEC-07",
+   "kind": "TASK",
+   "task": "ELEC-07",
+   "title": "feat(elec): node power decision package",
+   "type": "feat",
+   "wave": "M1",
+   "epic": "EPIC-WS07",
+   "milestone_tracker": "TRACK-M1",
+   "labels": [
+    "ws07",
+    "p0",
+    "config-a",
+    "hardware",
+    "needs-approval:battery"
+   ],
+   "blocked_by": [
+    "ISS-ELEC-02",
+    "ISS-ELEC-03",
+    "ISS-ELEC-04",
+    "ISS-ELEC-06",
+    "ISS-EVAL-14"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-node-power-decision-package",
+   "allowed_paths": [
+    "hardware/pcb/",
+    "hardware/records/"
+   ],
+   "create_when": "wave M1 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-ELEC-08",
+   "kind": "TASK",
+   "task": "ELEC-08",
+   "title": "feat(elec): node schematic",
+   "type": "feat",
+   "wave": "M3",
+   "epic": "EPIC-WS07",
+   "milestone_tracker": "TRACK-M3",
+   "labels": [
+    "ws07",
+    "p0",
+    "config-a",
+    "software",
+    "needs-approval:tool_install"
+   ],
+   "blocked_by": [
+    "ISS-ELEC-07",
+    "ISS-ELEC-06",
+    "ISS-SYS-03"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-node-schematic",
+   "allowed_paths": [
+    "hardware/pcb/",
+    "hardware/records/"
+   ],
+   "create_when": "wave M3 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-ELEC-09",
+   "kind": "TASK",
+   "task": "ELEC-09",
+   "title": "feat(elec): perfboard node (A12)",
+   "type": "feat",
+   "wave": "M3",
+   "epic": "EPIC-WS07",
+   "milestone_tracker": "TRACK-M3",
+   "labels": [
+    "ws07",
+    "p1",
+    "config-a",
+    "hardware",
+    "needs-approval:battery",
+    "needs-approval:fabrication"
+   ],
+   "blocked_by": [
+    "ISS-ELEC-08",
+    "ISS-EVAL-14"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-perfboard-node-a12",
+   "allowed_paths": [
+    "hardware/pcb/",
+    "hardware/records/"
+   ],
+   "create_when": "wave M3 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-ELEC-10",
+   "kind": "TASK",
+   "task": "ELEC-10",
+   "title": "feat(elec): PCB process coupon",
+   "type": "feat",
+   "wave": "MB",
+   "epic": "EPIC-WS07",
+   "milestone_tracker": "TRACK-MB",
+   "labels": [
+    "ws07",
+    "p1",
+    "config-b",
+    "hardware",
+    "needs-approval:fabrication"
+   ],
+   "blocked_by": [
+    "ISS-EVAL-14"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-pcb-process-coupon",
+   "allowed_paths": [
+    "hardware/pcb/",
+    "hardware/records/"
+   ],
+   "create_when": "wave MB opens (after plan approval)"
+  },
+  {
+   "key": "ISS-ELEC-11",
+   "kind": "TASK",
+   "task": "ELEC-11",
+   "title": "feat(elec): carrier PCB rev A (B01)",
+   "type": "feat",
+   "wave": "MB",
+   "epic": "EPIC-WS07",
+   "milestone_tracker": "TRACK-MB",
+   "labels": [
+    "ws07",
+    "p1",
+    "config-b",
+    "software_then_hardware"
+   ],
+   "blocked_by": [
+    "ISS-ELEC-09",
+    "ISS-ELEC-10",
+    "ISS-MECH-04"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-carrier-pcb-rev-b01",
+   "allowed_paths": [
+    "hardware/pcb/",
+    "hardware/records/"
+   ],
+   "create_when": "wave MB opens (after plan approval)"
+  },
+  {
+   "key": "ISS-ELEC-12",
+   "kind": "TASK",
+   "task": "ELEC-12",
+   "title": "feat(elec): rev A fabrication + bring-up",
+   "type": "feat",
+   "wave": "MB",
+   "epic": "EPIC-WS07",
+   "milestone_tracker": "TRACK-MB",
+   "labels": [
+    "ws07",
+    "p1",
+    "config-b",
+    "hardware",
+    "needs-approval:battery",
+    "needs-approval:fabrication"
+   ],
+   "blocked_by": [
+    "ISS-ELEC-11",
+    "ISS-EVAL-14"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-rev-fabrication-bring-up",
+   "allowed_paths": [
+    "hardware/pcb/",
+    "hardware/records/"
+   ],
+   "create_when": "wave MB opens (after plan approval)"
+  },
+  {
+   "key": "ISS-ELEC-13",
+   "kind": "TASK",
+   "task": "ELEC-13",
+   "title": "feat(elec): B02 harnesses/brackets",
+   "type": "feat",
+   "wave": "MB",
+   "epic": "EPIC-WS07",
+   "milestone_tracker": "TRACK-MB",
+   "labels": [
+    "ws07",
+    "p1",
+    "config-b",
+    "hardware",
+    "needs-approval:fabrication"
+   ],
+   "blocked_by": [
+    "ISS-ELEC-04"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-b02-harnesses-brackets",
+   "allowed_paths": [
+    "hardware/pcb/",
+    "hardware/records/"
+   ],
+   "create_when": "wave MB opens (after plan approval)"
+  },
+  {
+   "key": "ISS-ELEC-14",
+   "kind": "TASK",
+   "task": "ELEC-14",
+   "title": "docs(elec): electrical docs (B15/B16)",
+   "type": "docs",
+   "wave": "MB",
+   "epic": "EPIC-WS07",
+   "milestone_tracker": "TRACK-MB",
+   "labels": [
+    "ws07",
+    "p1",
+    "config-b",
+    "documentation"
+   ],
+   "blocked_by": [
+    "ISS-ELEC-09"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "docs/<issue#>-electrical-docs-b15-b16",
+   "allowed_paths": [
+    "hardware/pcb/",
+    "hardware/records/"
+   ],
+   "create_when": "wave MB opens (after plan approval)"
+  },
+  {
+   "key": "ISS-EVAL-01",
+   "kind": "TASK",
+   "task": "EVAL-01",
+   "title": "docs(eval): evaluation plan",
+   "type": "docs",
+   "wave": "M2",
+   "epic": "EPIC-WS12",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws12",
+    "p0",
+    "config-a",
+    "documentation"
+   ],
+   "blocked_by": [
+    "ISS-SYS-10",
+    "ISS-SYS-04"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "docs/<issue#>-evaluation-plan",
+   "allowed_paths": [
+    "evaluation/",
+    "evidence/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-EVAL-02",
+   "kind": "TASK",
+   "task": "EVAL-02",
+   "title": "feat(eval): evidence tooling",
+   "type": "feat",
+   "wave": "M2",
+   "epic": "EPIC-WS12",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws12",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-DASH-01"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-evidence-tooling",
+   "allowed_paths": [
+    "evaluation/",
+    "evidence/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-EVAL-04",
+   "kind": "TASK",
+   "task": "EVAL-04",
+   "title": "feat(eval): camera reference",
+   "type": "feat",
+   "wave": "M4",
+   "epic": "EPIC-WS12",
+   "milestone_tracker": "TRACK-M4",
+   "labels": [
+    "ws12",
+    "p1",
+    "config-a",
+    "live",
+    "needs-approval:people_recording",
+    "needs-approval:tool_install"
+   ],
+   "blocked_by": [
+    "ISS-MECH-07"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-camera-reference",
+   "allowed_paths": [
+    "evaluation/",
+    "evidence/"
+   ],
+   "create_when": "wave M4 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-EVAL-05",
+   "kind": "TASK",
+   "task": "EVAL-05",
+   "title": "feat(eval): clock sync and age method",
+   "type": "feat",
+   "wave": "M3",
+   "epic": "EPIC-WS12",
+   "milestone_tracker": "TRACK-M3",
+   "labels": [
+    "ws12",
+    "p0",
+    "config-a",
+    "live"
+   ],
+   "blocked_by": [
+    "ISS-NET-13"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-clock-sync-age-method",
+   "allowed_paths": [
+    "evaluation/",
+    "evidence/"
+   ],
+   "create_when": "wave M3 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-EVAL-06",
+   "kind": "TASK",
+   "task": "EVAL-06",
+   "title": "feat(eval): power and runtime setup",
+   "type": "feat",
+   "wave": "M3",
+   "epic": "EPIC-WS12",
+   "milestone_tracker": "TRACK-M3",
+   "labels": [
+    "ws12",
+    "p0",
+    "config-a",
+    "live",
+    "needs-approval:battery"
+   ],
+   "blocked_by": [
+    "ISS-ELEC-07",
+    "ISS-FW-15"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-power-runtime-setup",
+   "allowed_paths": [
+    "evaluation/",
+    "evidence/"
+   ],
+   "create_when": "wave M3 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-EVAL-07",
+   "kind": "TASK",
+   "task": "EVAL-07",
+   "title": "feat(eval): analysis library",
+   "type": "feat",
+   "wave": "M2",
+   "epic": "EPIC-WS12",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws12",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-DASH-01",
+    "ISS-DASH-03"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-analysis-library",
+   "allowed_paths": [
+    "evaluation/",
+    "evidence/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-EVAL-08",
+   "kind": "TASK",
+   "task": "EVAL-08",
+   "title": "test(eval): P0 execution campaign",
+   "type": "test",
+   "wave": "MA",
+   "epic": "EPIC-WS12",
+   "milestone_tracker": "TRACK-MA",
+   "labels": [
+    "ws12",
+    "p0",
+    "config-a",
+    "live"
+   ],
+   "blocked_by": [
+    "ISS-UWB-13",
+    "ISS-LOC-13",
+    "ISS-NET-12",
+    "ISS-NET-13",
+    "ISS-APP-08",
+    "ISS-CRD-10",
+    "ISS-ELEC-07",
+    "ISS-FW-11",
+    "ISS-EVAL-13",
+    "ISS-EVAL-01",
+    "ISS-EVAL-02",
+    "ISS-EVAL-07",
+    "ISS-DASH-03",
+    "ISS-DASH-12",
+    "ISS-LOC-14",
+    "ISS-EVAL-06"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-p0-execution-campaign",
+   "allowed_paths": [
+    "evaluation/",
+    "evidence/"
+   ],
+   "create_when": "wave MA opens (after plan approval)"
+  },
+  {
+   "key": "ISS-EVAL-09",
+   "kind": "TASK",
+   "task": "EVAL-09",
+   "title": "feat(eval): claim ledger and audit script",
+   "type": "feat",
+   "wave": "M2",
+   "epic": "EPIC-WS12",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws12",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-EVAL-07"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-claim-ledger-audit-script",
+   "allowed_paths": [
+    "evaluation/",
+    "evidence/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-EVAL-10",
+   "kind": "TASK",
+   "task": "EVAL-10",
+   "title": "docs(eval): QA register",
+   "type": "docs",
+   "wave": "M0",
+   "epic": "EPIC-WS12",
+   "milestone_tracker": "TRACK-M0",
+   "labels": [
+    "ws12",
+    "p0",
+    "config-a",
+    "documentation"
+   ],
+   "blocked_by": [
+    "ISS-SYS-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "docs/<issue#>-qa-register",
+   "allowed_paths": [
+    "evaluation/",
+    "evidence/"
+   ],
+   "create_when": "wave M0 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-EVAL-11",
+   "kind": "TASK",
+   "task": "EVAL-11",
+   "title": "test(eval): P1 experiments",
+   "type": "test",
+   "wave": "MB",
+   "epic": "EPIC-WS12",
+   "milestone_tracker": "TRACK-MB",
+   "labels": [
+    "ws12",
+    "p1",
+    "config-b",
+    "live"
+   ],
+   "blocked_by": [
+    "ISS-EVAL-08",
+    "ISS-LOC-14",
+    "ISS-LNX-11"
+   ],
+   "blocked_by_any": [
+    [
+     "ISS-BRG-07",
+     "ISS-BRG-09"
+    ]
+   ],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-p1-experiments",
+   "allowed_paths": [
+    "evaluation/",
+    "evidence/"
+   ],
+   "create_when": "wave MB opens (after plan approval)"
+  },
+  {
+   "key": "ISS-EVAL-12",
+   "kind": "TASK",
+   "task": "EVAL-12",
+   "title": "test(eval): gated research and validation",
+   "type": "test",
+   "wave": "MC",
+   "epic": "EPIC-WS12",
+   "milestone_tracker": "TRACK-MC",
+   "labels": [
+    "ws12",
+    "p3",
+    "config-c",
+    "live"
+   ],
+   "blocked_by": [
+    "ISS-EVAL-08",
+    "ISS-SYS-08"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-gated-research-validation",
+   "allowed_paths": [
+    "evaluation/",
+    "evidence/"
+   ],
+   "create_when": "wave MC opens (after plan approval)"
+  },
+  {
+   "key": "ISS-EVAL-13",
+   "kind": "TASK",
+   "task": "EVAL-13",
+   "title": "test(eval): instrumentation qualification (EXP-00)",
+   "type": "test",
+   "wave": "M4",
+   "epic": "EPIC-WS12",
+   "milestone_tracker": "TRACK-M4",
+   "labels": [
+    "ws12",
+    "p0",
+    "config-a",
+    "live"
+   ],
+   "blocked_by": [
+    "ISS-MECH-07",
+    "ISS-EVAL-05",
+    "ISS-EVAL-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-instrumentation-qualification-exp-00",
+   "allowed_paths": [
+    "evaluation/",
+    "evidence/"
+   ],
+   "create_when": "wave M4 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-EVAL-14",
+   "kind": "TASK",
+   "task": "EVAL-14",
+   "title": "docs(eval): Bench-gate run definitions frozen before first attempt",
+   "type": "docs",
+   "wave": "M1",
+   "epic": "EPIC-WS12",
+   "milestone_tracker": "TRACK-M1",
+   "labels": [
+    "ws12",
+    "p0",
+    "config-a",
+    "documentation"
+   ],
+   "blocked_by": [
+    "ISS-SYS-01",
+    "ISS-SYS-12",
+    "ISS-SYS-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "docs/<issue#>-bench-gate-run-definitions-frozen",
+   "allowed_paths": [
+    "evaluation/",
+    "evidence/"
+   ],
+   "create_when": "wave M1 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-FW-01",
+   "kind": "TASK",
+   "task": "FW-01",
+   "title": "feat(fw): ESP-IDF app skeleton",
+   "type": "feat",
+   "wave": "M1",
+   "epic": "EPIC-WS02",
+   "milestone_tracker": "TRACK-M1",
+   "labels": [
+    "ws02",
+    "p0",
+    "config-a",
+    "software_then_hardware",
+    "needs-approval:flash"
+   ],
+   "blocked_by": [
+    "ISS-BLD-01",
+    "ISS-BLD-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-esp-idf-app-skeleton",
+   "allowed_paths": [
+    "platform/esp-idf/",
+    "apps/node/"
+   ],
+   "create_when": "wave M1 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-FW-02",
+   "kind": "TASK",
+   "task": "FW-02",
+   "title": "feat(fw): adapter interfaces + IDF stubs",
+   "type": "feat",
+   "wave": "M3",
+   "epic": "EPIC-WS02",
+   "milestone_tracker": "TRACK-M3",
+   "labels": [
+    "ws02",
+    "p0",
+    "config-a",
+    "software_then_hardware"
+   ],
+   "blocked_by": [
+    "ISS-FW-01",
+    "ISS-NET-02",
+    "ISS-BLD-04",
+    "ISS-SYS-03"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-adapter-interfaces-idf-stubs",
+   "allowed_paths": [
+    "platform/esp-idf/",
+    "apps/node/"
+   ],
+   "create_when": "wave M3 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-FW-03",
+   "kind": "TASK",
+   "task": "FW-03",
+   "title": "feat(fw): BU03 UART adapter",
+   "type": "feat",
+   "wave": "M3",
+   "epic": "EPIC-WS02",
+   "milestone_tracker": "TRACK-M3",
+   "labels": [
+    "ws02",
+    "p0",
+    "config-a",
+    "hardware"
+   ],
+   "blocked_by": [
+    "ISS-FW-02",
+    "ISS-UWB-17"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-bu03-uart-adapter",
+   "allowed_paths": [
+    "platform/esp-idf/",
+    "apps/node/"
+   ],
+   "create_when": "wave M3 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-FW-04",
+   "kind": "TASK",
+   "task": "FW-04",
+   "title": "feat(fw): qorvo UART/USB adapter",
+   "type": "feat",
+   "wave": "M3",
+   "epic": "EPIC-WS02",
+   "milestone_tracker": "TRACK-M3",
+   "labels": [
+    "ws02",
+    "p0",
+    "config-a",
+    "hardware"
+   ],
+   "blocked_by": [
+    "ISS-FW-02",
+    "ISS-UWB-16"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-qorvo-uart-usb-adapter",
+   "allowed_paths": [
+    "platform/esp-idf/",
+    "apps/node/"
+   ],
+   "create_when": "wave M3 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-FW-06",
+   "kind": "TASK",
+   "task": "FW-06",
+   "title": "feat(fw): UI screens",
+   "type": "feat",
+   "wave": "M3",
+   "epic": "EPIC-WS02",
+   "milestone_tracker": "TRACK-M3",
+   "labels": [
+    "ws02",
+    "p0",
+    "config-a",
+    "hardware"
+   ],
+   "blocked_by": [
+    "ISS-ELEC-06",
+    "ISS-FW-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-ui-screens",
+   "allowed_paths": [
+    "platform/esp-idf/",
+    "apps/node/"
+   ],
+   "create_when": "wave M3 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-FW-07",
+   "kind": "TASK",
+   "task": "FW-07",
+   "title": "feat(fw): buttons + battery",
+   "type": "feat",
+   "wave": "M3",
+   "epic": "EPIC-WS02",
+   "milestone_tracker": "TRACK-M3",
+   "labels": [
+    "ws02",
+    "p0",
+    "config-a",
+    "hardware"
+   ],
+   "blocked_by": [
+    "ISS-FW-02",
+    "ISS-ELEC-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-buttons-battery",
+   "allowed_paths": [
+    "platform/esp-idf/",
+    "apps/node/"
+   ],
+   "create_when": "wave M3 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-FW-08",
+   "kind": "TASK",
+   "task": "FW-08",
+   "title": "feat(fw): Config/NVS + USB CLI",
+   "type": "feat",
+   "wave": "M3",
+   "epic": "EPIC-WS02",
+   "milestone_tracker": "TRACK-M3",
+   "labels": [
+    "ws02",
+    "p0",
+    "config-a",
+    "hardware"
+   ],
+   "blocked_by": [
+    "ISS-FW-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-config-nvs-usb-cli",
+   "allowed_paths": [
+    "platform/esp-idf/",
+    "apps/node/"
+   ],
+   "create_when": "wave M3 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-FW-09",
+   "kind": "TASK",
+   "task": "FW-09",
+   "title": "feat(fw): diagnostic log",
+   "type": "feat",
+   "wave": "M3",
+   "epic": "EPIC-WS02",
+   "milestone_tracker": "TRACK-M3",
+   "labels": [
+    "ws02",
+    "p1",
+    "config-a",
+    "hardware"
+   ],
+   "blocked_by": [
+    "ISS-FW-08"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-diagnostic-log",
+   "allowed_paths": [
+    "platform/esp-idf/",
+    "apps/node/"
+   ],
+   "create_when": "wave M3 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-FW-10",
+   "kind": "TASK",
+   "task": "FW-10",
+   "title": "feat(fw): host link protocol",
+   "type": "feat",
+   "wave": "M3",
+   "epic": "EPIC-WS02",
+   "milestone_tracker": "TRACK-M3",
+   "labels": [
+    "ws02",
+    "p0",
+    "config-a",
+    "hardware"
+   ],
+   "blocked_by": [
+    "ISS-FW-02",
+    "ISS-NET-01",
+    "ISS-DASH-01",
+    "ISS-SYS-03"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-host-link-protocol",
+   "allowed_paths": [
+    "platform/esp-idf/",
+    "apps/node/"
+   ],
+   "create_when": "wave M3 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-FW-11",
+   "kind": "TASK",
+   "task": "FW-11",
+   "title": "test(fw): resource/timing report",
+   "type": "test",
+   "wave": "M3",
+   "epic": "EPIC-WS02",
+   "milestone_tracker": "TRACK-M3",
+   "labels": [
+    "ws02",
+    "p0",
+    "config-a",
+    "hardware"
+   ],
+   "blocked_by": [
+    "ISS-FW-06",
+    "ISS-NET-10",
+    "ISS-FW-15",
+    "ISS-EVAL-14",
+    "ISS-EVAL-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-resource-timing-report",
+   "allowed_paths": [
+    "platform/esp-idf/",
+    "apps/node/"
+   ],
+   "create_when": "wave M3 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-FW-12",
+   "kind": "TASK",
+   "task": "FW-12",
+   "title": "feat(fw): SD option (X09)",
+   "type": "feat",
+   "wave": "MB",
+   "epic": "EPIC-WS02",
+   "milestone_tracker": "TRACK-MB",
+   "labels": [
+    "ws02",
+    "p2",
+    "config-b",
+    "hardware"
+   ],
+   "blocked_by": [
+    "ISS-FW-09"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-sd-option-x09",
+   "allowed_paths": [
+    "platform/esp-idf/",
+    "apps/node/"
+   ],
+   "create_when": "wave MB opens (after plan approval)"
+  },
+  {
+   "key": "ISS-FW-13",
+   "kind": "TASK",
+   "task": "FW-13",
+   "title": "feat(fw): legacy preservation note",
+   "type": "feat",
+   "wave": "M0",
+   "epic": "EPIC-WS02",
+   "milestone_tracker": "TRACK-M0",
+   "labels": [
+    "ws02",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-SYS-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-legacy-preservation-note",
+   "allowed_paths": [
+    "platform/esp-idf/",
+    "apps/node/"
+   ],
+   "create_when": "wave M0 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-FW-15",
+   "kind": "TASK",
+   "task": "FW-15",
+   "title": "feat(fw): role applications",
+   "type": "feat",
+   "wave": "M3",
+   "epic": "EPIC-WS02",
+   "milestone_tracker": "TRACK-M3",
+   "labels": [
+    "ws02",
+    "p0",
+    "config-a",
+    "hardware",
+    "needs-approval:flash"
+   ],
+   "blocked_by": [
+    "ISS-FW-02",
+    "ISS-FW-03",
+    "ISS-FW-04",
+    "ISS-FW-06",
+    "ISS-FW-07",
+    "ISS-FW-08",
+    "ISS-NET-06",
+    "ISS-NET-07",
+    "ISS-SYS-03",
+    "ISS-NET-09"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-role-applications",
+   "allowed_paths": [
+    "platform/esp-idf/",
+    "apps/node/"
+   ],
+   "create_when": "wave M3 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-LNX-01",
+   "kind": "TASK",
+   "task": "LNX-01",
+   "title": "feat(linux): jetson environment discovery",
+   "type": "feat",
+   "wave": "M1",
+   "epic": "EPIC-WS09",
+   "milestone_tracker": "TRACK-M1",
+   "labels": [
+    "ws09",
+    "p0",
+    "config-a",
+    "hardware"
+   ],
+   "blocked_by": [
+    "ISS-BRG-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-jetson-environment-discovery",
+   "allowed_paths": [
+    "apps/linux-runtime/",
+    "platform/linux/",
+    "clients/python/"
+   ],
+   "create_when": "wave M1 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-LNX-02",
+   "kind": "TASK",
+   "task": "LNX-02",
+   "title": "feat(linux): linux runtime skeleton and portable-core adapters (absorbs FW-14)",
+   "type": "feat",
+   "wave": "M2",
+   "epic": "EPIC-WS09",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws09",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-NET-02",
+    "ISS-NET-05",
+    "ISS-BLD-04"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-linux-runtime-skeleton-portable-core",
+   "allowed_paths": [
+    "apps/linux-runtime/",
+    "platform/linux/",
+    "clients/python/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-LNX-03",
+   "kind": "TASK",
+   "task": "LNX-03",
+   "title": "feat(linux): serial transport layer",
+   "type": "feat",
+   "wave": "M2",
+   "epic": "EPIC-WS09",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws09",
+    "p0",
+    "config-a",
+    "software",
+    "needs-approval:tool_install"
+   ],
+   "blocked_by": [
+    "ISS-LNX-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-serial-transport-layer",
+   "allowed_paths": [
+    "apps/linux-runtime/",
+    "platform/linux/",
+    "clients/python/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-LNX-04",
+   "kind": "TASK",
+   "task": "LNX-04",
+   "title": "feat(linux): qorvo host adapter",
+   "type": "feat",
+   "wave": "M6",
+   "epic": "EPIC-WS09",
+   "milestone_tracker": "TRACK-M6",
+   "labels": [
+    "ws09",
+    "p0",
+    "config-a",
+    "software_then_hardware"
+   ],
+   "blocked_by": [
+    "ISS-LNX-03",
+    "ISS-UWB-16",
+    "ISS-SYS-03"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-qorvo-host-adapter",
+   "allowed_paths": [
+    "apps/linux-runtime/",
+    "platform/linux/",
+    "clients/python/"
+   ],
+   "create_when": "wave M6 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-LNX-05",
+   "kind": "TASK",
+   "task": "LNX-05",
+   "title": "feat(linux): UGV/bridge transport adapter + mock",
+   "type": "feat",
+   "wave": "M6",
+   "epic": "EPIC-WS09",
+   "milestone_tracker": "TRACK-M6",
+   "labels": [
+    "ws09",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-BRG-01",
+    "ISS-LNX-03",
+    "ISS-NET-11"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-ugv-bridge-transport-adapter-mock",
+   "allowed_paths": [
+    "apps/linux-runtime/",
+    "platform/linux/",
+    "clients/python/"
+   ],
+   "create_when": "wave M6 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-LNX-06",
+   "kind": "TASK",
+   "task": "LNX-06",
+   "title": "feat(linux): core integration",
+   "type": "feat",
+   "wave": "M6",
+   "epic": "EPIC-WS09",
+   "milestone_tracker": "TRACK-M6",
+   "labels": [
+    "ws09",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-LNX-02",
+    "ISS-NET-05",
+    "ISS-LOC-05",
+    "ISS-CRD-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-core-integration",
+   "allowed_paths": [
+    "apps/linux-runtime/",
+    "platform/linux/",
+    "clients/python/"
+   ],
+   "create_when": "wave M6 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-LNX-07",
+   "kind": "TASK",
+   "task": "LNX-07",
+   "title": "feat(linux): local API v1 + Python client SDK",
+   "type": "feat",
+   "wave": "M6",
+   "epic": "EPIC-WS09",
+   "milestone_tracker": "TRACK-M6",
+   "labels": [
+    "ws09",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-LNX-02",
+    "ISS-BRG-01",
+    "ISS-EVAL-14",
+    "ISS-SYS-03"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-local-api-v1-python-client",
+   "allowed_paths": [
+    "apps/linux-runtime/",
+    "platform/linux/",
+    "clients/python/"
+   ],
+   "create_when": "wave M6 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-LNX-08",
+   "kind": "TASK",
+   "task": "LNX-08",
+   "title": "feat(linux): jetson deployment",
+   "type": "feat",
+   "wave": "M6",
+   "epic": "EPIC-WS09",
+   "milestone_tracker": "TRACK-M6",
+   "labels": [
+    "ws09",
+    "p0",
+    "config-a",
+    "hardware",
+    "needs-approval:ugv_hardware"
+   ],
+   "blocked_by": [
+    "ISS-LNX-01",
+    "ISS-LNX-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-jetson-deployment",
+   "allowed_paths": [
+    "apps/linux-runtime/",
+    "platform/linux/",
+    "clients/python/"
+   ],
+   "create_when": "wave M6 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-LNX-09",
+   "kind": "TASK",
+   "task": "LNX-09",
+   "title": "feat(linux): time and age accounting",
+   "type": "feat",
+   "wave": "M6",
+   "epic": "EPIC-WS09",
+   "milestone_tracker": "TRACK-M6",
+   "labels": [
+    "ws09",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-LNX-06"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-time-age-accounting",
+   "allowed_paths": [
+    "apps/linux-runtime/",
+    "platform/linux/",
+    "clients/python/"
+   ],
+   "create_when": "wave M6 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-LNX-10",
+   "kind": "TASK",
+   "task": "LNX-10",
+   "title": "feat(linux): recording and replay",
+   "type": "feat",
+   "wave": "MB",
+   "epic": "EPIC-WS09",
+   "milestone_tracker": "TRACK-MB",
+   "labels": [
+    "ws09",
+    "p1",
+    "config-b",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-LNX-07",
+    "ISS-DASH-03"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-recording-replay",
+   "allowed_paths": [
+    "apps/linux-runtime/",
+    "platform/linux/",
+    "clients/python/"
+   ],
+   "create_when": "wave MB opens (after plan approval)"
+  },
+  {
+   "key": "ISS-LNX-11",
+   "kind": "TASK",
+   "task": "LNX-11",
+   "title": "test(linux): jetson load characterisation",
+   "type": "test",
+   "wave": "M6",
+   "epic": "EPIC-WS09",
+   "milestone_tracker": "TRACK-M6",
+   "labels": [
+    "ws09",
+    "p0",
+    "config-a",
+    "hardware",
+    "needs-approval:ugv_hardware"
+   ],
+   "blocked_by": [
+    "ISS-LNX-08",
+    "ISS-ROS-02",
+    "ISS-LNX-06",
+    "ISS-EVAL-14"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-jetson-load-characterisation",
+   "allowed_paths": [
+    "apps/linux-runtime/",
+    "platform/linux/",
+    "clients/python/"
+   ],
+   "create_when": "wave M6 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-LOC-01",
+   "kind": "TASK",
+   "task": "LOC-01",
+   "title": "feat(loc): versioned logical contracts for RangeObservation, POSE, Registration, validity/reasons (interfaces/IF-SPATIAL.md) → spec doc + host types",
+   "type": "feat",
+   "wave": "M2",
+   "epic": "EPIC-WS05",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws05",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-SYS-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-versioned-logical-contracts-rangeobservation-pose",
+   "allowed_paths": [
+    "core/spatial/",
+    "tools/survey/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-LOC-02",
+   "kind": "TASK",
+   "task": "LOC-02",
+   "title": "feat(loc): synthetic ranging/mobility generator (Gaussian + NLOS positive-bias mixture + dropouts + timing skew + reference move) → seeded scenario library",
+   "type": "feat",
+   "wave": "M2",
+   "epic": "EPIC-WS05",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws05",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-LOC-01"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-synthetic-ranging-mobility-generator-gaussian",
+   "allowed_paths": [
+    "core/spatial/",
+    "tools/survey/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-LOC-03",
+   "kind": "TASK",
+   "task": "LOC-03",
+   "title": "feat(loc): ingest and range-rate validation → library + tests",
+   "type": "feat",
+   "wave": "M2",
+   "epic": "EPIC-WS05",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws05",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-LOC-01"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-ingest-range-rate-validation-library",
+   "allowed_paths": [
+    "core/spatial/",
+    "tools/survey/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-LOC-04",
+   "kind": "TASK",
+   "task": "LOC-04",
+   "title": "feat(loc): snapshot solver (closed-form init, GN/LM, 3D fixed-height, HDOP, residuals, FDE) → host reference implementation",
+   "type": "feat",
+   "wave": "M2",
+   "epic": "EPIC-WS05",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws05",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-LOC-01"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-snapshot-solver-closed-form-init",
+   "allowed_paths": [
+    "core/spatial/",
+    "tools/survey/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-LOC-05",
+   "kind": "TASK",
+   "task": "LOC-05",
+   "title": "feat(loc): CV-EKF tracker (sequential scalar updates, NIS gate, reorder buffer, re-init) + alpha-beta baseline",
+   "type": "feat",
+   "wave": "M2",
+   "epic": "EPIC-WS05",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws05",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-LOC-04"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-cv-ekf-tracker-sequential-scalar",
+   "allowed_paths": [
+    "core/spatial/",
+    "tools/survey/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-LOC-06",
+   "kind": "TASK",
+   "task": "LOC-06",
+   "title": "feat(loc): validity state machine + quality metrics + thresholds config",
+   "type": "feat",
+   "wave": "M2",
+   "epic": "EPIC-WS05",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws05",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-LOC-04",
+    "ISS-LOC-05"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-validity-state-machine-quality-metrics",
+   "allowed_paths": [
+    "core/spatial/",
+    "tools/survey/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-LOC-07",
+   "kind": "TASK",
+   "task": "LOC-07",
+   "title": "test(loc): ESP32-S3 port of the core + equivalence and timing/heap measurement",
+   "type": "test",
+   "wave": "M3",
+   "epic": "EPIC-WS05",
+   "milestone_tracker": "TRACK-M3",
+   "labels": [
+    "ws05",
+    "p0",
+    "config-a",
+    "hardware",
+    "needs-approval:flash"
+   ],
+   "blocked_by": [
+    "ISS-LOC-04",
+    "ISS-LOC-05",
+    "ISS-LOC-06",
+    "ISS-FW-02",
+    "ISS-EVAL-14"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-esp32-s3-port-core-equivalence",
+   "allowed_paths": [
+    "core/spatial/",
+    "tools/survey/"
+   ],
+   "create_when": "wave M3 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-LOC-08",
+   "kind": "TASK",
+   "task": "LOC-08",
+   "title": "feat(loc): Linux/Jetson build + local API publication (with UGV workstream)",
+   "type": "feat",
+   "wave": "M6",
+   "epic": "EPIC-WS05",
+   "milestone_tracker": "TRACK-M6",
+   "labels": [
+    "ws05",
+    "p0",
+    "config-a",
+    "software_then_hardware"
+   ],
+   "blocked_by": [
+    "ISS-LOC-07",
+    "ISS-LNX-06"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-linux-jetson-build-local-api",
+   "allowed_paths": [
+    "core/spatial/",
+    "tools/survey/"
+   ],
+   "create_when": "wave M6 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-LOC-09",
+   "kind": "TASK",
+   "task": "LOC-09",
+   "title": "feat(loc): registration tooling: survey worksheet, LS adjustment + misclosure, record/epoch generator, NVS/beacon contract",
+   "type": "feat",
+   "wave": "M2",
+   "epic": "EPIC-WS05",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws05",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-LOC-01"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-registration-tooling-survey-worksheet-ls",
+   "allowed_paths": [
+    "core/spatial/",
+    "tools/survey/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-LOC-10",
+   "kind": "TASK",
+   "task": "LOC-10",
+   "title": "test(loc): registration invalidation: operator button flow, beacon state, optional inter-reference audit, FDE-pattern suspicion",
+   "type": "test",
+   "wave": "M4",
+   "epic": "EPIC-WS05",
+   "milestone_tracker": "TRACK-M4",
+   "labels": [
+    "ws05",
+    "p1",
+    "config-a",
+    "software_then_hardware"
+   ],
+   "blocked_by": [
+    "ISS-LOC-09",
+    "ISS-FW-07",
+    "ISS-FW-15"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-registration-invalidation-operator-button-flow",
+   "allowed_paths": [
+    "core/spatial/",
+    "tools/survey/"
+   ],
+   "create_when": "wave M4 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-LOC-12",
+   "kind": "TASK",
+   "task": "LOC-12",
+   "title": "feat(loc): Layout/HDOP map tool and candidate venue layouts (absorbs SIM-02)",
+   "type": "feat",
+   "wave": "M2",
+   "epic": "EPIC-WS05",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws05",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-SYS-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-layout-hdop-map-tool-candidate",
+   "allowed_paths": [
+    "core/spatial/",
+    "tools/survey/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-LOC-13",
+   "kind": "TASK",
+   "task": "LOC-13",
+   "title": "test(loc): static accuracy experiment (EXP-06)",
+   "type": "test",
+   "wave": "M5",
+   "epic": "EPIC-WS05",
+   "milestone_tracker": "TRACK-M5",
+   "labels": [
+    "ws05",
+    "p0",
+    "config-a",
+    "live",
+    "needs-approval:vehicle_motion"
+   ],
+   "blocked_by": [
+    "ISS-LOC-07",
+    "ISS-LOC-09",
+    "ISS-UWB-13",
+    "ISS-MECH-07",
+    "ISS-EVAL-13",
+    "ISS-FW-15",
+    "ISS-EVAL-01",
+    "ISS-UWB-19"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {
+    "CUSTOM": [
+     "ISS-UWB-23"
+    ],
+    "FALLBACK": [
+     "ISS-UWB-18",
+     "ISS-VEH-07"
+    ]
+   },
+   "branch": "feat/<issue#>-static-accuracy-experiment-exp-06",
+   "allowed_paths": [
+    "core/spatial/",
+    "tools/survey/"
+   ],
+   "create_when": "wave M5 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-LOC-14",
+   "kind": "TASK",
+   "task": "LOC-14",
+   "title": "test(loc): dynamic accuracy experiment + ground-truth pipeline (EXP-07)",
+   "type": "test",
+   "wave": "M5",
+   "epic": "EPIC-WS05",
+   "milestone_tracker": "TRACK-M5",
+   "labels": [
+    "ws05",
+    "p0",
+    "config-a",
+    "live",
+    "needs-approval:people_recording",
+    "needs-approval:vehicle_motion"
+   ],
+   "blocked_by": [
+    "ISS-LOC-13",
+    "ISS-VEH-07"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-dynamic-accuracy-experiment-ground-truth",
+   "allowed_paths": [
+    "core/spatial/",
+    "tools/survey/"
+   ],
+   "create_when": "wave M5 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-LOC-15",
+   "kind": "TASK",
+   "task": "LOC-15",
+   "title": "feat(loc): ROUTE_1D estimator (range + route model + odometry, ambiguity)",
+   "type": "feat",
+   "wave": "EARLY",
+   "epic": "EPIC-WS05",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws05",
+    "p0",
+    "config-a",
+    "software_then_hardware"
+   ],
+   "blocked_by": [
+    "ISS-LOC-01",
+    "ISS-LOC-05"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-route-1d-estimator-range-route",
+   "allowed_paths": [
+    "core/spatial/",
+    "tools/survey/"
+   ],
+   "create_when": "with the first wave (M0–M2) after plan approval"
+  },
+  {
+   "key": "ISS-LOC-16",
+   "kind": "TASK",
+   "task": "LOC-16",
+   "title": "feat(loc): HALFPLANE_2D mode (F-B)",
+   "type": "feat",
+   "wave": "M2",
+   "epic": "EPIC-WS05",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws05",
+    "p1",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-LOC-04"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-halfplane-2d-mode-f-b",
+   "allowed_paths": [
+    "core/spatial/",
+    "tools/survey/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-LOC-17",
+   "kind": "TASK",
+   "task": "LOC-17",
+   "title": "feat(loc): Selection-policy hook (C02/C03/C04), baseline policy only",
+   "type": "feat",
+   "wave": "MC",
+   "epic": "EPIC-WS05",
+   "milestone_tracker": "TRACK-MC",
+   "labels": [
+    "ws05",
+    "p2",
+    "config-c",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-UWB-14",
+    "ISS-SYS-08"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-selection-policy-hook-c02-c03",
+   "allowed_paths": [
+    "core/spatial/",
+    "tools/survey/"
+   ],
+   "create_when": "wave MC opens (after plan approval)"
+  },
+  {
+   "key": "ISS-LOC-18",
+   "kind": "TASK",
+   "task": "LOC-18",
+   "title": "feat(loc): Provenance-labelled publication to logger/dashboard",
+   "type": "feat",
+   "wave": "M2",
+   "epic": "EPIC-WS05",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws05",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-LOC-01",
+    "ISS-DASH-01"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-provenance-labelled-publication-logger-dashboard",
+   "allowed_paths": [
+    "core/spatial/",
+    "tools/survey/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-MECH-01",
+   "kind": "TASK",
+   "task": "MECH-01",
+   "title": "test(mech): measurement campaign",
+   "type": "test",
+   "wave": "M1",
+   "epic": "EPIC-WS08",
+   "milestone_tracker": "TRACK-M1",
+   "labels": [
+    "ws08",
+    "p0",
+    "config-a",
+    "hardware"
+   ],
+   "blocked_by": [
+    "ISS-SYS-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-measurement-campaign",
+   "allowed_paths": [
+    "hardware/cad/"
+   ],
+   "create_when": "wave M1 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-MECH-02",
+   "kind": "TASK",
+   "task": "MECH-02",
+   "title": "feat(mech): CAD environment + conventions",
+   "type": "feat",
+   "wave": "M0",
+   "epic": "EPIC-WS08",
+   "milestone_tracker": "TRACK-M0",
+   "labels": [
+    "ws08",
+    "p1",
+    "config-b",
+    "software",
+    "needs-approval:tool_install"
+   ],
+   "blocked_by": [
+    "ISS-SYS-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-cad-environment-conventions",
+   "allowed_paths": [
+    "hardware/cad/"
+   ],
+   "create_when": "wave M0 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-MECH-03",
+   "kind": "TASK",
+   "task": "MECH-03",
+   "title": "feat(mech): print tolerance test",
+   "type": "feat",
+   "wave": "M1",
+   "epic": "EPIC-WS08",
+   "milestone_tracker": "TRACK-M1",
+   "labels": [
+    "ws08",
+    "p1",
+    "config-b",
+    "hardware",
+    "needs-approval:fabrication"
+   ],
+   "blocked_by": [
+    "ISS-MECH-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-print-tolerance-test",
+   "allowed_paths": [
+    "hardware/cad/"
+   ],
+   "create_when": "wave M1 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-MECH-04",
+   "kind": "TASK",
+   "task": "MECH-04",
+   "title": "feat(mech): node enclosure rev A (B03)",
+   "type": "feat",
+   "wave": "MB",
+   "epic": "EPIC-WS08",
+   "milestone_tracker": "TRACK-MB",
+   "labels": [
+    "ws08",
+    "p1",
+    "config-b",
+    "hardware",
+    "needs-approval:fabrication"
+   ],
+   "blocked_by": [
+    "ISS-MECH-01",
+    "ISS-MECH-03",
+    "ISS-ELEC-08",
+    "ISS-EVAL-14"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-node-enclosure-rev-b03",
+   "allowed_paths": [
+    "hardware/cad/"
+   ],
+   "create_when": "wave MB opens (after plan approval)"
+  },
+  {
+   "key": "ISS-MECH-05",
+   "kind": "TASK",
+   "task": "MECH-05",
+   "title": "feat(mech): antenna clearance check",
+   "type": "feat",
+   "wave": "MB",
+   "epic": "EPIC-WS08",
+   "milestone_tracker": "TRACK-MB",
+   "labels": [
+    "ws08",
+    "p1",
+    "config-b",
+    "hardware"
+   ],
+   "blocked_by": [
+    "ISS-MECH-04",
+    "ISS-UWB-12",
+    "ISS-EVAL-14"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-antenna-clearance-check",
+   "allowed_paths": [
+    "hardware/cad/"
+   ],
+   "create_when": "wave MB opens (after plan approval)"
+  },
+  {
+   "key": "ISS-MECH-06",
+   "kind": "TASK",
+   "task": "MECH-06",
+   "title": "feat(mech): reference mount at fixed antenna height (tripod/mast)",
+   "type": "feat",
+   "wave": "M4",
+   "epic": "EPIC-WS08",
+   "milestone_tracker": "TRACK-M4",
+   "labels": [
+    "ws08",
+    "p0",
+    "config-a",
+    "hardware",
+    "needs-approval:fabrication"
+   ],
+   "blocked_by": [
+    "ISS-MECH-01"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-reference-mount-at-fixed-antenna",
+   "allowed_paths": [
+    "hardware/cad/"
+   ],
+   "create_when": "wave M4 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-MECH-07",
+   "kind": "TASK",
+   "task": "MECH-07",
+   "title": "test(mech): arena build and static survey (absorbs EVAL-03)",
+   "type": "test",
+   "wave": "M4",
+   "epic": "EPIC-WS08",
+   "milestone_tracker": "TRACK-M4",
+   "labels": [
+    "ws08",
+    "p0",
+    "config-a",
+    "hardware",
+    "needs-approval:fabrication"
+   ],
+   "blocked_by": [
+    "ISS-LOC-12",
+    "ISS-LOC-09",
+    "ISS-SYS-10",
+    "ISS-MECH-06",
+    "ISS-EVAL-01"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-arena-build-static-survey-absorbs",
+   "allowed_paths": [
+    "hardware/cad/"
+   ],
+   "create_when": "wave M4 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-MECH-08",
+   "kind": "TASK",
+   "task": "MECH-08",
+   "title": "feat(mech): UGV tag mount",
+   "type": "feat",
+   "wave": "M6",
+   "epic": "EPIC-WS08",
+   "milestone_tracker": "TRACK-M6",
+   "labels": [
+    "ws08",
+    "p0",
+    "config-a",
+    "hardware",
+    "needs-approval:ugv_hardware"
+   ],
+   "blocked_by": [
+    "ISS-BRG-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-ugv-tag-mount",
+   "allowed_paths": [
+    "hardware/cad/"
+   ],
+   "create_when": "wave M6 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-MECH-09",
+   "kind": "TASK",
+   "task": "MECH-09",
+   "title": "docs(mech): mechanical docs (B15/B16)",
+   "type": "docs",
+   "wave": "MB",
+   "epic": "EPIC-WS08",
+   "milestone_tracker": "TRACK-MB",
+   "labels": [
+    "ws08",
+    "p1",
+    "config-b",
+    "documentation"
+   ],
+   "blocked_by": [
+    "ISS-MECH-04",
+    "ISS-MECH-06",
+    "ISS-MECH-07",
+    "ISS-VEH-04"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "docs/<issue#>-mechanical-docs-b15-b16",
+   "allowed_paths": [
+    "hardware/cad/"
+   ],
+   "create_when": "wave MB opens (after plan approval)"
+  },
+  {
+   "key": "ISS-NET-01",
+   "kind": "TASK",
+   "task": "NET-01",
+   "title": "feat(net): protocol spec v2",
+   "type": "feat",
+   "wave": "M2",
+   "epic": "EPIC-WS04",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws04",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-LOC-01"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-protocol-spec-v2",
+   "allowed_paths": [
+    "core/",
+    "protocol/",
+    "tests/protocol/",
+    "apps/sim/",
+    "platform/esp-idf/components/pm_port/",
+    "platform/arduino-bridge/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-NET-02",
+   "kind": "TASK",
+   "task": "NET-02",
+   "title": "feat(net): wire codec C99 + Python + vectors",
+   "type": "feat",
+   "wave": "M2",
+   "epic": "EPIC-WS04",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws04",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-NET-01"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-wire-codec-c99-python-vectors",
+   "allowed_paths": [
+    "core/",
+    "protocol/",
+    "tests/protocol/",
+    "apps/sim/",
+    "platform/esp-idf/components/pm_port/",
+    "platform/arduino-bridge/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-NET-03",
+   "kind": "TASK",
+   "task": "NET-03",
+   "title": "feat(net): dedup/hop/expiry",
+   "type": "feat",
+   "wave": "M2",
+   "epic": "EPIC-WS04",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws04",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-NET-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-dedup-hop-expiry",
+   "allowed_paths": [
+    "core/",
+    "protocol/",
+    "tests/protocol/",
+    "apps/sim/",
+    "platform/esp-idf/components/pm_port/",
+    "platform/arduino-bridge/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-NET-04",
+   "kind": "TASK",
+   "task": "NET-04",
+   "title": "feat(net): neighbor table + HELLO + link metrics",
+   "type": "feat",
+   "wave": "M2",
+   "epic": "EPIC-WS04",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws04",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-NET-03"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-neighbor-table-hello-link-metrics",
+   "allowed_paths": [
+    "core/",
+    "protocol/",
+    "tests/protocol/",
+    "apps/sim/",
+    "platform/esp-idf/components/pm_port/",
+    "platform/arduino-bridge/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-NET-05",
+   "kind": "TASK",
+   "task": "NET-05",
+   "title": "feat(net): forwarding engine + policy interface",
+   "type": "feat",
+   "wave": "M2",
+   "epic": "EPIC-WS04",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws04",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-NET-04"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-forwarding-engine-policy-interface",
+   "allowed_paths": [
+    "core/",
+    "protocol/",
+    "tests/protocol/",
+    "apps/sim/",
+    "platform/esp-idf/components/pm_port/",
+    "platform/arduino-bridge/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-NET-06",
+   "kind": "TASK",
+   "task": "NET-06",
+   "title": "feat(net): Reverse-path unicast + command/ACK manager",
+   "type": "feat",
+   "wave": "M2",
+   "epic": "EPIC-WS04",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws04",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-NET-05",
+    "ISS-CRD-01"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-reverse-path-unicast-command-ack",
+   "allowed_paths": [
+    "core/",
+    "protocol/",
+    "tests/protocol/",
+    "apps/sim/",
+    "platform/esp-idf/components/pm_port/",
+    "platform/arduino-bridge/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-NET-07",
+   "kind": "TASK",
+   "task": "NET-07",
+   "title": "feat(net): TX classes + coalescing",
+   "type": "feat",
+   "wave": "M2",
+   "epic": "EPIC-WS04",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws04",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-NET-05"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-tx-classes-coalescing",
+   "allowed_paths": [
+    "core/",
+    "protocol/",
+    "tests/protocol/",
+    "apps/sim/",
+    "platform/esp-idf/components/pm_port/",
+    "platform/arduino-bridge/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-NET-08",
+   "kind": "TASK",
+   "task": "NET-08",
+   "title": "feat(net): freshness/age model",
+   "type": "feat",
+   "wave": "M2",
+   "epic": "EPIC-WS04",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws04",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-NET-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-freshness-age-model",
+   "allowed_paths": [
+    "core/",
+    "protocol/",
+    "tests/protocol/",
+    "apps/sim/",
+    "platform/esp-idf/components/pm_port/",
+    "platform/arduino-bridge/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-NET-09",
+   "kind": "TASK",
+   "task": "NET-09",
+   "title": "feat(net): network simulator harness",
+   "type": "feat",
+   "wave": "M2",
+   "epic": "EPIC-WS04",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws04",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-NET-05"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-network-simulator-harness",
+   "allowed_paths": [
+    "core/",
+    "protocol/",
+    "tests/protocol/",
+    "apps/sim/",
+    "platform/esp-idf/components/pm_port/",
+    "platform/arduino-bridge/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-NET-10",
+   "kind": "TASK",
+   "task": "NET-10",
+   "title": "feat(net): ESP-NOW radio adapter",
+   "type": "feat",
+   "wave": "M1",
+   "epic": "EPIC-WS04",
+   "milestone_tracker": "TRACK-M1",
+   "labels": [
+    "ws04",
+    "p0",
+    "config-a",
+    "hardware",
+    "needs-approval:flash"
+   ],
+   "blocked_by": [
+    "ISS-FW-01",
+    "ISS-EVAL-14"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-esp-now-radio-adapter",
+   "allowed_paths": [
+    "core/",
+    "protocol/",
+    "tests/protocol/",
+    "apps/sim/",
+    "platform/esp-idf/components/pm_port/",
+    "platform/arduino-bridge/"
+   ],
+   "create_when": "wave M1 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-NET-11",
+   "kind": "TASK",
+   "task": "NET-11",
+   "title": "feat(net): bridge relay library + Jetson decoder",
+   "type": "feat",
+   "wave": "EARLY",
+   "epic": "EPIC-WS04",
+   "milestone_tracker": "TRACK-M3",
+   "labels": [
+    "ws04",
+    "p0",
+    "config-a",
+    "hardware"
+   ],
+   "blocked_by": [
+    "ISS-NET-02",
+    "ISS-BRG-01"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-bridge-relay-library-jetson-decoder",
+   "allowed_paths": [
+    "core/",
+    "protocol/",
+    "tests/protocol/",
+    "apps/sim/",
+    "platform/esp-idf/components/pm_port/",
+    "platform/arduino-bridge/"
+   ],
+   "create_when": "with the first wave (M0–M2) after plan approval"
+  },
+  {
+   "key": "ISS-NET-12",
+   "kind": "TASK",
+   "task": "NET-12",
+   "title": "test(net): Multi-hop characterisation",
+   "type": "test",
+   "wave": "M3",
+   "epic": "EPIC-WS04",
+   "milestone_tracker": "TRACK-M3",
+   "labels": [
+    "ws04",
+    "p0",
+    "config-a",
+    "hardware",
+    "needs-approval:flash"
+   ],
+   "blocked_by": [
+    "ISS-NET-10",
+    "ISS-FW-02",
+    "ISS-NET-05",
+    "ISS-NET-07",
+    "ISS-FW-08",
+    "ISS-EVAL-14",
+    "ISS-EVAL-02",
+    "ISS-NET-09"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-multi-hop-characterisation",
+   "allowed_paths": [
+    "core/",
+    "protocol/",
+    "tests/protocol/",
+    "apps/sim/",
+    "platform/esp-idf/components/pm_port/",
+    "platform/arduino-bridge/"
+   ],
+   "create_when": "wave M3 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-NET-13",
+   "kind": "TASK",
+   "task": "NET-13",
+   "title": "feat(net): age ground-truth rig + time beacon",
+   "type": "feat",
+   "wave": "M3",
+   "epic": "EPIC-WS04",
+   "milestone_tracker": "TRACK-M3",
+   "labels": [
+    "ws04",
+    "p0",
+    "config-a",
+    "hardware",
+    "needs-approval:flash"
+   ],
+   "blocked_by": [
+    "ISS-NET-08",
+    "ISS-NET-10",
+    "ISS-EVAL-14",
+    "ISS-EVAL-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-age-ground-truth-rig-time",
+   "allowed_paths": [
+    "core/",
+    "protocol/",
+    "tests/protocol/",
+    "apps/sim/",
+    "platform/esp-idf/components/pm_port/",
+    "platform/arduino-bridge/"
+   ],
+   "create_when": "wave M3 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-NET-15",
+   "kind": "TASK",
+   "task": "NET-15",
+   "title": "feat(net): C05/C06/C07 variants",
+   "type": "feat",
+   "wave": "MC",
+   "epic": "EPIC-WS04",
+   "milestone_tracker": "TRACK-MC",
+   "labels": [
+    "ws04",
+    "p3",
+    "config-c",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-NET-09",
+    "ISS-SYS-08"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-c05-c06-c07-variants",
+   "allowed_paths": [
+    "core/",
+    "protocol/",
+    "tests/protocol/",
+    "apps/sim/",
+    "platform/esp-idf/components/pm_port/",
+    "platform/arduino-bridge/"
+   ],
+   "create_when": "wave MC opens (after plan approval)"
+  },
+  {
+   "key": "ISS-NET-16",
+   "kind": "TASK",
+   "task": "NET-16",
+   "title": "feat(net): independent sniffer (optional)",
+   "type": "feat",
+   "wave": "M3",
+   "epic": "EPIC-WS04",
+   "milestone_tracker": "TRACK-M3",
+   "labels": [
+    "ws04",
+    "p2",
+    "config-a",
+    "hardware"
+   ],
+   "blocked_by": [
+    "ISS-NET-10"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-independent-sniffer-optional",
+   "allowed_paths": [
+    "core/",
+    "protocol/",
+    "tests/protocol/",
+    "apps/sim/",
+    "platform/esp-idf/components/pm_port/",
+    "platform/arduino-bridge/"
+   ],
+   "create_when": "wave M3 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-ROS-01",
+   "kind": "TASK",
+   "task": "ROS-01",
+   "title": "feat(ros2): interfaces",
+   "type": "feat",
+   "wave": "M6",
+   "epic": "EPIC-WS09",
+   "milestone_tracker": "TRACK-M6",
+   "labels": [
+    "ws09",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-LOC-01",
+    "ISS-SYS-03"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-interfaces",
+   "allowed_paths": [
+    "ros2/"
+   ],
+   "create_when": "wave M6 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-ROS-02",
+   "kind": "TASK",
+   "task": "ROS-02",
+   "title": "feat(ros2): adapter node",
+   "type": "feat",
+   "wave": "M6",
+   "epic": "EPIC-WS09",
+   "milestone_tracker": "TRACK-M6",
+   "labels": [
+    "ws09",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-ROS-01",
+    "ISS-LNX-07"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-adapter-node",
+   "allowed_paths": [
+    "ros2/"
+   ],
+   "create_when": "wave M6 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-ROS-03",
+   "kind": "TASK",
+   "task": "ROS-03",
+   "title": "feat(ros2): frames and alignment",
+   "type": "feat",
+   "wave": "M6",
+   "epic": "EPIC-WS09",
+   "milestone_tracker": "TRACK-M6",
+   "labels": [
+    "ws09",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-MECH-08"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-frames-alignment",
+   "allowed_paths": [
+    "ros2/"
+   ],
+   "create_when": "wave M6 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-ROS-04",
+   "kind": "TASK",
+   "task": "ROS-04",
+   "title": "feat(ros2): distro/arch build matrix",
+   "type": "feat",
+   "wave": "MB",
+   "epic": "EPIC-WS09",
+   "milestone_tracker": "TRACK-MB",
+   "labels": [
+    "ws09",
+    "p1",
+    "config-b",
+    "software",
+    "needs-approval:tool_install"
+   ],
+   "blocked_by": [
+    "ISS-ROS-01"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-distro-arch-build-matrix",
+   "allowed_paths": [
+    "ros2/"
+   ],
+   "create_when": "wave MB opens (after plan approval)"
+  },
+  {
+   "key": "ISS-ROS-05",
+   "kind": "TASK",
+   "task": "ROS-05",
+   "title": "feat(ros2): simulated UWB source",
+   "type": "feat",
+   "wave": "MB",
+   "epic": "EPIC-WS09",
+   "milestone_tracker": "TRACK-MB",
+   "labels": [
+    "ws09",
+    "p1",
+    "config-b",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-ROS-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-simulated-uwb-source",
+   "allowed_paths": [
+    "ros2/"
+   ],
+   "create_when": "wave MB opens (after plan approval)"
+  },
+  {
+   "key": "ISS-ROS-06",
+   "kind": "TASK",
+   "task": "ROS-06",
+   "title": "feat(ros2): example fusion config (optional)",
+   "type": "feat",
+   "wave": "MB",
+   "epic": "EPIC-WS09",
+   "milestone_tracker": "TRACK-MB",
+   "labels": [
+    "ws09",
+    "p3",
+    "config-c",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-ROS-02",
+    "ISS-ROS-03"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-example-fusion-config-optional",
+   "allowed_paths": [
+    "ros2/"
+   ],
+   "create_when": "wave MB opens (after plan approval)"
+  },
+  {
+   "key": "ISS-ROS-07",
+   "kind": "TASK",
+   "task": "ROS-07",
+   "title": "feat(ros2): live integration on UGV",
+   "type": "feat",
+   "wave": "M6",
+   "epic": "EPIC-WS09",
+   "milestone_tracker": "TRACK-M6",
+   "labels": [
+    "ws09",
+    "p0",
+    "config-a",
+    "hardware",
+    "needs-approval:ugv_hardware"
+   ],
+   "blocked_by": [
+    "ISS-LNX-11",
+    "ISS-ROS-03",
+    "ISS-LNX-04",
+    "ISS-EVAL-14"
+   ],
+   "blocked_by_any": [
+    [
+     "ISS-BRG-07",
+     "ISS-BRG-09"
+    ]
+   ],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-live-integration-ugv",
+   "allowed_paths": [
+    "ros2/"
+   ],
+   "create_when": "wave M6 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-SIM-01",
+   "kind": "TASK",
+   "task": "SIM-01",
+   "title": "feat(sim): DES kernel",
+   "type": "feat",
+   "wave": "MB",
+   "epic": "EPIC-WS11",
+   "milestone_tracker": "TRACK-MB",
+   "labels": [
+    "ws11",
+    "p2",
+    "config-b",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-DASH-01"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-des-kernel",
+   "allowed_paths": [
+    "sim/"
+   ],
+   "create_when": "wave MB opens (after plan approval)"
+  },
+  {
+   "key": "ISS-SIM-04",
+   "kind": "TASK",
+   "task": "SIM-04",
+   "title": "feat(sim): network and recovery model",
+   "type": "feat",
+   "wave": "MB",
+   "epic": "EPIC-WS11",
+   "milestone_tracker": "TRACK-MB",
+   "labels": [
+    "ws11",
+    "p2",
+    "config-b",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-NET-09",
+    "ISS-SIM-08",
+    "ISS-SIM-01"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-network-recovery-model",
+   "allowed_paths": [
+    "sim/"
+   ],
+   "create_when": "wave MB opens (after plan approval)"
+  },
+  {
+   "key": "ISS-SIM-06",
+   "kind": "TASK",
+   "task": "SIM-06",
+   "title": "feat(sim): illustrative scenarios and simulation workspace",
+   "type": "feat",
+   "wave": "MB",
+   "epic": "EPIC-WS11",
+   "milestone_tracker": "TRACK-MB",
+   "labels": [
+    "ws11",
+    "p2",
+    "config-b",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-SIM-01",
+    "ISS-SIM-04",
+    "ISS-DASH-07"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-illustrative-scenarios-simulation-workspace",
+   "allowed_paths": [
+    "sim/"
+   ],
+   "create_when": "wave MB opens (after plan approval)"
+  },
+  {
+   "key": "ISS-SIM-07",
+   "kind": "TASK",
+   "task": "SIM-07",
+   "title": "feat(sim): calibration and validation (X07)",
+   "type": "feat",
+   "wave": "MC",
+   "epic": "EPIC-WS11",
+   "milestone_tracker": "TRACK-MC",
+   "labels": [
+    "ws11",
+    "p3",
+    "config-c",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-SIM-04",
+    "ISS-EVAL-08"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-calibration-validation-x07",
+   "allowed_paths": [
+    "sim/"
+   ],
+   "create_when": "wave MC opens (after plan approval)"
+  },
+  {
+   "key": "ISS-SIM-08",
+   "kind": "TASK",
+   "task": "SIM-08",
+   "title": "feat(sim): Software-in-the-loop binding",
+   "type": "feat",
+   "wave": "MB",
+   "epic": "EPIC-WS11",
+   "milestone_tracker": "TRACK-MB",
+   "labels": [
+    "ws11",
+    "p2",
+    "config-b",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-NET-05",
+    "ISS-BLD-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-software-loop-binding",
+   "allowed_paths": [
+    "sim/"
+   ],
+   "create_when": "wave MB opens (after plan approval)"
+  },
+  {
+   "key": "ISS-SYS-01",
+   "kind": "TASK",
+   "task": "SYS-01",
+   "title": "docs(plan): plan acceptance and landing",
+   "type": "docs",
+   "wave": "M0",
+   "epic": "EPIC-WS01",
+   "milestone_tracker": "TRACK-M0",
+   "labels": [
+    "ws01",
+    "p0",
+    "config-a",
+    "governance",
+    "needs-approval:remote_write"
+   ],
+   "blocked_by": [],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "docs/<issue#>-plan-acceptance-landing",
+   "allowed_paths": [
+    "docs/engineering/"
+   ],
+   "create_when": "wave M0 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-SYS-02",
+   "kind": "TASK",
+   "task": "SYS-02",
+   "title": "docs(plan): issue creation waves and tracking",
+   "type": "docs",
+   "wave": "M0",
+   "epic": "EPIC-WS01",
+   "milestone_tracker": "TRACK-M0",
+   "labels": [
+    "ws01",
+    "p0",
+    "config-a",
+    "governance",
+    "needs-approval:remote_write"
+   ],
+   "blocked_by": [
+    "ISS-SYS-01",
+    "ISS-SYS-12"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "docs/<issue#>-issue-creation-waves-tracking",
+   "allowed_paths": [
+    "docs/engineering/"
+   ],
+   "create_when": "wave M0 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-SYS-03",
+   "kind": "TASK",
+   "task": "SYS-03",
+   "title": "docs(plan): interface index and cross-contract consistency review",
+   "type": "docs",
+   "wave": "M2",
+   "epic": "EPIC-WS01",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws01",
+    "p0",
+    "config-a",
+    "documentation"
+   ],
+   "blocked_by": [
+    "ISS-LOC-01",
+    "ISS-CRD-01",
+    "ISS-NET-01",
+    "ISS-DASH-01",
+    "ISS-UWB-16",
+    "ISS-BRG-01",
+    "ISS-VEH-05",
+    "ISS-EVAL-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "docs/<issue#>-interface-index-cross-contract-consistency",
+   "allowed_paths": [
+    "docs/engineering/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-SYS-04",
+   "kind": "TASK",
+   "task": "SYS-04",
+   "title": "docs(plan): course constraints capture",
+   "type": "docs",
+   "wave": "M0",
+   "epic": "EPIC-WS01",
+   "milestone_tracker": "TRACK-M0",
+   "labels": [
+    "ws01",
+    "p0",
+    "config-a",
+    "governance"
+   ],
+   "blocked_by": [],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "docs/<issue#>-course-constraints-capture",
+   "allowed_paths": [
+    "docs/engineering/"
+   ],
+   "create_when": "wave M0 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-SYS-05",
+   "kind": "TASK",
+   "task": "SYS-05",
+   "title": "feat(plan): hardware allocation and node identity register",
+   "type": "feat",
+   "wave": "M1",
+   "epic": "EPIC-WS01",
+   "milestone_tracker": "TRACK-M1",
+   "labels": [
+    "ws01",
+    "p0",
+    "config-a",
+    "hardware"
+   ],
+   "blocked_by": [
+    "ISS-ELEC-01",
+    "ISS-UWB-02",
+    "ISS-UWB-04"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-hardware-allocation-node-identity-register",
+   "allowed_paths": [
+    "docs/engineering/"
+   ],
+   "create_when": "wave M1 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-SYS-06",
+   "kind": "TASK",
+   "task": "SYS-06",
+   "title": "test(plan): configuration A integration and rehearsal",
+   "type": "test",
+   "wave": "MA",
+   "epic": "EPIC-WS01",
+   "milestone_tracker": "TRACK-MA",
+   "labels": [
+    "ws01",
+    "p0",
+    "config-a",
+    "live",
+    "needs-approval:vehicle_motion"
+   ],
+   "blocked_by": [
+    "ISS-FW-15",
+    "ISS-NET-12",
+    "ISS-NET-13",
+    "ISS-LOC-13",
+    "ISS-CRD-10",
+    "ISS-VEH-08",
+    "ISS-APP-08",
+    "ISS-LNX-04",
+    "ISS-LNX-05",
+    "ISS-LNX-07",
+    "ISS-DASH-12",
+    "ISS-UWB-19",
+    "ISS-BRG-09"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {
+    "CUSTOM": [
+     "ISS-UWB-23",
+     "ISS-UWB-15"
+    ],
+    "FALLBACK": [
+     "ISS-UWB-18"
+    ]
+   },
+   "branch": "feat/<issue#>-configuration-integration-rehearsal",
+   "allowed_paths": [
+    "docs/engineering/"
+   ],
+   "create_when": "wave MA opens (after plan approval)"
+  },
+  {
+   "key": "ISS-SYS-07",
+   "kind": "TASK",
+   "task": "SYS-07",
+   "title": "feat(plan): configuration B integration",
+   "type": "feat",
+   "wave": "MB",
+   "epic": "EPIC-WS01",
+   "milestone_tracker": "TRACK-MB",
+   "labels": [
+    "ws01",
+    "p1",
+    "config-b",
+    "live"
+   ],
+   "blocked_by": [
+    "ISS-SYS-06",
+    "ISS-MECH-04",
+    "ISS-MECH-06",
+    "ISS-VEH-04",
+    "ISS-ROS-04",
+    "ISS-DASH-09",
+    "ISS-DASH-10",
+    "ISS-ELEC-14",
+    "ISS-MECH-09",
+    "ISS-LNX-10"
+   ],
+   "blocked_by_any": [
+    [
+     "ISS-ELEC-12",
+     "ISS-ELEC-09"
+    ]
+   ],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-configuration-b-integration",
+   "allowed_paths": [
+    "docs/engineering/"
+   ],
+   "create_when": "wave MB opens (after plan approval)"
+  },
+  {
+   "key": "ISS-SYS-08",
+   "kind": "TASK",
+   "task": "SYS-08",
+   "title": "docs(plan): configuration C entry review",
+   "type": "docs",
+   "wave": "MC",
+   "epic": "EPIC-WS01",
+   "milestone_tracker": "TRACK-MC",
+   "labels": [
+    "ws01",
+    "p2",
+    "config-c",
+    "governance"
+   ],
+   "blocked_by": [
+    "ISS-SYS-06"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "docs/<issue#>-configuration-c-entry-review",
+   "allowed_paths": [
+    "docs/engineering/"
+   ],
+   "create_when": "wave MC opens (after plan approval)"
+  },
+  {
+   "key": "ISS-SYS-09",
+   "kind": "TASK",
+   "task": "SYS-09",
+   "title": "docs(plan): release to main and GitHub Release",
+   "type": "docs",
+   "wave": "MF",
+   "epic": "EPIC-WS01",
+   "milestone_tracker": "TRACK-MF",
+   "labels": [
+    "ws01",
+    "p0",
+    "config-a",
+    "governance",
+    "needs-approval:remote_write"
+   ],
+   "blocked_by": [
+    "ISS-DOC-08"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "docs/<issue#>-release-main-github-release",
+   "allowed_paths": [
+    "docs/engineering/"
+   ],
+   "create_when": "wave MF opens (after plan approval)"
+  },
+  {
+   "key": "ISS-SYS-10",
+   "kind": "TASK",
+   "task": "SYS-10",
+   "title": "feat(plan): venue decision and access",
+   "type": "feat",
+   "wave": "M2",
+   "epic": "EPIC-WS01",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws01",
+    "p0",
+    "config-a",
+    "live"
+   ],
+   "blocked_by": [
+    "ISS-LOC-12"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-venue-decision-access",
+   "allowed_paths": [
+    "docs/engineering/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-SYS-11",
+   "kind": "TASK",
+   "task": "SYS-11",
+   "title": "docs(plan): scope tag approval and register promotion",
+   "type": "docs",
+   "wave": "M0",
+   "epic": "EPIC-WS01",
+   "milestone_tracker": "TRACK-M0",
+   "labels": [
+    "ws01",
+    "p0",
+    "config-a",
+    "governance",
+    "needs-approval:remote_write"
+   ],
+   "blocked_by": [
+    "ISS-SYS-01"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "docs/<issue#>-scope-tag-approval-register-promotion",
+   "allowed_paths": [
+    "docs/engineering/"
+   ],
+   "create_when": "wave M0 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-SYS-12",
+   "kind": "TASK",
+   "task": "SYS-12",
+   "title": "docs(plan): schedule baseline and cut-line",
+   "type": "docs",
+   "wave": "M0",
+   "epic": "EPIC-WS01",
+   "milestone_tracker": "TRACK-M0",
+   "labels": [
+    "ws01",
+    "p0",
+    "config-a",
+    "governance"
+   ],
+   "blocked_by": [
+    "ISS-SYS-04",
+    "ISS-SYS-01"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "docs/<issue#>-schedule-baseline-cut-line",
+   "allowed_paths": [
+    "docs/engineering/"
+   ],
+   "create_when": "wave M0 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-SYS-13",
+   "kind": "TASK",
+   "task": "SYS-13",
+   "title": "feat(plan): Nine-participant mesh deployment (A15)",
+   "type": "feat",
+   "wave": "M3",
+   "epic": "EPIC-WS01",
+   "milestone_tracker": "TRACK-M3",
+   "labels": [
+    "ws01",
+    "p1",
+    "config-a",
+    "live"
+   ],
+   "blocked_by": [
+    "ISS-FW-15",
+    "ISS-NET-12",
+    "ISS-EVAL-14",
+    "ISS-EVAL-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-nine-participant-mesh-deployment-a15",
+   "allowed_paths": [
+    "docs/engineering/"
+   ],
+   "create_when": "wave M3 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-UWB-01",
+   "kind": "TASK",
+   "task": "UWB-01",
+   "title": "feat(uwb): install and register free tools on the data volume",
+   "type": "feat",
+   "wave": "M0",
+   "epic": "EPIC-WS03",
+   "milestone_tracker": "TRACK-M0",
+   "labels": [
+    "ws03",
+    "p0",
+    "config-a",
+    "software",
+    "needs-approval:tool_install"
+   ],
+   "blocked_by": [
+    "ISS-SYS-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-install-register-free-tools-data",
+   "allowed_paths": [
+    "firmware/uwb-qorvo/",
+    "firmware/uwb-bu03/",
+    "core/uwbhost/",
+    "tools/uwb/"
+   ],
+   "create_when": "wave M0 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-UWB-02",
+   "kind": "TASK",
+   "task": "UWB-02",
+   "title": "test(uwb): bring up 4× DWM3001CDK (sequence in HARDWARE-BRINGUP.md)",
+   "type": "test",
+   "wave": "M1",
+   "epic": "EPIC-WS03",
+   "milestone_tracker": "TRACK-M1",
+   "labels": [
+    "ws03",
+    "p0",
+    "config-a",
+    "hardware",
+    "needs-approval:flash"
+   ],
+   "blocked_by": [
+    "ISS-UWB-01"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-bring-up-4-dwm3001cdk-sequence",
+   "allowed_paths": [
+    "firmware/uwb-qorvo/",
+    "firmware/uwb-bu03/",
+    "core/uwbhost/",
+    "tools/uwb/"
+   ],
+   "create_when": "wave M1 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-UWB-03",
+   "kind": "TASK",
+   "task": "UWB-03",
+   "title": "test(uwb): Qorvo↔Qorvo stock sanity and baseline ranging",
+   "type": "test",
+   "wave": "M1",
+   "epic": "EPIC-WS03",
+   "milestone_tracker": "TRACK-M1",
+   "labels": [
+    "ws03",
+    "p0",
+    "config-a",
+    "hardware",
+    "needs-approval:flash"
+   ],
+   "blocked_by": [
+    "ISS-UWB-02",
+    "ISS-EVAL-14"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-qorvo-qorvo-stock-sanity-baseline",
+   "allowed_paths": [
+    "firmware/uwb-qorvo/",
+    "firmware/uwb-bu03/",
+    "core/uwbhost/",
+    "tools/uwb/"
+   ],
+   "create_when": "wave M1 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-UWB-04",
+   "kind": "TASK",
+   "task": "UWB-04",
+   "title": "test(uwb): BU03 stock inventory and stream capture",
+   "type": "test",
+   "wave": "M1",
+   "epic": "EPIC-WS03",
+   "milestone_tracker": "TRACK-M1",
+   "labels": [
+    "ws03",
+    "p0",
+    "config-a",
+    "hardware"
+   ],
+   "blocked_by": [
+    "ISS-UWB-01"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-bu03-stock-inventory-stream-capture",
+   "allowed_paths": [
+    "firmware/uwb-qorvo/",
+    "firmware/uwb-bu03/",
+    "core/uwbhost/",
+    "tools/uwb/"
+   ],
+   "create_when": "wave M1 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-UWB-05",
+   "kind": "TASK",
+   "task": "UWB-05",
+   "title": "test(uwb): BU03 stock baseline ranging",
+   "type": "test",
+   "wave": "M1",
+   "epic": "EPIC-WS03",
+   "milestone_tracker": "TRACK-M1",
+   "labels": [
+    "ws03",
+    "p0",
+    "config-a",
+    "hardware"
+   ],
+   "blocked_by": [
+    "ISS-UWB-04",
+    "ISS-EVAL-14"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-bu03-stock-baseline-ranging",
+   "allowed_paths": [
+    "firmware/uwb-qorvo/",
+    "firmware/uwb-bu03/",
+    "core/uwbhost/",
+    "tools/uwb/"
+   ],
+   "create_when": "wave M1 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-UWB-06",
+   "kind": "TASK",
+   "task": "UWB-06",
+   "title": "test(uwb): qorvo sniffer/RX-diagnostics firmware with PHY sweep; characterise BU03 stock protocol",
+   "type": "test",
+   "wave": "EARLY",
+   "epic": "EPIC-WS03",
+   "milestone_tracker": "TRACK-M1",
+   "labels": [
+    "ws03",
+    "p0",
+    "config-a",
+    "mixed",
+    "needs-approval:flash"
+   ],
+   "blocked_by": [
+    "ISS-UWB-01",
+    "ISS-UWB-02",
+    "ISS-EVAL-14"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-qorvo-sniffer-rx-diagnostics-firmware",
+   "allowed_paths": [
+    "firmware/uwb-qorvo/",
+    "firmware/uwb-bu03/",
+    "core/uwbhost/",
+    "tools/uwb/"
+   ],
+   "create_when": "with the first wave (M0–M2) after plan approval"
+  },
+  {
+   "key": "ISS-UWB-07",
+   "kind": "TASK",
+   "task": "UWB-07",
+   "title": "feat(uwb): custom Qorvo DS-TWR firmware (initiator/responder, beacon master, contract v1 output, flash config/calib, HFXO independent of USB)",
+   "type": "feat",
+   "wave": "EARLY",
+   "epic": "EPIC-WS03",
+   "milestone_tracker": "TRACK-M1",
+   "labels": [
+    "ws03",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-UWB-02",
+    "ISS-UWB-06",
+    "ISS-UWB-16"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-custom-qorvo-ds-twr-firmware",
+   "allowed_paths": [
+    "firmware/uwb-qorvo/",
+    "firmware/uwb-bu03/",
+    "core/uwbhost/",
+    "tools/uwb/"
+   ],
+   "create_when": "with the first wave (M0–M2) after plan approval"
+  },
+  {
+   "key": "ISS-UWB-08",
+   "kind": "TASK",
+   "task": "UWB-08",
+   "title": "test(uwb): validate custom Qorvo↔Qorvo vs stock baseline",
+   "type": "test",
+   "wave": "EARLY",
+   "epic": "EPIC-WS03",
+   "milestone_tracker": "TRACK-M4",
+   "labels": [
+    "ws03",
+    "p0",
+    "config-a",
+    "hardware",
+    "needs-approval:flash"
+   ],
+   "blocked_by": [
+    "ISS-UWB-03",
+    "ISS-UWB-07",
+    "ISS-EVAL-14",
+    "ISS-EVAL-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-validate-custom-qorvo-qorvo-stock",
+   "allowed_paths": [
+    "firmware/uwb-qorvo/",
+    "firmware/uwb-bu03/",
+    "core/uwbhost/",
+    "tools/uwb/"
+   ],
+   "create_when": "with the first wave (M0–M2) after plan approval"
+  },
+  {
+   "key": "ISS-UWB-09",
+   "kind": "TASK",
+   "task": "UWB-09",
+   "title": "feat(uwb): prove BU03 reflash reversibility (approval-gated)",
+   "type": "feat",
+   "wave": "EARLY",
+   "epic": "EPIC-WS03",
+   "milestone_tracker": "TRACK-M1",
+   "labels": [
+    "ws03",
+    "p0",
+    "config-a",
+    "hardware",
+    "needs-approval:flash_third_party_restorable"
+   ],
+   "blocked_by": [
+    "ISS-UWB-04"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-prove-bu03-reflash-reversibility-approval",
+   "allowed_paths": [
+    "firmware/uwb-qorvo/",
+    "firmware/uwb-bu03/",
+    "core/uwbhost/",
+    "tools/uwb/"
+   ],
+   "create_when": "with the first wave (M0–M2) after plan approval"
+  },
+  {
+   "key": "ISS-UWB-10",
+   "kind": "TASK",
+   "task": "UWB-10",
+   "title": "feat(uwb): port DW3000 driver + DS-TWR responder (then initiator) to BU03-Kit STM32F103CBT6",
+   "type": "feat",
+   "wave": "EARLY",
+   "epic": "EPIC-WS03",
+   "milestone_tracker": "TRACK-M4",
+   "labels": [
+    "ws03",
+    "p0",
+    "config-a",
+    "mixed",
+    "needs-approval:flash"
+   ],
+   "blocked_by": [
+    "ISS-UWB-07",
+    "ISS-UWB-09",
+    "ISS-UWB-22"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-port-dw3000-driver-ds-twr",
+   "allowed_paths": [
+    "firmware/uwb-qorvo/",
+    "firmware/uwb-bu03/",
+    "core/uwbhost/",
+    "tools/uwb/"
+   ],
+   "create_when": "with the first wave (M0–M2) after plan approval"
+  },
+  {
+   "key": "ISS-UWB-11",
+   "kind": "TASK",
+   "task": "UWB-11",
+   "title": "feat(uwb): mixed frame exchange and DS-TWR role reversal",
+   "type": "feat",
+   "wave": "EARLY",
+   "epic": "EPIC-WS03",
+   "milestone_tracker": "TRACK-M4",
+   "labels": [
+    "ws03",
+    "p0",
+    "config-a",
+    "hardware",
+    "needs-approval:flash"
+   ],
+   "blocked_by": [
+    "ISS-UWB-07",
+    "ISS-UWB-10",
+    "ISS-UWB-06",
+    "ISS-EVAL-14",
+    "ISS-EVAL-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-mixed-frame-exchange-ds-twr",
+   "allowed_paths": [
+    "firmware/uwb-qorvo/",
+    "firmware/uwb-bu03/",
+    "core/uwbhost/",
+    "tools/uwb/"
+   ],
+   "create_when": "with the first wave (M0–M2) after plan approval"
+  },
+  {
+   "key": "ISS-UWB-12",
+   "kind": "TASK",
+   "task": "UWB-12",
+   "title": "feat(uwb): calibration for the deployed UWB configuration (absorbs LOC-11)",
+   "type": "feat",
+   "wave": "M4",
+   "epic": "EPIC-WS03",
+   "milestone_tracker": "TRACK-M4",
+   "labels": [
+    "ws03",
+    "p0",
+    "config-a",
+    "hardware"
+   ],
+   "blocked_by": [
+    "ISS-UWB-03",
+    "ISS-UWB-05",
+    "ISS-SYS-05",
+    "ISS-UWB-19",
+    "ISS-EVAL-14",
+    "ISS-EVAL-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {
+    "CUSTOM": [
+     "ISS-UWB-08",
+     "ISS-UWB-11"
+    ],
+    "FALLBACK": [
+     "ISS-UWB-18"
+    ]
+   },
+   "branch": "feat/<issue#>-calibration-deployed-uwb-configuration-absorbs",
+   "allowed_paths": [
+    "firmware/uwb-qorvo/",
+    "firmware/uwb-bu03/",
+    "core/uwbhost/",
+    "tools/uwb/"
+   ],
+   "create_when": "wave M4 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-UWB-13",
+   "kind": "TASK",
+   "task": "UWB-13",
+   "title": "test(uwb): accuracy and repeatability characterisation",
+   "type": "test",
+   "wave": "M4",
+   "epic": "EPIC-WS03",
+   "milestone_tracker": "TRACK-M4",
+   "labels": [
+    "ws03",
+    "p0",
+    "config-a",
+    "hardware"
+   ],
+   "blocked_by": [
+    "ISS-UWB-12",
+    "ISS-EVAL-14",
+    "ISS-EVAL-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-accuracy-repeatability-characterisation",
+   "allowed_paths": [
+    "firmware/uwb-qorvo/",
+    "firmware/uwb-bu03/",
+    "core/uwbhost/",
+    "tools/uwb/"
+   ],
+   "create_when": "wave M4 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-UWB-14",
+   "kind": "TASK",
+   "task": "UWB-14",
+   "title": "feat(uwb): scheduler in custom firmware (beacon TDMA, listen-sync fallback, backoff) with capacity model (absorbs SIM-03)",
+   "type": "feat",
+   "wave": "M4",
+   "epic": "EPIC-WS03",
+   "milestone_tracker": "TRACK-M4",
+   "labels": [
+    "ws03",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-UWB-07"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-scheduler-custom-firmware-beacon-tdma",
+   "allowed_paths": [
+    "firmware/uwb-qorvo/",
+    "firmware/uwb-bu03/",
+    "core/uwbhost/",
+    "tools/uwb/"
+   ],
+   "create_when": "wave M4 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-UWB-15",
+   "kind": "TASK",
+   "task": "UWB-15",
+   "title": "test(uwb): scheduler capacity validation",
+   "type": "test",
+   "wave": "M4",
+   "epic": "EPIC-WS03",
+   "milestone_tracker": "TRACK-M4",
+   "labels": [
+    "ws03",
+    "p0",
+    "config-a",
+    "hardware",
+    "needs-approval:flash"
+   ],
+   "blocked_by": [
+    "ISS-UWB-14",
+    "ISS-UWB-08",
+    "ISS-EVAL-14",
+    "ISS-EVAL-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-scheduler-capacity-validation",
+   "allowed_paths": [
+    "firmware/uwb-qorvo/",
+    "firmware/uwb-bu03/",
+    "core/uwbhost/",
+    "tools/uwb/"
+   ],
+   "create_when": "wave M4 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-UWB-16",
+   "kind": "TASK",
+   "task": "UWB-16",
+   "title": "feat(uwb): host parsers and contract tests: stock Qorvo CLI/UCI, stock BU03 profile and custom contract (Python reference + portable C)",
+   "type": "feat",
+   "wave": "M1",
+   "epic": "EPIC-WS03",
+   "milestone_tracker": "TRACK-M1",
+   "labels": [
+    "ws03",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-UWB-02",
+    "ISS-UWB-04"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-host-parsers-contract-tests-stock",
+   "allowed_paths": [
+    "firmware/uwb-qorvo/",
+    "firmware/uwb-bu03/",
+    "core/uwbhost/",
+    "tools/uwb/"
+   ],
+   "create_when": "wave M1 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-UWB-17",
+   "kind": "TASK",
+   "task": "UWB-17",
+   "title": "feat(uwb): legacy BU03 UART2 parser specification update",
+   "type": "feat",
+   "wave": "M1",
+   "epic": "EPIC-WS03",
+   "milestone_tracker": "TRACK-M1",
+   "labels": [
+    "ws03",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-UWB-04"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-legacy-bu03-uart2-parser-specification",
+   "allowed_paths": [
+    "firmware/uwb-qorvo/",
+    "firmware/uwb-bu03/",
+    "core/uwbhost/",
+    "tools/uwb/"
+   ],
+   "create_when": "wave M1 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-UWB-18",
+   "kind": "TASK",
+   "task": "UWB-18",
+   "title": "feat(uwb): fallback package F1 (route-constrained BU03 pair) prepared in parallel with the custom path",
+   "type": "feat",
+   "wave": "EARLY",
+   "epic": "EPIC-WS03",
+   "milestone_tracker": "TRACK-M4",
+   "labels": [
+    "ws03",
+    "p0",
+    "config-a",
+    "mixed"
+   ],
+   "blocked_by": [
+    "ISS-LOC-15",
+    "ISS-UWB-03",
+    "ISS-UWB-05",
+    "ISS-EVAL-14"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-fallback-package-f1-route-constrained",
+   "allowed_paths": [
+    "firmware/uwb-qorvo/",
+    "firmware/uwb-bu03/",
+    "core/uwbhost/",
+    "tools/uwb/"
+   ],
+   "create_when": "with the first wave (M0–M2) after plan approval"
+  },
+  {
+   "key": "ISS-UWB-19",
+   "kind": "TASK",
+   "task": "UWB-19",
+   "title": "docs(uwb): G05 decision point: gate review and register updates (timeboxed, ED-20)",
+   "type": "docs",
+   "wave": "EARLY",
+   "epic": "EPIC-WS03",
+   "milestone_tracker": "TRACK-M4",
+   "labels": [
+    "ws03",
+    "p0",
+    "config-a",
+    "governance"
+   ],
+   "blocked_by": [
+    "ISS-UWB-06",
+    "ISS-UWB-09",
+    "ISS-UWB-18",
+    "ISS-SYS-12"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {
+    "CUSTOM": [
+     "ISS-UWB-11",
+     "ISS-UWB-23"
+    ]
+   },
+   "branch": "docs/<issue#>-g05-decision-point-gate-review",
+   "allowed_paths": [
+    "firmware/uwb-qorvo/",
+    "firmware/uwb-bu03/",
+    "core/uwbhost/",
+    "tools/uwb/"
+   ],
+   "create_when": "with the first wave (M0–M2) after plan approval"
+  },
+  {
+   "key": "ISS-UWB-20",
+   "kind": "TASK",
+   "task": "UWB-20",
+   "title": "test(uwb): pathway (c) study — BU03 emulation (optional, only if reflash refused)",
+   "type": "test",
+   "wave": "M4",
+   "epic": "EPIC-WS03",
+   "milestone_tracker": "TRACK-M4",
+   "labels": [
+    "ws03",
+    "p3",
+    "config-a",
+    "hardware"
+   ],
+   "blocked_by": [
+    "ISS-UWB-06"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-pathway-c-study-bu03-emulation",
+   "allowed_paths": [
+    "firmware/uwb-qorvo/",
+    "firmware/uwb-bu03/",
+    "core/uwbhost/",
+    "tools/uwb/"
+   ],
+   "create_when": "wave M4 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-UWB-21",
+   "kind": "TASK",
+   "task": "UWB-21",
+   "title": "test(uwb): pathway (e1) probe — ESP32 drives the BU03 DW3000 with the STM32 held in reset (optional, approval-gated)",
+   "type": "test",
+   "wave": "M4",
+   "epic": "EPIC-WS03",
+   "milestone_tracker": "TRACK-M4",
+   "labels": [
+    "ws03",
+    "p3",
+    "config-a",
+    "hardware",
+    "needs-approval:flash_third_party_restorable"
+   ],
+   "blocked_by": [
+    "ISS-UWB-04"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-pathway-e1-probe-esp32-drives",
+   "allowed_paths": [
+    "firmware/uwb-qorvo/",
+    "firmware/uwb-bu03/",
+    "core/uwbhost/",
+    "tools/uwb/"
+   ],
+   "create_when": "wave M4 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-UWB-22",
+   "kind": "TASK",
+   "task": "UWB-22",
+   "title": "feat(uwb): Ai-Thinker secondary-development SDK inventory",
+   "type": "feat",
+   "wave": "EARLY",
+   "epic": "EPIC-WS03",
+   "milestone_tracker": "TRACK-M1",
+   "labels": [
+    "ws03",
+    "p0",
+    "config-a",
+    "software"
+   ],
+   "blocked_by": [
+    "ISS-UWB-01"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-ai-thinker-secondary-development-sdk",
+   "allowed_paths": [
+    "firmware/uwb-qorvo/",
+    "firmware/uwb-bu03/",
+    "core/uwbhost/",
+    "tools/uwb/"
+   ],
+   "create_when": "with the first wave (M0–M2) after plan approval"
+  },
+  {
+   "key": "ISS-UWB-23",
+   "kind": "TASK",
+   "task": "UWB-23",
+   "title": "feat(uwb): Mixed-vendor accuracy, repeatability and calibration robustness",
+   "type": "feat",
+   "wave": "EARLY",
+   "epic": "EPIC-WS03",
+   "milestone_tracker": "TRACK-M4",
+   "labels": [
+    "ws03",
+    "p0",
+    "config-a",
+    "hardware",
+    "needs-approval:flash"
+   ],
+   "blocked_by": [
+    "ISS-UWB-11",
+    "ISS-UWB-08",
+    "ISS-EVAL-14",
+    "ISS-EVAL-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-mixed-vendor-accuracy-repeatability-calibration",
+   "allowed_paths": [
+    "firmware/uwb-qorvo/",
+    "firmware/uwb-bu03/",
+    "core/uwbhost/",
+    "tools/uwb/"
+   ],
+   "create_when": "with the first wave (M0–M2) after plan approval"
+  },
+  {
+   "key": "ISS-VEH-01",
+   "kind": "TASK",
+   "task": "VEH-01",
+   "title": "test(car): motor characterisation (bench)",
+   "type": "test",
+   "wave": "M1",
+   "epic": "EPIC-WS10",
+   "milestone_tracker": "TRACK-M1",
+   "labels": [
+    "ws10",
+    "p0",
+    "config-a",
+    "hardware"
+   ],
+   "blocked_by": [
+    "ISS-ELEC-01",
+    "ISS-EVAL-14"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-motor-characterisation-bench",
+   "allowed_paths": [
+    "hardware/vehicle/",
+    "apps/car/"
+   ],
+   "create_when": "wave M1 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-VEH-02",
+   "kind": "TASK",
+   "task": "VEH-02",
+   "title": "feat(car): drivetrain/power decision",
+   "type": "feat",
+   "wave": "M1",
+   "epic": "EPIC-WS10",
+   "milestone_tracker": "TRACK-M1",
+   "labels": [
+    "ws10",
+    "p0",
+    "config-a",
+    "hardware"
+   ],
+   "blocked_by": [
+    "ISS-VEH-01"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-drivetrain-power-decision",
+   "allowed_paths": [
+    "hardware/vehicle/",
+    "apps/car/"
+   ],
+   "create_when": "wave M1 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-VEH-03",
+   "kind": "TASK",
+   "task": "VEH-03",
+   "title": "feat(car): car controller perfboard",
+   "type": "feat",
+   "wave": "M5",
+   "epic": "EPIC-WS10",
+   "milestone_tracker": "TRACK-M5",
+   "labels": [
+    "ws10",
+    "p0",
+    "config-a",
+    "hardware",
+    "needs-approval:battery",
+    "needs-approval:fabrication"
+   ],
+   "blocked_by": [
+    "ISS-VEH-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-car-controller-perfboard",
+   "allowed_paths": [
+    "hardware/vehicle/",
+    "apps/car/"
+   ],
+   "create_when": "wave M5 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-VEH-04",
+   "kind": "TASK",
+   "task": "VEH-04",
+   "title": "feat(car): chassis CAD and print (B08); temporary platform carries the same controller if late",
+   "type": "feat",
+   "wave": "M5",
+   "epic": "EPIC-WS10",
+   "milestone_tracker": "TRACK-M5",
+   "labels": [
+    "ws10",
+    "p0",
+    "config-a",
+    "hardware",
+    "needs-approval:fabrication"
+   ],
+   "blocked_by": [
+    "ISS-MECH-01",
+    "ISS-VEH-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-chassis-cad-print-b08-temporary",
+   "allowed_paths": [
+    "hardware/vehicle/",
+    "apps/car/"
+   ],
+   "create_when": "wave M5 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-VEH-05",
+   "kind": "TASK",
+   "task": "VEH-05",
+   "title": "docs(car): vehicle interface spec",
+   "type": "docs",
+   "wave": "M2",
+   "epic": "EPIC-WS10",
+   "milestone_tracker": "TRACK-M2",
+   "labels": [
+    "ws10",
+    "p0",
+    "config-a",
+    "documentation"
+   ],
+   "blocked_by": [
+    "ISS-CRD-01"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "docs/<issue#>-vehicle-interface-spec",
+   "allowed_paths": [
+    "hardware/vehicle/",
+    "apps/car/"
+   ],
+   "create_when": "wave M2 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-VEH-06",
+   "kind": "TASK",
+   "task": "VEH-06",
+   "title": "feat(car): bench safety tests (wheels off ground)",
+   "type": "feat",
+   "wave": "M5",
+   "epic": "EPIC-WS10",
+   "milestone_tracker": "TRACK-M5",
+   "labels": [
+    "ws10",
+    "p0",
+    "config-a",
+    "hardware",
+    "needs-approval:battery"
+   ],
+   "blocked_by": [
+    "ISS-VEH-03",
+    "ISS-VEH-10",
+    "ISS-CRD-07",
+    "ISS-EVAL-14",
+    "ISS-EVAL-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-bench-safety-tests-wheels-off",
+   "allowed_paths": [
+    "hardware/vehicle/",
+    "apps/car/"
+   ],
+   "create_when": "wave M5 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-VEH-07",
+   "kind": "TASK",
+   "task": "VEH-07",
+   "title": "feat(car): lane build + low-speed motion",
+   "type": "feat",
+   "wave": "M5",
+   "epic": "EPIC-WS10",
+   "milestone_tracker": "TRACK-M5",
+   "labels": [
+    "ws10",
+    "p0",
+    "config-a",
+    "hardware",
+    "needs-approval:vehicle_motion"
+   ],
+   "blocked_by": [
+    "ISS-VEH-06",
+    "ISS-MECH-07",
+    "ISS-VEH-04"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-lane-build-low-speed-motion",
+   "allowed_paths": [
+    "hardware/vehicle/",
+    "apps/car/"
+   ],
+   "create_when": "wave M5 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-VEH-08",
+   "kind": "TASK",
+   "task": "VEH-08",
+   "title": "feat(car): coordinator integration",
+   "type": "feat",
+   "wave": "M5",
+   "epic": "EPIC-WS10",
+   "milestone_tracker": "TRACK-M5",
+   "labels": [
+    "ws10",
+    "p0",
+    "config-a",
+    "hardware",
+    "needs-approval:vehicle_motion"
+   ],
+   "blocked_by": [
+    "ISS-VEH-07",
+    "ISS-CRD-06",
+    "ISS-CRD-07",
+    "ISS-EVAL-01",
+    "ISS-EVAL-02"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-coordinator-integration",
+   "allowed_paths": [
+    "hardware/vehicle/",
+    "apps/car/"
+   ],
+   "create_when": "wave M5 opens (after plan approval)"
+  },
+  {
+   "key": "ISS-VEH-09",
+   "kind": "TASK",
+   "task": "VEH-09",
+   "title": "feat(car): X01 PCB (conditional)",
+   "type": "feat",
+   "wave": "MB",
+   "epic": "EPIC-WS10",
+   "milestone_tracker": "TRACK-MB",
+   "labels": [
+    "ws10",
+    "p2",
+    "config-b",
+    "hardware",
+    "needs-approval:fabrication"
+   ],
+   "blocked_by": [
+    "ISS-VEH-07",
+    "ISS-ELEC-10"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-x01-pcb-conditional",
+   "allowed_paths": [
+    "hardware/vehicle/",
+    "apps/car/"
+   ],
+   "create_when": "wave MB opens (after plan approval)"
+  },
+  {
+   "key": "ISS-VEH-10",
+   "kind": "TASK",
+   "task": "VEH-10",
+   "title": "feat(car): car controller firmware",
+   "type": "feat",
+   "wave": "M5",
+   "epic": "EPIC-WS10",
+   "milestone_tracker": "TRACK-M5",
+   "labels": [
+    "ws10",
+    "p0",
+    "config-a",
+    "hardware",
+    "needs-approval:flash"
+   ],
+   "blocked_by": [
+    "ISS-VEH-02",
+    "ISS-VEH-05",
+    "ISS-FW-01",
+    "ISS-SYS-03"
+   ],
+   "blocked_by_any": [],
+   "blocked_by_route": {},
+   "branch": "feat/<issue#>-car-controller-firmware",
+   "allowed_paths": [
+    "hardware/vehicle/",
+    "apps/car/"
+   ],
+   "create_when": "wave M5 opens (after plan approval)"
+  }
+ ]
+}

@@ -1,0 +1,184 @@
+{
+ "schema": "proximesh.plan.hardware/1",
+ "status": "CANDIDATE — PROPOSED, NOT APPROVED",
+ "description": "Hardware inventory allocation (preferred mixed-vendor deployment and F1 fallback). Quantities as reported until ELEC-01 counts them.",
+ "planning_base": {
+  "proximesh_develop": "865d11e50edc82ba557bc97e33258b673a8f48ab",
+  "proximesh_main": "87395ce776a518876c4b5cc62aa0924f2ca5c888",
+  "ugv_main": "996ad7ac738fb95154acea464272d281e3fe7c22"
+ },
+ "items": [
+  {
+   "id": "HW01",
+   "item": "Glyph S3 Standard (ESP32-S3-MINI-1-N8 reported)",
+   "qty": 11,
+   "verify": "Module marking, flash size, PSRAM absence, MAC, free heap (G03); MSR pads (Q23)",
+   "allocation_preferred": {
+    "G01-G04": "reference node hosts R1–R4",
+    "G05": "car spatial node",
+    "G06": "car controller (motors, watchdog)",
+    "G07": "relay + embedded coordinator",
+    "G08": "relay + dashboard gateway (non-critical)",
+    "G09": "relay",
+    "G10": "dedicated ESP-NOW bridge fallback / timing observer",
+    "G11": "development spare / sniffer"
+   },
+   "allocation_F1": {
+    "G01-G03": "Qorvo reference hosts",
+    "G04": "BU03 lane-end reference host (B1)",
+    "G05": "car spatial node with the reporting BU03 (B2)",
+    "G06": "car controller",
+    "G07": "relay + coordinator",
+    "G08": "relay + gateway",
+    "G09": "relay",
+    "G10": "dedicated bridge fallback",
+    "G11": "spare"
+   }
+  },
+  {
+   "id": "HW02",
+   "item": "Qorvo DWM3001CDK",
+   "qty": 4,
+   "verify": "J-Link IDCODE, APPROTECT, calibration file, serial (G04)",
+   "allocation_preferred": {
+    "Q1,Q2": "references",
+    "Q3": "UGV mobile (direct to Jetson)",
+    "Q4": "car mobile"
+   },
+   "allocation_F1": {
+    "Q1, Q2, Q4": "references (Q4 reassigned from car mobile because the car uses the BU03 pair under F1; its calibration ID follows the board)",
+    "Q3": "UGV mobile (or surrogate cart)"
+   }
+  },
+  {
+   "id": "HW03",
+   "item": "Ai-Thinker BU03-Kit (STM32F103CBT6 + DW3000-family module)",
+   "qty": 2,
+   "verify": "AT version, port identity, restore path (G04, UWB-09)",
+   "allocation_preferred": {
+    "B1,B2": "references (custom DS-TWR firmware)"
+   },
+   "allocation_F1": {
+    "B1": "lane-end route reference on the lane extension (tag role; stock or custom firmware)",
+    "B2": "car board in the reporting role (anchor 0), wired to the car spatial node G05"
+   }
+  },
+  {
+   "id": "HW04",
+   "item": "LG INR18650MJ1 3400 mAh",
+   "qty": 18,
+   "verify": "OCV, wrap condition, date codes (G02)",
+   "allocation_preferred": {
+    "cells 1-9": "one per node (G01–G09)",
+    "cells 10-18": "spares/rotation (quarantine failures)"
+   },
+   "allocation_F1": {}
+  },
+  {
+   "id": "HW05",
+   "item": "HW-465ABC V0.0.4 UPS (two cells in parallel, USB-C input)",
+   "qty": 6,
+   "verify": "IC, protection thresholds, output vs load, switch-over (ELEC-05)",
+   "allocation_preferred": {
+    "board 1": "car motor 5 V supply (pending VEH-02)",
+    "boards 2-6": "fallback supply for UWB nodes"
+   },
+   "allocation_F1": {}
+  },
+  {
+   "id": "HW06",
+   "item": "2.4-inch 240×320 SPI TFT V1.3 (touch unpopulated, SD socket) / OLED",
+   "qty": 9,
+   "verify": "Controller ID, counts TFT vs OLED (Q24)",
+   "allocation_preferred": {
+    "units 1-8": "R1–R4 hosts, car spatial node, coordinator, two relays",
+    "unit 9": "spare"
+   },
+   "allocation_F1": {}
+  },
+  {
+   "id": "HW07",
+   "item": "TB6612FNG driver",
+   "qty": 4,
+   "verify": "Datasheet limits (VM ≤13.5 V operating)",
+   "allocation_preferred": {
+    "driver 1": "car (2WD)",
+    "drivers 2-4": "spares"
+   },
+   "allocation_F1": {}
+  },
+  {
+   "id": "HW08",
+   "item": "N20 12 V 200 RPM encoder motor",
+   "qty": 4,
+   "verify": "Stall current, counts/rev (VEH-01)",
+   "allocation_preferred": {
+    "motors 1-2": "car drive (2WD)",
+    "motors 3-4": "spares"
+   },
+   "allocation_F1": {}
+  },
+  {
+   "id": "HW09",
+   "item": "3S1P packs + TDT 3S 10 A BMS",
+   "qty": 2,
+   "verify": "Capacity label, BMS/balance status (Q41); 3S charger availability",
+   "allocation_preferred": {
+    "0": "not used unless ED-34 selects 3S"
+   },
+   "allocation_F1": {}
+  },
+  {
+   "id": "HW10",
+   "item": "XL6009 boost ×4 / LM2596 5 V ×2",
+   "qty": 6,
+   "verify": "Load and thermal tests before any use",
+   "allocation_preferred": {
+    "reserve": "car or reference mast power only if needed"
+   },
+   "allocation_F1": {}
+  },
+  {
+   "id": "HW11",
+   "item": "Perfboards 15×20 cm / headers / screw terminals / capacitors / JST kit / switches / buttons",
+   "qty": null,
+   "verify": "Counts (ELEC-01)",
+   "allocation_preferred": {
+    "all": "A12 perfboard nodes, car controller"
+   },
+   "allocation_F1": {}
+  },
+  {
+   "id": "HW12",
+   "item": "STM32-labelled SWD probe (probably ST-Link clone)",
+   "qty": 1,
+   "verify": "Identity; only needed for BU03-Kit (Qorvo has on-board J-Link)",
+   "allocation_preferred": {
+    "1": "BU03 flashing/debug if UART bootloader insufficient"
+   },
+   "allocation_F1": {}
+  },
+  {
+   "id": "HW13",
+   "item": "Full-size SD modules",
+   "qty": null,
+   "verify": "Only if X09 approved",
+   "allocation_preferred": {
+    "0": "not allocated"
+   },
+   "allocation_F1": {}
+  },
+  {
+   "id": "HW14",
+   "item": "External (not inventory): UGV with its Glyph controller and Jetson",
+   "qty": 1,
+   "verify": "LNX-01 capability record; UGV SHA",
+   "allocation_preferred": {
+    "UGV": "mobile 1 consumer + shared bridge (after G18)"
+   },
+   "allocation_F1": {
+    "UGV": "mobile with Q3"
+   }
+  }
+ ]
+}

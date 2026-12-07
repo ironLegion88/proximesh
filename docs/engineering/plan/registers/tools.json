@@ -1,0 +1,172 @@
+{
+ "schema": "proximesh.plan.tools/1",
+ "status": "CANDIDATE — PROPOSED, NOT APPROVED",
+ "description": "Tools and capabilities. Nothing was installed during planning; installs follow ED-46 after approval.",
+ "planning_base": {
+  "proximesh_develop": "865d11e50edc82ba557bc97e33258b673a8f48ab",
+  "proximesh_main": "87395ce776a518876c4b5cc62aa0924f2ca5c888",
+  "ugv_main": "996ad7ac738fb95154acea464272d281e3fe7c22"
+ },
+ "items": [
+  {
+   "id": "TL01",
+   "tool": "Git 2.45 / GitHub CLI 2.66",
+   "workstreams": "all",
+   "licence_cost": "free",
+   "disk": "—",
+   "notes": "operational"
+  },
+  {
+   "id": "TL02",
+   "tool": "Python 3.13 (+ venv on the data volume) with pyserial, pytest, fastapi, uvicorn, websockets, pydantic, jsonschema, numpy, pandas, matplotlib",
+   "workstreams": "WS11, WS12",
+   "licence_cost": "free",
+   "disk": "~0.5 GB",
+   "notes": "Create pinned project venv on the data volume"
+  },
+  {
+   "id": "TL03",
+   "tool": "Docker Desktop (disk image on the data volume) + espressif/idf:v6.1.1 image by digest",
+   "workstreams": "WS02, WS13",
+   "licence_cost": "free (personal/education use)",
+   "disk": "~4–8 GB",
+   "notes": "Relocate before pull (ED-46)"
+  },
+  {
+   "id": "TL04",
+   "tool": "ESP-IDF v5.5.6 image (fallback)",
+   "workstreams": "WS02",
+   "licence_cost": "free",
+   "disk": "~4 GB",
+   "notes": "Only if G01 fails on v6.1.1"
+  },
+  {
+   "id": "TL05",
+   "tool": "arduino-cli + Arduino-ESP32 2.0.17 pinned (G03 interoperability peer, matching the UGV's reported resolution; also used for the legacy v0.4 rebuild)",
+   "workstreams": "WS13",
+   "licence_cost": "free",
+   "disk": "~1.5 GB",
+   "notes": "Installed by BLD-01. The original legacy toolchain versions are unknown (record caveat); another pin is added only if the legacy build needs it"
+  },
+  {
+   "id": "TL06",
+   "tool": "PlatformIO Core with espressif32 ^6.9.0 as pinned by the UGV (6.13.0 / Arduino 2.0.17 REPORTED as the current resolution; BRG-03 records the lock)",
+   "workstreams": "WS09",
+   "licence_cost": "free",
+   "disk": "~1.5 GB",
+   "notes": "PLATFORMIO_CORE_DIR on the data volume"
+  },
+  {
+   "id": "TL07",
+   "tool": "SEGGER J-Link software V9.x (J-Link OB on DWM3001CDK)",
+   "workstreams": "WS03",
+   "licence_cost": "free for use with eval-board OB",
+   "disk": "~0.3 GB",
+   "notes": "Record licence"
+  },
+  {
+   "id": "TL08",
+   "tool": "Qorvo DWM3001CDK SDK 1.1.1 (+1.0.2 binaries)",
+   "workstreams": "WS03",
+   "licence_cost": "free with registration",
+   "disk": "~1–2 GB",
+   "notes": "Maintainer completes registration personally"
+  },
+  {
+   "id": "TL09",
+   "tool": "SEGGER Embedded Studio (non-commercial) or Arm GNU Toolchain + CMake/Ninja",
+   "workstreams": "WS03",
+   "licence_cost": "free (non-commercial / GPL)",
+   "disk": "~1–2 GB",
+   "notes": "Prefer GCC/CMake if SDK supports it (Q20)"
+  },
+  {
+   "id": "TL10",
+   "tool": "stm32flash or STM32CubeProgrammer, OpenOCD, CH340 and ST VCP drivers",
+   "workstreams": "WS03",
+   "licence_cost": "free (CubeProgrammer may need myST login)",
+   "disk": "~0.5 GB",
+   "notes": "BU03-Kit flashing"
+  },
+  {
+   "id": "TL11",
+   "tool": "KiCad 10.0.x",
+   "workstreams": "WS07",
+   "licence_cost": "free (GPL)",
+   "disk": "~5–8 GB with libraries",
+   "notes": "Install when ELEC-08 starts"
+  },
+  {
+   "id": "TL12",
+   "tool": "FreeCAD 1.1 (or Onshape Student)",
+   "workstreams": "WS08",
+   "licence_cost": "free (LGPL) / free student plan",
+   "disk": "~1 GB",
+   "notes": "ED-32"
+  },
+  {
+   "id": "TL13",
+   "tool": "ROS 2 Jazzy and Humble containers (amd64/arm64 via buildx/QEMU)",
+   "workstreams": "WS09",
+   "licence_cost": "free",
+   "disk": "~3–6 GB",
+   "notes": "Docker storage on the data volume"
+  },
+  {
+   "id": "TL14",
+   "tool": "OpenCV (opencv-contrib-python) for camera ground truth",
+   "workstreams": "WS12",
+   "licence_cost": "free (Apache-2.0)",
+   "disk": "~0.2 GB",
+   "notes": "Privacy rule ED-43"
+  },
+  {
+   "id": "TL15",
+   "tool": "pandoc; npm mermaid / @hpcc-js/wasm-graphviz renderers (headless Edge)",
+   "workstreams": "WS14",
+   "licence_cost": "free",
+   "disk": "~0.3 GB",
+   "notes": "ED-44"
+  },
+  {
+   "id": "TL16",
+   "tool": "cppcheck, clang-tidy/clang-format, libFuzzer (clang), Unity test framework",
+   "workstreams": "WS13",
+   "licence_cost": "free",
+   "disk": "~1 GB",
+   "notes": "CI primarily"
+  },
+  {
+   "id": "TL17",
+   "tool": "socat (pty mocks), usbipd-win (USB into WSL)",
+   "workstreams": "WS09",
+   "licence_cost": "free",
+   "disk": "small",
+   "notes": "LNX-03 tests"
+  },
+  {
+   "id": "TL18",
+   "tool": "sigrok/PulseView (if a compatible logic analyser exists)",
+   "workstreams": "WS12",
+   "licence_cost": "free (GPL)",
+   "disk": "~0.2 GB",
+   "notes": "Q25"
+  },
+  {
+   "id": "TL19",
+   "tool": "TLA+ tools (optional second coordination check)",
+   "workstreams": "WS06",
+   "licence_cost": "free (MIT)",
+   "disk": "~0.1 GB",
+   "notes": "CRD-04 optional"
+  },
+  {
+   "id": "TL20",
+   "tool": "MCP servers / skills (e.g. KiCad or CAD automation)",
+   "workstreams": "WS07, WS08",
+   "licence_cost": "only free and trustworthy",
+   "disk": "—",
+   "notes": "Adopt only after a capability record shows read/write/export operations work; never required for acceptance"
+  }
+ ]
+}

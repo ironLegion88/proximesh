@@ -1,0 +1,17 @@
+%% Lease-based shared-zone coordination with dual-condition clearance (ED-22, PROPOSED). Lease = zone reservation and entry authority; run_enable = motion permission (T_ctl 500 ms).
+sequenceDiagram
+  participant Car as Car client
+  participant Co as Coordinator
+  participant U as UGV client
+  loop every H = 150 ms
+    Co-->>Car: ZONE_STATUS(epoch, holder, run_enable)
+  end
+  Car->>Co: REQUEST(zone, pose, intent)
+  Co-->>Car: GRANT(zone, lease_id, epoch, lease_ms D)
+  U->>Co: REQUEST(zone)
+  Co-->>U: WAIT(reason=GRANTED_OTHER)
+  Note over Car: enters only with a valid lease and a fresh run_enable, and its watchdog stops the car when run_enable is older than T_ctl
+  Car->>Co: RELEASE(lease_id)
+  Note over Co: normal path - CLEARANCE after RELEASE AND 3 fresh VALID poses outside the inflated zone (restart - every mobile confirmed outside, or a logged operator clear)
+  Co-->>U: GRANT(zone, next lease_id)
+  Note over Co,Car: coordinator silent -> run_enable expires within T_ctl -> motors off within T_ctl + T_stop, standstill within T_ctl + T_halt, wherever the car is, no new grants, zone stays reserved until clearance or evacuation lease

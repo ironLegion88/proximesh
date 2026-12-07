@@ -1,0 +1,1463 @@
+{
+ "schema": "proximesh.plan.milestones/1",
+ "status": "CANDIDATE — PROPOSED, NOT APPROVED",
+ "description": "Milestones, gates (G00–G31), critical-path analysis (unlimited-parallelism lower bound in effort units), horizon effort summary and default cut-lines (bench days at the AS14 bench share).",
+ "planning_base": {
+  "proximesh_develop": "865d11e50edc82ba557bc97e33258b673a8f48ab",
+  "proximesh_main": "87395ce776a518876c4b5cc62aa0924f2ca5c888",
+  "ugv_main": "996ad7ac738fb95154acea464272d281e3fe7c22"
+ },
+ "items": {
+  "milestones": [
+   {
+    "id": "M0",
+    "name": "Plan accepted and foundations ready",
+    "config": "A",
+    "gates": [
+     "G00",
+     "G01",
+     "G02"
+    ],
+    "exit": "Plan approved after independent review; decisions in DECISION-BRIEF Tier 1 recorded; toolchains pinned on the data volume; inventory inspected and cells logged; issues for M0–M2 and the early-start wave created.",
+    "tasks": [
+     "BLD-01",
+     "BLD-02",
+     "BLD-03",
+     "BLD-04",
+     "BLD-06",
+     "BRG-01",
+     "BRG-02",
+     "DOC-01",
+     "ELEC-01",
+     "EVAL-10",
+     "FW-13",
+     "MECH-02",
+     "SYS-01",
+     "SYS-02",
+     "SYS-04",
+     "SYS-11",
+     "SYS-12",
+     "UWB-01"
+    ],
+    "effort_pd": 29.5
+   },
+   {
+    "id": "M1",
+    "name": "Bring-up and baselines",
+    "config": "A",
+    "gates": [
+     "G03",
+     "G04",
+     "G07",
+     "G17"
+    ],
+    "exit": "Every board identified; Glyph, TFT and ESP-NOW (IDF 6.1 ↔ Arduino 2.0.17) bring-up recorded; Qorvo↔Qorvo and BU03↔BU03 baselines; node power decision evidence; UGV maintainer questions answered or explicitly deferred; bench-gate definitions frozen (EVAL-14); timeboxed custom UWB attempt (UWB-06/07) and F1 fallback package started.",
+    "tasks": [
+     "BLD-05",
+     "ELEC-02",
+     "ELEC-03",
+     "ELEC-04",
+     "ELEC-05",
+     "ELEC-06",
+     "ELEC-07",
+     "EVAL-14",
+     "FW-01",
+     "LNX-01",
+     "MECH-01",
+     "MECH-03",
+     "NET-10",
+     "SYS-05",
+     "UWB-02",
+     "UWB-03",
+     "UWB-04",
+     "UWB-05",
+     "UWB-06",
+     "UWB-07",
+     "UWB-09",
+     "UWB-16",
+     "UWB-17",
+     "UWB-22",
+     "VEH-01",
+     "VEH-02"
+    ],
+    "effort_pd": 71.5
+   },
+   {
+    "id": "M2",
+    "name": "Host-verified core, contracts and tooling",
+    "config": "A",
+    "gates": [
+     "G08"
+    ],
+    "exit": "Protocol v2, codec and vectors; forwarding, freshness, estimator, registration, proximity policy and coordination verified on host (including exhaustive coordination check); dashboard ingest/recorder/replay on fixtures; evidence tooling; CI green.",
+    "tasks": [
+     "APP-01",
+     "APP-02",
+     "APP-03",
+     "BLD-08",
+     "BLD-09",
+     "CRD-01",
+     "CRD-02",
+     "CRD-03",
+     "CRD-04",
+     "CRD-05",
+     "DASH-01",
+     "DASH-02",
+     "DASH-03",
+     "DASH-04",
+     "DASH-05",
+     "DASH-07",
+     "DOC-02",
+     "EVAL-01",
+     "EVAL-02",
+     "EVAL-07",
+     "EVAL-09",
+     "LNX-02",
+     "LNX-03",
+     "LOC-01",
+     "LOC-02",
+     "LOC-03",
+     "LOC-04",
+     "LOC-05",
+     "LOC-06",
+     "LOC-09",
+     "LOC-12",
+     "LOC-15",
+     "LOC-16",
+     "LOC-18",
+     "NET-01",
+     "NET-02",
+     "NET-03",
+     "NET-04",
+     "NET-05",
+     "NET-06",
+     "NET-07",
+     "NET-08",
+     "NET-09",
+     "SYS-03",
+     "SYS-10",
+     "VEH-05"
+    ],
+    "effort_pd": 141.5
+   },
+   {
+    "id": "M3",
+    "name": "Embedded network slice",
+    "config": "A",
+    "gates": [
+     "G09",
+     "G10",
+     "G11",
+     "G19",
+     "G31"
+    ],
+    "exit": "Role firmware on ≥5 then 9 Glyph nodes on perfboard; multi-hop delivery and relay recovery measured with labelled topology modes; age accounting verified; resource/timing within budgets; gateway/dashboard observer independence shown.",
+    "tasks": [
+     "APP-04",
+     "BRG-09",
+     "DASH-06",
+     "DASH-08",
+     "DASH-12",
+     "ELEC-08",
+     "ELEC-09",
+     "EVAL-05",
+     "EVAL-06",
+     "FW-02",
+     "FW-03",
+     "FW-04",
+     "FW-06",
+     "FW-07",
+     "FW-08",
+     "FW-09",
+     "FW-10",
+     "FW-11",
+     "FW-15",
+     "LOC-07",
+     "NET-11",
+     "NET-12",
+     "NET-13",
+     "NET-16",
+     "SYS-13"
+    ],
+    "effort_pd": 95.0
+   },
+   {
+    "id": "M4",
+    "name": "Spatial slice",
+    "config": "A",
+    "gates": [
+     "G05",
+     "G06",
+     "G12",
+     "G13"
+    ],
+    "exit": "Deployed UWB configuration selected (mixed or F1) by decision point; calibration accepted; arena surveyed; single then dual mobile tracking live.",
+    "tasks": [
+     "APP-08",
+     "EVAL-04",
+     "EVAL-13",
+     "LOC-10",
+     "MECH-06",
+     "MECH-07",
+     "UWB-08",
+     "UWB-10",
+     "UWB-11",
+     "UWB-12",
+     "UWB-13",
+     "UWB-14",
+     "UWB-15",
+     "UWB-18",
+     "UWB-19",
+     "UWB-20",
+     "UWB-21",
+     "UWB-23"
+    ],
+    "effort_pd": 77.0
+   },
+   {
+    "id": "M5",
+    "name": "Coordination and fixed-route car slice",
+    "config": "A",
+    "gates": [
+     "G14",
+     "G15",
+     "G16"
+    ],
+    "exit": "Car bench safety passed, motion authorised; static accuracy run executed against the frozen definition for each deployed estimation mode (ROUTE_1D on the lane after the lane build); embedded coordinator grants/denies with watchdog stop; coordination scenario and fault experiments executed.",
+    "tasks": [
+     "CRD-06",
+     "CRD-07",
+     "CRD-09",
+     "CRD-10",
+     "LOC-13",
+     "LOC-14",
+     "VEH-03",
+     "VEH-04",
+     "VEH-06",
+     "VEH-07",
+     "VEH-08",
+     "VEH-10"
+    ],
+    "effort_pd": 60
+   },
+   {
+    "id": "M6",
+    "name": "External integration slice",
+    "config": "A",
+    "gates": [
+     "G18"
+    ],
+    "exit": "Linux runtime with direct Qorvo publishes raw and derived API; bridge path selected (shared controller after regression gate, or dedicated bridge, or standalone node); UGV live tracking demonstrated if UGV available, otherwise A11 disposition recorded.",
+    "tasks": [
+     "BLD-07",
+     "BRG-03",
+     "BRG-04",
+     "BRG-05",
+     "BRG-06",
+     "BRG-07",
+     "BRG-10",
+     "CRD-08",
+     "LNX-04",
+     "LNX-05",
+     "LNX-06",
+     "LNX-07",
+     "LNX-08",
+     "LNX-09",
+     "LNX-11",
+     "LOC-08",
+     "MECH-08",
+     "ROS-01",
+     "ROS-02",
+     "ROS-03",
+     "ROS-07"
+    ],
+    "effort_pd": 74.5
+   },
+   {
+    "id": "MA",
+    "name": "Configuration A acceptance",
+    "config": "A",
+    "gates": [
+     "G25"
+    ],
+    "exit": "Integrated rehearsal of all A·P0 scope on one combined candidate; P0 evidence audited; every A item MET / PARTIAL / NOT ACHIEVED with disposition; release PR develop→main.",
+    "tasks": [
+     "DOC-03",
+     "EVAL-08",
+     "SYS-06"
+    ],
+    "effort_pd": 20
+   },
+   {
+    "id": "MB",
+    "name": "Configuration B acceptance",
+    "config": "B",
+    "gates": [
+     "G20",
+     "G21",
+     "G22",
+     "G23",
+     "G24",
+     "G26"
+    ],
+    "exit": "Carrier PCB and enclosures validated (or perfboard fallback recorded); rechargeable self-contained nodes; versioned API/SDK and ROS 2 adapter; unified dashboard with orchestration, replay and labelled simulations; repeatable fault-recovery demonstrations; hardware/assembly documentation.",
+    "tasks": [
+     "APP-06",
+     "APP-07",
+     "BRG-08",
+     "DASH-09",
+     "DASH-10",
+     "DASH-13",
+     "ELEC-10",
+     "ELEC-11",
+     "ELEC-12",
+     "ELEC-13",
+     "ELEC-14",
+     "EVAL-11",
+     "FW-12",
+     "LNX-10",
+     "MECH-04",
+     "MECH-05",
+     "MECH-09",
+     "ROS-04",
+     "ROS-05",
+     "ROS-06",
+     "SIM-01",
+     "SIM-04",
+     "SIM-06",
+     "SIM-08",
+     "SYS-07",
+     "VEH-09"
+    ],
+    "effort_pd": 106.0
+   },
+   {
+    "id": "MF",
+    "name": "Final submission",
+    "config": "A/B",
+    "gates": [
+     "G27",
+     "G28",
+     "G29"
+    ],
+    "exit": "Evidence freeze, claims freeze and independent claim review, final rehearsals, report/deck/demo package and verified release. May follow MA or MB depending on ED-01.",
+    "tasks": [
+     "DASH-11",
+     "DOC-04",
+     "DOC-05",
+     "DOC-06",
+     "DOC-07",
+     "DOC-08",
+     "DOC-09",
+     "DOC-10",
+     "SYS-09"
+    ],
+    "effort_pd": 30.5
+   },
+   {
+    "id": "MC",
+    "name": "Configuration C extensions (gated)",
+    "config": "C",
+    "gates": [
+     "G30"
+    ],
+    "exit": "Each approved extension has an equal-budget experiment definition, results labelled as research, and no impact on A/B acceptance.",
+    "tasks": [
+     "APP-05",
+     "CRD-11",
+     "CRD-12",
+     "CRD-13",
+     "EVAL-12",
+     "LOC-17",
+     "NET-15",
+     "SIM-07",
+     "SYS-08"
+    ],
+    "effort_pd": 40.5
+   }
+  ],
+  "gates": [
+   {
+    "id": "G00",
+    "name": "Plan acceptance",
+    "kind": "governance",
+    "criteria": "Independent review findings dispositioned; maintainer approves plan and Tier-1 decisions",
+    "on_pass": "Proceed to M0 tasks",
+    "on_fail": "Revise plan",
+    "approver": "MAINTAINER",
+    "evidence_tasks": [
+     "SYS-01"
+    ]
+   },
+   {
+    "id": "G01",
+    "name": "Workstation and toolchain readiness",
+    "kind": "tooling",
+    "criteria": "Docker/WSL on the data volume; ESP-IDF image pinned by digest; smoke build (esp_now, UART, ADC, NVS, esp_lcd, LVGL, custom partitions) reproduces; system-volume free space ≥5 GB; capability records filed",
+    "on_pass": "Firmware work starts",
+    "on_fail": "Fall back to IDF v5.5.6; resolve disk",
+    "approver": "QA",
+    "evidence_tasks": [
+     "BLD-01",
+     "UWB-01"
+    ]
+   },
+   {
+    "id": "G02",
+    "name": "Hardware readiness and battery safety",
+    "kind": "safety",
+    "criteria": "Inventory counted and revisions recorded; every cell OCV logged (quarantine <3.0 V or damaged wraps); instruments confirmed; charging area and LiPo bag; maintainer safety approval",
+    "on_pass": "Battery and power work allowed",
+    "on_fail": "Procure/repair; restrict to USB power",
+    "approver": "MAINTAINER",
+    "evidence_tasks": [
+     "ELEC-01"
+    ]
+   },
+   {
+    "id": "G03",
+    "name": "Glyph, display and ESP-NOW bring-up",
+    "kind": "feasibility",
+    "criteria": "Board identity (8 MB, no PSRAM) and free heap after radio init recorded; TFT controller identified, stable SPI clock; ESP-NOW ≤250 B frames delivered both ways IDF 6.1 ↔ Arduino 2.0.17 at 1 and 6 Mbps",
+    "on_pass": "Node firmware integration",
+    "on_fail": "Adjust framework (ED-02) or display (ED-28)",
+    "approver": "QA",
+    "evidence_tasks": [
+     "ELEC-02",
+     "ELEC-06",
+     "FW-01",
+     "NET-10"
+    ]
+   },
+   {
+    "id": "G04",
+    "name": "UWB inventory and homogeneous baselines",
+    "kind": "feasibility",
+    "criteria": "4/4 Qorvo connect via J-Link with APPROTECT state known and flash/UICR read out before any erase (where readout protection prevents it, the impossibility is recorded and the maintainer approves before erasing); 2/2 BU03 answer AT queries (archived); Qorvo↔Qorvo ≥95% valid rounds of ≥300 at 1/2/4 m with uncalibrated bias and standard deviation recorded (the calibrated limits are checked at G13); BU03 baseline recorded; Qorvo battery-responder result recorded",
+    "on_pass": "F1 path viable; custom firmware may start",
+    "on_fail": "Hardware triage; SDK fallback 1.0.2",
+    "approver": "QA + radio reviewer",
+    "evidence_tasks": [
+     "UWB-02",
+     "UWB-03",
+     "UWB-04",
+     "UWB-05"
+    ]
+   },
+   {
+    "id": "G05",
+    "name": "Mixed-vendor interoperability decision point (A02)",
+    "kind": "decision",
+    "criteria": "Within timebox: frame exchange ≥99% CRC-good both ways, CFO ±20 ppm; role-reversed DS-TWR ≥95% valid of ≥500 rounds, |mean_QB−mean_BQ| ≤0.05 m; ≥5 distances |bias| ≤0.10 m, std ≤0.08 m, p95 ≤0.25 m; repeatability ≤0.05 m over ≥3 power cycles/2 sessions; calibration robust",
+    "on_pass": "Mixed 4-reference deployment",
+    "on_fail": "Invoke ED-20 fallback; write A02 disposition with evidence",
+    "approver": "MAINTAINER",
+    "evidence_tasks": [
+     "UWB-11",
+     "UWB-23",
+     "UWB-19"
+    ]
+   },
+   {
+    "id": "G06",
+    "name": "Ranging scheduler capacity",
+    "kind": "feasibility",
+    "criteria": "≥10 min: per mobile ≥5 Hz complete rounds (≥3 valid refs) in ≥95% of superframes; per-range loss ≤5%; collisions ≤1% after sync; module-output age p95 ≤20 ms; host-side age p95 ≤50 ms",
+    "on_pass": "Dual-mobile tracking",
+    "on_fail": "Reduce references per mobile, shorten PLEN; record shortfall",
+    "approver": "QA + radio reviewer",
+    "evidence_tasks": [
+     "UWB-15"
+    ]
+   },
+   {
+    "id": "G07",
+    "name": "Node power",
+    "kind": "safety",
+    "criteria": "60 min combined load without reset; 3V3 ≥3.1 V at peaks; termination 4.20±0.05 V; acceptable temperatures; no USB back-feed in any plug combination; battery sense ±50 mV; runtime ≥2× target at pessimistic capacity",
+    "on_pass": "Battery-powered nodes; ED-29 decision",
+    "on_fail": "USB power banks (disclosed) / HW-465A fallback",
+    "approver": "MAINTAINER",
+    "evidence_tasks": [
+     "ELEC-07"
+    ]
+   },
+   {
+    "id": "G08",
+    "name": "Host-verified core",
+    "kind": "software",
+    "criteria": "Golden vectors identical C/Python; fuzz clean; portability compile (x86-64, arm64, xtensa; pm_wire c99+gnu++11); forwarding scenarios (line, ring, dense, relay loss) pass; estimator NEES/NIS consistent; the model-checkable coordination invariants (S1, S2a, S2b, S3–S6, S8, S9) hold in exhaustive exploration and S7 passes its unit and property tests; proximity legacy-equivalence tests pass",
+    "on_pass": "Embedded integration",
+    "on_fail": "Fix before hardware",
+    "approver": "QA + software/systems reviewer",
+    "evidence_tasks": [
+     "NET-02",
+     "NET-05",
+     "NET-09",
+     "LOC-05",
+     "CRD-03",
+     "APP-02",
+     "BLD-04"
+    ]
+   },
+   {
+    "id": "G09",
+    "name": "Embedded resources and timing",
+    "kind": "performance",
+    "criteria": "RX callback ≤20 µs p99; core event ≤1 ms p99; forward residence ≤10 ms p95; min free internal heap ≥48 KB, largest block ≥16 KB, stack HWM ≥512 B after 30 min saturation; UI on/off forwarding p95 change ≤10%; flash-write spikes quantified; estimator ≤1 ms CPU and ≤4 KB per mobile-round",
+    "on_pass": "Network/spatial slices on hardware",
+    "on_fail": "Re-budget tasks/memory (ED-27)",
+    "approver": "QA",
+    "evidence_tasks": [
+     "FW-11",
+     "LOC-07"
+    ]
+   },
+   {
+    "id": "G10",
+    "name": "Network link, multi-hop and recovery",
+    "kind": "performance",
+    "criteria": "Settings yielding ≥2-hop chains with ≥90% per-link PDR; 9-node state delivery ≥95% within hop limit, per-hop p95 ≤15 ms; relay loss recovery ≤1 s (flooding) / ≤3.5 s (unicast) or explicit unavailable state; coordination 1-hop RTT p95 ≤50 ms and coordination message loss ≤5% under ranging load; every run labelled PHYSICAL/RF_REDUCED/RSSI_FILTER/LINK_MASK",
+    "on_pass": "A04/A15 evidence",
+    "on_fail": "Tune policy; record shortfall",
+    "approver": "Evidence auditor",
+    "evidence_tasks": [
+     "NET-12"
+    ]
+   },
+   {
+    "id": "G11",
+    "name": "Age accounting",
+    "kind": "performance",
+    "criteria": "|reported − true age| p95 ≤5 ms; uncertainty bound covers truth ≥99% (GPIO timing observer)",
+    "on_pass": "EXP-09",
+    "on_fail": "Revise age model",
+    "approver": "Evidence auditor",
+    "evidence_tasks": [
+     "NET-13"
+    ]
+   },
+   {
+    "id": "G12",
+    "name": "Venue and arena survey",
+    "kind": "evaluation",
+    "criteria": "Venue confirmed; ≥3×3 m (prefer 4×4 m) LOS area; references surveyed (coordinates, antenna heights, orientation); survey σ ≤3 cm over ≥12 points; registration file versioned; ground-truth points marked",
+    "on_pass": "Evaluation runs",
+    "on_fail": "Alternative venue",
+    "approver": "MAINTAINER + evidence auditor",
+    "evidence_tasks": [
+     "SYS-10",
+     "MECH-07",
+     "EVAL-13"
+    ]
+   },
+   {
+    "id": "G13",
+    "name": "Calibration accepted for deployed configuration",
+    "kind": "evaluation",
+    "criteria": "Per-device delays stored and persistent; Qorvo↔Qorvo bias ≤0.10 m and std ≤0.08 m after calibration; residual per-pair bias ≤0.05 m at calibration distance, ≤0.10 m at validation distances; orientation sweep reported",
+    "on_pass": "Accuracy experiments",
+    "on_fail": "Per-pair table; record limitation",
+    "approver": "Radio reviewer + auditor",
+    "evidence_tasks": [
+     "UWB-12",
+     "UWB-13"
+    ]
+   },
+   {
+    "id": "G14",
+    "name": "VALID integrity",
+    "kind": "evaluation",
+    "criteria": "For each deployed estimation mode, unobstructed: P(error > r95 | VALID) ≤5% and P(error > 0.5 m | VALID) ≤1%. Under F1 the ROUTE_1D mode is evaluated on the lane against the surveyed stop and exit lines: P(|along-route error| > 2σ_s | VALID) ≤5%",
+    "on_pass": "Position-based clearance in coordination for each mode that passed",
+    "on_fail": "Inflate uncertainty factor or restrict clearance mode",
+    "approver": "Systems reviewer",
+    "evidence_tasks": [
+     "LOC-13"
+    ]
+   },
+   {
+    "id": "G15",
+    "name": "Vehicle bench safety",
+    "kind": "safety",
+    "criteria": "Wheels off ground: drivers default-off at boot/reset/brown-out; motor disable ≤100 ms after expiry (T_stop), wheel stop ≤300 ms (T_halt) in ≥20/20 trials; e-stop cuts motor bus; stall detection; no overheating",
+    "on_pass": "Request motion authorisation",
+    "on_fail": "Fix car controller",
+    "approver": "QA + vehicle reviewer",
+    "evidence_tasks": [
+     "VEH-06"
+    ]
+   },
+   {
+    "id": "G16",
+    "name": "Vehicle motion authorisation and first-motion verification",
+    "kind": "safety",
+    "criteria": "Authorisation, recorded before VEH-07: G15 passed, lane and arena ready, motion run definitions frozen (EVAL-14), maintainer authorisation. Verification (VEH-07): stop-line repeatability (±3 cm proposed over 10 runs); no lane departure; coordinator-loss and expiry tests bring the car to a standstill within T_ctl + T_halt (IF-COORDINATION §4.13)",
+    "on_pass": "Integrated coordination demos",
+    "on_fail": "Bench-only demonstration",
+    "approver": "MAINTAINER",
+    "evidence_tasks": [
+     "VEH-07"
+    ]
+   },
+   {
+    "id": "G17",
+    "name": "UGV integration agreement",
+    "kind": "external",
+    "criteria": "UGV maintainer answers on link, namespace, build environment, enablement, ctrl.src, Wi-Fi plan, PR process, licence, Jetson access, antenna mount, regression criteria — or explicit deferral",
+    "on_pass": "Bridge implementation on UGV fork",
+    "on_fail": "Dedicated bridge / standalone node",
+    "approver": "MAINTAINER + UGV_MAINTAINER",
+    "evidence_tasks": [
+     "BRG-02"
+    ]
+   },
+   {
+    "id": "G18",
+    "name": "UGV no-regression",
+    "kind": "external",
+    "criteria": "Baseline vs flag-off (byte-identical) vs compiled-in disabled vs enabled idle vs representative vs saturation vs fault matrix: motor task ≥998 steps/s every second; worst-gap p99/max ≤ baseline +10% or +100 µs; failsafe and e-stop timing ±1 ms; ping RTT p99 ≤ baseline +2 ms (+5 ms under load); no heap decline over 8 h soak; Wi-Fi behaviour unchanged; criteria agreed before testing",
+    "on_pass": "Shared-controller bridge enabled for integration",
+    "on_fail": "Dedicated bridge, then standalone node",
+    "approver": "MAINTAINER + UGV_MAINTAINER + integration reviewer",
+    "evidence_tasks": [
+     "BRG-07"
+    ]
+   },
+   {
+    "id": "G19",
+    "name": "Perfboard node",
+    "kind": "hardware",
+    "criteria": "Pre-power continuity/isolation; UART frames from both UWB kits, TFT, buttons, battery reading, ESP-NOW; 30 min battery run; independent schematic and pin-table review",
+    "on_pass": "Replicate nodes; PCB design inputs",
+    "on_fail": "Revise wiring",
+    "approver": "Electrical reviewer + QA",
+    "evidence_tasks": [
+     "ELEC-09"
+    ]
+   },
+   {
+    "id": "G20",
+    "name": "PCB process",
+    "kind": "hardware",
+    "criteria": "≥3 coupons with zero shorts/opens at chosen min trace/clearance; pads survive 3 resolder cycles; hole error within agreed tolerance (±0.2 mm proposed); laser parameters recorded",
+    "on_pass": "Rev A layout rules",
+    "on_fail": "Perfboard remains (A12)",
+    "approver": "Electrical reviewer",
+    "evidence_tasks": [
+     "ELEC-10"
+    ]
+   },
+   {
+    "id": "G21",
+    "name": "PCB rev A fabrication release",
+    "kind": "approval",
+    "criteria": "ERC/DRC clean with justified exclusions; netlist matches pin table and power tree; 1:1 print fit check with real boards; independent review sign-off",
+    "on_pass": "Fabrication",
+    "on_fail": "Revise",
+    "approver": "MAINTAINER",
+    "evidence_tasks": [
+     "ELEC-11"
+    ]
+   },
+   {
+    "id": "G22",
+    "name": "PCB rev A bring-up",
+    "kind": "hardware",
+    "criteria": "G19 tests repeated on PCB; as-built deviations logged; batch approval",
+    "on_pass": "Batch build",
+    "on_fail": "Perfboard fallback",
+    "approver": "Electrical reviewer + QA",
+    "evidence_tasks": [
+     "ELEC-12"
+    ]
+   },
+   {
+    "id": "G23",
+    "name": "Mechanical fit and antenna clearance",
+    "kind": "hardware",
+    "criteria": "Tolerance coupon passed; enclosure holds real boards; USB-C/buttons/switch/battery accessible; enclosed ranging bias/variance within UWB threshold",
+    "on_pass": "Batch print; recalibrate enclosed",
+    "on_fail": "Open mounts",
+    "approver": "Mechanical + radio reviewer",
+    "evidence_tasks": [
+     "MECH-04",
+     "MECH-05"
+    ]
+   },
+   {
+    "id": "G24",
+    "name": "File-sharing resource go/no-go (X08)",
+    "kind": "decision",
+    "criteria": "Measured flash/RAM headroom and interference with time-sensitive traffic satisfy ED-25 conditions",
+    "on_pass": "Reopen X08",
+    "on_fail": "X08 remains dropped; v0.4 historical only",
+    "approver": "MAINTAINER",
+    "evidence_tasks": [
+     "APP-07"
+    ]
+   },
+   {
+    "id": "G25",
+    "name": "Configuration A acceptance",
+    "kind": "acceptance",
+    "criteria": "Integrated rehearsal on one combined candidate covering A·P0 items; P0 experiments executed and audited; dispositions recorded for every A item; independent integration review",
+    "on_pass": "Release PR develop→main; MB work",
+    "on_fail": "Record shortfalls; decide MF timing",
+    "approver": "MAINTAINER + integration reviewer",
+    "evidence_tasks": [
+     "SYS-06",
+     "EVAL-08"
+    ]
+   },
+   {
+    "id": "G26",
+    "name": "Configuration B acceptance",
+    "kind": "acceptance",
+    "criteria": "B items demonstrated or dispositioned; P1 experiments audited; documentation reviewed",
+    "on_pass": "Release PR",
+    "on_fail": "Record shortfalls",
+    "approver": "MAINTAINER + integration reviewer",
+    "evidence_tasks": [
+     "SYS-07",
+     "EVAL-11"
+    ]
+   },
+   {
+    "id": "G27",
+    "name": "Evidence freeze (T−5 days)",
+    "kind": "governance",
+    "criteria": "All evidence runs reference frozen SHAs; no firmware change without re-running affected experiments",
+    "on_pass": "Claims writing",
+    "on_fail": "Re-run affected experiments",
+    "approver": "Evidence auditor",
+    "evidence_tasks": [
+     "EVAL-08"
+    ]
+   },
+   {
+    "id": "G28",
+    "name": "Claims freeze and independent claim review (T−3)",
+    "kind": "governance",
+    "criteria": "Every report/deck claim maps to ledger entry and evidence; no blocking findings",
+    "on_pass": "Final rendering",
+    "on_fail": "Correct claims",
+    "approver": "Claim reviewer",
+    "evidence_tasks": [
+     "DOC-07",
+     "EVAL-09"
+    ]
+   },
+   {
+    "id": "G29",
+    "name": "Release verification (T−1)",
+    "kind": "governance",
+    "criteria": "Release verifier reproduces hashes and commands from packaged artifacts",
+    "on_pass": "Submission",
+    "on_fail": "Fix package",
+    "approver": "Release reviewer + MAINTAINER",
+    "evidence_tasks": [
+     "DOC-08"
+    ]
+   },
+   {
+    "id": "G30",
+    "name": "Configuration C entry (per extension)",
+    "kind": "governance",
+    "criteria": "MA (software studies) or MB (hardware studies) accepted; equal-budget experiment definition approved; no effect on A/B critical path",
+    "on_pass": "Extension work",
+    "on_fail": "Defer",
+    "approver": "MAINTAINER",
+    "evidence_tasks": [
+     "SYS-08"
+    ]
+   },
+   {
+    "id": "G31",
+    "name": "Observer independence",
+    "kind": "performance",
+    "criteria": "Operator/laptop unplug-replug shows no core gap > nominal period; gateway reset behaviour characterised; recorder lossless; 100% panels labelled; stale/disconnected states correct",
+    "on_pass": "A13/X03 claims; NFR-04 claim",
+    "on_fail": "Move gateway role; fix labels",
+    "approver": "QA + evidence auditor",
+    "evidence_tasks": [
+     "DASH-12"
+    ]
+   }
+  ],
+  "route_analysis": {
+   "CUSTOM": {
+    "ma_closure_earliest_finish_pd": 67.0,
+    "ma_closure_task": "EVAL-08",
+    "ma_closure_chain": [
+     "SYS-04",
+     "SYS-12",
+     "SYS-02",
+     "UWB-01",
+     "UWB-02",
+     "UWB-06",
+     "UWB-07",
+     "UWB-10",
+     "UWB-11",
+     "UWB-23",
+     "UWB-19",
+     "UWB-12",
+     "UWB-13",
+     "LOC-13",
+     "CRD-10",
+     "EVAL-08"
+    ],
+    "mb_closure_earliest_finish_pd": 75.0,
+    "mb_closure_task": "EVAL-11",
+    "mb_closure_chain": [
+     "SYS-04",
+     "SYS-12",
+     "SYS-02",
+     "UWB-01",
+     "UWB-02",
+     "UWB-06",
+     "UWB-07",
+     "UWB-10",
+     "UWB-11",
+     "UWB-23",
+     "UWB-19",
+     "UWB-12",
+     "UWB-13",
+     "LOC-13",
+     "CRD-10",
+     "EVAL-08",
+     "EVAL-11"
+    ],
+    "mf_closure_earliest_finish_pd": 84.5,
+    "mf_closure_task": "SYS-09",
+    "ma_earliest_finish_pd": 61.0,
+    "ma_critical_chain": [
+     "SYS-04",
+     "SYS-12",
+     "SYS-02",
+     "UWB-01",
+     "UWB-02",
+     "UWB-06",
+     "UWB-07",
+     "UWB-10",
+     "UWB-11",
+     "UWB-23",
+     "UWB-19",
+     "UWB-12",
+     "UWB-13",
+     "LOC-13",
+     "CRD-10",
+     "SYS-06"
+    ],
+    "ma_task_count": 112,
+    "ma_total_effort_pd": 379.5,
+    "ma_hardware_or_live_effort_pd": 221.5,
+    "off_route_tasks_in_ma_closure": [],
+    "mf_earliest_finish_pd": 84.5,
+    "mf_critical_chain": [
+     "SYS-04",
+     "SYS-12",
+     "SYS-02",
+     "UWB-01",
+     "UWB-02",
+     "UWB-06",
+     "UWB-07",
+     "UWB-10",
+     "UWB-11",
+     "UWB-23",
+     "UWB-19",
+     "UWB-12",
+     "UWB-13",
+     "LOC-13",
+     "CRD-10",
+     "EVAL-08",
+     "DOC-04",
+     "DOC-05",
+     "DOC-07",
+     "DOC-08",
+     "SYS-09"
+    ],
+    "mb_earliest_finish_pd": 65.0,
+    "mb_critical_chain": [
+     "SYS-04",
+     "SYS-12",
+     "SYS-02",
+     "UWB-01",
+     "UWB-02",
+     "UWB-06",
+     "UWB-07",
+     "UWB-10",
+     "UWB-11",
+     "UWB-23",
+     "UWB-19",
+     "UWB-12",
+     "UWB-13",
+     "LOC-13",
+     "CRD-10",
+     "SYS-06",
+     "SYS-07"
+    ]
+   },
+   "FALLBACK": {
+    "ma_closure_earliest_finish_pd": 53.5,
+    "ma_closure_task": "EVAL-08",
+    "ma_closure_chain": [
+     "SYS-04",
+     "SYS-12",
+     "SYS-02",
+     "LOC-01",
+     "NET-01",
+     "NET-02",
+     "NET-03",
+     "NET-04",
+     "NET-05",
+     "NET-06",
+     "CRD-06",
+     "CRD-09",
+     "CRD-10",
+     "EVAL-08"
+    ],
+    "mb_closure_earliest_finish_pd": 61.5,
+    "mb_closure_task": "EVAL-11",
+    "mb_closure_chain": [
+     "SYS-04",
+     "SYS-12",
+     "SYS-02",
+     "LOC-01",
+     "NET-01",
+     "NET-02",
+     "NET-03",
+     "NET-04",
+     "NET-05",
+     "NET-06",
+     "CRD-06",
+     "CRD-09",
+     "CRD-10",
+     "EVAL-08",
+     "EVAL-11"
+    ],
+    "mf_closure_earliest_finish_pd": 71.0,
+    "mf_closure_task": "SYS-09",
+    "ma_earliest_finish_pd": 47.5,
+    "ma_critical_chain": [
+     "SYS-04",
+     "SYS-12",
+     "SYS-02",
+     "LOC-01",
+     "NET-01",
+     "NET-02",
+     "NET-03",
+     "NET-04",
+     "NET-05",
+     "NET-06",
+     "CRD-06",
+     "CRD-09",
+     "CRD-10",
+     "SYS-06"
+    ],
+    "ma_task_count": 104,
+    "ma_total_effort_pd": 338.0,
+    "ma_hardware_or_live_effort_pd": 197.5,
+    "off_route_tasks_in_ma_closure": [],
+    "mf_earliest_finish_pd": 71.0,
+    "mf_critical_chain": [
+     "SYS-04",
+     "SYS-12",
+     "SYS-02",
+     "LOC-01",
+     "NET-01",
+     "NET-02",
+     "NET-03",
+     "NET-04",
+     "NET-05",
+     "NET-06",
+     "CRD-06",
+     "CRD-09",
+     "CRD-10",
+     "EVAL-08",
+     "DOC-04",
+     "DOC-05",
+     "DOC-07",
+     "DOC-08",
+     "SYS-09"
+    ],
+    "mb_earliest_finish_pd": 51.5,
+    "mb_critical_chain": [
+     "SYS-04",
+     "SYS-12",
+     "SYS-02",
+     "LOC-01",
+     "NET-01",
+     "NET-02",
+     "NET-03",
+     "NET-04",
+     "NET-05",
+     "NET-06",
+     "CRD-06",
+     "CRD-09",
+     "CRD-10",
+     "SYS-06",
+     "SYS-07"
+    ]
+   }
+  },
+  "horizon_summary": {
+   "H1": {
+    "task_count": 144,
+    "effort_pd": 475.5,
+    "hardware_or_live_effort_pd": 262.0,
+    "maintainer_bench_days": 104.8,
+    "software_or_document_effort_pd": 213.5,
+    "producer_session_effort_pd": 370.7
+   },
+   "H2": {
+    "task_count": 26,
+    "effort_pd": 104.5,
+    "hardware_or_live_effort_pd": 65.0,
+    "maintainer_bench_days": 26.0,
+    "software_or_document_effort_pd": 39.5,
+    "producer_session_effort_pd": 78.5
+   },
+   "H3": {
+    "task_count": 33,
+    "effort_pd": 124.0,
+    "hardware_or_live_effort_pd": 81.0,
+    "maintainer_bench_days": 32.4,
+    "software_or_document_effort_pd": 43.0,
+    "producer_session_effort_pd": 91.6
+   },
+   "GATED": {
+    "task_count": 10,
+    "effort_pd": 42.0,
+    "hardware_or_live_effort_pd": 16,
+    "maintainer_bench_days": 6.4,
+    "software_or_document_effort_pd": 26.0,
+    "producer_session_effort_pd": 35.6
+   },
+   "CONFIG_A": {
+    "task_count": 174,
+    "effort_pd": 593.5,
+    "hardware_or_live_effort_pd": 336.5,
+    "maintainer_bench_days": 134.6,
+    "software_or_document_effort_pd": 257.0,
+    "producer_session_effort_pd": 458.9
+   },
+   "ALL": {
+    "task_count": 213,
+    "effort_pd": 746.0,
+    "hardware_or_live_effort_pd": 424.0,
+    "maintainer_bench_days": 169.6,
+    "software_or_document_effort_pd": 322.0,
+    "producer_session_effort_pd": 576.4
+   }
+  },
+  "cut_lines": {
+   "CUT-3W": {
+    "description": "Default cut-line for a horizon of three weeks or less, until Q17 is answered (ED-01). Work starts after plan approval and the first issue wave (SYS-02); evidence freezes at T−5; the reduced submission (DOC-09 drafting alongside, DOC-10 in the last five days) produces the report, deck, demonstration and release. Sized so that the work in each window fits four concurrent producer sessions and one maintainer bench lane. Bench and host evidence only; no A item is demonstrated live.",
+    "route": "FALLBACK",
+    "max_earliest_finish_pd": 15.0,
+    "evidence_freeze_pd": 10.0,
+    "submission_task": "DOC-10",
+    "submission_tasks": [
+     "DOC-09",
+     "DOC-10"
+    ],
+    "submission_window_pd": 5.0,
+    "bench_share": 0.4,
+    "terminals": [
+     "DOC-10",
+     "SYS-11"
+    ],
+    "tasks": [
+     "DOC-01",
+     "DOC-09",
+     "DOC-10",
+     "ELEC-01",
+     "EVAL-10",
+     "EVAL-14",
+     "LOC-01",
+     "LOC-03",
+     "SYS-01",
+     "SYS-02",
+     "SYS-04",
+     "SYS-05",
+     "SYS-11",
+     "SYS-12",
+     "UWB-01",
+     "UWB-02",
+     "UWB-03",
+     "UWB-04",
+     "UWB-05"
+    ],
+    "earliest_finish_pd": 15.0,
+    "finish_with_submission_pd": 15.0,
+    "task_count": 19,
+    "effort_pd": 38.0,
+    "hardware_or_live_effort_pd": 17.5,
+    "maintainer_bench_days": 7.0,
+    "software_or_document_effort_pd": 20.5,
+    "producer_session_effort_pd": 31.0,
+    "windows": {
+     "sessions": 4,
+     "governance_end_pd": 4.5,
+     "evidence_window_pd": 5.5,
+     "evidence_bench_days": 5.0,
+     "evidence_producer_pd": 20.5,
+     "submission_bench_days": 2.0,
+     "submission_producer_pd": 3.0
+    },
+    "scope_dispositions": {
+     "A01": {
+      "status": "BENCH",
+      "evidence_tasks": [
+       "ELEC-01",
+       "UWB-02",
+       "UWB-03",
+       "UWB-04",
+       "UWB-05",
+       "SYS-05"
+      ],
+      "note": "Six boards inspected, brought up and allocated; stock Qorvo and BU03 baseline ranging on the bench. Calibration (UWB-12) and venue use NOT ACHIEVED."
+     },
+     "A02": {
+      "status": "NOT_ACHIEVED",
+      "evidence_tasks": [],
+      "note": "Neither the stock characterisation (UWB-06), the BU03 restore proof (UWB-09), the custom route nor the G05 decision point is reached."
+     },
+     "A03": {
+      "status": "NOT_ACHIEVED",
+      "evidence_tasks": [],
+      "note": "Protocol v2 (NET-01), discovery, node configuration and the role applications are not reached."
+     },
+     "A04": {
+      "status": "NOT_ACHIEVED",
+      "evidence_tasks": [],
+      "note": "Protocol v2 (NET-01), codec, forwarding and multi-hop characterisation are not reached."
+     },
+     "A05": {
+      "status": "NOT_ACHIEVED",
+      "evidence_tasks": [],
+      "note": "Needs the custom-firmware scheduler (UWB-14/15)."
+     },
+     "A06": {
+      "status": "SOFTWARE_ONLY",
+      "evidence_tasks": [
+       "LOC-01",
+       "LOC-03"
+      ],
+      "note": "Spatial contracts and range ingest and validation verified on the host. Synthetic generator (LOC-02), snapshot solver (LOC-04), tracker and live positions NOT ACHIEVED."
+     },
+     "A07": {
+      "status": "NOT_ACHIEVED",
+      "evidence_tasks": [],
+      "note": "No mobile platform is tracked."
+     },
+     "A08": {
+      "status": "NOT_ACHIEVED",
+      "evidence_tasks": [],
+      "note": "Coordination protocol (CRD-01), occupancy predicate (CRD-05) and coordinator are not reached."
+     },
+     "A09": {
+      "status": "NOT_ACHIEVED",
+      "evidence_tasks": [],
+      "note": "Motor characterisation (VEH-01), vehicle interface (VEH-05) and the car are not reached."
+     },
+     "A10": {
+      "status": "NOT_ACHIEVED",
+      "evidence_tasks": [],
+      "note": "Host parsers (UWB-16), the Linux runtime and the API are not reached."
+     },
+     "A11": {
+      "status": "NOT_ACHIEVED",
+      "evidence_tasks": [],
+      "note": "Bridge protocol (BRG-01) not reached (external dependency)."
+     },
+     "A12": {
+      "status": "NOT_ACHIEVED",
+      "evidence_tasks": [],
+      "note": "Perfboard integration not started (P1)."
+     },
+     "A13": {
+      "status": "NOT_ACHIEVED",
+      "evidence_tasks": [],
+      "note": "Event envelope (DASH-01), evidence tooling (EVAL-02) and dashboard are not reached."
+     },
+     "A14": {
+      "status": "PART",
+      "evidence_tasks": [
+       "EVAL-14",
+       "UWB-03",
+       "UWB-05"
+      ],
+      "note": "Frozen bench-gate definitions and the stock ranging baselines are the only quantitative hardware results. Venue experiments NOT ACHIEVED."
+     },
+     "A15": {
+      "status": "NOT_ACHIEVED",
+      "evidence_tasks": [],
+      "note": "Nine-node mesh (SYS-13) not reached."
+     },
+     "A16": {
+      "status": "NOT_ACHIEVED",
+      "evidence_tasks": [],
+      "note": "Expansion; hardware not held."
+     },
+     "A17": {
+      "status": "NOT_ACHIEVED",
+      "evidence_tasks": [],
+      "note": "Expansion; hardware not held."
+     },
+     "X02": {
+      "status": "NOT_ACHIEVED",
+      "evidence_tasks": [],
+      "note": "Proximity policy (APP-01) and evaluator (APP-02) are not reached."
+     }
+    }
+   }
+  },
+  "tranches": [
+   {
+    "id": "TR1",
+    "adds": "G05 decided on F1 (fallback package and decision record)",
+    "terminals": [
+     "UWB-19"
+    ],
+    "route": "FALLBACK",
+    "base": "CUT-3W",
+    "earliest_finish_pd": 23.5,
+    "finish_with_submission_pd": 28.5,
+    "lower_bound_days": {
+     "4": 28.5,
+     "6": 28.5,
+     "8": 28.5
+    },
+    "task_count": 26,
+    "effort_pd": 61.0,
+    "hardware_or_live_effort_pd": 31.0,
+    "maintainer_bench_days": 12.4,
+    "software_or_document_effort_pd": 30.0,
+    "producer_session_effort_pd": 48.6
+   },
+   {
+    "id": "TR2",
+    "adds": "Multi-hop characterisation and nine-node mesh",
+    "terminals": [
+     "NET-12",
+     "SYS-13"
+    ],
+    "route": "FALLBACK",
+    "base": "CUT-3W",
+    "earliest_finish_pd": 33.0,
+    "finish_with_submission_pd": 38.0,
+    "lower_bound_days": {
+     "4": 38.2,
+     "6": 38.0,
+     "8": 38.0
+    },
+    "task_count": 58,
+    "effort_pd": 156.0,
+    "hardware_or_live_effort_pd": 73.0,
+    "maintainer_bench_days": 29.2,
+    "software_or_document_effort_pd": 83.0,
+    "producer_session_effort_pd": 126.8
+   },
+   {
+    "id": "TR3",
+    "adds": "Proximity-gated service over the mesh",
+    "terminals": [
+     "APP-04"
+    ],
+    "route": "FALLBACK",
+    "base": "CUT-3W",
+    "earliest_finish_pd": 33.0,
+    "finish_with_submission_pd": 38.0,
+    "lower_bound_days": {
+     "4": 41.2,
+     "6": 38.3,
+     "8": 38.3
+    },
+    "task_count": 62,
+    "effort_pd": 169.5,
+    "hardware_or_live_effort_pd": 77.0,
+    "maintainer_bench_days": 30.8,
+    "software_or_document_effort_pd": 92.5,
+    "producer_session_effort_pd": 138.7
+   },
+   {
+    "id": "TR4",
+    "adds": "Embedded coordinator with fault injection",
+    "terminals": [
+     "CRD-09"
+    ],
+    "route": "FALLBACK",
+    "base": "CUT-3W",
+    "earliest_finish_pd": 35.5,
+    "finish_with_submission_pd": 40.5,
+    "lower_bound_days": {
+     "4": 44.8,
+     "6": 41.5,
+     "8": 41.5
+    },
+    "task_count": 67,
+    "effort_pd": 187.0,
+    "hardware_or_live_effort_pd": 85.0,
+    "maintainer_bench_days": 34.0,
+    "software_or_document_effort_pd": 102.0,
+    "producer_session_effort_pd": 153.0
+   },
+   {
+    "id": "TR5",
+    "adds": "Car controller and bench safety (wheels off)",
+    "terminals": [
+     "VEH-06"
+    ],
+    "route": "FALLBACK",
+    "base": "CUT-3W",
+    "earliest_finish_pd": 35.5,
+    "finish_with_submission_pd": 40.5,
+    "lower_bound_days": {
+     "4": 49.1,
+     "6": 49.1,
+     "8": 49.1
+    },
+    "task_count": 73,
+    "effort_pd": 206.0,
+    "hardware_or_live_effort_pd": 104.0,
+    "maintainer_bench_days": 41.6,
+    "software_or_document_effort_pd": 102.0,
+    "producer_session_effort_pd": 164.4
+   },
+   {
+    "id": "TR6",
+    "adds": "Venue, calibration, lane build and static accuracy (the ROUTE_1D run of LOC-13 needs the lane, VEH-07)",
+    "terminals": [
+     "UWB-13",
+     "LOC-13"
+    ],
+    "route": "FALLBACK",
+    "base": "CUT-3W",
+    "earliest_finish_pd": 35.5,
+    "finish_with_submission_pd": 40.5,
+    "lower_bound_days": {
+     "4": 69.5,
+     "6": 69.5,
+     "8": 69.5
+    },
+    "task_count": 91,
+    "effort_pd": 269.5,
+    "hardware_or_live_effort_pd": 155.0,
+    "maintainer_bench_days": 62.0,
+    "software_or_document_effort_pd": 114.5,
+    "producer_session_effort_pd": 207.5
+   },
+   {
+    "id": "TR7",
+    "adds": "Car in the coordination loop and coordination experiments",
+    "terminals": [
+     "VEH-08",
+     "CRD-10"
+    ],
+    "route": "FALLBACK",
+    "base": "CUT-3W",
+    "earliest_finish_pd": 43.5,
+    "finish_with_submission_pd": 48.5,
+    "lower_bound_days": {
+     "4": 74.3,
+     "6": 74.3,
+     "8": 74.3
+    },
+    "task_count": 93,
+    "effort_pd": 281.5,
+    "hardware_or_live_effort_pd": 167.0,
+    "maintainer_bench_days": 66.8,
+    "software_or_document_effort_pd": 114.5,
+    "producer_session_effort_pd": 214.7
+   },
+   {
+    "id": "TR8",
+    "adds": "Linux API and dedicated bridge",
+    "terminals": [
+     "LNX-04",
+     "LNX-05",
+     "LNX-07",
+     "BRG-09"
+    ],
+    "route": "FALLBACK",
+    "base": "CUT-3W",
+    "earliest_finish_pd": 43.5,
+    "finish_with_submission_pd": 48.5,
+    "lower_bound_days": {
+     "4": 79.1,
+     "6": 79.1,
+     "8": 79.1
+    },
+    "task_count": 100,
+    "effort_pd": 309.5,
+    "hardware_or_live_effort_pd": 179.0,
+    "maintainer_bench_days": 71.6,
+    "software_or_document_effort_pd": 130.5,
+    "producer_session_effort_pd": 237.9
+   },
+   {
+    "id": "TR9",
+    "adds": "MA and MF closure on the fallback route",
+    "terminals": [
+     "SYS-06",
+     "SYS-09"
+    ],
+    "route": "FALLBACK",
+    "base": "CUT-3W",
+    "earliest_finish_pd": 71.0,
+    "finish_with_submission_pd": 71.0,
+    "lower_bound_days": {
+     "4": 100.7,
+     "6": 100.7,
+     "8": 100.7
+    },
+    "task_count": 127,
+    "effort_pd": 417.5,
+    "hardware_or_live_effort_pd": 240.5,
+    "maintainer_bench_days": 96.2,
+    "software_or_document_effort_pd": 177.0,
+    "producer_session_effort_pd": 321.3
+   },
+   {
+    "id": "TR10",
+    "adds": "Rest of H1, listed last for accounting only: the timeboxed custom-route attempt (EARLY wave, run alongside TR1–TR6 when bench time allows), CI and build enablers, design chapters, node schematic, the synthetic ranging generator, Jetson discovery and UGV engagement",
+    "terminals": [
+     "UWB-07",
+     "UWB-08",
+     "UWB-10",
+     "UWB-11",
+     "UWB-22",
+     "UWB-23",
+     "BLD-03",
+     "BLD-05",
+     "BLD-06",
+     "BLD-09",
+     "FW-13",
+     "DOC-03",
+     "ELEC-08",
+     "LNX-01",
+     "LOC-02",
+     "LOC-18",
+     "BRG-02"
+    ],
+    "route": "FALLBACK",
+    "base": "CUT-3W",
+    "earliest_finish_pd": 71.0,
+    "finish_with_submission_pd": 71.0,
+    "lower_bound_days": {
+     "4": 109.3,
+     "6": 109.3,
+     "8": 109.3
+    },
+    "task_count": 144,
+    "effort_pd": 475.5,
+    "hardware_or_live_effort_pd": 262.0,
+    "maintainer_bench_days": 104.8,
+    "software_or_document_effort_pd": 213.5,
+    "producer_session_effort_pd": 370.7
+   }
+  ]
+ }
+}

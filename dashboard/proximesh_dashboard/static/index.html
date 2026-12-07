@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>ProxiMesh observer dashboard</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/static/style.css"></head>
+<body>
+<header>
+  <h1>ProxiMesh observer</h1>
+  <div id="banner" class="banner"></div>
+  <div id="conn" class="pill">CONNECTING</div>
+</header>
+<main>
+  <section id="mapwrap"><canvas id="map"></canvas></section>
+  <aside>
+    <section id="zone"><h2>Shared zone</h2><div id="zonebody"></div></section>
+    <section><h2>Positions</h2><table id="poses"></table></section>
+    <section><h2>Alerts</h2><ul id="alerts"></ul></section>
+    <section><h2>Nodes and links</h2><div id="nodes"></div></section>
+    <section><h2>Events</h2><ul id="log"></ul></section>
+  </aside>
+</main>
+<footer id="foot"></footer>
+<script src="/static/app.js"></script>
+</body></html>

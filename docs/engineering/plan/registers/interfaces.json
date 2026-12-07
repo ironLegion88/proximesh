@@ -1,0 +1,129 @@
+{
+ "schema": "proximesh.plan.interfaces/1",
+ "status": "CANDIDATE — PROPOSED, NOT APPROVED",
+ "description": "Interface index. All contracts are PROPOSED until their defining task is reviewed and merged.",
+ "planning_base": {
+  "proximesh_develop": "865d11e50edc82ba557bc97e33258b673a8f48ab",
+  "proximesh_main": "87395ce776a518876c4b5cc62aa0924f2ca5c888",
+  "ugv_main": "996ad7ac738fb95154acea464272d281e3fe7c22"
+ },
+ "items": [
+  {
+   "id": "IF-01",
+   "name": "Frame header v2 and message registry",
+   "owner": "WS04",
+   "defining_task": "NET-01",
+   "document": "interfaces/IF-WIRE.md",
+   "consumers": "WS02, WS05, WS06, WS09, WS11",
+   "status": "PROPOSED"
+  },
+  {
+   "id": "IF-02",
+   "name": "Observation, position-estimate and registration records (logical + wire encodings)",
+   "owner": "WS05",
+   "defining_task": "LOC-01",
+   "document": "interfaces/IF-SPATIAL.md",
+   "consumers": "WS04, WS06, WS09, WS11, WS12",
+   "status": "PROPOSED"
+  },
+  {
+   "id": "IF-03",
+   "name": "Coordination messages, state machines, invariants and timing",
+   "owner": "WS06",
+   "defining_task": "CRD-01",
+   "document": "interfaces/IF-COORDINATION.md",
+   "consumers": "WS04, WS09, WS10, WS11",
+   "status": "PROPOSED"
+  },
+  {
+   "id": "IF-04",
+   "name": "UWB module-to-host contract (custom v1 + stock profiles)",
+   "owner": "WS03",
+   "defining_task": "UWB-16",
+   "document": "interfaces/IF-UWB-HOST.md",
+   "consumers": "WS02, WS09",
+   "status": "PROPOSED"
+  },
+  {
+   "id": "IF-05",
+   "name": "Bridge protocol `pm.*` v1 (UGV controller or dedicated bridge ↔ Jetson)",
+   "owner": "WS09",
+   "defining_task": "BRG-01",
+   "document": "interfaces/IF-UGV-LINUX-ROS.md",
+   "consumers": "WS04, UGV",
+   "status": "PROPOSED"
+  },
+  {
+   "id": "IF-06",
+   "name": "Linux runtime local API v1 and Python client SDK",
+   "owner": "WS09",
+   "defining_task": "LNX-07",
+   "document": "interfaces/IF-UGV-LINUX-ROS.md",
+   "consumers": "WS11, UGV",
+   "status": "PROPOSED"
+  },
+  {
+   "id": "IF-07",
+   "name": "ROS 2 interface (`proximesh_msgs`, topics, frames, QoS)",
+   "owner": "WS09",
+   "defining_task": "ROS-01",
+   "document": "interfaces/IF-UGV-LINUX-ROS.md",
+   "consumers": "UGV",
+   "status": "PROPOSED"
+  },
+  {
+   "id": "IF-08",
+   "name": "Event envelope `proximesh.event/1`, provenance rules and command envelope",
+   "owner": "WS11",
+   "defining_task": "DASH-01",
+   "document": "interfaces/IF-EVENT-EVIDENCE.md",
+   "consumers": "WS02, WS09, WS12",
+   "status": "PROPOSED"
+  },
+  {
+   "id": "IF-09",
+   "name": "Run manifest `proximesh.run/1`, claim ledger `proximesh.claims/1`, recording layout",
+   "owner": "WS12",
+   "defining_task": "EVAL-02",
+   "document": "interfaces/IF-EVENT-EVIDENCE.md",
+   "consumers": "WS11, WS14",
+   "status": "PROPOSED"
+  },
+  {
+   "id": "IF-10",
+   "name": "Node host-link protocol (gateway export and CLI)",
+   "owner": "WS02",
+   "defining_task": "FW-10",
+   "document": "interfaces/IF-WIRE.md",
+   "consumers": "WS11",
+   "status": "PROPOSED"
+  },
+  {
+   "id": "IF-11",
+   "name": "Vehicle interface (grants, expiry, stop actions, arming, telemetry)",
+   "owner": "WS10",
+   "defining_task": "VEH-05",
+   "document": "interfaces/IF-COORDINATION.md",
+   "consumers": "WS06",
+   "status": "PROPOSED"
+  },
+  {
+   "id": "IF-12",
+   "name": "Standalone node pin budget, power tree, connector standard; car controller pins",
+   "owner": "WS07",
+   "defining_task": "ELEC-08",
+   "document": "interfaces/IF-HARDWARE.md",
+   "consumers": "WS02, WS08, WS10",
+   "status": "PROPOSED"
+  },
+  {
+   "id": "IF-13",
+   "name": "Core/platform adapter API (pm_port) and node-internal queues",
+   "owner": "WS02",
+   "defining_task": "FW-02",
+   "document": "interfaces/IF-WIRE.md",
+   "consumers": "WS09",
+   "status": "PROPOSED"
+  }
+ ]
+}

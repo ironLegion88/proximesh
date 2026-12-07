@@ -1,0 +1,237 @@
+{
+ "schema": "proximesh.plan.claims/1",
+ "status": "CANDIDATE — PROPOSED, NOT APPROVED",
+ "description": "Planned claim ledger seeds. No claim may be stated as achieved without audited evidence.",
+ "planning_base": {
+  "proximesh_develop": "865d11e50edc82ba557bc97e33258b673a8f48ab",
+  "proximesh_main": "87395ce776a518876c4b5cc62aa0924f2ca5c888",
+  "ugv_main": "996ad7ac738fb95154acea464272d281e3fe7c22"
+ },
+ "items": [
+  {
+   "id": "CL-01",
+   "planned_claim": "Six UWB boards operate as ProxiMesh UWB nodes",
+   "scope_refs": "A01",
+   "evidence_class_required": "implemented+observed",
+   "tasks": "UWB-13, SYS-05",
+   "experiments": "EXP-02, EXP-03",
+   "status": "PLANNED — NOT EVIDENCED"
+  },
+  {
+   "id": "CL-02",
+   "planned_claim": "Direct Qorvo–BU03 DS-TWR produces ranges in both role directions with stated bias/σ",
+   "scope_refs": "A02, FR-02",
+   "evidence_class_required": "measured",
+   "tasks": "UWB-11, UWB-23",
+   "experiments": "EXP-03",
+   "status": "PLANNED — NOT EVIDENCED"
+  },
+  {
+   "id": "CL-03",
+   "planned_claim": "Nodes discover peers and hold configurable roles",
+   "scope_refs": "A03, FR-01",
+   "evidence_class_required": "implemented+observed",
+   "tasks": "FW-15",
+   "experiments": "EXP-11",
+   "status": "PLANNED — NOT EVIDENCED"
+  },
+  {
+   "id": "CL-04",
+   "planned_claim": "Multi-hop delivery ratio and latency over 1–3 hops with zero duplicate deliveries, under labelled topology mode",
+   "scope_refs": "A04, FR-07",
+   "evidence_class_required": "measured",
+   "tasks": "NET-12",
+   "experiments": "EXP-11",
+   "status": "PLANNED — NOT EVIDENCED"
+  },
+  {
+   "id": "CL-05",
+   "planned_claim": "Relay-loss recovery time or explicit unavailable state within declared bound",
+   "scope_refs": "NFR-02, B13",
+   "evidence_class_required": "measured",
+   "tasks": "NET-12",
+   "experiments": "EXP-12",
+   "status": "PLANNED — NOT EVIDENCED"
+  },
+  {
+   "id": "CL-06",
+   "planned_claim": "Ranging rate per mobile (≥5 Hz target) under the deployed schedule",
+   "scope_refs": "A05, T-02",
+   "evidence_class_required": "measured",
+   "tasks": "UWB-15",
+   "experiments": "EXP-05",
+   "status": "PLANNED — NOT EVIDENCED"
+  },
+  {
+   "id": "CL-07",
+   "planned_claim": "Static unobstructed localization median/p95 error",
+   "scope_refs": "A06, T-03",
+   "evidence_class_required": "measured",
+   "tasks": "LOC-13",
+   "experiments": "EXP-06",
+   "status": "PLANNED — NOT EVIDENCED"
+  },
+  {
+   "id": "CL-08",
+   "planned_claim": "Two mobiles tracked simultaneously (mode labelled: MULTILAT_2D or ROUTE_1D)",
+   "scope_refs": "A07, T-01",
+   "evidence_class_required": "measured",
+   "tasks": "LOC-13, LOC-14, UWB-18",
+   "experiments": "EXP-06, EXP-07",
+   "status": "PLANNED — NOT EVIDENCED"
+  },
+  {
+   "id": "CL-09",
+   "planned_claim": "Observation age at use p95 (+u) and zero use of expired observations; duplicates never refresh age",
+   "scope_refs": "FR-05, T-04, T-05",
+   "evidence_class_required": "measured",
+   "tasks": "NET-13",
+   "experiments": "EXP-09",
+   "status": "PLANNED — NOT EVIDENCED"
+  },
+  {
+   "id": "CL-10",
+   "planned_claim": "Zero conflicting grants and zero entries without a valid grant in N trials (safety argument from model check)",
+   "scope_refs": "A08, FR-09",
+   "evidence_class_required": "measured+derived",
+   "tasks": "CRD-03, CRD-10",
+   "experiments": "EXP-16",
+   "status": "PLANNED — NOT EVIDENCED"
+  },
+  {
+   "id": "CL-11",
+   "planned_claim": "Coordinator loss yields no new grants; expired permission stops the car within measured latency",
+   "scope_refs": "NFR-03, FR-10",
+   "evidence_class_required": "measured",
+   "tasks": "CRD-10, VEH-06",
+   "experiments": "EXP-17",
+   "status": "PLANNED — NOT EVIDENCED"
+  },
+  {
+   "id": "CL-12",
+   "planned_claim": "Fixed-route car obeys wait/proceed with stop-line repeatability",
+   "scope_refs": "A09",
+   "evidence_class_required": "measured",
+   "tasks": "VEH-07, VEH-08",
+   "experiments": "EXP-16",
+   "status": "PLANNED — NOT EVIDENCED"
+  },
+  {
+   "id": "CL-13",
+   "planned_claim": "Documented raw-data and service API consumed by a Linux client",
+   "scope_refs": "A10, FR-11",
+   "evidence_class_required": "implemented+observed",
+   "tasks": "LNX-07",
+   "experiments": "EXP-21",
+   "status": "PLANNED — NOT EVIDENCED"
+  },
+  {
+   "id": "CL-14",
+   "planned_claim": "UGV live tracking consumed on the Jetson (or explicit A11 disposition)",
+   "scope_refs": "A11",
+   "evidence_class_required": "measured or not achieved",
+   "tasks": "ROS-07",
+   "experiments": "EXP-21",
+   "status": "PLANNED — NOT EVIDENCED"
+  },
+  {
+   "id": "CL-15",
+   "planned_claim": "Bridge on UGV controller shows no regression against agreed criteria",
+   "scope_refs": "X13, CON-03",
+   "evidence_class_required": "measured",
+   "tasks": "BRG-07",
+   "experiments": "EXP-20",
+   "status": "PLANNED — NOT EVIDENCED"
+  },
+  {
+   "id": "CL-16",
+   "planned_claim": "Proximity gate false-admission rate vs ground truth and interruption latency",
+   "scope_refs": "X02",
+   "evidence_class_required": "measured",
+   "tasks": "APP-08",
+   "experiments": "EXP-10",
+   "status": "PLANNED — NOT EVIDENCED"
+  },
+  {
+   "id": "CL-17",
+   "planned_claim": "Dashboard is not required for core operation (unplug/replug shows no core gap)",
+   "scope_refs": "NFR-04, CON-04",
+   "evidence_class_required": "measured",
+   "tasks": "DASH-12, EVAL-08",
+   "experiments": "EXP-18",
+   "status": "PLANNED — NOT EVIDENCED"
+  },
+  {
+   "id": "CL-18",
+   "planned_claim": "Dashboard panels carry correct provenance and freshness labels; replay fidelity",
+   "scope_refs": "A13, X03, X05",
+   "evidence_class_required": "measured",
+   "tasks": "DASH-12",
+   "experiments": "EXP-19",
+   "status": "PLANNED — NOT EVIDENCED"
+  },
+  {
+   "id": "CL-19",
+   "planned_claim": "Battery runtime per node type ≥30 min without reset",
+   "scope_refs": "T-06, B04",
+   "evidence_class_required": "measured",
+   "tasks": "ELEC-07, EVAL-06",
+   "experiments": "EXP-15",
+   "status": "PLANNED — NOT EVIDENCED"
+  },
+  {
+   "id": "CL-20",
+   "planned_claim": "Embedded task timing, queue high-water marks and heap minima under nominal/stress load",
+   "scope_refs": "NFR-01, B09",
+   "evidence_class_required": "measured",
+   "tasks": "FW-11",
+   "experiments": "EXP-14",
+   "status": "PLANNED — NOT EVIDENCED"
+  },
+  {
+   "id": "CL-21",
+   "planned_claim": "Carrier PCB rev A passes ERC/DRC and bring-up (design-rule checks are not electrical validation)",
+   "scope_refs": "B01",
+   "evidence_class_required": "implemented+observed",
+   "tasks": "ELEC-11, ELEC-12",
+   "experiments": "—",
+   "status": "PLANNED — NOT EVIDENCED"
+  },
+  {
+   "id": "CL-22",
+   "planned_claim": "Enclosures fit real boards without degrading ranging beyond threshold",
+   "scope_refs": "B03",
+   "evidence_class_required": "measured",
+   "tasks": "MECH-04, MECH-05",
+   "experiments": "—",
+   "status": "PLANNED — NOT EVIDENCED"
+  },
+  {
+   "id": "CL-23",
+   "planned_claim": "Illustrative simulations depict scenario catalogue (no scalability claim)",
+   "scope_refs": "X06",
+   "evidence_class_required": "simulated (illustrative)",
+   "tasks": "SIM-06",
+   "experiments": "—",
+   "status": "PLANNED — NOT EVIDENCED"
+  },
+  {
+   "id": "CL-24",
+   "planned_claim": "Engineering simulation predicts delivery/recovery within CI of held-out physical runs",
+   "scope_refs": "X07",
+   "evidence_class_required": "simulated (calibrated)",
+   "tasks": "SIM-07",
+   "experiments": "EXP-24",
+   "status": "PLANNED — NOT EVIDENCED"
+  },
+  {
+   "id": "CL-25",
+   "planned_claim": "v0.4 behaviour preserved (four host tests, fixture parity)",
+   "scope_refs": "CON-02",
+   "evidence_class_required": "offline verified",
+   "tasks": "FW-13, BLD-06",
+   "experiments": "EXP-23",
+   "status": "PLANNED — NOT EVIDENCED"
+  }
+ ]
+}

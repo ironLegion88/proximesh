@@ -1,0 +1,15 @@
+%% ED-20 fallback F1 (PROPOSED): Qorvo-only 2-D system for one mobile; BU03 pair as route-constrained 1-D system for the car.
+%% Q3 stays on the UGV in every deployment; Q4 moves from car mobile to third reference because the car uses the BU03 pair.
+flowchart TB
+  subgraph Q2D["Qorvo stock one-to-many (2-D)"]
+    QR1["Q1 + G01"]
+    QR2["Q2 + G02"]
+    QR3["Q4 + G03 (reassigned reference)"]
+    QM["Q3 on UGV (or surrogate cart)\n-> Jetson / Linux host"]
+  end
+  subgraph B1D["BU03 pair (ROUTE_1D, labelled)"]
+    BA["B1 lane-end route reference on the lane extension (tag role) + G04"]
+    BT["B2 on car, reporting role (anchor 0)\n+ car spatial Glyph G05 + encoder odometry"]
+  end
+  QM -. "FiRa one-to-many" .-> QR1 & QR2 & QR3
+  BT -. "TWR along lane" .-> BA

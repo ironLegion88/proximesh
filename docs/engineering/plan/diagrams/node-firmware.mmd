@@ -1,0 +1,11 @@
+%% Standalone node firmware structure (ED-27, PROPOSED). Single-threaded core with injected time; tasks own I/O.
+flowchart TB
+  RX["ESP-NOW RX callback\n(<=20 us, copy + enqueue)"] --> QIN[["core event queue (bounded)"]]
+  U1["UWB UART task\n(contract parser)"] --> QIN
+  BTN["Buttons / battery task"] --> QIN
+  TMR["Timer tick"] --> QIN
+  QIN --> CORE["Portable core (pm_core)\nforwarding, freshness, estimator,\ncoordination client/coordinator"]
+  CORE --> QTX[["TX queues by class"]] --> TX["ESP-NOW TX"]
+  CORE --> QUI[["UI snapshot (latest-only)"]] --> UI["LVGL UI task (low priority)"]
+  CORE --> QDG[["diagnostic ring"]] --> FL["Flash writer\n(outside timing windows)"]
+  CORE --> QHL[["host-link export"]] --> HL["USB host link (gateway role)"]
