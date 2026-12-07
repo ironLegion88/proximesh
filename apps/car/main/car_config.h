@@ -28,6 +28,9 @@
 #define CAR_T_HALT_BUDGET_US 300000
 
 /* Stall / encoder fault: commanded motion with no wheel movement */
+#ifndef CAR_NO_WHEELS
+#define CAR_NO_WHEELS 0 /* 1 only in the no-wheels bench image (idf.py -DCAR_NO_WHEELS=1): stall check off */
+#endif
 #define CAR_STALL_SPEED_FRAC 0.2f
 #define CAR_STALL_TIME_MS 1000
 #define CAR_STALL_MIN_TARGET_MPS 0.05f

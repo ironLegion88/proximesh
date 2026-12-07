@@ -14,6 +14,7 @@
 static int cmd_status(int argc, char **argv) {
     (void)argc; (void)argv;
     nav_state_t n; nav_get(&n);
+    if (CAR_NO_WHEELS) printf("NO-WHEELS bench image: stall check OFF\n");
     printf("mode=%s armed=%d stop=%d faults=0x%x run_enable=%d stby=%d\n", g_ctl.bench ? "BENCH" : "AUTO",
            g_ctl.armed, g_ctl.stop_cmd, (unsigned)safety_faults(), safety_run_enable_valid(),
            (int)motor_stby_is_high());

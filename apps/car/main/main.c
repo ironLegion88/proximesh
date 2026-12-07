@@ -101,8 +101,8 @@ static void control_task(void *arg) {
                 float d = open_loop ? g_ctl.bench_duty
                                     : speed_pi_step(&s_pi[i], target, v[i], dt);
                 motor_set_duty((motor_side_t)i, clampf(d, CAR_DUTY_MAX));
-                /* stall: commanded motion, no wheel movement */
-                if (fabsf(target) >= CAR_STALL_MIN_TARGET_MPS || (open_loop && fabsf(g_ctl.bench_duty) > 0.3f)) {
+                /* stall: commanded motion, no wheel movement. The no-wheels bench image skips it. */
+                if (!CAR_NO_WHEELS && (fabsf(target) >= CAR_STALL_MIN_TARGET_MPS || (open_loop && fabsf(g_ctl.bench_duty) > 0.3f))) {
                     float thr = open_loop ? 0.01f : CAR_STALL_SPEED_FRAC * fabsf(target);
                     if (fabsf(v[i]) < thr) s_stall_ms[i] += CAR_CTRL_PERIOD_MS; else s_stall_ms[i] = 0;
                     if (s_stall_ms[i] >= CAR_STALL_TIME_MS) {
@@ -140,6 +140,8 @@ void app_main(void) {
     speed_pi_init(&s_pi[0], CAR_PI_KP, CAR_PI_KI, CAR_PI_KFF, CAR_DUTY_MAX);
     speed_pi_init(&s_pi[1], CAR_PI_KP, CAR_PI_KI, CAR_PI_KFF, CAR_DUTY_MAX);
     ESP_LOGI(TAG, "ProxiMesh car fw %s: drivers OFF, disarmed", FW_VERSION);
+    if (CAR_NO_WHEELS)
+        ESP_LOGW(TAG, "NO-WHEELS bench image: stall check OFF. For a bare Glyph only; never fit it to the car.");
     xTaskCreatePinnedToCore(control_task, "ctrl", 4096, NULL, configMAX_PRIORITIES - 2, NULL, 1);
     cli_start();
 }
