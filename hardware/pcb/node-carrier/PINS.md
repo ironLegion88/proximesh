@@ -20,14 +20,14 @@ the 1x16 row. The carrier footprint uses the same pad names.
 | 6 | 5 | BTN_B | in | SW2 to GND | Active low, internal pull-up. RTC-capable |
 | 7 | 6 | TFT_BL | out | TFT header pin 8 (LED) | LEDC PWM into the module's backlight transistor. Confirm the base drive in ELEC-06 |
 | 8 | 7 | UWB_RST | out | UWB port pin 6 | Open drain, active low. Optional: leave unwired on the kit side if its reset pin is not reachable |
-| 9 | 8 | STATUS_LED | out | D1 through R2 (330 R) to GND | The one status LED. Active high |
+| 9 | 8 | STATUS_LED | out | R1 (330 R) then D1 to GND | The one status LED. Active high |
 | 13 | 17 | TFT_CS | out | TFT header pin 3 | |
 | 14 | 18 | TFT_DC | out | TFT header pin 5 | |
 | 15 | 19 | TFT_RST | out | TFT header pin 4 | |
 | 17 | 21 | UART1 TX | out | UWB port pin 4 (to the UWB RX) | No ROM boot output on this pin |
 | 18 | 22 | UART1 RX | in | UWB port pin 5 (from the UWB TX) | Confirm the UWB TX direction on the bench (UWB-04, ELEC-04) |
-| 35 | 23 | SPI SCK | out | TFT header pin 7 | Vendor label. See "Open decisions" |
-| 36 | 24 | SPI MOSI | out | TFT header pin 6 | Vendor label. See "Open decisions" |
+| 35 | 23 | SPI MOSI | out | TFT header pin 6 | Changed from the interface table's labels, see "Decisions for the firmware lanes" |
+| 36 | 24 | SPI SCK | out | TFT header pin 7 | Changed from the interface table's labels, see "Decisions for the firmware lanes" |
 | 37 | 25 | SPI MISO | in | TFT header pin 9 | TFT SDO. The SD socket on the TFT module is not wired |
 
 Power and ground pins used: 3V3 (pins 14 and 15, same net), GND (pins 16 and 28), 5V (pin 10). Not used: RST
@@ -50,7 +50,7 @@ feeds the 5V pin instead (see below).
 | Ref | Connector | Pin | Signal |
 |---|---|---|---|
 | J1 | UWB port, JST-XH 6P (IF-HARDWARE 4.5) | 1 | GND |
-| | | 2 | VUWB, selected by JP1: 5V rail or 3V3 |
+| | | 2 | VUWB: the +5V rail after D2 (UPS or USB). The BU03-Kit 5V pin and the DWM3001CDK J10 5V can use it; 3V3 kits ignore it |
 | | | 3 | 3V3 |
 | | | 4 | UART1 TX (ESP32 to UWB RX), 3.3 V |
 | | | 5 | UART1 RX (UWB TX to ESP32), 3.3 V |
@@ -59,16 +59,18 @@ feeds the 5V pin instead (see below).
 | J3 | UPS input, JST-XH 2P | 1 | UPS+ (about 5 V) |
 | | | 2 | GND |
 
-D2 (Schottky) joins UPS+ to the Glyph 5V pin, so the Glyph's USB-C cannot back-feed the UPS board and either
+D2 (1N5819 Schottky) joins UPS+ to the Glyph 5V pin, so the Glyph's USB-C cannot back-feed the UPS board and either
 source can power the node. The UWB kit uses the same UART header for the BU03-Kit (3.3 V logic, VCC from pin 2 or
 3, GND) and, through the B02 harness, for the DWM3001CDK's J10 UART; the DWM3001CDK has its own USB, so the
 carrier gives it a harness connection only, not a mounting position.
 
-## Open decisions for the firmware lanes
+## Decisions for the firmware lanes
 
-- GPIO35 / GPIO36: the carrier follows the vendor labels (35 = SCK, 36 = MOSI), as the interface table lists
-  them. The table notes the ESP32-S3 IOMUX-native assignment is the other way round. This is a clock-rate
-  question for the TFT, not a wiring one: either swap in firmware via the GPIO matrix or swap the two signals on
-  the carrier before the board is etched.
-- UWB_RST (GPIO8) and the TFT backlight (GPIO7) are optional; the carrier wires them so no board change is needed
-  if they are used.
+- GPIO35 is MOSI and GPIO36 is SCK. IF-HARDWARE lists them the other way round (the Glyph's silkscreen labels) and
+  notes that the ESP32-S3 IOMUX-native assignment is swapped ("decide before PCB freeze"). The carrier takes the
+  IOMUX-direct assignment, which also lets the TFT header's MOSI, SCK order match the Glyph's pad order on a
+  single copper layer. Firmware sets SPI MOSI = 35, SCK = 36, MISO = 37. Update the interface table to match.
+- UWB_RST (GPIO8) and the TFT backlight (GPIO7) are optional; the carrier wires them so no board change is
+  needed if they are used.
+- TFT_DC (GPIO14) and TFT_RST (GPIO15) cross on the TFT header. On one copper layer that crossing is a wire link
+  (W1), which is why the interface pin numbers are kept as they are.
