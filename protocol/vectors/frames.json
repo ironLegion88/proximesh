@@ -1,0 +1,122 @@
+[
+ {
+  "name": "frame_hello_basic",
+  "header": {
+   "net_id": 1,
+   "type": 1,
+   "flags": 16,
+   "origin": 254,
+   "dst": 255,
+   "tx_node": 254,
+   "next_hop": 255,
+   "hop_count": 0,
+   "hop_limit": 6,
+   "seq": 4096,
+   "age_ms": 12,
+   "lifetime_ms": 500,
+   "origin_epoch": 4
+  },
+  "payload_hex": "0503000001100e00005704fc0206",
+  "frame_hex": "585002010110fefffeff000600100c00f401040e0503000001100e00005704fc0206"
+ },
+ {
+  "name": "frame_zone_grant",
+  "header": {
+   "net_id": 1,
+   "type": 50,
+   "flags": 16,
+   "origin": 254,
+   "dst": 255,
+   "tx_node": 254,
+   "next_hop": 255,
+   "hop_count": 0,
+   "hop_limit": 6,
+   "seq": 4097,
+   "age_ms": 12,
+   "lifetime_ms": 500,
+   "origin_epoch": 4
+  },
+  "payload_hex": "01efbeadde02000100401f0000b80b401f0000",
+  "frame_hex": "585002013210fefffeff000601100c00f401041301efbeadde02000100401f0000b80b401f0000"
+ },
+ {
+  "name": "frame_zone_status_busy",
+  "header": {
+   "net_id": 1,
+   "type": 55,
+   "flags": 16,
+   "origin": 254,
+   "dst": 255,
+   "tx_node": 254,
+   "next_hop": 255,
+   "hop_count": 0,
+   "hop_limit": 6,
+   "seq": 4098,
+   "age_ms": 12,
+   "lifetime_ms": 500,
+   "origin_epoch": 4
+  },
+  "payload_hex": "0300b00402070900030018150000010208090207010800",
+  "frame_hex": "585002013710fefffeff000602100c00f40104170300b00402070900030018150000010208090207010800"
+ },
+ {
+  "name": "frame_ack",
+  "header": {
+   "net_id": 1,
+   "type": 63,
+   "flags": 16,
+   "origin": 254,
+   "dst": 255,
+   "tx_node": 254,
+   "next_hop": 255,
+   "hop_count": 0,
+   "hop_limit": 6,
+   "seq": 4099,
+   "age_ms": 12,
+   "lifetime_ms": 500,
+   "origin_epoch": 4
+  },
+  "payload_hex": "070234123500",
+  "frame_hex": "585002013f10fefffeff000603100c00f4010406070234123500"
+ },
+ {
+  "name": "frame_empty_payload",
+  "header": {
+   "net_id": 1,
+   "type": 55,
+   "flags": 11,
+   "origin": 254,
+   "dst": 255,
+   "tx_node": 254,
+   "next_hop": 255,
+   "hop_count": 2,
+   "hop_limit": 6,
+   "seq": 48879,
+   "age_ms": 65535,
+   "lifetime_ms": 500,
+   "origin_epoch": 4
+  },
+  "payload_hex": "",
+  "frame_hex": "58500201370bfefffeff0206efbefffff4010400"
+ },
+ {
+  "name": "frame_max_payload",
+  "header": {
+   "net_id": 1,
+   "type": 55,
+   "flags": 16,
+   "origin": 254,
+   "dst": 255,
+   "tx_node": 254,
+   "next_hop": 255,
+   "hop_count": 0,
+   "hop_limit": 6,
+   "seq": 48879,
+   "age_ms": 12,
+   "lifetime_ms": 500,
+   "origin_epoch": 4
+  },
+  "payload_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5",
+  "frame_hex": "585002013710fefffeff0006efbe0c00f40104e6000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5"
+ }
+]
