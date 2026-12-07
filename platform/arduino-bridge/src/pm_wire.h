@@ -66,6 +66,40 @@ extern "C" {
 #define PM_ZK_WAIT 2u
 #define PM_LEASE_NONE 0u
 
+/* ZONE_STATUS zone_state (IF-COORDINATION 4.10) */
+#define PM_ZS_BOOT_GRACE 0u
+#define PM_ZS_FREE 1u
+#define PM_ZS_GRANTED 2u
+#define PM_ZS_CLEARING 3u
+#define PM_ZS_UNCERTAIN 4u
+
+/* WAIT reason (IF-COORDINATION 4.9) */
+#define PM_WAIT_GRANTED_OTHER 0u
+#define PM_WAIT_OCCUPANCY_UNCERTAIN 1u
+#define PM_WAIT_REQUESTER_POSE_INVALID 2u
+#define PM_WAIT_BOOT_GRACE 3u
+#define PM_WAIT_INTRUSION 4u
+#define PM_WAIT_QUEUE 5u
+
+/* ZONE_RELEASE reason */
+#define PM_REL_EXITED 1u
+#define PM_REL_ABORTED_BEFORE_ENTRY 2u
+
+/* ZONE_CLEARANCE basis */
+#define PM_CLR_RELEASE_POSITION 1u
+#define PM_CLR_RESTART_POSITION 2u
+#define PM_CLR_OPERATOR 3u
+
+/* ZONE_STATUS health entry: the coordinator's view of a mobile's estimate.
+ * Same codes as the POSE state; a stale estimate reports LOST. */
+#define PM_HEALTH_LOST PM_STATE_LOST
+#define PM_HEALTH_DEGRADED PM_STATE_DEGRADED
+#define PM_HEALTH_VALID PM_STATE_VALID
+
+/* ACK status */
+#define PM_ACK_OK 0u
+#define PM_ACK_IGNORED 1u /* received and deliberately not acted on */
+
 typedef struct {
     uint8_t net_id, type, flags, origin, dst, tx_node, next_hop;
     uint8_t hop_count, hop_limit;
