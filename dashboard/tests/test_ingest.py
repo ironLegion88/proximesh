@@ -69,9 +69,8 @@ class SerialTests(unittest.TestCase):
     def test_read_only_stream_has_no_write(self):
         self.assertFalse(hasattr(ReadOnlyStream(io.BytesIO()), "write"))
 
-    def test_pm_wire_not_yet_available(self):
-        with self.assertRaises(RuntimeError):
-            load_decoder("pm-wire")
+    def test_pm_wire_decoder_is_loaded(self):
+        self.assertEqual(load_decoder("pm-wire").name, "pm-wire")
 
 
 class MockTests(unittest.TestCase):
