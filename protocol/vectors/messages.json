@@ -1,0 +1,408 @@
+[
+ {
+  "name": "hello_basic",
+  "msg": "hello",
+  "type": 1,
+  "fields": {
+   "role_bitmap": 5,
+   "capabilities": 3,
+   "fw_version": 256,
+   "uptime_s": 3600,
+   "battery_pct": 87,
+   "neighbor_count": 4,
+   "tx_power_dbm": -4,
+   "rate": 2,
+   "channel": 6
+  },
+  "payload_hex": "0503000001100e00005704fc0206"
+ },
+ {
+  "name": "range_obs_one",
+  "msg": "range_obs",
+  "type": 16,
+  "fields": {
+   "records": [
+    {
+     "obs_seq": 513,
+     "observer": 3,
+     "peer": 7,
+     "source": 1,
+     "quality": 19,
+     "raw_mm": 1534,
+     "filt_mm": -2147483648,
+     "std_mm": 100,
+     "age_us": 12000,
+     "age_unc_us": 2500,
+     "origin_ts_us": 4000000000,
+     "clock_dom": 0
+    }
+   ]
+  },
+  "payload_hex": "0100010203070113fe050000000000806400e02e0000c409000000286bee00"
+ },
+ {
+  "name": "range_obs_batch_full",
+  "msg": "range_obs",
+  "type": 16,
+  "fields": {
+   "records": [
+    {
+     "obs_seq": 0,
+     "observer": 3,
+     "peer": 7,
+     "source": 1,
+     "quality": 19,
+     "raw_mm": -3000,
+     "filt_mm": 0,
+     "std_mm": 100,
+     "age_us": 12000,
+     "age_unc_us": 2500,
+     "origin_ts_us": 4000000000,
+     "clock_dom": 0
+    },
+    {
+     "obs_seq": 1,
+     "observer": 3,
+     "peer": 7,
+     "source": 1,
+     "quality": 19,
+     "raw_mm": -2000,
+     "filt_mm": 1000,
+     "std_mm": 100,
+     "age_us": 12000,
+     "age_unc_us": 2500,
+     "origin_ts_us": 4000000000,
+     "clock_dom": 0
+    },
+    {
+     "obs_seq": 2,
+     "observer": 3,
+     "peer": 7,
+     "source": 1,
+     "quality": 19,
+     "raw_mm": -1000,
+     "filt_mm": 2000,
+     "std_mm": 100,
+     "age_us": 12000,
+     "age_unc_us": 2500,
+     "origin_ts_us": 4000000000,
+     "clock_dom": 0
+    },
+    {
+     "obs_seq": 3,
+     "observer": 3,
+     "peer": 7,
+     "source": 1,
+     "quality": 19,
+     "raw_mm": 0,
+     "filt_mm": 3000,
+     "std_mm": 100,
+     "age_us": 12000,
+     "age_unc_us": 2500,
+     "origin_ts_us": 4000000000,
+     "clock_dom": 0
+    },
+    {
+     "obs_seq": 4,
+     "observer": 3,
+     "peer": 7,
+     "source": 1,
+     "quality": 19,
+     "raw_mm": 1000,
+     "filt_mm": 4000,
+     "std_mm": 100,
+     "age_us": 12000,
+     "age_unc_us": 2500,
+     "origin_ts_us": 4000000000,
+     "clock_dom": 0
+    },
+    {
+     "obs_seq": 5,
+     "observer": 3,
+     "peer": 7,
+     "source": 1,
+     "quality": 19,
+     "raw_mm": 2000,
+     "filt_mm": 5000,
+     "std_mm": 100,
+     "age_us": 12000,
+     "age_unc_us": 2500,
+     "origin_ts_us": 4000000000,
+     "clock_dom": 0
+    },
+    {
+     "obs_seq": 6,
+     "observer": 3,
+     "peer": 7,
+     "source": 1,
+     "quality": 19,
+     "raw_mm": 3000,
+     "filt_mm": 6000,
+     "std_mm": 100,
+     "age_us": 12000,
+     "age_unc_us": 2500,
+     "origin_ts_us": 4000000000,
+     "clock_dom": 0
+    }
+   ]
+  },
+  "payload_hex": "070000000307011348f4ffff000000006400e02e0000c409000000286bee0001000307011330f8ffffe80300006400e02e0000c409000000286bee0002000307011318fcffffd00700006400e02e0000c409000000286bee0003000307011300000000b80b00006400e02e0000c409000000286bee00040003070113e8030000a00f00006400e02e0000c409000000286bee00050003070113d0070000881300006400e02e0000c409000000286bee00060003070113b80b0000701700006400e02e0000c409000000286bee00"
+ },
+ {
+  "name": "pose_route_1d",
+  "msg": "position_est",
+  "type": 17,
+  "fields": {
+   "records": [
+    {
+     "target": 7,
+     "frame_id": 1,
+     "mode": 3,
+     "state": 2,
+     "n_refs": 3,
+     "ref_bitmap": 7,
+     "x_mm": 2400,
+     "y_mm": -35,
+     "z_mm": 120,
+     "cov_xx": 1600,
+     "cov_yy": 900,
+     "cov_xy": -20,
+     "age_us": 30000,
+     "span_us": 45000,
+     "age_unc_10us": 250,
+     "estimator_id": 2,
+     "est_seq": 200
+    }
+   ]
+  },
+  "payload_hex": "01000701030203070060090000ddffffff780000004006000084030000ecffffff30750000c8af0000fa0002c8"
+ },
+ {
+  "name": "pose_pair",
+  "msg": "position_est",
+  "type": 17,
+  "fields": {
+   "records": [
+    {
+     "target": 7,
+     "frame_id": 1,
+     "mode": 3,
+     "state": 2,
+     "n_refs": 3,
+     "ref_bitmap": 7,
+     "x_mm": 2400,
+     "y_mm": -35,
+     "z_mm": 120,
+     "cov_xx": 1600,
+     "cov_yy": 900,
+     "cov_xy": -20,
+     "age_us": 30000,
+     "span_us": 45000,
+     "age_unc_10us": 250,
+     "estimator_id": 2,
+     "est_seq": 200
+    },
+    {
+     "target": 8,
+     "frame_id": 1,
+     "mode": 1,
+     "state": 1,
+     "n_refs": 3,
+     "ref_bitmap": 7,
+     "x_mm": -5000,
+     "y_mm": -35,
+     "z_mm": 120,
+     "cov_xx": 1600,
+     "cov_yy": 900,
+     "cov_xy": 5,
+     "age_us": 30000,
+     "span_us": 45000,
+     "age_unc_10us": 250,
+     "estimator_id": 2,
+     "est_seq": 201
+    }
+   ]
+  },
+  "payload_hex": "02000701030203070060090000ddffffff780000004006000084030000ecffffff30750000c8af0000fa0002c80801010103070078ecffffddffffff7800000040060000840300000500000030750000c8af0000fa0002c9"
+ },
+ {
+  "name": "zone_request_basic",
+  "msg": "zone_request",
+  "type": 49,
+  "fields": {
+   "req_id": 3735928559,
+   "vehicle": 7,
+   "zone": 1,
+   "entry_arm": 2,
+   "exit_arm": 4,
+   "eta_ms": 3500,
+   "dwell_ms": 1200,
+   "held_lease": 0,
+   "req_expiry_ms": 2000,
+   "pose_mode": 3,
+   "pose_state": 2,
+   "pose_x_mm": -1250,
+   "pose_y_mm": 40,
+   "pose_age_ms": 85
+  },
+  "payload_hex": "efbeadde07010204ac0d0000b00400000000000003021efbffff280000005500d007"
+ },
+ {
+  "name": "zone_request_held",
+  "msg": "zone_request",
+  "type": 49,
+  "fields": {
+   "req_id": 77,
+   "vehicle": 7,
+   "zone": 1,
+   "entry_arm": 2,
+   "exit_arm": 4,
+   "eta_ms": 0,
+   "dwell_ms": 0,
+   "held_lease": 196617,
+   "req_expiry_ms": 2000,
+   "pose_mode": 3,
+   "pose_state": 2,
+   "pose_x_mm": -1250,
+   "pose_y_mm": 40,
+   "pose_age_ms": 85
+  },
+  "payload_hex": "4d0000000701020400000000000000000900030003021efbffff280000005500d007"
+ },
+ {
+  "name": "zone_grant",
+  "msg": "zone_grant",
+  "type": 50,
+  "fields": {
+   "req_id": 3735928559,
+   "lease_id": 65538,
+   "lease_ms": 8000,
+   "enter_by_ms": 3000,
+   "must_exit_by_ms": 8000
+  },
+  "payload_hex": "01efbeadde02000100401f0000b80b401f0000"
+ },
+ {
+  "name": "zone_wait",
+  "msg": "zone_wait",
+  "type": 50,
+  "fields": {
+   "req_id": 3735928559,
+   "reason": 2,
+   "queue_pos": 1,
+   "retry_after_ms": 500
+  },
+  "payload_hex": "02efbeadde0201f401"
+ },
+ {
+  "name": "zone_renew",
+  "msg": "zone_renew",
+  "type": 51,
+  "fields": {
+   "held_lease": 65538,
+   "req_id": 78,
+   "pose_mode": 3,
+   "pose_state": 2,
+   "pose_x_mm": -1250,
+   "pose_y_mm": 40,
+   "pose_age_ms": 85
+  },
+  "payload_hex": "020001004e00000003021efbffff280000005500"
+ },
+ {
+  "name": "zone_release",
+  "msg": "zone_release",
+  "type": 53,
+  "fields": {
+   "lease_id": 65538,
+   "reason": 1,
+   "pose_mode": 3,
+   "pose_state": 2,
+   "pose_x_mm": -1250,
+   "pose_y_mm": 40,
+   "pose_age_ms": 85
+  },
+  "payload_hex": "020001000103021efbffff280000005500"
+ },
+ {
+  "name": "zone_clearance",
+  "msg": "zone_clearance",
+  "type": 54,
+  "fields": {
+   "lease_id": 65538,
+   "basis": 1,
+   "time_ms": 123456
+  },
+  "payload_hex": "020001000140e20100"
+ },
+ {
+  "name": "zone_clearance_none",
+  "msg": "zone_clearance",
+  "type": 54,
+  "fields": {
+   "lease_id": 0,
+   "basis": 3,
+   "time_ms": 1
+  },
+  "payload_hex": "000000000301000000"
+ },
+ {
+  "name": "zone_status_idle",
+  "msg": "zone_status",
+  "type": 55,
+  "fields": {
+   "epoch": 3,
+   "hb_seq": 65535,
+   "zone_state": 0,
+   "holder": 0,
+   "lease_id": 0,
+   "lease_remaining_ms": 0,
+   "run_enable": 0,
+   "queue": [],
+   "health": []
+  },
+  "payload_hex": "0300ffff00000000000000000000000000"
+ },
+ {
+  "name": "zone_status_busy",
+  "msg": "zone_status",
+  "type": 55,
+  "fields": {
+   "epoch": 3,
+   "hb_seq": 1200,
+   "zone_state": 2,
+   "holder": 7,
+   "lease_id": 196617,
+   "lease_remaining_ms": 5400,
+   "run_enable": 1,
+   "queue": [
+    8,
+    9
+   ],
+   "health": [
+    {
+     "node": 7,
+     "health": 1
+    },
+    {
+     "node": 8,
+     "health": 0
+    }
+   ]
+  },
+  "payload_hex": "0300b00402070900030018150000010208090207010800"
+ },
+ {
+  "name": "ack",
+  "msg": "ack",
+  "type": 63,
+  "fields": {
+   "acked_origin": 7,
+   "epoch": 2,
+   "acked_id": 4660,
+   "acked_type": 53,
+   "status": 0
+  },
+  "payload_hex": "070234123500"
+ }
+]

@@ -1,0 +1,56 @@
+[
+ {
+  "name": "bad_magic",
+  "kind": "frame",
+  "hex": "595002013710fefffeff0006efbe0c00f4010403616263",
+  "error": "magic"
+ },
+ {
+  "name": "bad_version",
+  "kind": "frame",
+  "hex": "585001013710fefffeff0006efbe0c00f4010403616263",
+  "error": "version"
+ },
+ {
+  "name": "truncated_payload",
+  "kind": "frame",
+  "hex": "585002013710fefffeff0006efbe0c00f40104036162",
+  "error": "len"
+ },
+ {
+  "name": "trailing_bytes",
+  "kind": "frame",
+  "hex": "585002013710fefffeff0006efbe0c00f401040361626300",
+  "error": "len"
+ },
+ {
+  "name": "short_header",
+  "kind": "frame",
+  "hex": "585002013710fefffeff",
+  "error": "short"
+ },
+ {
+  "name": "zero_lifetime",
+  "kind": "frame",
+  "hex": "585002013710fefffeff0006efbe0c0000000403616263",
+  "error": "field"
+ },
+ {
+  "name": "zero_origin",
+  "kind": "frame",
+  "hex": "58500201371000fffeff0006efbe0c00f4010403616263",
+  "error": "field"
+ },
+ {
+  "name": "serial_bad_crc",
+  "kind": "serial",
+  "hex": "020102050868656c2c6f944900",
+  "error": "crc"
+ },
+ {
+  "name": "serial_embedded_zero",
+  "kind": "serial",
+  "hex": "020102000868656c6c6f944900",
+  "error": "cobs"
+ }
+]
