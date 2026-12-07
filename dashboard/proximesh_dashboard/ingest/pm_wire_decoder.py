@@ -33,6 +33,26 @@ RELEASE_REASONS = {1: "EXITED", 2: "ABORTED_BEFORE_ENTRY"}
 CLEARANCE_BASIS = {1: "RELEASE+POSITION", 2: "RESTART+POSITION", 3: "OPERATOR"}
 
 _MEMORY = 64  # bound on the req_id -> mobile and lease_id -> mobile maps
+MAGIC_BYTES = pw.MAGIC.to_bytes(2, "little")
+LINK_NAMES = {pw.LINK_MESH_FRAME: "MESH_FRAME", pw.LINK_BRIDGE_STATUS: "BRIDGE_STATUS",
+              pw.LINK_HOST_CMD: "HOST_CMD", pw.LINK_HOST_TELEMETRY: "HOST_TELEMETRY",
+              pw.LINK_LOG: "LOG"}
+
+
+def _link_body(raw: bytes):
+    """Parse the serial link layer `[link_type][flags][len u16][payload][crc16]` (already COBS-decoded).
+
+    Returns (link_type, flags, payload) when the length and CRC are consistent, else raises WireError
+    with the reason.
+    """
+    if len(raw) < 6:
+        raise pw.WireError("link: short")
+    link_type, flags, n = raw[0], raw[1], int.from_bytes(raw[2:4], "little")
+    if len(raw) != n + 6:
+        raise pw.WireError("link: bad length")
+    if int.from_bytes(raw[-2:], "little") != pw.crc16(raw[:-2]):
+        raise pw.WireError("link: bad crc")
+    return link_type, flags, raw[4:4 + n]
 
 
 def _lease_str(lease: int) -> str | None:
@@ -57,13 +77,49 @@ class PmWireDecoder:
         self._lease_mobile: OrderedDict[int, str] = OrderedDict()  # lease_id -> mobile
 
     def decode(self, payload: bytes) -> list[dict]:
+        """Accept a COBS-decoded serial body (link header) or, for tests and loopback, a bare IF-WIRE frame."""
+        raw = bytes(payload)
+        try:
+            return self._decode_serial(raw) if not raw.startswith(MAGIC_BYTES) or self._has_link(raw) \
+                else self._decode_frame(raw)
+        except (pw.WireError, IndexError) as e:
+            return [self._invalid("WIRE" if raw.startswith(MAGIC_BYTES) else "SERIAL", str(e), raw)]
+
+    @staticmethod
+    def _has_link(raw: bytes) -> bool:
+        try:
+            _link_body(raw)
+            return True
+        except pw.WireError:
+            return False
+
+    @staticmethod
+    def _invalid(reason: str, detail: str, raw: bytes) -> dict:
+        return {"type": "ingest.invalid", "quality": {"status": "INVALID"},
+                "payload": {"reason": reason, "detail": detail, "raw_hex": raw.hex(), "len": len(raw)}}
+
+    def _decode_serial(self, raw: bytes) -> list[dict]:
+        link_type, _flags, body = _link_body(raw)
+        if link_type == pw.LINK_MESH_FRAME:
+            return self._decode_frame(body)
+        if link_type == pw.LINK_BRIDGE_STATUS or link_type == pw.LINK_HOST_TELEMETRY:
+            # No payload layout is defined for these link types yet; keep them visible, unparsed.
+            return [{"type": "ingest.unknown", "payload": {
+                "link_type": link_type, "link": LINK_NAMES[link_type], "raw_hex": body.hex(), "len": len(body)}}]
+        if link_type == pw.LINK_LOG:
+            return [{"type": "ingest.unknown", "payload": {
+                "link_type": link_type, "link": "LOG", "text": body.decode("utf-8", errors="replace"),
+                "len": len(body)}}]
+        return [{"type": "ingest.unknown", "payload": {
+            "link_type": link_type, "link": LINK_NAMES.get(link_type, f"LINK_{link_type}"),
+            "raw_hex": body.hex(), "len": len(body)}}]
+
+    def _decode_frame(self, payload: bytes) -> list[dict]:
         try:
             header, body = pw.decode_frame(payload)
             return self._map(header, body)
         except (pw.WireError, IndexError) as e:
-            return [{"type": "ingest.invalid", "quality": {"status": "INVALID"},
-                     "payload": {"reason": "WIRE", "detail": str(e), "raw_hex": bytes(payload).hex(),
-                                 "len": len(payload)}}]
+            return [self._invalid("WIRE", str(e), payload)]
 
     def _map(self, header: dict, body: bytes) -> list[dict]:
         t, origin = header["type"], header["origin"]

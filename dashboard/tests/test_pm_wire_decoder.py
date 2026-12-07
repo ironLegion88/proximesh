@@ -189,6 +189,96 @@ class PmWireModelTests(unittest.TestCase):
         self.assertEqual(zone["coordinator"], "OK")
 
 
+SERIAL = {s["name"]: s for s in json.loads((VEC / "serial.json").read_text(encoding="utf-8"))}
+SERIAL_ERRORS = {e["name"]: e for e in json.loads((VEC / "errors.json").read_text(encoding="utf-8"))
+                 if e["kind"] == "serial"}
+
+
+def body_of(wire_hex: str) -> bytes:
+    """What SerialSource hands the decoder: the COBS-decoded serial body."""
+    return pw.cobs_decode(bytes.fromhex(wire_hex))
+
+
+class SerialLinkTests(unittest.TestCase):
+    def setUp(self):
+        self.dec = PmWireDecoder()
+        self.hello = bytes.fromhex(FRAMES["frame_hello_basic"]["frame_hex"])
+
+    def test_vector_body_matches_link_payload(self):
+        for name, s in SERIAL.items():
+            body = body_of(s["wire_hex"])
+            self.assertEqual(body[0], s["link_type"], name)
+            self.assertEqual(body[4:-2].hex(), s["payload_hex"], name)
+
+    def test_valid_mesh_frame_is_decoded_as_ifwire(self):
+        drafts = self.dec.decode(body_of(pw.serial_encode(pw.LINK_MESH_FRAME, 0, self.hello).hex()))
+        self.assertEqual([d["type"] for d in drafts], ["node.status"])
+        self.assertEqual(drafts[0]["payload"]["node_id"], 254)
+
+    def test_bad_crc_is_invalid(self):
+        e = SERIAL_ERRORS["serial_bad_crc"]
+        drafts = self.dec.decode(body_of(e["hex"]))
+        self.assertEqual(len(drafts), 1)
+        self.assertEqual(drafts[0]["type"], "ingest.invalid")
+        self.assertEqual(drafts[0]["payload"]["reason"], "SERIAL")
+        self.assertIn("crc", drafts[0]["payload"]["detail"])
+
+    def test_bad_length_is_invalid(self):
+        body = body_of(pw.serial_encode(pw.LINK_MESH_FRAME, 0, self.hello).hex())
+        drafts = self.dec.decode(body + b"\x00")
+        self.assertEqual(drafts[0]["type"], "ingest.invalid")
+        self.assertIn("length", drafts[0]["payload"]["detail"])
+
+    def test_unknown_link_type_is_unknown(self):
+        drafts = self.dec.decode(body_of(pw.serial_encode(9, 0, b"xyz").hex()))
+        self.assertEqual(drafts[0]["type"], "ingest.unknown")
+        self.assertEqual(drafts[0]["payload"]["link_type"], 9)
+
+    def test_host_telemetry_and_bridge_status_are_unknown_with_link_type(self):
+        drafts = self.dec.decode(body_of(SERIAL["no_zeros"]["wire_hex"]))
+        self.assertEqual((drafts[0]["type"], drafts[0]["payload"]["link_type"]), ("ingest.unknown", 4))
+        drafts = self.dec.decode(body_of(pw.serial_encode(pw.LINK_BRIDGE_STATUS, 0, b"\x01").hex()))
+        self.assertEqual((drafts[0]["type"], drafts[0]["payload"]["link_type"]), ("ingest.unknown", 2))
+
+    def test_log_carries_text(self):
+        drafts = self.dec.decode(body_of(pw.serial_encode(pw.LINK_LOG, 0, b"boot ok").hex()))
+        self.assertEqual(drafts[0]["type"], "ingest.unknown")
+        self.assertEqual(drafts[0]["payload"]["text"], "boot ok")
+
+    def test_mesh_frame_vector_with_non_ifwire_payload_is_invalid(self):
+        drafts = self.dec.decode(body_of(SERIAL["mesh_frame_with_zeros"]["wire_hex"]))
+        self.assertEqual((drafts[0]["type"], drafts[0]["payload"]["reason"]), ("ingest.invalid", "WIRE"))
+
+
+class SerialEndToEndTests(unittest.TestCase):
+    def test_loopback_stream_through_serial_source_into_model(self):
+        import asyncio
+        import io
+        from proximesh_dashboard.ingest.serial_source import ReadOnlyStream, SerialSource
+
+        busy = bytes.fromhex(FRAMES["frame_zone_status_busy"]["frame_hex"])
+        bad = bytearray(pw.serial_encode(pw.LINK_MESH_FRAME, 0, busy))
+        bad[-3] ^= 0x01  # flip a CRC byte before the delimiter
+        stream = (pw.serial_encode(pw.LINK_MESH_FRAME, 0, bytes.fromhex(FRAMES["frame_hello_basic"]["frame_hex"]))
+                  + bytes(bad)
+                  + pw.serial_encode(pw.LINK_MESH_FRAME, 0, busy)
+                  + pw.serial_encode(pw.LINK_LOG, 0, b"ready"))
+        src = SerialSource(lambda: ReadOnlyStream(io.BytesIO(stream)), PmWireDecoder())
+
+        async def go():
+            return [d async for d in src.events()]
+        drafts = asyncio.run(go())
+        self.assertEqual([d["type"] for d in drafts],
+                         ["node.status", "ingest.invalid", "zone.state", "ingest.unknown"])
+        f, state = EventFactory("S-serial", "LIVE_HARDWARE", "pm-wire"), DashboardState()
+        for d in drafts:
+            state.ingest(f.make(d, 0))
+        snap = state.snapshot(0)
+        self.assertEqual(snap["zone"]["state"], "GRANTED")
+        self.assertEqual(snap["zone"]["holder"], "7")
+        self.assertEqual([n["name"] for n in snap["nodes"]], ["254"])
+
+
 class LoaderTests(unittest.TestCase):
     def test_load_decoder_returns_pm_wire(self):
         self.assertIsInstance(load_decoder("pm-wire"), PmWireDecoder)
