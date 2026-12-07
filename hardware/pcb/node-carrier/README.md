@@ -77,21 +77,29 @@ Check before etching: print the silkscreen PDF at 100 % scale and lay the Glyph 
 - Not covered by DRC and checked by script: no non-GND copper within 4 mm of an M3 hole, no copper within 1.3 mm of
   the board edge for tracks.
 
+## Antenna keep-out
+
+A rule area on B.Cu (no pour, no tracks, no vias) covers X 46.2 to 52.0, Y 30.0 to 54.0 mm: the Glyph's antenna end
+(right end, opposite the USB-C) plus a 0.6 mm margin past the module edge at X = 51.4, across the full module
+width. Pads stay allowed. The board edge is 48 mm away, so the area does not extend to it. Source: the "ANTENNA" label
+on the UGV Glyph controller board, which marks the end opposite the USB-C. The PCBcupid pinout page gives no antenna
+dimensions, so the area size is my estimate of the MINI-1 antenna region, not a vendor figure. No track crossed it.
+
 ## Provenance
 
 - The Glyph S3 symbol and footprint are written from the module's dimensions (1x16 + 1x12 headers, 2.54 mm pitch,
   rows 20.32 mm apart, 50.8 x 22.9 mm) and pin names as published by PCBcupid
-  (<https://learn.pcbcupid.com/boards/glyph-s3/pinouts>), cross-checked against the dimensions in the UGV Glyph
-  controller project. The UGV repository has no licence file, so no file was copied from it. Pad names are the vendor
+  (<https://learn.pcbcupid.com/boards/glyph-s3/pinouts>), checked against the UGV Glyph controller project's footprint: all 28 pads
+  match within 0.01 mm, with 1.0 mm drills and the same GPIO on each pad (a comparison with that project, not with a
+  physical board). The UGV repository has no licence file, so no file was copied from it. Pad names are the vendor
   header positions used in IF-HARDWARE.
 - Other symbols and footprints come from the KiCad standard libraries.
 
 ## Not verified
 
-- No hardware was available. The Glyph footprint and pin numbering, the TFT module pin order (1 VCC, 2 GND, 3 CS,
+- No hardware was available. The Glyph footprint matches the UGV project but was not tried on a physical board. The TFT module pin order (1 VCC, 2 GND, 3 CS,
   4 RESET, 5 DC, 6 SDI, 7 SCK, 8 LED, 9 SDO, 10 to 14 touch) and the HW-465 output polarity are from documents, not
   measured. ELEC-02, ELEC-04 and ELEC-06 should confirm them on the bench.
 - The laser-etch process on this layout (1.0 mm tracks, 2.0 mm pads) follows the UGV board but has not been run on
   a coupon here (G20).
 - Part heights against the enclosure.
-- A copper-free zone under the Glyph antenna: none is kept, as on the UGV board, where the pour runs under it.
