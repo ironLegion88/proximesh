@@ -36,6 +36,6 @@ def load_decoder(name: str) -> FrameDecoder:
     if name == "none":
         return UnavailableDecoder()
     if name == "pm-wire":
-        # Plugs in here once protocol/python/pm_wire.py exists (issue #15).
-        raise RuntimeError("the pm-wire adapter is not available yet (waiting for issue #15)")
+        from .pm_wire_decoder import PmWireDecoder  # imported here: it puts protocol/python on sys.path
+        return PmWireDecoder()
     raise ValueError(f"unknown decoder {name!r}")
