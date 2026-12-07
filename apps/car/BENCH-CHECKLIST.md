@@ -48,6 +48,8 @@ Boards, all on the same channel (default 1) and net_id (default 1):
 
 The injected records are indistinguishable from the spatial pipeline's. Unplug the injector before any run that uses real positions.
 
+Without the car: the no-wheels image (`-DCAR_NO_WHEELS=1`, see README) runs this rehearsal on a bare Glyph S3. The default image would latch a stall fault 1 s after `arm`, because no encoder moves. With no encoders, progress comes only from the injected positions, so in step 7 hold the car at the line first (UGV inside, `2.95`) and then `pause`, `lost` or `degraded`. Wheel speeds and T_halt cannot be measured; STBY and run_enable can.
+
 Setup:
 
 1. Car console: `status` shows `link: node=6 ... ch=1 ... up=1`. Otherwise `set node_id 6`, `set channel 1` and reset the car.
