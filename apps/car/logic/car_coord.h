@@ -1,0 +1,71 @@
+/* Car side of the zone protocol: filters the mesh messages addressed to the car, drives the
+ * pm_client kernel (core/coord) and maps it onto the car state machine inputs.
+ * Pure C99, no I/O, no clock reads; the caller serialises access and owns pm_net.
+ *
+ * Rules:
+ *  - run_enable: only a ZONE_STATUS from the coordinator node that pm_client accepts as newer
+ *    (epoch, hb_seq) feeds the watchdog, with wire age = header age_ms + local queue delay and
+ *    u = 10 ms x (hop_count + 1). A newer ZONE_STATUS without run_enable withdraws it.
+ *  - Zone replies (GRANT, WAIT, CLEARANCE, ACK) count only from the coordinator node.
+ *  - Position: POSITION_EST records with target = this car, frame_id = the registration
+ *    version and mode ROUTE_1D, younger than t_occ at receipt and newer than the last one.
+ *  - Entry (X-01): before entry the lease is reported valid only while pm_client_may_enter()
+ *    holds (the latest ZONE_STATUS names this car as holder of its own lease_id) and the
+ *    latest own position is VALID and younger than t_occ. Stale or missing positions keep
+ *    the car at the line.
+ */
+#ifndef CAR_COORD_H
+#define CAR_COORD_H
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+#include "pm_client.h"
+
+typedef struct {
+    uint8_t car_id;      /* own node ID: REQUEST vehicle, POSITION_EST target */
+    uint8_t coord_id;    /* coordinator node ID */
+    uint8_t zone_id;
+    uint8_t reg_version; /* POSITION_EST frame_id that counts */
+} car_coord_cfg_t;
+
+typedef struct {
+    pm_client_t cl;
+    car_coord_cfg_t cfg;
+    bool have_pos;
+    uint8_t pos_state;   /* PM_STATE_* of the latest accepted record */
+    int32_t pos_s_mm;
+    uint32_t pos_acq_ms; /* local time the estimate was taken (receipt - age bound) */
+    uint32_t n_status, n_pos, n_pos_drop, n_foreign;
+} car_coord_t;
+
+/* What the caller does after a frame. */
+typedef struct {
+    bool feed_run;        /* safety_feed_run_enable(T_ctl, wire_age_ms, u_ms) */
+    bool stop_run;        /* the coordinator withdrew run_enable: expire it now */
+    uint32_t wire_age_ms; /* header age_ms + local queue delay */
+    uint32_t u_ms;        /* 10 ms x (hop_count + 1) */
+    bool pos;             /* new own route position for nav */
+    float pos_s_m;
+    uint32_t pos_age_ms;  /* age bound of the estimate at receipt */
+} car_coord_act_t;
+
+/* Inputs of the car state machine that come from the link (car_link_status_t). */
+typedef struct {
+    bool coord_fresh;
+    bool lease_valid;
+    uint32_t lease_remaining_ms;
+    bool release_acked;
+    bool pos_fresh;
+} car_coord_status_t;
+
+void car_coord_init(car_coord_t *k, const pm_zone_timing_t *t, const car_coord_cfg_t *cfg,
+                    uint32_t nonce, uint32_t now_ms);
+/* A frame pm_net delivered to this node. queue_delay_ms: radio receipt to this call. */
+void car_coord_on_frame(car_coord_t *k, uint32_t now_ms, const pm_header *h, uint32_t queue_delay_ms,
+                        const uint8_t *payload, size_t len, car_coord_act_t *act);
+bool car_coord_pos_fresh(const car_coord_t *k, uint32_t now_ms);
+void car_coord_status(const car_coord_t *k, uint32_t now_ms, car_coord_status_t *st);
+
+#endif
