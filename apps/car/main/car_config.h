@@ -2,6 +2,7 @@
 #ifndef CAR_CONFIG_H
 #define CAR_CONFIG_H
 #include "car_sm.h"
+#include "demo_registration.h"
 
 /* Encoder: x4 quadrature counts per wheel revolution = motor CPR x gear ratio. Measure (VEH-01). */
 #define CAR_ENC_COUNTS_PER_WHEEL_REV 1400.0f
@@ -25,7 +26,6 @@
 #define CAR_T_CTL_MS 500
 #define CAR_T_STOP_BUDGET_US 100000
 #define CAR_T_HALT_BUDGET_US 300000
-#define CAR_AGE_UNCERTAINTY_PER_HOP_MS 10
 
 /* Stall / encoder fault: commanded motion with no wheel movement */
 #define CAR_STALL_SPEED_FRAC 0.2f
@@ -36,6 +36,10 @@
 #define CAR_BENCH_MAX_MPS 0.30f
 #define CAR_BENCH_DEFAULT_TTL_MS 3000
 
+/* Share of the gap to a received route position (POSITION_EST) closed per estimate; the
+ * encoders carry progress between estimates. */
+#define CAR_POS_GAIN 0.3f
+
 /* Taped route and zone, along-route metres (placeholders, set from the lane survey) */
 #define CAR_ROUTE_LEN_M 6.0f
 #define CAR_ROUTE_ANCHOR_X 3.0f
@@ -44,8 +48,9 @@
 #define CAR_ROUTE_TAG_Z 0.10f
 
 static inline car_cfg_t car_default_cfg(void) {
-    car_cfg_t c = {.request_point_m = 2.0f, .stop_line_m = 3.0f, .brake_margin_m = 0.10f,
-                   .exit_line_m = 4.0f, .route_end_m = 5.5f, .v_cruise_mps = 0.20f,
+    /* Stop and exit lines are the coordinator's registered route lines (demo_registration.h). */
+    car_cfg_t c = {.request_point_m = 2.0f, .stop_line_m = DEMO_ROUTE_STOP_MM / 1000.0f, .brake_margin_m = 0.10f,
+                   .exit_line_m = DEMO_ROUTE_EXIT_MM / 1000.0f, .route_end_m = 5.5f, .v_cruise_mps = 0.20f,
                    .v_approach_mps = 0.12f, .v_cross_mps = 0.15f, .t_cross_max_ms = 4000,
                    .entry_margin_ms = 1000, .t_retry_ms = 500};
     return c;

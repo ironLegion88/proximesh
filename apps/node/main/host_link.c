@@ -7,7 +7,7 @@
 #include "driver/usb_serial_jtag.h"
 #include "pm_wire.h"
 
-#define LINE_MAX_LEN 120
+#define LINE_MAX_LEN 480 /* fits "tx <type> <dst> <hex>" with the largest mesh payload */
 #define RX_BUF 1100 /* a COBS frame carrying the largest serial payload plus overhead */
 
 static int s_binary;

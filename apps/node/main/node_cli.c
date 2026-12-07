@@ -32,6 +32,7 @@ void node_cli_status(void) {
 static void help(void) {
     hl_print("commands: help | status | neighbors | set node_id <1-239> | set role relay|bridge | set channel <1-13>");
     hl_print("          set net_id <1-255> | reboot | ping <node> | flood [hop_limit]");
+    hl_print("          tx <type> <dst> <hex payload>  (bench injection, silent unless it fails)");
     hl_print("settings are saved in NVS and take effect after 'reboot'; node_id %s",
              s_ctx.cfg->provisioned ? "is provisioned" : "is NOT provisioned (derived from MAC): run 'set node_id'");
 }
@@ -40,6 +41,36 @@ static int parse_range(const char *s, int lo, int hi) {
     char *end;
     long v = strtol(s, &end, 10);
     return (*s && *end == 0 && v >= lo && v <= hi) ? (int)v : -1;
+}
+
+static int hex_nibble(char c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
+}
+
+/* tx <type> <dst> <hex>: send one message with this node as origin, as if an application on
+ * the node had produced it. Bench injection from a host (e.g. POSITION_EST without UWB). The
+ * payload is not checked against the codec; receivers decode and validate it. */
+static void tx_raw(const char *type_s, const char *dst_s, const char *hex) {
+    char *end;
+    long type = strtol(type_s, &end, 0); /* decimal or 0x.. */
+    int dst = parse_range(dst_s, 1, 255);
+    size_t hn = strlen(hex);
+    uint8_t pl[PM_MAX_PAYLOAD];
+    if (!*type_s || *end || type < 1 || type > 255 || dst < 0 || (dst > 239 && dst < 254)) {
+        hl_print("error: tx <type 1-255> <dst 1-239|254|255> <hex payload>");
+        return;
+    }
+    if (hn == 0 || hn % 2 || hn / 2 > sizeof pl) { hl_print("error: payload must be 1-%u bytes of hex", (unsigned)sizeof pl); return; }
+    for (size_t i = 0; i < hn / 2; i++) {
+        int hi = hex_nibble(hex[2 * i]), lo = hex_nibble(hex[2 * i + 1]);
+        if (hi < 0 || lo < 0) { hl_print("error: payload is not hex"); return; }
+        pl[i] = (uint8_t)(hi << 4 | lo);
+    }
+    int r = pm_net_send(s_ctx.net, now_ms(), (uint8_t)type, (uint8_t)dst, pl, hn / 2, NULL);
+    if (r < 0) hl_print("error: send failed (%d)", r);
 }
 
 static void set_u8(const char *key, int v) {
@@ -88,6 +119,8 @@ void node_cli_handle(char *line) {
             int r = pm_net_send_cmd(s_ctx.net, now_ms(), PM_NET_T_PING, (uint8_t)dst, pl, sizeof pl, &o, &id);
             hl_print(r == 0 ? "ping %d sent id=%u" : "error: send failed (%d)", dst, r == 0 ? (unsigned)id : (unsigned)(-r));
         }
+    } else if (!strcmp(c, "tx") && n == 4) {
+        tx_raw(tok[1], tok[2], tok[3]);
     } else if (!strcmp(c, "flood")) {
         int hl = n >= 2 ? parse_range(tok[1], 1, 16) : 4;
         uint8_t pl[2] = { 1, 0 };

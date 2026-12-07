@@ -1,4 +1,5 @@
-/* Wheel speed and route progress s from the encoders, fused with BU03 ranges through core/loc ROUTE_1D. */
+/* Wheel speeds and route progress s from the encoders, corrected by route positions (POSITION_EST)
+ * or fused with BU03 ranges through core/loc ROUTE_1D. */
 #ifndef CAR_NAV_H
 #define CAR_NAV_H
 #include <stdbool.h>
@@ -7,7 +8,7 @@
 typedef struct {
     float v_l, v_r;          /* filtered m/s */
     float s_m;               /* route progress used by the state machine */
-    float s_odo_m;           /* encoder-only progress */
+    float s_odo_m;           /* encoder progress, corrected by route positions */
     bool progress_known;
     int fusion;              /* 0 odometry only, 1 DEGRADED, 2 VALID (loc_validity_t) */
     float sigma_s_m;
@@ -24,4 +25,7 @@ void nav_update(int64_t now_us, float dt_s);
 void nav_get(nav_state_t *out);
 /* BU03 range to the reference, millimetres, from the spatial node link (stub until wired). */
 void nav_on_range_mm(uint32_t range_mm);
+/* Route position s of this car from a ROUTE_1D POSITION_EST, age_ms old at receipt. The first one
+ * makes progress known; later ones pull the encoder progress towards them (CAR_POS_GAIN). */
+void nav_on_position(float s_m, uint32_t age_ms);
 #endif
