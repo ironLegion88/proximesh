@@ -114,6 +114,7 @@ def main():
         dict(name="serial_embedded_zero", kind="serial", hex=hx(sw[:3] + b"\x00" + sw[4:]), error="cobs"),
     ]
     dump("errors.json", errs)
+    dump("enums.json", w.ENUMS)
 
 
 if __name__ == "__main__":

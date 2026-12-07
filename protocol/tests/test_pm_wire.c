@@ -338,9 +338,38 @@ static void test_cobs_roundtrip(void) {
         }
 }
 
+static void test_enums(const char *dir) {
+    static const struct { const char *group, *name; unsigned v; } E[] = {
+        {"zone_state", "BOOT_GRACE", PM_ZS_BOOT_GRACE}, {"zone_state", "FREE", PM_ZS_FREE},
+        {"zone_state", "GRANTED", PM_ZS_GRANTED}, {"zone_state", "CLEARING", PM_ZS_CLEARING},
+        {"zone_state", "UNCERTAIN", PM_ZS_UNCERTAIN},
+        {"wait_reason", "GRANTED_OTHER", PM_WAIT_GRANTED_OTHER},
+        {"wait_reason", "OCCUPANCY_UNCERTAIN", PM_WAIT_OCCUPANCY_UNCERTAIN},
+        {"wait_reason", "REQUESTER_POSE_INVALID", PM_WAIT_REQUESTER_POSE_INVALID},
+        {"wait_reason", "BOOT_GRACE", PM_WAIT_BOOT_GRACE},
+        {"wait_reason", "INTRUSION", PM_WAIT_INTRUSION}, {"wait_reason", "QUEUE", PM_WAIT_QUEUE},
+        {"release_reason", "EXITED", PM_REL_EXITED},
+        {"release_reason", "ABORTED_BEFORE_ENTRY", PM_REL_ABORTED_BEFORE_ENTRY},
+        {"clearance_basis", "RELEASE_POSITION", PM_CLR_RELEASE_POSITION},
+        {"clearance_basis", "RESTART_POSITION", PM_CLR_RESTART_POSITION},
+        {"clearance_basis", "OPERATOR", PM_CLR_OPERATOR},
+        {"health", "LOST", PM_HEALTH_LOST}, {"health", "DEGRADED", PM_HEALTH_DEGRADED},
+        {"health", "VALID", PM_HEALTH_VALID},
+        {"ack_status", "OK", PM_ACK_OK}, {"ack_status", "IGNORED", PM_ACK_IGNORED},
+    };
+    int root = load(dir, "enums.json"), total = 0;
+    for (int g = N[root].child; g >= 0; g = N[g].next) total += count(g);
+    CHECK(total == (int)(sizeof E / sizeof E[0]), "enum count: vectors %d, header %d", total,
+          (int)(sizeof E / sizeof E[0]));
+    for (size_t i = 0; i < sizeof E / sizeof E[0]; i++) {
+        int g = get(root, E[i].group), n = g >= 0 ? get(g, E[i].name) : -1;
+        CHECK(n >= 0 && N[n].num == (long long)E[i].v, "enum %s.%s", E[i].group, E[i].name);
+    }
+}
+
 int main(int argc, char **argv) {
     const char *dir = argc > 1 ? argv[1] : "protocol/vectors";
-    test_messages(dir); test_frames(dir); test_serial(dir); test_errors(dir); test_cobs_roundtrip();
+    test_messages(dir); test_frames(dir); test_serial(dir); test_errors(dir); test_enums(dir); test_cobs_roundtrip();
     printf("%d checks, %d failures\n", g_checks, g_fail);
     return g_fail ? 1 : 0;
 }

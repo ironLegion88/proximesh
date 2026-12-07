@@ -67,6 +67,14 @@ class FrameVectors(unittest.TestCase):
                     fn(data)
 
 
+class EnumVectors(unittest.TestCase):
+    def test_enums(self):
+        vec = load("enums.json")
+        self.assertEqual(vec, w.ENUMS)
+        self.assertEqual(vec["zone_state"]["UNCERTAIN"], w.ZS_UNCERTAIN)
+        self.assertEqual(vec["wait_reason"]["QUEUE"], w.WAIT_QUEUE)
+
+
 class SerialVectors(unittest.TestCase):
     def test_serial(self):
         for v in load("serial.json"):
