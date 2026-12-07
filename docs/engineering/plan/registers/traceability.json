@@ -1,0 +1,2734 @@
+{
+ "schema": "proximesh.plan.traceability/1",
+ "status": "CANDIDATE — PROPOSED, NOT APPROVED",
+ "description": "Scope item and requirement traceability to workstreams, tasks, gates, decisions, experiments and test levels.",
+ "planning_base": {
+  "proximesh_develop": "865d11e50edc82ba557bc97e33258b673a8f48ab",
+  "proximesh_main": "87395ce776a518876c4b5cc62aa0924f2ca5c888",
+  "ugv_main": "996ad7ac738fb95154acea464272d281e3fe7c22"
+ },
+ "items": {
+  "scope": [
+   {
+    "scope_id": "A01",
+    "configuration": "A",
+    "priority": "P0",
+    "deliverable": "Six UWB-equipped nodes",
+    "historical_classification": "Revised baseline",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "MANDATORY",
+    "inventory": "CURRENT",
+    "validation": "HARDWARE",
+    "target_milestone": "MA",
+    "workstreams": [
+     "WS03",
+     "WS07"
+    ],
+    "disposition": "All six boards operate as UWB nodes. If G05 (mixed-vendor decision point) fails, the four Qorvo boards form one localization system and the BU03 pair operates as a separate ranging/gate subsystem; reported as six UWB-equipped nodes in two non-interoperable groups.",
+    "tasks": [
+     "ELEC-01",
+     "ELEC-04",
+     "FW-03",
+     "FW-04",
+     "SYS-05",
+     "SYS-06",
+     "UWB-01",
+     "UWB-02",
+     "UWB-03",
+     "UWB-04",
+     "UWB-05",
+     "UWB-12",
+     "UWB-17"
+    ],
+    "gates": [
+     "G01",
+     "G02",
+     "G04",
+     "G13",
+     "G25"
+    ],
+    "decisions": [
+     "ED-01",
+     "ED-16",
+     "ED-20",
+     "ED-29"
+    ],
+    "experiments": []
+   },
+   {
+    "scope_id": "A02",
+    "configuration": "A",
+    "priority": "P0",
+    "deliverable": "Mixed-vendor UWB interoperability",
+    "historical_classification": "Core",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "MANDATORY",
+    "inventory": "CURRENT",
+    "validation": "HARDWARE",
+    "target_milestone": "M4",
+    "workstreams": [
+     "WS03"
+    ],
+    "disposition": "Early, timeboxed feasibility decision point G05 (ED-16, ED-20); work starts at M0 and the timebox end is dated by SYS-12. A negative or partial result is reported explicitly with evidence (spec S02 §7); the ED-20 fallback (F1 route-constrained BU03 pair, else F2/F3) activates. Not removed from scope.",
+    "tasks": [
+     "SYS-06",
+     "UWB-04",
+     "UWB-05",
+     "UWB-06",
+     "UWB-07",
+     "UWB-08",
+     "UWB-09",
+     "UWB-10",
+     "UWB-11",
+     "UWB-18",
+     "UWB-19",
+     "UWB-20",
+     "UWB-21",
+     "UWB-22",
+     "UWB-23"
+    ],
+    "gates": [
+     "G04",
+     "G05",
+     "G25"
+    ],
+    "decisions": [
+     "ED-01",
+     "ED-15",
+     "ED-16",
+     "ED-19",
+     "ED-20"
+    ],
+    "experiments": [
+     "EXP-03"
+    ]
+   },
+   {
+    "scope_id": "A03",
+    "configuration": "A",
+    "priority": "P0",
+    "deliverable": "Peer discovery and node configuration",
+    "historical_classification": "Core",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "MANDATORY",
+    "inventory": "CURRENT",
+    "validation": "MIXED",
+    "target_milestone": "MA",
+    "workstreams": [
+     "WS04",
+     "WS02"
+    ],
+    "disposition": "No fallback needed; generalises v0.4 discovery.",
+    "tasks": [
+     "APP-03",
+     "ELEC-06",
+     "FW-06",
+     "FW-07",
+     "FW-08",
+     "FW-15",
+     "NET-04",
+     "NET-10",
+     "SYS-06"
+    ],
+    "gates": [
+     "G03",
+     "G25"
+    ],
+    "decisions": [
+     "ED-01"
+    ],
+    "experiments": []
+   },
+   {
+    "scope_id": "A04",
+    "configuration": "A",
+    "priority": "P0",
+    "deliverable": "Reliable multi-hop mesh networking",
+    "historical_classification": "Core",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "MANDATORY",
+    "inventory": "CURRENT",
+    "validation": "MIXED",
+    "target_milestone": "MA",
+    "workstreams": [
+     "WS04"
+    ],
+    "disposition": "Baseline routing per ED-07; topology disclosure modes per ED-08. Genuine multi-hop is demonstrated with physical separation or reduced TX power; software link masks are labelled as policy-constrained topology.",
+    "tasks": [
+     "NET-01",
+     "NET-02",
+     "NET-03",
+     "NET-04",
+     "NET-05",
+     "NET-06",
+     "NET-07",
+     "NET-08",
+     "NET-09",
+     "NET-10",
+     "NET-12",
+     "NET-13",
+     "SYS-06"
+    ],
+    "gates": [
+     "G03",
+     "G08",
+     "G10",
+     "G11",
+     "G25"
+    ],
+    "decisions": [
+     "ED-01",
+     "ED-05",
+     "ED-06",
+     "ED-07",
+     "ED-08",
+     "ED-21"
+    ],
+    "experiments": [
+     "EXP-11"
+    ]
+   },
+   {
+    "scope_id": "A05",
+    "configuration": "A",
+    "priority": "P0",
+    "deliverable": "Multi-node ranging scheduler",
+    "historical_classification": "Core",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "MANDATORY",
+    "inventory": "CURRENT",
+    "validation": "HARDWARE",
+    "target_milestone": "MA",
+    "workstreams": [
+     "WS03",
+     "WS05"
+    ],
+    "disposition": "If the multi-mobile schedule cannot reach 5 Hz per mobile, report the measured rate and reduce reference count per mobile before reducing mobiles.",
+    "tasks": [
+     "SYS-06",
+     "UWB-03",
+     "UWB-07",
+     "UWB-08",
+     "UWB-14",
+     "UWB-15"
+    ],
+    "gates": [
+     "G04",
+     "G06",
+     "G25"
+    ],
+    "decisions": [
+     "ED-01",
+     "ED-10",
+     "ED-15",
+     "ED-17",
+     "ED-18"
+    ],
+    "experiments": [
+     "EXP-05"
+    ]
+   },
+   {
+    "scope_id": "A06",
+    "configuration": "A",
+    "priority": "P0",
+    "deliverable": "Position estimation and tracking quality",
+    "historical_classification": "Core",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "MANDATORY",
+    "inventory": "CURRENT",
+    "validation": "MIXED",
+    "target_milestone": "MA",
+    "workstreams": [
+     "WS05"
+    ],
+    "disposition": "Estimator developed against recorded and simulated ranges first; accuracy only claimed from EXP-LOC runs.",
+    "tasks": [
+     "EVAL-04",
+     "LOC-01",
+     "LOC-02",
+     "LOC-03",
+     "LOC-04",
+     "LOC-05",
+     "LOC-06",
+     "LOC-07",
+     "LOC-09",
+     "LOC-10",
+     "LOC-12",
+     "LOC-13",
+     "LOC-14",
+     "MECH-06",
+     "MECH-07",
+     "NET-08",
+     "SYS-06",
+     "SYS-10",
+     "UWB-12",
+     "UWB-13"
+    ],
+    "gates": [
+     "G08",
+     "G09",
+     "G12",
+     "G13",
+     "G14",
+     "G25"
+    ],
+    "decisions": [
+     "ED-01",
+     "ED-09",
+     "ED-10",
+     "ED-11",
+     "ED-12",
+     "ED-13",
+     "ED-14",
+     "ED-19",
+     "ED-43"
+    ],
+    "experiments": [
+     "EXP-06"
+    ]
+   },
+   {
+    "scope_id": "A07",
+    "configuration": "A",
+    "priority": "P0",
+    "deliverable": "Two tracked mobile platforms",
+    "historical_classification": "Revised baseline",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "MANDATORY",
+    "inventory": "CURRENT",
+    "validation": "HARDWARE",
+    "target_milestone": "MA",
+    "workstreams": [
+     "WS05",
+     "WS03",
+     "WS10"
+    ],
+    "disposition": "If G05 fails: UGV tracked by 3 Qorvo references + Qorvo tag; car tracked by route-constrained 1D estimation from the BU03 pair (ED-20 F1, LOC-15), labelled ROUTE_1D, not unconstrained 2D. Whether this satisfies A07 is Q31.",
+    "tasks": [
+     "LOC-07",
+     "LOC-13",
+     "LOC-14",
+     "LOC-15",
+     "LOC-16",
+     "SYS-06",
+     "UWB-14",
+     "UWB-15",
+     "UWB-18"
+    ],
+    "gates": [
+     "G06",
+     "G09",
+     "G14",
+     "G25"
+    ],
+    "decisions": [
+     "ED-01",
+     "ED-12",
+     "ED-16",
+     "ED-17",
+     "ED-20"
+    ],
+    "experiments": [
+     "EXP-06",
+     "EXP-07"
+    ]
+   },
+   {
+    "scope_id": "A08",
+    "configuration": "A",
+    "priority": "P0",
+    "deliverable": "Shared-zone coordination",
+    "historical_classification": "Core",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "MANDATORY",
+    "inventory": "CURRENT",
+    "validation": "MIXED",
+    "target_milestone": "MA",
+    "workstreams": [
+     "WS06"
+    ],
+    "disposition": "Protocol verified exhaustively in host tests before hardware; hardware demo with car first, UGV as consumer when available.",
+    "tasks": [
+     "CRD-01",
+     "CRD-02",
+     "CRD-03",
+     "CRD-04",
+     "CRD-05",
+     "CRD-06",
+     "CRD-07",
+     "CRD-08",
+     "CRD-09",
+     "CRD-10",
+     "NET-06",
+     "SYS-06",
+     "VEH-05",
+     "VEH-08"
+    ],
+    "gates": [
+     "G08",
+     "G25"
+    ],
+    "decisions": [
+     "ED-01",
+     "ED-22",
+     "ED-24"
+    ],
+    "experiments": [
+     "EXP-16"
+    ]
+   },
+   {
+    "scope_id": "A09",
+    "configuration": "A",
+    "priority": "P0",
+    "deliverable": "Simple fixed-route demonstration car",
+    "historical_classification": "Revised baseline",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "MANDATORY",
+    "inventory": "CURRENT",
+    "validation": "HARDWARE",
+    "target_milestone": "MA",
+    "workstreams": [
+     "WS10",
+     "WS08",
+     "WS07"
+    ],
+    "disposition": "Simplest reliable guided straight lane (ED-34). If the custom chassis is late, a temporary chassis/platform carries the same controller and watchdog.",
+    "tasks": [
+     "CRD-07",
+     "SYS-06",
+     "VEH-01",
+     "VEH-02",
+     "VEH-03",
+     "VEH-04",
+     "VEH-05",
+     "VEH-06",
+     "VEH-07",
+     "VEH-08",
+     "VEH-10"
+    ],
+    "gates": [
+     "G15",
+     "G16",
+     "G25"
+    ],
+    "decisions": [
+     "ED-01",
+     "ED-22",
+     "ED-23",
+     "ED-34"
+    ],
+    "experiments": [
+     "EXP-16"
+    ]
+   },
+   {
+    "scope_id": "A10",
+    "configuration": "A",
+    "priority": "P0",
+    "deliverable": "UGV raw-data and service API",
+    "historical_classification": "Core",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "MANDATORY",
+    "inventory": "CURRENT",
+    "validation": "MIXED",
+    "target_milestone": "MA",
+    "workstreams": [
+     "WS09",
+     "WS06"
+    ],
+    "disposition": "API demonstrated with a Linux host consumer independent of UGV availability (laptop/WSL or Jetson).",
+    "tasks": [
+     "CRD-08",
+     "LNX-02",
+     "LNX-03",
+     "LNX-04",
+     "LNX-06",
+     "LNX-07",
+     "LNX-09",
+     "LOC-08",
+     "NET-11",
+     "SYS-06",
+     "UWB-16"
+    ],
+    "gates": [
+     "G25"
+    ],
+    "decisions": [
+     "ED-01",
+     "ED-11",
+     "ED-18",
+     "ED-23",
+     "ED-37",
+     "ED-38"
+    ],
+    "experiments": [
+     "EXP-21"
+    ]
+   },
+   {
+    "scope_id": "A11",
+    "configuration": "A",
+    "priority": "P0",
+    "deliverable": "UGV live tracking and integration",
+    "historical_classification": "External dependency",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "EXTERNAL",
+    "inventory": "EXTERNAL",
+    "validation": "HARDWARE",
+    "target_milestone": "MA",
+    "workstreams": [
+     "WS09"
+    ],
+    "disposition": "Depends on UGV/Jetson availability and UGV maintainer agreement. Fallbacks per ED-35: dedicated ESP-NOW bridge (BRG-09), then standalone node; if the UGV is unavailable, tracking/coordination are demonstrated without it and A11 is reported as not achieved.",
+    "tasks": [
+     "BRG-01",
+     "BRG-02",
+     "BRG-07",
+     "BRG-09",
+     "LNX-01",
+     "LNX-05",
+     "LNX-08",
+     "LNX-11",
+     "LOC-08",
+     "MECH-08",
+     "NET-11",
+     "ROS-01",
+     "ROS-02",
+     "ROS-03",
+     "ROS-07",
+     "SYS-06"
+    ],
+    "gates": [
+     "G17",
+     "G18",
+     "G25"
+    ],
+    "decisions": [
+     "ED-01",
+     "ED-23",
+     "ED-35",
+     "ED-36"
+    ],
+    "experiments": [
+     "EXP-20",
+     "EXP-21"
+    ]
+   },
+   {
+    "scope_id": "A12",
+    "configuration": "A",
+    "priority": "P1",
+    "deliverable": "Perfboard integration",
+    "historical_classification": "Fallback hardware",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "FALLBACK",
+    "inventory": "CURRENT",
+    "validation": "HARDWARE",
+    "target_milestone": "MA",
+    "workstreams": [
+     "WS07"
+    ],
+    "disposition": "Primary Configuration A integration path; retained as fallback for B01.",
+    "tasks": [
+     "ELEC-02",
+     "ELEC-04",
+     "ELEC-08",
+     "ELEC-09"
+    ],
+    "gates": [
+     "G03",
+     "G19"
+    ],
+    "decisions": [
+     "ED-01",
+     "ED-30",
+     "ED-31"
+    ],
+    "experiments": []
+   },
+   {
+    "scope_id": "A13",
+    "configuration": "A",
+    "priority": "P1",
+    "deliverable": "Monitoring dashboard",
+    "historical_classification": "Core",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "MANDATORY",
+    "inventory": "CURRENT",
+    "validation": "MIXED",
+    "target_milestone": "MA",
+    "workstreams": [
+     "WS11"
+    ],
+    "disposition": "Minimum live monitoring and recording; expanded by X03/X04.",
+    "tasks": [
+     "DASH-01",
+     "DASH-02",
+     "DASH-03",
+     "DASH-05",
+     "DASH-06",
+     "DASH-07",
+     "DASH-08",
+     "DASH-12",
+     "FW-10",
+     "LOC-18",
+     "SYS-06"
+    ],
+    "gates": [
+     "G25",
+     "G31"
+    ],
+    "decisions": [
+     "ED-01",
+     "ED-26",
+     "ED-28",
+     "ED-39",
+     "ED-40"
+    ],
+    "experiments": [
+     "EXP-19"
+    ]
+   },
+   {
+    "scope_id": "A14",
+    "configuration": "A",
+    "priority": "P1",
+    "deliverable": "Quantitative evaluation",
+    "historical_classification": "Core",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "MANDATORY",
+    "inventory": "CURRENT",
+    "validation": "HARDWARE",
+    "target_milestone": "MA",
+    "workstreams": [
+     "WS12"
+    ],
+    "disposition": "P0 experiment set of EVALUATION-PLAN (EXP-00…EXP-19); shortfalls recorded against frozen targets.",
+    "tasks": [
+     "APP-08",
+     "BLD-09",
+     "CRD-10",
+     "DASH-03",
+     "DOC-04",
+     "DOC-10",
+     "EVAL-01",
+     "EVAL-02",
+     "EVAL-04",
+     "EVAL-05",
+     "EVAL-06",
+     "EVAL-07",
+     "EVAL-08",
+     "EVAL-09",
+     "EVAL-11",
+     "EVAL-13",
+     "EVAL-14",
+     "FW-09",
+     "FW-11",
+     "LNX-09",
+     "LOC-13",
+     "LOC-14",
+     "MECH-07",
+     "NET-13",
+     "NET-16",
+     "SYS-06",
+     "SYS-10",
+     "UWB-13"
+    ],
+    "gates": [
+     "G09",
+     "G11",
+     "G12",
+     "G13",
+     "G14",
+     "G25",
+     "G26",
+     "G27",
+     "G28"
+    ],
+    "decisions": [
+     "ED-01",
+     "ED-10",
+     "ED-14",
+     "ED-42",
+     "ED-43"
+    ],
+    "experiments": [
+     "EXP-00"
+    ]
+   },
+   {
+    "scope_id": "A15",
+    "configuration": "A",
+    "priority": "P1",
+    "deliverable": "Nine-node communication mesh",
+    "historical_classification": "Inventory dependent",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "MANDATORY",
+    "inventory": "CURRENT",
+    "validation": "HARDWARE",
+    "target_milestone": "MA",
+    "workstreams": [
+     "WS04",
+     "WS07"
+    ],
+    "disposition": "Nine Glyph ESP-NOW participants (4 reference hosts, car spatial node, car controller, coordinator/relay, two relays) plus the UGV bridge when available; reported with the actual participant list (SYS-13).",
+    "tasks": [
+     "BRG-09",
+     "ELEC-01",
+     "ELEC-09",
+     "FW-15",
+     "NET-12",
+     "SYS-05",
+     "SYS-06",
+     "SYS-13"
+    ],
+    "gates": [
+     "G02",
+     "G10",
+     "G19",
+     "G25"
+    ],
+    "decisions": [
+     "ED-01",
+     "ED-07"
+    ],
+    "experiments": [
+     "EXP-11",
+     "EXP-13"
+    ]
+   },
+   {
+    "scope_id": "A16",
+    "configuration": "A",
+    "priority": "P2",
+    "deliverable": "Nine UWB-equipped nodes",
+    "historical_classification": "Expansion",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "EXPANSION",
+    "inventory": "EXPANSION",
+    "validation": "HARDWARE",
+    "target_milestone": "MC",
+    "workstreams": [
+     "WS03",
+     "WS07"
+    ],
+    "disposition": "Requires three additional UWB boards not in inventory. Deferred; preserved with procurement dependency. Simulation may illustrate.",
+    "tasks": [
+     "SYS-08"
+    ],
+    "gates": [
+     "G30"
+    ],
+    "decisions": [
+     "ED-01",
+     "ED-48"
+    ],
+    "experiments": []
+   },
+   {
+    "scope_id": "A17",
+    "configuration": "A",
+    "priority": "P2",
+    "deliverable": "Three simultaneous mobile participants",
+    "historical_classification": "Expansion",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "EXPANSION",
+    "inventory": "EXPANSION",
+    "validation": "HARDWARE",
+    "target_milestone": "MC",
+    "workstreams": [
+     "WS05",
+     "WS10"
+    ],
+    "disposition": "Requires an additional UWB tag and mobile platform. Deferred; scheduler and estimator designed for N mobiles; simulation may illustrate.",
+    "tasks": [
+     "SYS-08"
+    ],
+    "gates": [
+     "G30"
+    ],
+    "decisions": [
+     "ED-01",
+     "ED-17",
+     "ED-48"
+    ],
+    "experiments": []
+   },
+   {
+    "scope_id": "B01",
+    "configuration": "B",
+    "priority": "P1",
+    "deliverable": "Universal custom carrier PCB",
+    "historical_classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "MANDATORY",
+    "inventory": "CURRENT",
+    "validation": "HARDWARE",
+    "target_milestone": "MB",
+    "workstreams": [
+     "WS07"
+    ],
+    "disposition": "Fallback A12 perfboard if PCB process test or bring-up fails.",
+    "tasks": [
+     "ELEC-10",
+     "ELEC-11",
+     "ELEC-12",
+     "SYS-07"
+    ],
+    "gates": [
+     "G20",
+     "G21",
+     "G22",
+     "G26"
+    ],
+    "decisions": [
+     "ED-01",
+     "ED-30",
+     "ED-31"
+    ],
+    "experiments": []
+   },
+   {
+    "scope_id": "B02",
+    "configuration": "B",
+    "priority": "P1",
+    "deliverable": "Variant-specific UWB adapters, if needed",
+    "historical_classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "CONDITIONAL",
+    "inventory": "CURRENT",
+    "validation": "HARDWARE",
+    "target_milestone": "MB",
+    "workstreams": [
+     "WS07"
+    ],
+    "disposition": "Only if one carrier cannot accept both UWB board variants directly.",
+    "tasks": [
+     "ELEC-13"
+    ],
+    "gates": [],
+    "decisions": [
+     "ED-01",
+     "ED-31"
+    ],
+    "experiments": []
+   },
+   {
+    "scope_id": "B03",
+    "configuration": "B",
+    "priority": "P1",
+    "deliverable": "Modular 3D-printed enclosures",
+    "historical_classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "MANDATORY",
+    "inventory": "CURRENT",
+    "validation": "HARDWARE",
+    "target_milestone": "MB",
+    "workstreams": [
+     "WS08"
+    ],
+    "disposition": "Fallback: simple printed trays/mounts at fixed heights.",
+    "tasks": [
+     "MECH-01",
+     "MECH-02",
+     "MECH-03",
+     "MECH-04",
+     "MECH-05",
+     "SYS-07"
+    ],
+    "gates": [
+     "G23",
+     "G26"
+    ],
+    "decisions": [
+     "ED-01",
+     "ED-28",
+     "ED-32",
+     "ED-33"
+    ],
+    "experiments": []
+   },
+   {
+    "scope_id": "B04",
+    "configuration": "B",
+    "priority": "P1",
+    "deliverable": "Rechargeable self-contained nodes",
+    "historical_classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "MANDATORY",
+    "inventory": "CURRENT",
+    "validation": "HARDWARE",
+    "target_milestone": "MB",
+    "workstreams": [
+     "WS07"
+    ],
+    "disposition": "Fallback: USB power banks for demonstrations, disclosed as such.",
+    "tasks": [
+     "ELEC-02",
+     "ELEC-03",
+     "ELEC-05",
+     "ELEC-07",
+     "EVAL-06",
+     "SYS-07"
+    ],
+    "gates": [
+     "G03",
+     "G07",
+     "G26"
+    ],
+    "decisions": [
+     "ED-01",
+     "ED-29"
+    ],
+    "experiments": [
+     "EXP-15"
+    ]
+   },
+   {
+    "scope_id": "B05",
+    "configuration": "B",
+    "priority": "P1",
+    "deliverable": "Battery monitoring and protection",
+    "historical_classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "MANDATORY",
+    "inventory": "CURRENT",
+    "validation": "HARDWARE",
+    "target_milestone": "MB",
+    "workstreams": [
+     "WS07",
+     "WS02"
+    ],
+    "disposition": "Protection via protected cells/UPS boards; monitoring via ADC sense; requires ELEC safety gate.",
+    "tasks": [
+     "ELEC-03",
+     "ELEC-07",
+     "FW-07"
+    ],
+    "gates": [
+     "G07"
+    ],
+    "decisions": [
+     "ED-01",
+     "ED-29"
+    ],
+    "experiments": [
+     "EXP-15"
+    ]
+   },
+   {
+    "scope_id": "B06",
+    "configuration": "B",
+    "priority": "P1",
+    "deliverable": "Standardized connectors and mounting",
+    "historical_classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "MANDATORY",
+    "inventory": "CURRENT",
+    "validation": "HARDWARE",
+    "target_milestone": "MB",
+    "workstreams": [
+     "WS07",
+     "WS08"
+    ],
+    "disposition": "Connector standard defined before perfboard build so A12 and B01 share it.",
+    "tasks": [
+     "ELEC-08",
+     "ELEC-11",
+     "MECH-04",
+     "SYS-07"
+    ],
+    "gates": [
+     "G21",
+     "G23",
+     "G26"
+    ],
+    "decisions": [
+     "ED-01",
+     "ED-30",
+     "ED-33"
+    ],
+    "experiments": []
+   },
+   {
+    "scope_id": "B07",
+    "configuration": "B",
+    "priority": "P1",
+    "deliverable": "Physical smart-intersection arena",
+    "historical_classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "MANDATORY",
+    "inventory": "CURRENT",
+    "validation": "HARDWARE",
+    "target_milestone": "MB",
+    "workstreams": [
+     "WS08",
+     "WS12"
+    ],
+    "disposition": "Minimum: marked floor/ground layout with surveyed reference stands and zone markings.",
+    "tasks": [
+     "LOC-09",
+     "LOC-12",
+     "MECH-06",
+     "MECH-07",
+     "SYS-07",
+     "SYS-10"
+    ],
+    "gates": [
+     "G12",
+     "G26"
+    ],
+    "decisions": [
+     "ED-01",
+     "ED-13",
+     "ED-14",
+     "ED-33"
+    ],
+    "experiments": []
+   },
+   {
+    "scope_id": "B08",
+    "configuration": "B",
+    "priority": "P1",
+    "deliverable": "Custom demonstration vehicle chassis",
+    "historical_classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "MANDATORY",
+    "inventory": "CURRENT",
+    "validation": "HARDWARE",
+    "target_milestone": "MB",
+    "workstreams": [
+     "WS08",
+     "WS10"
+    ],
+    "disposition": "Adapted rover reference (CC BY-NC-SA 4.0 obligations) or simple custom chassis.",
+    "tasks": [
+     "MECH-01",
+     "MECH-02",
+     "SYS-07",
+     "VEH-04"
+    ],
+    "gates": [
+     "G26"
+    ],
+    "decisions": [
+     "ED-01",
+     "ED-32",
+     "ED-34"
+    ],
+    "experiments": []
+   },
+   {
+    "scope_id": "B09",
+    "configuration": "B",
+    "priority": "P1",
+    "deliverable": "Structured FreeRTOS firmware architecture",
+    "historical_classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "MANDATORY",
+    "inventory": "CURRENT",
+    "validation": "MIXED",
+    "target_milestone": "MA",
+    "workstreams": [
+     "WS02"
+    ],
+    "disposition": "Task structure introduced from the first new firmware; v0.4 preserved separately.",
+    "tasks": [
+     "BLD-05",
+     "FW-01",
+     "FW-11",
+     "FW-15"
+    ],
+    "gates": [
+     "G03",
+     "G09"
+    ],
+    "decisions": [
+     "ED-01",
+     "ED-02",
+     "ED-04",
+     "ED-27"
+    ],
+    "experiments": [
+     "EXP-14"
+    ]
+   },
+   {
+    "scope_id": "B10",
+    "configuration": "B",
+    "priority": "P1",
+    "deliverable": "Hardware abstraction layer",
+    "historical_classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "MANDATORY",
+    "inventory": "CURRENT",
+    "validation": "SOFTWARE",
+    "target_milestone": "MA",
+    "workstreams": [
+     "WS02"
+    ],
+    "disposition": "HAL boundary is the portable-core platform interface (X11).",
+    "tasks": [
+     "FW-01",
+     "FW-02",
+     "FW-03",
+     "FW-04"
+    ],
+    "gates": [
+     "G03"
+    ],
+    "decisions": [
+     "ED-01",
+     "ED-02",
+     "ED-03",
+     "ED-27"
+    ],
+    "experiments": []
+   },
+   {
+    "scope_id": "B11",
+    "configuration": "B",
+    "priority": "P1",
+    "deliverable": "Documented communication protocols",
+    "historical_classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "MANDATORY",
+    "inventory": "CURRENT",
+    "validation": "DOCS",
+    "target_milestone": "MA",
+    "workstreams": [
+     "WS04",
+     "WS01"
+    ],
+    "disposition": "Protocol specification versioned with golden vectors.",
+    "tasks": [
+     "CRD-01",
+     "DOC-03",
+     "LOC-01",
+     "NET-01",
+     "NET-02",
+     "SYS-03"
+    ],
+    "gates": [
+     "G08"
+    ],
+    "decisions": [
+     "ED-01",
+     "ED-03",
+     "ED-04",
+     "ED-05"
+    ],
+    "experiments": []
+   },
+   {
+    "scope_id": "B12",
+    "configuration": "B",
+    "priority": "P1",
+    "deliverable": "Versioned external API and client SDK",
+    "historical_classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "MANDATORY",
+    "inventory": "CURRENT",
+    "validation": "SOFTWARE",
+    "target_milestone": "MB",
+    "workstreams": [
+     "WS09"
+    ],
+    "disposition": "Versioned API with Python client SDK; ROS 2 adapter per X14.",
+    "tasks": [
+     "LNX-07",
+     "LNX-10",
+     "SYS-07"
+    ],
+    "gates": [
+     "G26"
+    ],
+    "decisions": [
+     "ED-01",
+     "ED-37"
+    ],
+    "experiments": []
+   },
+   {
+    "scope_id": "B13",
+    "configuration": "B",
+    "priority": "P1",
+    "deliverable": "Repeatable fault-recovery demonstrations",
+    "historical_classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "MANDATORY",
+    "inventory": "CURRENT",
+    "validation": "HARDWARE",
+    "target_milestone": "MB",
+    "workstreams": [
+     "WS11",
+     "WS12"
+    ],
+    "disposition": "Scripted fault injection with identified induced failures.",
+    "tasks": [
+     "CRD-09",
+     "DASH-10",
+     "EVAL-11",
+     "NET-12",
+     "SYS-07"
+    ],
+    "gates": [
+     "G10",
+     "G26"
+    ],
+    "decisions": [
+     "ED-01",
+     "ED-08",
+     "ED-39"
+    ],
+    "experiments": [
+     "EXP-12",
+     "EXP-22"
+    ]
+   },
+   {
+    "scope_id": "B14",
+    "configuration": "B",
+    "priority": "P1",
+    "deliverable": "Advanced monitoring and diagnostics",
+    "historical_classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "MANDATORY",
+    "inventory": "CURRENT",
+    "validation": "MIXED",
+    "target_milestone": "MB",
+    "workstreams": [
+     "WS11",
+     "WS02"
+    ],
+    "disposition": "Diagnostics exported by firmware; dashboard panels.",
+    "tasks": [
+     "DASH-09",
+     "FW-06",
+     "FW-09",
+     "SYS-07"
+    ],
+    "gates": [
+     "G26"
+    ],
+    "decisions": [
+     "ED-01",
+     "ED-26",
+     "ED-39"
+    ],
+    "experiments": []
+   },
+   {
+    "scope_id": "B15",
+    "configuration": "B",
+    "priority": "P1",
+    "deliverable": "Hardware design and fabrication documentation",
+    "historical_classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "MANDATORY",
+    "inventory": "CURRENT",
+    "validation": "DOCS",
+    "target_milestone": "MB",
+    "workstreams": [
+     "WS07",
+     "WS08",
+     "WS14"
+    ],
+    "disposition": "Generated from native sources and as-built records.",
+    "tasks": [
+     "ELEC-14",
+     "MECH-09",
+     "SYS-07"
+    ],
+    "gates": [
+     "G26"
+    ],
+    "decisions": [
+     "ED-01",
+     "ED-31",
+     "ED-32",
+     "ED-44"
+    ],
+    "experiments": []
+   },
+   {
+    "scope_id": "B16",
+    "configuration": "B",
+    "priority": "P1",
+    "deliverable": "Assembly and deployment documentation",
+    "historical_classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "MANDATORY",
+    "inventory": "CURRENT",
+    "validation": "DOCS",
+    "target_milestone": "MB",
+    "workstreams": [
+     "WS14",
+     "WS07",
+     "WS08"
+    ],
+    "disposition": "Assembly and deployment procedure validated by a second person or fresh agent walkthrough.",
+    "tasks": [
+     "ELEC-14",
+     "MECH-09",
+     "SYS-07"
+    ],
+    "gates": [
+     "G26"
+    ],
+    "decisions": [
+     "ED-01",
+     "ED-04",
+     "ED-44"
+    ],
+    "experiments": []
+   },
+   {
+    "scope_id": "B17",
+    "configuration": "B",
+    "priority": "P2",
+    "deliverable": "Additional lightweight applications",
+    "historical_classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "DISCRETIONARY",
+    "inventory": "CURRENT",
+    "validation": "MIXED",
+    "target_milestone": "MB",
+    "workstreams": [
+     "WS06"
+    ],
+    "disposition": "Only after MB critical items; candidates from scenario catalogue.",
+    "tasks": [
+     "APP-06"
+    ],
+    "gates": [],
+    "decisions": [
+     "ED-01",
+     "ED-25"
+    ],
+    "experiments": []
+   },
+   {
+    "scope_id": "C01",
+    "configuration": "C",
+    "priority": "P2",
+    "deliverable": "Locally computed k-nearest neighbours",
+    "historical_classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "RESEARCH",
+    "inventory": "CURRENT",
+    "validation": "MIXED",
+    "target_milestone": "MC",
+    "workstreams": [
+     "WS05"
+    ],
+    "disposition": "Gated by MA; equivalent-budget comparison required for any claim.",
+    "tasks": [
+     "APP-05",
+     "SYS-08"
+    ],
+    "gates": [
+     "G30"
+    ],
+    "decisions": [
+     "ED-48"
+    ],
+    "experiments": [
+     "EXP-C1"
+    ]
+   },
+   {
+    "scope_id": "C02",
+    "configuration": "C",
+    "priority": "P2",
+    "deliverable": "Adaptive reference selection",
+    "historical_classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "RESEARCH",
+    "inventory": "CURRENT",
+    "validation": "MIXED",
+    "target_milestone": "MC",
+    "workstreams": [
+     "WS05"
+    ],
+    "disposition": "Gated by MA; requires ≥4 references in one localization system.",
+    "tasks": [
+     "LOC-17",
+     "SYS-08"
+    ],
+    "gates": [
+     "G30"
+    ],
+    "decisions": [
+     "ED-48"
+    ],
+    "experiments": [
+     "EXP-C1"
+    ]
+   },
+   {
+    "scope_id": "C03",
+    "configuration": "C",
+    "priority": "P2",
+    "deliverable": "Geometry-aware ranging selection",
+    "historical_classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "RESEARCH",
+    "inventory": "CURRENT",
+    "validation": "MIXED",
+    "target_milestone": "MC",
+    "workstreams": [
+     "WS05",
+     "WS03"
+    ],
+    "disposition": "Gated by MA.",
+    "tasks": [
+     "LOC-17",
+     "SYS-08"
+    ],
+    "gates": [
+     "G30"
+    ],
+    "decisions": [
+     "ED-48"
+    ],
+    "experiments": [
+     "EXP-C1"
+    ]
+   },
+   {
+    "scope_id": "C04",
+    "configuration": "C",
+    "priority": "P3",
+    "deliverable": "Adaptive ranging schedules",
+    "historical_classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "RESEARCH",
+    "inventory": "CURRENT",
+    "validation": "MIXED",
+    "target_milestone": "MC",
+    "workstreams": [
+     "WS03",
+     "WS05"
+    ],
+    "disposition": "Gated by MA and stable scheduler.",
+    "tasks": [
+     "LOC-17",
+     "SYS-08"
+    ],
+    "gates": [
+     "G30"
+    ],
+    "decisions": [
+     "ED-17",
+     "ED-48"
+    ],
+    "experiments": [
+     "EXP-C5"
+    ]
+   },
+   {
+    "scope_id": "C05",
+    "configuration": "C",
+    "priority": "P3",
+    "deliverable": "Spatially informed routing",
+    "historical_classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "RESEARCH",
+    "inventory": "CURRENT",
+    "validation": "MIXED",
+    "target_milestone": "MC",
+    "workstreams": [
+     "WS04"
+    ],
+    "disposition": "Pluggable routing policy; simulation first.",
+    "tasks": [
+     "NET-15",
+     "SYS-08"
+    ],
+    "gates": [
+     "G30"
+    ],
+    "decisions": [
+     "ED-07",
+     "ED-41",
+     "ED-48"
+    ],
+    "experiments": [
+     "EXP-C2"
+    ]
+   },
+   {
+    "scope_id": "C06",
+    "configuration": "C",
+    "priority": "P3",
+    "deliverable": "Link-quality-aware forwarding",
+    "historical_classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "RESEARCH",
+    "inventory": "CURRENT",
+    "validation": "MIXED",
+    "target_milestone": "MC",
+    "workstreams": [
+     "WS04"
+    ],
+    "disposition": "Pluggable link metric; simulation first.",
+    "tasks": [
+     "NET-15",
+     "SYS-08"
+    ],
+    "gates": [
+     "G30"
+    ],
+    "decisions": [
+     "ED-07",
+     "ED-48"
+    ],
+    "experiments": [
+     "EXP-C2"
+    ]
+   },
+   {
+    "scope_id": "C07",
+    "configuration": "C",
+    "priority": "P3",
+    "deliverable": "Energy-aware networking and operation",
+    "historical_classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "RESEARCH",
+    "inventory": "CURRENT",
+    "validation": "HARDWARE",
+    "target_milestone": "MC",
+    "workstreams": [
+     "WS04",
+     "WS07"
+    ],
+    "disposition": "Requires power measurement infrastructure from EXP-PWR.",
+    "tasks": [
+     "NET-15",
+     "SYS-08"
+    ],
+    "gates": [
+     "G30"
+    ],
+    "decisions": [
+     "ED-07",
+     "ED-48"
+    ],
+    "experiments": [
+     "EXP-C2",
+     "EXP-C5"
+    ]
+   },
+   {
+    "scope_id": "C08",
+    "configuration": "C",
+    "priority": "P3",
+    "deliverable": "Comparative coordination strategies",
+    "historical_classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "RESEARCH",
+    "inventory": "CURRENT",
+    "validation": "MIXED",
+    "target_milestone": "MC",
+    "workstreams": [
+     "WS06"
+    ],
+    "disposition": "Simulation-first comparison; hardware only for chosen pair.",
+    "tasks": [
+     "CRD-11",
+     "SYS-08"
+    ],
+    "gates": [
+     "G30"
+    ],
+    "decisions": [
+     "ED-22",
+     "ED-41",
+     "ED-48"
+    ],
+    "experiments": [
+     "EXP-C3"
+    ]
+   },
+   {
+    "scope_id": "C09",
+    "configuration": "C",
+    "priority": "P3",
+    "deliverable": "Uncertainty-aware coordination",
+    "historical_classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "RESEARCH",
+    "inventory": "CURRENT",
+    "validation": "MIXED",
+    "target_milestone": "MC",
+    "workstreams": [
+     "WS06",
+     "WS05"
+    ],
+    "disposition": "Uses covariance/age outputs already in the estimate record.",
+    "tasks": [
+     "CRD-12",
+     "SYS-08"
+    ],
+    "gates": [
+     "G30"
+    ],
+    "decisions": [
+     "ED-22",
+     "ED-48"
+    ],
+    "experiments": [
+     "EXP-C3"
+    ]
+   },
+   {
+    "scope_id": "C10",
+    "configuration": "C",
+    "priority": "P3",
+    "deliverable": "Automatic coordinator failover",
+    "historical_classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "RESEARCH",
+    "inventory": "CURRENT",
+    "validation": "MIXED",
+    "target_milestone": "MC",
+    "workstreams": [
+     "WS06"
+    ],
+    "disposition": "Baseline remains: coordinator loss inhibits new grants.",
+    "tasks": [
+     "CRD-13",
+     "SYS-08"
+    ],
+    "gates": [
+     "G30"
+    ],
+    "decisions": [
+     "ED-22",
+     "ED-24",
+     "ED-48"
+    ],
+    "experiments": [
+     "EXP-C4"
+    ]
+   },
+   {
+    "scope_id": "C11",
+    "configuration": "C",
+    "priority": "P3",
+    "deliverable": "Tighter UWB–SLAM fusion",
+    "historical_classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "RESEARCH",
+    "inventory": "EXTERNAL",
+    "validation": "HARDWARE",
+    "target_milestone": "MC",
+    "workstreams": [
+     "WS09"
+    ],
+    "disposition": "Requires UGV SLAM stack cooperation; ROS 2 interface provides covariance and frames.",
+    "tasks": [
+     "ROS-06",
+     "SYS-08"
+    ],
+    "gates": [
+     "G30"
+    ],
+    "decisions": [
+     "ED-38",
+     "ED-48"
+    ],
+    "experiments": []
+   },
+   {
+    "scope_id": "C12",
+    "configuration": "C",
+    "priority": "P3",
+    "deliverable": "All-UWB communication architecture",
+    "historical_classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "RESEARCH",
+    "inventory": "CURRENT",
+    "validation": "HARDWARE",
+    "target_milestone": "MC",
+    "workstreams": [
+     "WS03",
+     "WS04"
+    ],
+    "disposition": "Investigation only; baseline keeps ESP32-S3 networking (S02 §7).",
+    "tasks": [
+     "SYS-08"
+    ],
+    "gates": [
+     "G30"
+    ],
+    "decisions": [
+     "ED-48"
+    ],
+    "experiments": []
+   },
+   {
+    "scope_id": "C13",
+    "configuration": "C",
+    "priority": "P3",
+    "deliverable": "Consolidation onto UWB controllers",
+    "historical_classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "RESEARCH",
+    "inventory": "CURRENT",
+    "validation": "HARDWARE",
+    "target_milestone": "MC",
+    "workstreams": [
+     "WS03",
+     "WS02"
+    ],
+    "disposition": "Investigation only.",
+    "tasks": [
+     "SYS-08"
+    ],
+    "gates": [
+     "G30"
+    ],
+    "decisions": [
+     "ED-48"
+    ],
+    "experiments": []
+   },
+   {
+    "scope_id": "C14",
+    "configuration": "C",
+    "priority": "P3",
+    "deliverable": "Extended experimental characterization",
+    "historical_classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "RESEARCH",
+    "inventory": "CURRENT",
+    "validation": "HARDWARE",
+    "target_milestone": "MC",
+    "workstreams": [
+     "WS12"
+    ],
+    "disposition": "Extends A14 experiments with additional conditions.",
+    "tasks": [
+     "EVAL-12",
+     "SYS-08"
+    ],
+    "gates": [
+     "G30"
+    ],
+    "decisions": [
+     "ED-42",
+     "ED-48"
+    ],
+    "experiments": []
+   },
+   {
+    "scope_id": "C15",
+    "configuration": "C",
+    "priority": "P3",
+    "deliverable": "Research paper preparation",
+    "historical_classification": "",
+    "authority": "RECOVERED_ACCEPTED_SCOPE",
+    "plan_class": "RESEARCH",
+    "inventory": "CURRENT",
+    "validation": "DOCS",
+    "target_milestone": "MC",
+    "workstreams": [
+     "WS14"
+    ],
+    "disposition": "Deferred until course core stable; requires prior-art review (D16).",
+    "tasks": [
+     "SYS-08"
+    ],
+    "gates": [
+     "G30"
+    ],
+    "decisions": [
+     "ED-44",
+     "ED-48"
+    ],
+    "experiments": []
+   },
+   {
+    "scope_id": "X01",
+    "configuration": "B",
+    "priority": "P2",
+    "deliverable": "Vehicle interface PCB",
+    "historical_classification": "conditional",
+    "authority": "AMENDMENT_OR_PROPOSED_TAG",
+    "plan_class": "CONDITIONAL",
+    "inventory": "CURRENT",
+    "validation": "HARDWARE",
+    "target_milestone": "MB",
+    "workstreams": [
+     "WS07",
+     "WS10"
+    ],
+    "disposition": "Only if car wiring on perfboard proves unreliable or B01 cannot host motor interface.",
+    "tasks": [
+     "VEH-09"
+    ],
+    "gates": [],
+    "decisions": [
+     "ED-34",
+     "ED-47"
+    ],
+    "experiments": []
+   },
+   {
+    "scope_id": "X02",
+    "configuration": "A",
+    "priority": "P0",
+    "deliverable": "Proximity-gated messaging / bounded payloads",
+    "historical_classification": "core policy; exact tag synthesized",
+    "authority": "AMENDMENT_OR_PROPOSED_TAG",
+    "plan_class": "MANDATORY",
+    "inventory": "CURRENT",
+    "validation": "MIXED",
+    "target_milestone": "MA",
+    "workstreams": [
+     "WS06",
+     "WS04",
+     "WS05"
+    ],
+    "disposition": "Bounded payload messaging gated by proximity policy ED-21; independent of file sharing.",
+    "tasks": [
+     "APP-01",
+     "APP-02",
+     "APP-03",
+     "APP-04",
+     "APP-08",
+     "SYS-06"
+    ],
+    "gates": [
+     "G08",
+     "G25"
+    ],
+    "decisions": [
+     "ED-05",
+     "ED-09",
+     "ED-21",
+     "ED-25",
+     "ED-47"
+    ],
+    "experiments": [
+     "EXP-10"
+    ]
+   },
+   {
+    "scope_id": "X03",
+    "configuration": "B",
+    "priority": "P1",
+    "deliverable": "Unified demonstration dashboard and live topology / spatial visualizations",
+    "historical_classification": "expanded monitoring",
+    "authority": "AMENDMENT_OR_PROPOSED_TAG",
+    "plan_class": "MANDATORY",
+    "inventory": "CURRENT",
+    "validation": "MIXED",
+    "target_milestone": "MB",
+    "workstreams": [
+     "WS11"
+    ],
+    "disposition": "Builds on A13 dashboard.",
+    "tasks": [
+     "DASH-09",
+     "DASH-11",
+     "DASH-13",
+     "SYS-07"
+    ],
+    "gates": [
+     "G26"
+    ],
+    "decisions": [
+     "ED-39",
+     "ED-40",
+     "ED-47"
+    ],
+    "experiments": [
+     "EXP-19"
+    ]
+   },
+   {
+    "scope_id": "X04",
+    "configuration": "B",
+    "priority": "P1",
+    "deliverable": "Demonstration orchestration",
+    "historical_classification": "expanded monitoring",
+    "authority": "AMENDMENT_OR_PROPOSED_TAG",
+    "plan_class": "MANDATORY",
+    "inventory": "CURRENT",
+    "validation": "MIXED",
+    "target_milestone": "MB",
+    "workstreams": [
+     "WS11"
+    ],
+    "disposition": "Orchestration never required for embedded operation.",
+    "tasks": [
+     "DASH-10",
+     "SYS-07"
+    ],
+    "gates": [
+     "G26"
+    ],
+    "decisions": [
+     "ED-39",
+     "ED-47"
+    ],
+    "experiments": []
+   },
+   {
+    "scope_id": "X05",
+    "configuration": "B",
+    "priority": "P2",
+    "deliverable": "Recorded demonstration replay",
+    "historical_classification": "expanded monitoring",
+    "authority": "AMENDMENT_OR_PROPOSED_TAG",
+    "plan_class": "DISCRETIONARY",
+    "inventory": "CURRENT",
+    "validation": "SOFTWARE",
+    "target_milestone": "MB",
+    "workstreams": [
+     "WS11"
+    ],
+    "disposition": "Replay of recorded runs; also the live-demo fallback (labelled RECORDED).",
+    "tasks": [
+     "DASH-04",
+     "LNX-10"
+    ],
+    "gates": [],
+    "decisions": [
+     "ED-39",
+     "ED-40",
+     "ED-47"
+    ],
+    "experiments": [
+     "EXP-19"
+    ]
+   },
+   {
+    "scope_id": "X06",
+    "configuration": "B",
+    "priority": "P2",
+    "deliverable": "Illustrative large-scale application simulations",
+    "historical_classification": "approved workstream; proposed tag",
+    "authority": "AMENDMENT_OR_PROPOSED_TAG",
+    "plan_class": "DISCRETIONARY",
+    "inventory": "CURRENT",
+    "validation": "SOFTWARE",
+    "target_milestone": "MB",
+    "workstreams": [
+     "WS11"
+    ],
+    "disposition": "Labelled ILLUSTRATIVE; no scalability claim.",
+    "tasks": [
+     "SIM-01",
+     "SIM-04",
+     "SIM-06",
+     "SIM-08"
+    ],
+    "gates": [],
+    "decisions": [
+     "ED-40",
+     "ED-41",
+     "ED-47"
+    ],
+    "experiments": []
+   },
+   {
+    "scope_id": "X07",
+    "configuration": "C",
+    "priority": "P3",
+    "deliverable": "Engineering and experimentally calibrated simulation",
+    "historical_classification": "conditional on physical data for calibration",
+    "authority": "AMENDMENT_OR_PROPOSED_TAG",
+    "plan_class": "RESEARCH",
+    "inventory": "CURRENT",
+    "validation": "MIXED",
+    "target_milestone": "MC",
+    "workstreams": [
+     "WS11",
+     "WS12"
+    ],
+    "disposition": "Engineering model may start earlier; 'calibrated' label only with physical calibration data.",
+    "tasks": [
+     "SIM-01",
+     "SIM-04",
+     "SIM-07",
+     "SYS-08"
+    ],
+    "gates": [
+     "G30"
+    ],
+    "decisions": [
+     "ED-40",
+     "ED-41",
+     "ED-47",
+     "ED-48"
+    ],
+    "experiments": [
+     "EXP-24"
+    ]
+   },
+   {
+    "scope_id": "X08",
+    "configuration": "B",
+    "priority": "P2",
+    "deliverable": "Direct / multi-hop file sharing",
+    "historical_classification": "conditional, may be dropped for final",
+    "authority": "AMENDMENT_OR_PROPOSED_TAG",
+    "plan_class": "CONDITIONAL",
+    "inventory": "CURRENT",
+    "validation": "MIXED",
+    "target_milestone": "MB",
+    "workstreams": [
+     "WS04",
+     "WS06"
+    ],
+    "disposition": "Decision gate G24 after MA resource measurements (ED-25); may be dropped for final (D06); v0.4 transfer preserved as historical application. Original S02 §7 placed general file sharing outside scope; amendment reinstated it as conditional.",
+    "tasks": [
+     "APP-07"
+    ],
+    "gates": [
+     "G24"
+    ],
+    "decisions": [
+     "ED-25",
+     "ED-47"
+    ],
+    "experiments": []
+   },
+   {
+    "scope_id": "X09",
+    "configuration": "B",
+    "priority": "P2",
+    "deliverable": "SD storage and extended autonomous logging",
+    "historical_classification": "optional only if justified",
+    "authority": "AMENDMENT_OR_PROPOSED_TAG",
+    "plan_class": "CONDITIONAL",
+    "inventory": "CURRENT",
+    "validation": "HARDWARE",
+    "target_milestone": "MB",
+    "workstreams": [
+     "WS02",
+     "WS07"
+    ],
+    "disposition": "Only if justified by disconnected logging need (D05/D08, ED-26, Q45).",
+    "tasks": [
+     "FW-12"
+    ],
+    "gates": [],
+    "decisions": [
+     "ED-26",
+     "ED-47"
+    ],
+    "experiments": []
+   },
+   {
+    "scope_id": "X10",
+    "configuration": "C",
+    "priority": "P3",
+    "deliverable": "Store-carry-forward",
+    "historical_classification": "suggestion only",
+    "authority": "AMENDMENT_OR_PROPOSED_TAG",
+    "plan_class": "RESEARCH",
+    "inventory": "CURRENT",
+    "validation": "SOFTWARE",
+    "target_milestone": "MC",
+    "workstreams": [
+     "WS04"
+    ],
+    "disposition": "Suggestion only; simulation study if pursued.",
+    "tasks": [
+     "SYS-08"
+    ],
+    "gates": [
+     "G30"
+    ],
+    "decisions": [
+     "ED-47",
+     "ED-48"
+    ],
+    "experiments": []
+   },
+   {
+    "scope_id": "X11",
+    "configuration": "B",
+    "priority": "P1",
+    "deliverable": "Portable ProxiMesh core and OS abstraction",
+    "historical_classification": "approved direction, implementation unselected",
+    "authority": "AMENDMENT_OR_PROPOSED_TAG",
+    "plan_class": "MANDATORY",
+    "inventory": "CURRENT",
+    "validation": "SOFTWARE",
+    "target_milestone": "MA",
+    "workstreams": [
+     "WS02",
+     "WS09"
+    ],
+    "disposition": "Pulled forward from B/P1 to MA as an enabler of A10/X12: core library builds for ESP32 and host; Linux runtime reuses it.",
+    "tasks": [
+     "BLD-02",
+     "BLD-04",
+     "BLD-08",
+     "FW-02",
+     "LNX-02",
+     "LNX-06",
+     "LOC-07",
+     "NET-02",
+     "SIM-08"
+    ],
+    "gates": [
+     "G08",
+     "G09"
+    ],
+    "decisions": [
+     "ED-02",
+     "ED-03",
+     "ED-11",
+     "ED-47"
+    ],
+    "experiments": []
+   },
+   {
+    "scope_id": "X12",
+    "configuration": "B",
+    "priority": "P1",
+    "deliverable": "Linux / ARM64 runtime and common Qorvo host protocol",
+    "historical_classification": "approved direction, physical validation pending",
+    "authority": "AMENDMENT_OR_PROPOSED_TAG",
+    "plan_class": "MANDATORY",
+    "inventory": "EXTERNAL",
+    "validation": "MIXED",
+    "target_milestone": "MB",
+    "workstreams": [
+     "WS09",
+     "WS03"
+    ],
+    "disposition": "Runtime developed on x86 Linux/WSL with a Qorvo board over USB; Jetson validation when available.",
+    "tasks": [
+     "LNX-02",
+     "LNX-03",
+     "LNX-04",
+     "LNX-08",
+     "LNX-11",
+     "UWB-16"
+    ],
+    "gates": [],
+    "decisions": [
+     "ED-15",
+     "ED-18",
+     "ED-37",
+     "ED-47"
+    ],
+    "experiments": []
+   },
+   {
+    "scope_id": "X13",
+    "configuration": "B",
+    "priority": "P1",
+    "deliverable": "Reusable ESP-NOW bridge and shared UGV controller integration",
+    "historical_classification": "preferred conditional architecture; preserve UGV behavior",
+    "authority": "AMENDMENT_OR_PROPOSED_TAG",
+    "plan_class": "CONDITIONAL",
+    "inventory": "EXTERNAL",
+    "validation": "HARDWARE",
+    "target_milestone": "MB",
+    "workstreams": [
+     "WS09"
+    ],
+    "disposition": "Preferred conditional; no-regression gate G18; fallbacks per ED-35 (dedicated bridge, standalone node).",
+    "tasks": [
+     "BLD-07",
+     "BRG-01",
+     "BRG-02",
+     "BRG-03",
+     "BRG-04",
+     "BRG-05",
+     "BRG-06",
+     "BRG-07",
+     "BRG-08",
+     "BRG-10",
+     "LNX-05",
+     "NET-11"
+    ],
+    "gates": [
+     "G17",
+     "G18"
+    ],
+    "decisions": [
+     "ED-06",
+     "ED-35",
+     "ED-36",
+     "ED-47"
+    ],
+    "experiments": [
+     "EXP-20"
+    ]
+   },
+   {
+    "scope_id": "X14",
+    "configuration": "B",
+    "priority": "P1",
+    "deliverable": "ROS 2 adapter and cross-platform protocol verification",
+    "historical_classification": "preferred candidate interfaces, exact contracts open",
+    "authority": "AMENDMENT_OR_PROPOSED_TAG",
+    "plan_class": "MANDATORY",
+    "inventory": "EXTERNAL",
+    "validation": "SOFTWARE",
+    "target_milestone": "MB",
+    "workstreams": [
+     "WS09"
+    ],
+    "disposition": "Contracts proposed; ROS 2 adapter tested in container before Jetson.",
+    "tasks": [
+     "ROS-01",
+     "ROS-02",
+     "ROS-03",
+     "ROS-04",
+     "ROS-05"
+    ],
+    "gates": [],
+    "decisions": [
+     "ED-38",
+     "ED-47"
+    ],
+    "experiments": []
+   },
+   {
+    "scope_id": "X15",
+    "configuration": "C",
+    "priority": "P3",
+    "deliverable": "Native Linux ESP-NOW and comparative heterogeneous evaluation",
+    "historical_classification": "research only",
+    "authority": "AMENDMENT_OR_PROPOSED_TAG",
+    "plan_class": "RESEARCH",
+    "inventory": "EXTERNAL",
+    "validation": "HARDWARE",
+    "target_milestone": "MC",
+    "workstreams": [
+     "WS09",
+     "WS04"
+    ],
+    "disposition": "Research only.",
+    "tasks": [
+     "SYS-08"
+    ],
+    "gates": [
+     "G30"
+    ],
+    "decisions": [
+     "ED-47",
+     "ED-48"
+    ],
+    "experiments": []
+   }
+  ],
+  "requirements": [
+   {
+    "requirement_id": "FR-01",
+    "text": "Identity, discovery, configurable roles",
+    "experiments": [],
+    "test_levels": {
+     "T2": "SUPPORTING",
+     "T3": "PRIMARY",
+     "T4": "PRIMARY",
+     "T5": "PRIMARY",
+     "T8": "SUPPORTING",
+     "T12": "SUPPORTING",
+     "T14": "SUPPORTING"
+    },
+    "decisions": []
+   },
+   {
+    "requirement_id": "FR-02",
+    "text": "Direct Qorvo–BU03 TWR with role reversal, repeatability, calibration",
+    "experiments": [
+     "EXP-01",
+     "EXP-02",
+     "EXP-03"
+    ],
+    "test_levels": {
+     "T2": "SUPPORTING",
+     "T4": "SUPPORTING",
+     "T5": "PRIMARY",
+     "T7": "PRIMARY"
+    },
+    "decisions": [
+     "ED-15",
+     "ED-16",
+     "ED-19",
+     "ED-20"
+    ]
+   },
+   {
+    "requirement_id": "FR-03",
+    "text": "Surveyed reference coordinates/antenna heights; invalidate on movement",
+    "experiments": [
+     "EXP-06"
+    ],
+    "test_levels": {
+     "T3": "PRIMARY",
+     "T7": "PRIMARY",
+     "T12": "SUPPORTING"
+    },
+    "decisions": [
+     "ED-13",
+     "ED-14"
+    ]
+   },
+   {
+    "requirement_id": "FR-04",
+    "text": "Estimate two mobile positions from fresh, geometrically suitable ranges",
+    "experiments": [
+     "EXP-06",
+     "EXP-07"
+    ],
+    "test_levels": {
+     "T3": "PRIMARY",
+     "T7": "PRIMARY",
+     "T12": "SUPPORTING",
+     "T13": "SUPPORTING",
+     "T14": "SUPPORTING"
+    },
+    "decisions": [
+     "ED-11",
+     "ED-12",
+     "ED-20"
+    ]
+   },
+   {
+    "requirement_id": "FR-05",
+    "text": "Retain raw ranges; reject implausible; valid/degraded/lost; cached values never refresh age",
+    "experiments": [
+     "EXP-07",
+     "EXP-08",
+     "EXP-09"
+    ],
+    "test_levels": {
+     "T3": "PRIMARY",
+     "T4": "PRIMARY",
+     "T7": "PRIMARY",
+     "T12": "SUPPORTING"
+    },
+    "decisions": [
+     "ED-03",
+     "ED-05",
+     "ED-09",
+     "ED-12",
+     "ED-18"
+    ]
+   },
+   {
+    "requirement_id": "FR-06",
+    "text": "Peer availability, distances, age, communication quality; missing explicit",
+    "experiments": [],
+    "test_levels": {
+     "T3": "PRIMARY",
+     "T4": "PRIMARY",
+     "T8": "PRIMARY",
+     "T12": "SUPPORTING"
+    },
+    "decisions": [
+     "ED-09",
+     "ED-21"
+    ]
+   },
+   {
+    "requirement_id": "FR-07",
+    "text": "Multi-hop forwarding: sequence IDs, duplicate suppression, hop limits, expiry, bounded queues",
+    "experiments": [
+     "EXP-11"
+    ],
+    "test_levels": {
+     "T3": "PRIMARY",
+     "T4": "PRIMARY",
+     "T6": "SUPPORTING",
+     "T8": "PRIMARY",
+     "T12": "SUPPORTING",
+     "T13": "PRIMARY",
+     "T14": "SUPPORTING"
+    },
+    "decisions": [
+     "ED-03",
+     "ED-05",
+     "ED-06",
+     "ED-07",
+     "ED-25"
+    ]
+   },
+   {
+    "requirement_id": "FR-08",
+    "text": "Exchange identity/position/quality/timestamps/intentions/health; commands with IDs, expiry, ACK",
+    "experiments": [
+     "EXP-16"
+    ],
+    "test_levels": {
+     "T3": "PRIMARY",
+     "T4": "PRIMARY",
+     "T8": "SUPPORTING",
+     "T9": "PRIMARY"
+    },
+    "decisions": [
+     "ED-05",
+     "ED-07",
+     "ED-21",
+     "ED-22"
+    ]
+   },
+   {
+    "requirement_id": "FR-09",
+    "text": "Designated embedded coordinator; conflicting permission requires confirmed clearance",
+    "experiments": [
+     "EXP-16"
+    ],
+    "test_levels": {
+     "T3": "PRIMARY",
+     "T9": "PRIMARY",
+     "T12": "SUPPORTING",
+     "T13": "PRIMARY",
+     "T14": "SUPPORTING"
+    },
+    "decisions": [
+     "ED-22",
+     "ED-24"
+    ]
+   },
+   {
+    "requirement_id": "FR-10",
+    "text": "Fixed-route car obeys wait/proceed; local watchdog stop on expiry",
+    "experiments": [
+     "EXP-16",
+     "EXP-17"
+    ],
+    "test_levels": {
+     "T3": "SUPPORTING",
+     "T5": "PRIMARY",
+     "T9": "PRIMARY",
+     "T14": "SUPPORTING"
+    },
+    "decisions": [
+     "ED-22",
+     "ED-23",
+     "ED-34"
+    ]
+   },
+   {
+    "requirement_id": "FR-11",
+    "text": "Document raw ranges, timing, estimates, quality and constraints for UGV navigation",
+    "experiments": [
+     "EXP-21"
+    ],
+    "test_levels": {
+     "T3": "SUPPORTING",
+     "T4": "PRIMARY",
+     "T11": "PRIMARY"
+    },
+    "decisions": [
+     "ED-11",
+     "ED-18",
+     "ED-23",
+     "ED-35",
+     "ED-37",
+     "ED-38"
+    ]
+   },
+   {
+    "requirement_id": "FR-12",
+    "text": "Screens expose identity/role/power/peers/positioning health; laptop/tablet view via existing node",
+    "experiments": [],
+    "test_levels": {
+     "T1": "PRIMARY",
+     "T4": "SUPPORTING",
+     "T5": "PRIMARY",
+     "T12": "PRIMARY",
+     "T14": "PRIMARY"
+    },
+    "decisions": [
+     "ED-28",
+     "ED-30",
+     "ED-39"
+    ]
+   },
+   {
+    "requirement_id": "FR-13",
+    "text": "Record sensing, timing, forwarding, power, coordination for export/analysis",
+    "experiments": [],
+    "test_levels": {
+     "T1": "PRIMARY",
+     "T4": "SUPPORTING",
+     "T12": "PRIMARY",
+     "T14": "SUPPORTING"
+    },
+    "decisions": [
+     "ED-26",
+     "ED-39",
+     "ED-40"
+    ]
+   },
+   {
+    "requirement_id": "NFR-01",
+    "text": "Responsive sensing/forwarding/estimation/display/coordination with explicit scheduling and bounded memory; expose drops, delay, missed updates, health",
+    "experiments": [
+     "EXP-13",
+     "EXP-14"
+    ],
+    "test_levels": {
+     "T2": "PRIMARY",
+     "T6": "PRIMARY",
+     "T8": "SUPPORTING"
+    },
+    "decisions": [
+     "ED-02",
+     "ED-03",
+     "ED-27"
+    ]
+   },
+   {
+    "requirement_id": "NFR-02",
+    "text": "Recover lost relay where alternate path exists; degrade explicitly on insufficient ranges",
+    "experiments": [
+     "EXP-08",
+     "EXP-12"
+    ],
+    "test_levels": {
+     "T3": "SUPPORTING",
+     "T8": "PRIMARY",
+     "T13": "PRIMARY",
+     "T14": "PRIMARY"
+    },
+    "decisions": [
+     "ED-07"
+    ]
+   },
+   {
+    "requirement_id": "NFR-03",
+    "text": "Coordinator loss inhibits new permissions; uncertain occupancy unresolved until confirmed clearance",
+    "experiments": [
+     "EXP-17"
+    ],
+    "test_levels": {
+     "T3": "SUPPORTING",
+     "T9": "PRIMARY",
+     "T13": "PRIMARY",
+     "T14": "SUPPORTING"
+    },
+    "decisions": [
+     "ED-22",
+     "ED-24"
+    ]
+   },
+   {
+    "requirement_id": "NFR-04",
+    "text": "Operator disconnect does not interrupt tracking/coordination",
+    "experiments": [
+     "EXP-18"
+    ],
+    "test_levels": {
+     "T8": "PRIMARY",
+     "T12": "PRIMARY",
+     "T14": "PRIMARY"
+    },
+    "decisions": [
+     "ED-11",
+     "ED-39"
+    ]
+   },
+   {
+    "requirement_id": "T-01",
+    "text": "Two simultaneous tracked mobiles (historical three)",
+    "experiments": [
+     "EXP-05"
+    ],
+    "test_levels": {
+     "T7": "PRIMARY"
+    },
+    "decisions": []
+   },
+   {
+    "requirement_id": "T-02",
+    "text": "≥5 Hz per mobile",
+    "experiments": [
+     "EXP-05"
+    ],
+    "test_levels": {
+     "T7": "PRIMARY"
+    },
+    "decisions": [
+     "ED-10",
+     "ED-17"
+    ]
+   },
+   {
+    "requirement_id": "T-03",
+    "text": "Unobstructed median error ≤0.25 m, p95 ≤0.50 m",
+    "experiments": [
+     "EXP-06"
+    ],
+    "test_levels": {
+     "T7": "PRIMARY"
+    },
+    "decisions": [
+     "ED-10",
+     "ED-14",
+     "ED-19",
+     "ED-43"
+    ]
+   },
+   {
+    "requirement_id": "T-04",
+    "text": "Observation age at consumer p95 ≤250 ms accounting for clock uncertainty",
+    "experiments": [
+     "EXP-09"
+    ],
+    "test_levels": {
+     "T3": "SUPPORTING",
+     "T7": "PRIMARY"
+    },
+    "decisions": [
+     "ED-09",
+     "ED-10",
+     "ED-43"
+    ]
+   },
+   {
+    "requirement_id": "T-05",
+    "text": "Expiry initially 500 ms, configurable",
+    "experiments": [
+     "EXP-09"
+    ],
+    "test_levels": {
+     "T3": "SUPPORTING",
+     "T7": "PRIMARY"
+    },
+    "decisions": [
+     "ED-09"
+    ]
+   },
+   {
+    "requirement_id": "T-06",
+    "text": "≥30 minutes continuous battery operation",
+    "experiments": [
+     "EXP-15"
+    ],
+    "test_levels": {
+     "T10": "PRIMARY"
+    },
+    "decisions": [
+     "ED-10",
+     "ED-29"
+    ]
+   },
+   {
+    "requirement_id": "T-07",
+    "text": "Obstructed tests report error, availability and recovery separately",
+    "experiments": [
+     "EXP-04",
+     "EXP-08"
+    ],
+    "test_levels": {
+     "T7": "PRIMARY"
+    },
+    "decisions": [
+     "ED-14"
+    ]
+   },
+   {
+    "requirement_id": "CON-01",
+    "text": "Course deliverables: report, presentation, demonstration (D19); rubric/deadline open",
+    "experiments": [
+     "EXP-22"
+    ],
+    "test_levels": {},
+    "decisions": [
+     "ED-01",
+     "ED-44"
+    ]
+   },
+   {
+    "requirement_id": "CON-02",
+    "text": "Preserve v0.4 code, tests, history and fixture hashes",
+    "experiments": [
+     "EXP-23"
+    ],
+    "test_levels": {
+     "T1": "PRIMARY",
+     "T2": "SUPPORTING",
+     "T5": "SUPPORTING"
+    },
+    "decisions": []
+   },
+   {
+    "requirement_id": "CON-03",
+    "text": "UGV no-regression and F1–F6 constraints; no change of UGV behaviour without approval",
+    "experiments": [
+     "EXP-20"
+    ],
+    "test_levels": {
+     "T11": "PRIMARY"
+    },
+    "decisions": [
+     "ED-35",
+     "ED-36"
+    ]
+   },
+   {
+    "requirement_id": "CON-04",
+    "text": "Laptop dashboard is not a hidden dependency of networking, localization or coordination",
+    "experiments": [
+     "EXP-18"
+    ],
+    "test_levels": {
+     "T8": "PRIMARY",
+     "T12": "PRIMARY"
+    },
+    "decisions": [
+     "ED-39"
+    ]
+   },
+   {
+    "requirement_id": "CON-05",
+    "text": "Free tools only unless the maintainer approves an exception",
+    "experiments": [],
+    "test_levels": {},
+    "decisions": [
+     "ED-46"
+    ]
+   },
+   {
+    "requirement_id": "CON-06",
+    "text": "Evidence integrity: frozen definitions, raw data, failed runs, exact revisions; no unmeasured claims",
+    "experiments": [],
+    "test_levels": {
+     "T0": "PRIMARY",
+     "T15": "PRIMARY"
+    },
+    "decisions": [
+     "ED-04",
+     "ED-08",
+     "ED-40",
+     "ED-42",
+     "ED-45"
+    ]
+   },
+   {
+    "requirement_id": "CON-07",
+    "text": "Reference rover attribution and CC BY-NC-SA 4.0 obligations",
+    "experiments": [],
+    "test_levels": {},
+    "decisions": [
+     "ED-32"
+    ]
+   },
+   {
+    "requirement_id": "CON-08",
+    "text": "Core embedded functions demonstrable without UGV integration",
+    "experiments": [],
+    "test_levels": {},
+    "decisions": []
+   }
+  ]
+ }
+}

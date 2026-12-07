@@ -1,0 +1,799 @@
+{
+ "schema": "proximesh.plan.questions/1",
+ "status": "CANDIDATE — PROPOSED, NOT APPROVED",
+ "description": "Q01–Q17 (accepted register, unchanged) with planning positions, plus proposed new questions Q18–Q45.",
+ "planning_base": {
+  "proximesh_develop": "865d11e50edc82ba557bc97e33258b673a8f48ab",
+  "proximesh_main": "87395ce776a518876c4b5cc62aa0924f2ca5c888",
+  "ugv_main": "996ad7ac738fb95154acea464272d281e3fe7c22"
+ },
+ "items": [
+  {
+   "id": "Q01",
+   "question": "Direct Qorvo–BU03 compatibility, firmware access, PHY/frame/timing and role reversal",
+   "domain": "UWB",
+   "register_status": "OPEN",
+   "plan_status": "PARTIALLY_ANSWERED",
+   "plan_position": "BU03-Kit carries an STM32F103CBT6 driving a DW3000-family module; factory AT firmware is public (.hex), so reflashing is expected to be reversible; UWB-09 proves it (readout first, one board first); stock-to-stock compatibility with Qorvo FiRa defaults is not expected. Remains open until G05.",
+   "decisions": [
+    "ED-16",
+    "ED-20",
+    "ED-15"
+   ],
+   "tasks": [
+    "UWB-04",
+    "UWB-06",
+    "UWB-09",
+    "UWB-10",
+    "UWB-11",
+    "UWB-23",
+    "UWB-19"
+   ],
+   "gate": "G05",
+   "origin": "ACCEPTED_REGISTER"
+  },
+  {
+   "id": "Q02",
+   "question": "Exact board revisions, dimensions, pinout, electrical ratings, condition",
+   "domain": "hardware",
+   "register_status": "OPEN",
+   "plan_status": "PARTIALLY_ANSWERED",
+   "plan_position": "Reported: Glyph module ESP32-S3-MINI-1-N8, BAT_MEASURE GPIO1 (arduino-esp32 board file; CircuitPython page says IO0, which lacks ADC); HW-465ABC V0.0.4 takes two cells in parallel with USB-C input only; TFT 2.4-inch 14-pin with unpopulated touch controller and full-size SD socket; BU03-Kit 35.56×64.5 mm. Remaining items need measurement.",
+   "decisions": [
+    "ED-29",
+    "ED-30",
+    "ED-28"
+   ],
+   "tasks": [
+    "ELEC-01",
+    "ELEC-02",
+    "ELEC-04",
+    "ELEC-06",
+    "MECH-01"
+   ],
+   "gate": "G02/G03",
+   "origin": "ACCEPTED_REGISTER"
+  },
+  {
+   "id": "Q03",
+   "question": "Multi-mobile ranging schedule/capacity and measured update rate",
+   "domain": "spatial",
+   "register_status": "OPEN",
+   "plan_status": "PROPOSED_RESOLUTION",
+   "plan_position": "Mobile-initiated DS-TWR with beacon-synchronised TDMA (ED-17); stock FiRa one-to-many cannot share responders between two mobiles.",
+   "decisions": [
+    "ED-17",
+    "ED-20"
+   ],
+   "tasks": [
+    "UWB-14",
+    "UWB-15"
+   ],
+   "gate": "G06",
+   "origin": "ACCEPTED_REGISTER"
+  },
+  {
+   "id": "Q04",
+   "question": "Venue, reference placement/geometry, antenna height and ground truth",
+   "domain": "demo",
+   "register_status": "OPEN",
+   "plan_status": "PROPOSED_RESOLUTION",
+   "plan_position": "4×4 m (min 3×3 m) indoor/sheltered LOS area with four corner references; outdoor S02 site optional for demonstration only (ED-14). Venue booking open.",
+   "decisions": [
+    "ED-14",
+    "ED-13",
+    "ED-43"
+   ],
+   "tasks": [
+    "SYS-10",
+    "MECH-07",
+    "EVAL-13"
+   ],
+   "gate": "G12",
+   "origin": "ACCEPTED_REGISTER"
+  },
+  {
+   "id": "Q05",
+   "question": "Position computation location and distributed service semantics",
+   "domain": "architecture",
+   "register_status": "OPEN",
+   "plan_status": "PROPOSED_RESOLUTION",
+   "plan_position": "Estimate on each mobile's host (car Glyph, UGV Jetson); publish POSE and raw RANGE_SET (ED-11).",
+   "decisions": [
+    "ED-11",
+    "ED-03"
+   ],
+   "tasks": [
+    "LOC-01",
+    "LOC-07",
+    "LOC-08"
+   ],
+   "gate": "G08",
+   "origin": "ACCEPTED_REGISTER"
+  },
+  {
+   "id": "Q06",
+   "question": "Acquisition timestamp, clock uncertainty, observation identity and expiry",
+   "domain": "protocol",
+   "register_status": "OPEN",
+   "plan_status": "PROPOSED_RESOLUTION",
+   "plan_position": "Age accumulation with explicit uncertainty (ED-09); module contract carries module-clock acquisition/output times (ED-18); metric definition in ED-10.",
+   "decisions": [
+    "ED-09",
+    "ED-10",
+    "ED-18",
+    "ED-03",
+    "ED-05",
+    "ED-40"
+   ],
+   "tasks": [
+    "NET-08",
+    "NET-13",
+    "UWB-16",
+    "LNX-09"
+   ],
+   "gate": "G11",
+   "origin": "ACCEPTED_REGISTER"
+  },
+  {
+   "id": "Q07",
+   "question": "End-to-end versus per-hop proximity policy and contextual criteria",
+   "domain": "network",
+   "register_status": "OPEN",
+   "plan_status": "PROPOSED_RESOLUTION",
+   "plan_position": "End-to-end semantics at source and destination, unknown→deny, DIRECT/DERIVED/ZONE kinds (ED-21).",
+   "decisions": [
+    "ED-21"
+   ],
+   "tasks": [
+    "APP-01",
+    "APP-02"
+   ],
+   "gate": "G08",
+   "origin": "ACCEPTED_REGISTER"
+  },
+  {
+   "id": "Q08",
+   "question": "Queues/heap/flash, coexistence of optional bulk transfers and time-sensitive state",
+   "domain": "firmware",
+   "register_status": "OPEN",
+   "plan_status": "PROPOSED_RESOLUTION",
+   "plan_position": "Static queues and task map (ED-27), logging/partition policy (ED-26), X08 deferred behind G24 (ED-25).",
+   "decisions": [
+    "ED-25",
+    "ED-26",
+    "ED-27"
+   ],
+   "tasks": [
+    "FW-11",
+    "APP-07"
+   ],
+   "gate": "G09/G24",
+   "origin": "ACCEPTED_REGISTER"
+  },
+  {
+   "id": "Q09",
+   "question": "UGV actual Jetson link, message framing, ROS contract/coordinate transforms",
+   "domain": "integration",
+   "register_status": "OPEN",
+   "plan_status": "PARTIALLY_ANSWERED",
+   "plan_position": "Three existing links (USB CDC, J6 UART, WebSocket) all carry newline JSON; no Jetson-side code exists; which link the UGV control node will use is the UGV maintainer's decision. ROS 2 Jazzy on JetPack 7.2+ planned (reported).",
+   "decisions": [
+    "ED-35",
+    "ED-37",
+    "ED-38",
+    "ED-23"
+   ],
+   "tasks": [
+    "BRG-02",
+    "LNX-01",
+    "ROS-03"
+   ],
+   "gate": "G17",
+   "origin": "ACCEPTED_REGISTER"
+  },
+  {
+   "id": "Q10",
+   "question": "Battery topology, charger/protection, motor stall currents, converter suitability",
+   "domain": "electronics",
+   "register_status": "OPEN",
+   "plan_status": "PROPOSED_RESOLUTION",
+   "plan_position": "Node: Glyph charger + protected 18650 pending G07 (ED-29). Car: 2WD 5 V motor supply pending motor tests; 3S only with confirmed BMS and charger (ED-34).",
+   "decisions": [
+    "ED-29",
+    "ED-34"
+   ],
+   "tasks": [
+    "ELEC-03",
+    "ELEC-05",
+    "ELEC-07",
+    "VEH-01",
+    "VEH-02"
+   ],
+   "gate": "G07/G15",
+   "origin": "ACCEPTED_REGISTER"
+  },
+  {
+   "id": "Q11",
+   "question": "Mechanical fit, antenna clearances, fabrication tolerances, STEP import and native feature history; asset-specific license applicability before redistribution (STEP supplied and rover license reported in S17/S18)",
+   "domain": "CAD",
+   "register_status": "OPEN",
+   "plan_status": "OPEN",
+   "plan_position": "Requires measurements and CAD decision (ED-32/33); rover STEP may embed third-party models.",
+   "decisions": [
+    "ED-32",
+    "ED-33",
+    "ED-31"
+   ],
+   "tasks": [
+    "MECH-01",
+    "MECH-03",
+    "MECH-04",
+    "MECH-05"
+   ],
+   "gate": "G23",
+   "origin": "ACCEPTED_REGISTER"
+  },
+  {
+   "id": "Q12",
+   "question": "Simulation purpose, fidelity and framework",
+   "domain": "simulation",
+   "register_status": "OPEN",
+   "plan_status": "PROPOSED_RESOLUTION",
+   "plan_position": "Tiered simulation with stdlib discrete-event kernel and core-in-the-loop network harness (ED-41).",
+   "decisions": [
+    "ED-41"
+   ],
+   "tasks": [
+    "SIM-01",
+    "NET-09",
+    "SIM-06"
+   ],
+   "gate": "—",
+   "origin": "ACCEPTED_REGISTER"
+  },
+  {
+   "id": "Q13",
+   "question": "Installed SDKs, MCPs and free tool capabilities",
+   "domain": "tools",
+   "register_status": "OPEN",
+   "plan_status": "PARTIALLY_ANSWERED",
+   "plan_position": "Current machine inventory recorded in BASELINE-VERIFICATION; installation plan ED-46; per-tool capability verification occurs at install.",
+   "decisions": [
+    "ED-46",
+    "ED-02",
+    "ED-15",
+    "ED-04",
+    "ED-31"
+   ],
+   "tasks": [
+    "BLD-01",
+    "UWB-01",
+    "MECH-02"
+   ],
+   "gate": "G01",
+   "origin": "ACCEPTED_REGISTER"
+  },
+  {
+   "id": "Q14",
+   "question": "New amendment tags not individually approved; exact 49 historical tags recovered",
+   "domain": "scope",
+   "register_status": "OPEN",
+   "plan_status": "PROPOSED_RESOLUTION",
+   "plan_position": "Approve amendment tags as recorded (ED-47).",
+   "decisions": [
+    "ED-47"
+   ],
+   "tasks": [
+    "SYS-11"
+   ],
+   "gate": "G00",
+   "origin": "ACCEPTED_REGISTER"
+  },
+  {
+   "id": "Q15",
+   "question": "Which midterm report/deck actually submitted, missing earlier raw logs",
+   "domain": "provenance",
+   "register_status": "OPEN",
+   "plan_status": "OPEN",
+   "plan_position": "Maintainer to confirm which midterm report/deck was submitted; affects historical claims only.",
+   "decisions": [
+    "ED-42",
+    "ED-44"
+   ],
+   "tasks": [
+    "SYS-04"
+   ],
+   "gate": "—",
+   "origin": "ACCEPTED_REGISTER"
+  },
+  {
+   "id": "Q16",
+   "question": "UGV controller Wi-Fi channel coexistence, motor deadline/heap/bandwidth under bridge",
+   "domain": "integration",
+   "register_status": "OPEN",
+   "plan_status": "PARTIALLY_ANSWERED",
+   "plan_position": "UGV hotspot channel 1; scans every 60 s only without an associated hotspot client and after 15 s station loss; bridge follows channel (ED-36). Measured outage durations pending.",
+   "decisions": [
+    "ED-36",
+    "ED-06",
+    "ED-35"
+   ],
+   "tasks": [
+    "BRG-06",
+    "BRG-07",
+    "BRG-10"
+   ],
+   "gate": "G18",
+   "origin": "ACCEPTED_REGISTER"
+  },
+  {
+   "id": "Q17",
+   "question": "Rubric/deadline and physical demonstration acceptance conditions",
+   "domain": "course",
+   "register_status": "OPEN",
+   "plan_status": "OPEN",
+   "plan_position": "Most consequential unknown. Plan uses conditional horizons (ED-01).",
+   "decisions": [
+    "ED-01",
+    "ED-10",
+    "ED-44"
+   ],
+   "tasks": [
+    "SYS-04",
+    "SYS-12"
+   ],
+   "gate": "G00",
+   "origin": "ACCEPTED_REGISTER"
+  },
+  {
+   "id": "Q18",
+   "question": "Definition of the age metric measurement point and of the 5 Hz rate (arrival vs instant of use; windowed vs mean)",
+   "domain": "evaluation",
+   "register_status": "NEW (proposed)",
+   "plan_status": "OPEN",
+   "plan_position": "",
+   "decisions": [
+    "ED-10"
+   ],
+   "tasks": [
+    "EVAL-01"
+   ],
+   "answer_owner": "MAINTAINER",
+   "origin": "PLANNING"
+  },
+  {
+   "id": "Q19",
+   "question": "BU03-Kit firmware version per board, 4- vs 5-parameter SETCFG, UART2 frame units/checksum/length byte, whether kalman_enable=0 yields raw ranges",
+   "domain": "UWB",
+   "register_status": "NEW (proposed)",
+   "plan_status": "OPEN",
+   "plan_position": "",
+   "decisions": [
+    "ED-18"
+   ],
+   "tasks": [
+    "UWB-04"
+   ],
+   "answer_owner": "ENGINEERING",
+   "origin": "PLANNING"
+  },
+  {
+   "id": "Q20",
+   "question": "Qorvo SDK contents (GCC/CMake or SES only), required nRF5 SDK version, and licence terms for publishing derived code",
+   "domain": "tools",
+   "register_status": "NEW (proposed)",
+   "plan_status": "OPEN",
+   "plan_position": "",
+   "decisions": [
+    "ED-15"
+   ],
+   "tasks": [
+    "UWB-01"
+   ],
+   "answer_owner": "MAINTAINER (licence)",
+   "origin": "PLANNING"
+  },
+  {
+   "id": "Q21",
+   "question": "Can a Qorvo responder participate in two concurrent FiRa sessions (UCI multisession) at ≥5 Hz?",
+   "domain": "UWB",
+   "register_status": "NEW (proposed)",
+   "plan_status": "OPEN",
+   "plan_position": "",
+   "decisions": [
+    "ED-17"
+   ],
+   "tasks": [
+    "UWB-03"
+   ],
+   "answer_owner": "ENGINEERING",
+   "origin": "PLANNING"
+  },
+  {
+   "id": "Q22",
+   "question": "DWM3001CDK header UART pins and levels, on-board charger presence on VBAT, board outline/holes",
+   "domain": "hardware",
+   "register_status": "NEW (proposed)",
+   "plan_status": "OPEN",
+   "plan_position": "",
+   "decisions": [
+    "ED-29"
+   ],
+   "tasks": [
+    "ELEC-04"
+   ],
+   "answer_owner": "ENGINEERING",
+   "origin": "PLANNING"
+  },
+  {
+   "id": "Q23",
+   "question": "Glyph-S3 schematic details: charger IC and current, power path, EN function, MSR divider ratio, battery connector family/polarity; approval to close MSR pads on all boards",
+   "domain": "hardware",
+   "register_status": "NEW (proposed)",
+   "plan_status": "OPEN",
+   "plan_position": "",
+   "decisions": [
+    "ED-29"
+   ],
+   "tasks": [
+    "ELEC-02"
+   ],
+   "answer_owner": "MAINTAINER (MSR approval)",
+   "origin": "PLANNING"
+  },
+  {
+   "id": "Q24",
+   "question": "TFT controller identity, logic level, backlight pin, SD wiring; TFT vs OLED counts among the 9 display units",
+   "domain": "hardware",
+   "register_status": "NEW (proposed)",
+   "plan_status": "OPEN",
+   "plan_position": "",
+   "decisions": [
+    "ED-28"
+   ],
+   "tasks": [
+    "ELEC-06"
+   ],
+   "answer_owner": "ENGINEERING",
+   "origin": "PLANNING"
+  },
+  {
+   "id": "Q25",
+   "question": "Instruments available: bench supply with current limit, oscilloscope, logic analyser, USB-C meter, calipers, laser distance meter, ≥10 m tape, tripods/overhead mount, IR thermometer, LiPo bag, fume extraction",
+   "domain": "lab",
+   "register_status": "NEW (proposed)",
+   "plan_status": "OPEN",
+   "plan_position": "",
+   "decisions": [
+    "ED-43"
+   ],
+   "tasks": [
+    "ELEC-01"
+   ],
+   "answer_owner": "MAINTAINER",
+   "origin": "PLANNING"
+  },
+  {
+   "id": "Q26",
+   "question": "xTool F2 Ultra variant, laboratory rules for copper-clad laser processing, copper-clad stock",
+   "domain": "PCB",
+   "register_status": "NEW (proposed)",
+   "plan_status": "OPEN",
+   "plan_position": "",
+   "decisions": [
+    "ED-31"
+   ],
+   "tasks": [
+    "ELEC-10"
+   ],
+   "answer_owner": "MAINTAINER",
+   "origin": "PLANNING"
+  },
+  {
+   "id": "Q27",
+   "question": "Approval and budget for consumables not in inventory: 18650 holders, 1S protection boards, fuses, 3S charger, fasteners/inserts, tripods",
+   "domain": "procurement",
+   "register_status": "NEW (proposed)",
+   "plan_status": "OPEN",
+   "plan_position": "",
+   "decisions": [
+    "ED-29"
+   ],
+   "tasks": [
+    "ELEC-03"
+   ],
+   "answer_owner": "MAINTAINER",
+   "origin": "PLANNING"
+  },
+  {
+   "id": "Q28",
+   "question": "Regulatory acceptability of UWB channel 5/9 operation at the venue",
+   "domain": "compliance",
+   "register_status": "NEW (proposed)",
+   "plan_status": "OPEN",
+   "plan_position": "",
+   "decisions": [
+    "ED-14"
+   ],
+   "tasks": [
+    "SYS-10"
+   ],
+   "answer_owner": "MAINTAINER / course staff",
+   "origin": "PLANNING"
+  },
+  {
+   "id": "Q29",
+   "question": "UGV maintainer questions: link used by the control node; J6 cable; `pm.*` namespace and extension hook; separate build environment and enablement; ctrl.src; Wi-Fi plan in arena; port.baud; PRs from fork, evidence, commit style; licence; Jetson model/JetPack/admin; Qorvo mount, URDF `uwb_tag`, fusion consumption; regression participation and criteria; UGV speed/footprint/antenna height; overlong-line parser behaviour",
+   "domain": "integration",
+   "register_status": "NEW (proposed)",
+   "plan_status": "OPEN",
+   "plan_position": "",
+   "decisions": [
+    "ED-35"
+   ],
+   "tasks": [
+    "BRG-02"
+   ],
+   "answer_owner": "UGV_MAINTAINER",
+   "origin": "PLANNING"
+  },
+  {
+   "id": "Q30",
+   "question": "Commit body style for UGV contributions (upstream wraps bodies; global rule forbids wrapping; Amendment 01 says follow upstream) — confirm upstream style wins in UGV",
+   "domain": "governance",
+   "register_status": "NEW (proposed)",
+   "plan_status": "OPEN",
+   "plan_position": "",
+   "decisions": [
+    "ED-35"
+   ],
+   "tasks": [
+    "BRG-04"
+   ],
+   "answer_owner": "MAINTAINER",
+   "origin": "PLANNING"
+  },
+  {
+   "id": "Q31",
+   "question": "Does the F1 route-constrained 1-D car track (or F2 half-plane, or a surrogate mobile when the UGV is unavailable) satisfy A07 acceptably for the course?",
+   "domain": "scope",
+   "register_status": "NEW (proposed)",
+   "plan_status": "OPEN",
+   "plan_position": "",
+   "decisions": [
+    "ED-20"
+   ],
+   "tasks": [
+    "UWB-18"
+   ],
+   "answer_owner": "MAINTAINER",
+   "origin": "PLANNING"
+  },
+  {
+   "id": "Q32",
+   "question": "Course policy on AI-assisted work disclosure and on reuse of prior FleetMesh course work",
+   "domain": "course",
+   "register_status": "NEW (proposed)",
+   "plan_status": "OPEN",
+   "plan_position": "",
+   "decisions": [
+    "ED-44"
+   ],
+   "tasks": [
+    "SYS-04"
+   ],
+   "answer_owner": "MAINTAINER / course staff",
+   "origin": "PLANNING"
+  },
+  {
+   "id": "Q33",
+   "question": "Repository visibility and publication of raw evidence, derived trajectories and video; permission to record people at the venue",
+   "domain": "evidence",
+   "register_status": "NEW (proposed)",
+   "plan_status": "OPEN",
+   "plan_position": "",
+   "decisions": [
+    "ED-42"
+   ],
+   "tasks": [
+    "EVAL-02"
+   ],
+   "answer_owner": "MAINTAINER",
+   "origin": "PLANNING"
+  },
+  {
+   "id": "Q34",
+   "question": "Node ID allocation (static NVS vs MAC-derived) and ID ranges for Jetson and bridge participants",
+   "domain": "protocol",
+   "register_status": "NEW (proposed)",
+   "plan_status": "OPEN",
+   "plan_position": "",
+   "decisions": [
+    "ED-05"
+   ],
+   "tasks": [
+    "FW-08"
+   ],
+   "answer_owner": "ENGINEERING",
+   "origin": "PLANNING"
+  },
+  {
+   "id": "Q35",
+   "question": "Is ESP-NOW OTA required, or is USB flashing sufficient (recommended)?",
+   "domain": "firmware",
+   "register_status": "NEW (proposed)",
+   "plan_status": "OPEN",
+   "plan_position": "",
+   "decisions": [
+    "ED-26"
+   ],
+   "tasks": [
+    "FW-01"
+   ],
+   "answer_owner": "MAINTAINER",
+   "origin": "PLANNING"
+  },
+  {
+   "id": "Q36",
+   "question": "Is a manual operator CLEAR acceptable in demonstrations and evaluation, and is it counted as an intervention or a failure?",
+   "domain": "coordination",
+   "register_status": "NEW (proposed)",
+   "plan_status": "OPEN",
+   "plan_position": "",
+   "decisions": [
+    "ED-22"
+   ],
+   "tasks": [
+    "CRD-01"
+   ],
+   "answer_owner": "MAINTAINER",
+   "origin": "PLANNING"
+  },
+  {
+   "id": "Q37",
+   "question": "Final proximity threshold(s) (keep 2 m?) and whether DERIVED distance suffices between two mobiles or a mobile↔mobile ranging slot is required",
+   "domain": "application",
+   "register_status": "NEW (proposed)",
+   "plan_status": "OPEN",
+   "plan_position": "",
+   "decisions": [
+    "ED-21"
+   ],
+   "tasks": [
+    "APP-01"
+   ],
+   "answer_owner": "MAINTAINER",
+   "origin": "PLANNING"
+  },
+  {
+   "id": "Q38",
+   "question": "Is a tablet view required (original S02 node-hosted access point), and over which transport?",
+   "domain": "dashboard",
+   "register_status": "NEW (proposed)",
+   "plan_status": "OPEN",
+   "plan_position": "",
+   "decisions": [
+    "ED-39"
+   ],
+   "tasks": [
+    "DASH-13"
+   ],
+   "answer_owner": "MAINTAINER",
+   "origin": "PLANNING"
+  },
+  {
+   "id": "Q39",
+   "question": "Must the demonstration use exactly the evaluated build (recommended yes)?",
+   "domain": "evaluation",
+   "register_status": "NEW (proposed)",
+   "plan_status": "OPEN",
+   "plan_position": "",
+   "decisions": [
+    "ED-42"
+   ],
+   "tasks": [
+    "DOC-06"
+   ],
+   "answer_owner": "MAINTAINER",
+   "origin": "PLANNING"
+  },
+  {
+   "id": "Q40",
+   "question": "Car policy when a lease expires inside the zone (stop, recommended, vs continue to clear); shuttle reverse vs manual reset; target speed; route length",
+   "domain": "vehicle",
+   "register_status": "NEW (proposed)",
+   "plan_status": "OPEN",
+   "plan_position": "",
+   "decisions": [
+    "ED-34",
+    "ED-22"
+   ],
+   "tasks": [
+    "VEH-05"
+   ],
+   "answer_owner": "MAINTAINER",
+   "origin": "PLANNING"
+  },
+  {
+   "id": "Q41",
+   "question": "Condition, labelled capacity and BMS/balance-lead status of the two 3S packs",
+   "domain": "hardware",
+   "register_status": "NEW (proposed)",
+   "plan_status": "OPEN",
+   "plan_position": "",
+   "decisions": [
+    "ED-34"
+   ],
+   "tasks": [
+    "ELEC-01"
+   ],
+   "answer_owner": "ENGINEERING",
+   "origin": "PLANNING"
+  },
+  {
+   "id": "Q42",
+   "question": "Is paid outsourced PCB fabrication acceptable as a fallback (free-tools/cost exception)?",
+   "domain": "PCB",
+   "register_status": "NEW (proposed)",
+   "plan_status": "OPEN",
+   "plan_position": "",
+   "decisions": [
+    "ED-31"
+   ],
+   "tasks": [
+    "ELEC-11"
+   ],
+   "answer_owner": "MAINTAINER",
+   "origin": "PLANNING"
+  },
+  {
+   "id": "Q43",
+   "question": "Which independent sessions or tools perform evidence auditing, claim review and visual review?",
+   "domain": "governance",
+   "register_status": "NEW (proposed)",
+   "plan_status": "OPEN",
+   "plan_position": "",
+   "decisions": [
+    "ED-45"
+   ],
+   "tasks": [
+    "EVAL-01"
+   ],
+   "answer_owner": "MAINTAINER",
+   "origin": "PLANNING"
+  },
+  {
+   "id": "Q44",
+   "question": "When is Jetson access expected; should Jetson work assume WSL/Docker until then?",
+   "domain": "integration",
+   "register_status": "NEW (proposed)",
+   "plan_status": "OPEN",
+   "plan_position": "",
+   "decisions": [
+    "ED-37"
+   ],
+   "tasks": [
+    "LNX-01"
+   ],
+   "answer_owner": "UGV_MAINTAINER",
+   "origin": "PLANNING"
+  },
+  {
+   "id": "Q45",
+   "question": "Should bounded on-node logging be required on all nodes so operator-disconnect continuity can be proven (recommended yes)?",
+   "domain": "firmware",
+   "register_status": "NEW (proposed)",
+   "plan_status": "OPEN",
+   "plan_position": "",
+   "decisions": [
+    "ED-26"
+   ],
+   "tasks": [
+    "FW-09"
+   ],
+   "answer_owner": "MAINTAINER",
+   "origin": "PLANNING"
+  }
+ ]
+}

@@ -1,0 +1,2411 @@
+{
+ "schema": "proximesh.plan.decisions/1",
+ "status": "CANDIDATE — PROPOSED, NOT APPROVED",
+ "description": "Engineering decision register ED-01…ED-48 (all PROPOSED). Approved entries are promoted to D28+ in the accepted register by a separate PR.",
+ "planning_base": {
+  "proximesh_develop": "865d11e50edc82ba557bc97e33258b673a8f48ab",
+  "proximesh_main": "87395ce776a518876c4b5cc62aa0924f2ca5c888",
+  "ugv_main": "996ad7ac738fb95154acea464272d281e3fe7c22"
+ },
+ "items": [
+  {
+   "id": "ED-01",
+   "title": "Delivery horizon, scope cut-line and route to Configuration A",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A10",
+    "A11",
+    "A12",
+    "A13",
+    "A14",
+    "A15",
+    "A16",
+    "A17",
+    "B01",
+    "B02",
+    "B03",
+    "B04",
+    "B05",
+    "B06",
+    "B07",
+    "B08",
+    "B09",
+    "B10",
+    "B11",
+    "B12",
+    "B13",
+    "B14",
+    "B15",
+    "B16",
+    "B17"
+   ],
+   "requirement_refs": [
+    "CON-01"
+   ],
+   "question_refs": [
+    "Q17"
+   ],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": true,
+    "hardware_gated": false,
+    "externally_constrained": true
+   },
+   "alternatives": [
+    {
+     "option": "Horizon ≤3 weeks: P0 only via the shortest credible route (stock-firmware UWB fallback geometry, perfboard/USB-powered nodes)",
+     "advantages": "Secures a submission with an honest disposition for every A item (CUT-3W)",
+     "disadvantages": "On the plan's own figures most A items are NOT ACHIEVED and none is demonstrated live (MASTER-PLAN §9.1); most B items deferred"
+    },
+    {
+     "option": "Horizon 4–6 weeks: P0 + P1 with custom DS-TWR attempted under a timebox",
+     "advantages": "Chance of full A02/A05/A07 compliance; perfboard and part of B",
+     "disadvantages": "Two large firmware tasks on the critical path; on the plan's window-aware lower bounds six weeks reach TR1 and four weeks only CUT-3W (MASTER-PLAN §9.2)"
+    },
+    {
+     "option": "Horizon ≥8 weeks: full Configuration B with gated C items",
+     "advantages": "Approved desired target",
+     "disadvantages": "Only if time genuinely exists: H1 alone is about 22 weeks of maintainer bench time (MASTER-PLAN §9.2)"
+    }
+   ],
+   "feasibility_and_dependencies": "Depends on the course deadline, rubric and demonstration conditions (Q17), currently unknown. Midterm submitted 2026-10-18; today 2026-12-07.",
+   "resource_implications": "Determines how many parallel agent sessions and bench days are required; live work is serial and bound by maintainer availability.",
+   "risks": "Choosing a long horizon without a confirmed deadline risks an unintegrated submission.",
+   "compatibility": "All horizons keep the same architecture; only ordering and cut-line change.",
+   "evaluation_demo_extensibility_impact": "Determines which experiments reach P0 evidence and which scope items receive explicit deferral dispositions.",
+   "recommendation": "Run the shortest credible route to MA first in every horizon, and pursue custom mixed-vendor ranging in parallel under a timebox. Until Q17 is answered, adopt the default ≤3-week cut-line CUT-3W (MASTER-PLAN §9.1; `cut_lines` in registers/milestones.json). Its work starts only after the plan is accepted and the first issue wave is open (SYS-02, earliest finish 4.5 EU); evidence work stops at the T−5 freeze (10 EU); and the reduced submission (DOC-09 drafting, then DOC-10 results, claims review and release) fills the last five days. That leaves 5.5 working days for evidence. CUT-3W is sized so that this work fits four concurrent producer sessions (20.5 of 22 EU) and the maintainer's single bench lane (5.0 of 5.5 bench days), so it does not depend on a higher session limit. The result is thin and is stated as such: of the 18 Configuration A scope items, one has bench evidence (A01), one is partial (A14), one is host-tested only (A06, contracts and range ingest) and fifteen are NOT ACHIEVED. No A item is demonstrated live, because H1 alone needs about 105 maintainer bench days (AS14). More producer sessions add host-only work inside the window (5.5 EU per extra session), but not bench work, which is already at 5.0 of 5.5 days. Beyond the cut, tranches TR1–TR10 (MASTER-PLAN §9.2) say what each further week buys; their week figures are window-aware lower bounds, and a horizon that ends at a tranche short of MF ends with its own five-day reduced submission after its last evidence. SYS-12 replaces it with a dated cut-line once Q17 is answered and re-baselines from the velocity and bench share measured in M0–M1.",
+   "rationale": "Configuration A is the minimum strong submission; the custom-firmware path is the only route to full A02/A05/A07 but cannot be guaranteed.",
+   "required_validation": "Re-baseline the schedule (SYS-12) when Q17 is answered; review progress at each milestone gate.",
+   "approval_required": "MAINTAINER",
+   "needed_by": "M0 (SYS-12)",
+   "notes": ""
+  },
+  {
+   "id": "ED-02",
+   "title": "Standalone-node firmware framework and toolchain",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "B09",
+    "B10",
+    "X11"
+   ],
+   "requirement_refs": [
+    "NFR-01"
+   ],
+   "question_refs": [
+    "Q13"
+   ],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": true,
+    "hardware_gated": false,
+    "externally_constrained": false
+   },
+   "alternatives": [
+    {
+     "option": "ESP-IDF v6.1.x (pin v6.1.1 via espressif/idf Docker image digest)",
+     "advantages": "Full FreeRTOS and ESP-NOW control, esp_lcd/LVGL port, reproducible container builds, longest support window (v6.1 Service until about Aug 2027, derived)",
+     "disadvantages": "New code base; Arduino continuity lost; ESP-IDF does not support spaces in project paths"
+    },
+    {
+     "option": "ESP-IDF v5.5.x (fallback, maintenance)",
+     "advantages": "Mature, wide component compatibility",
+     "disadvantages": "Already in maintenance"
+    },
+    {
+     "option": "Arduino-ESP32 3.x/4.x via arduino-cli or PlatformIO",
+     "advantages": "Continuity with v0.4 and UGV style",
+     "disadvantages": "Less control over tasks, partitions and reproducibility; official PlatformIO support for 3.x only recent"
+    },
+    {
+     "option": "Rust esp-rs",
+     "advantages": "Memory safety",
+     "disadvantages": "Wi-Fi/ESP-NOW crate pre-1.0 behind unstable flag; no code sharing with C++ Linux runtime"
+    }
+   ],
+   "feasibility_and_dependencies": "Requires Docker relocation to the data volume (the system volume has limited free space; image ~3.9 GB compressed) and a space-free mount path. Smoke build gate G01.",
+   "resource_implications": "BLD-01 setup ≈1 PD; all firmware tasks depend on it.",
+   "risks": "Component incompatibility with v6.1 (LVGL port, LCD drivers) falls back to v5.5.6.",
+   "compatibility": "v0.4 sketch preserved byte-identical with its own pinned Arduino build; UGV bridge stays on UGV's PlatformIO/Arduino 2.0.17.",
+   "evaluation_demo_extensibility_impact": "Enables B09/B10 structure, task timing evidence and CI firmware builds.",
+   "recommendation": "ESP-IDF v6.1.1 (REPORTED current release, 2026-12; BLD-01 records the exact image digest) pinned by Docker image digest; v5.5.6 as fallback if G01 fails. Arduino only for legacy v0.4 rebuilds and the UGV bridge.",
+   "rationale": "Best fit for structured FreeRTOS architecture, HAL boundary, reproducibility and agent-operable CLI builds.",
+   "required_validation": "G01 smoke build (esp_now, UART, ADC, NVS, esp_lcd, LVGL, custom partitions); G03 board bring-up.",
+   "approval_required": "MAINTAINER",
+   "needed_by": "M0 (BLD-01)",
+   "notes": ""
+  },
+  {
+   "id": "ED-03",
+   "title": "Portable core language, boundary and execution model",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "X11",
+    "B10",
+    "B11"
+   ],
+   "requirement_refs": [
+    "NFR-01",
+    "FR-05",
+    "FR-07"
+   ],
+   "question_refs": [
+    "Q05",
+    "Q06"
+   ],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": false,
+    "hardware_gated": false,
+    "externally_constrained": false
+   },
+   "alternatives": [
+    {
+     "option": "C99 pm_wire (codec, header, CRC, COBS) + C++17 subset pm_core (no exceptions/RTTI, no heap after init); single-threaded event loop with injected time",
+     "advantages": "Shares codec with the gnu99/gnu++11 UGV bridge; host-testable; deterministic simulation",
+     "disadvantages": "Two languages in core"
+    },
+    {
+     "option": "All C99",
+     "advantages": "Maximal portability",
+     "disadvantages": "More boilerplate for tables and state machines"
+    },
+    {
+     "option": "All C++17",
+     "advantages": "Uniform",
+     "disadvantages": "Cannot compile in UGV Arduino 2.0.17 (gnu++11) environment"
+    }
+   ],
+   "feasibility_and_dependencies": "UGV Arduino 2.0.17 builds with -std=gnu++11/-std=gnu99 (verified by firmware investigation); only C99 can be shared there.",
+   "resource_implications": "Core library is the largest software asset; host CI covers it from M2.",
+   "risks": "Boundary drift if platform code leaks into core; mitigated by G08 portability check (no OS headers in core).",
+   "compatibility": "Same core runs as ESP task, Linux thread and simulator; Jetson reuses source, not firmware images.",
+   "evaluation_demo_extensibility_impact": "Allows engineering simulation (SIM-08) and Linux runtime reuse; supports C05/C06/C07 policy plug-ins.",
+   "recommendation": "Adopt the C99 pm_wire + C++17-subset pm_core split with a pure event-loop API (time and I/O injected).",
+   "rationale": "Satisfies X11 while respecting the UGV toolchain constraint (F1).",
+   "required_validation": "G08: compile with -Werror for x86-64, arm64, xtensa; pm_wire also with c99 and gnu++11.",
+   "approval_required": "MAINTAINER",
+   "needed_by": "M0 (BLD-02)",
+   "notes": ""
+  },
+  {
+   "id": "ED-04",
+   "title": "Repository layout, build system and CI",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "B09",
+    "B11",
+    "B16"
+   ],
+   "requirement_refs": [
+    "CON-06"
+   ],
+   "question_refs": [
+    "Q13"
+   ],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": true,
+    "hardware_gated": false,
+    "externally_constrained": false
+   },
+   "alternatives": [
+    {
+     "option": "Monorepo layout: core/, protocol/, platform/{esp-idf,linux,arduino-bridge}, apps/{node,car,linux-runtime,sim}, firmware/{ProxiMesh (legacy), uwb-qorvo, uwb-bu03}, dashboard/, sim/, ros2/, hardware/{pcb,cad,vehicle,records}, evaluation/, evidence/, docs/{report,presentation}; CMake presets; GitHub Actions",
+     "advantages": "Single source of truth; contracts and tests together",
+     "disadvantages": "Larger repo; needs REPOSITORY-MAP update"
+    },
+    {
+     "option": "Multiple repositories",
+     "advantages": "Separation",
+     "disadvantages": "Cross-repo contract drift; more governance overhead"
+    }
+   ],
+   "feasibility_and_dependencies": "GitHub Actions standard runners are free for public repositories (verified); arm64 runners available.",
+   "resource_implications": "CI jobs: python, core-host, core-arm64, firmware (container), legacy-v04, bridge-compat, static-analysis, fuzz.",
+   "risks": "CI minutes and container pulls; keep jobs path-filtered.",
+   "compatibility": "Existing firmware/, host/, tests/ paths unchanged.",
+   "evaluation_demo_extensibility_impact": "Reproducible builds (CONFIG_APP_REPRODUCIBLE_BUILD, double-build hash) support evidence integrity.",
+   "recommendation": "Adopt the monorepo layout above, created incrementally by the task that first needs each path; update REPOSITORY-MAP in that PR.",
+   "rationale": "Matches REPOSITORY-MAP ownership (reusable bridge/protocol/firmware/runtime owned by proximesh) and avoids empty trees.",
+   "required_validation": "BLD-02..05 checks; reviewer confirms layout against REPOSITORY-MAP.",
+   "approval_required": "MAINTAINER",
+   "needed_by": "M0 (BLD-02)",
+   "notes": ""
+  },
+  {
+   "id": "ED-05",
+   "title": "Wire format, frame size and protocol versioning",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "B11",
+    "A04",
+    "X02"
+   ],
+   "requirement_refs": [
+    "FR-07",
+    "FR-08",
+    "FR-05"
+   ],
+   "question_refs": [
+    "Q06"
+   ],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": false,
+    "hardware_gated": false,
+    "externally_constrained": false
+   },
+   "alternatives": [
+    {
+     "option": "Custom explicit little-endian codec; 20-byte header v2 (magic 0x5058, version 2, net_id, type, flags, origin, dst, tx_node, next_hop, hop_count, hop_limit, seq, age_ms, lifetime_ms, origin_epoch, payload_len ≤230); JSON message registry; shared golden vectors for C and Python; frames ≤250 B",
+     "advantages": "Small, deterministic, matches ESP-NOW v1 limit, explicit identity independent of MAC",
+     "disadvantages": "Hand-maintained codec"
+    },
+    {
+     "option": "nanopb/protobuf",
+     "advantages": "Schema tooling",
+     "disadvantages": "Varint sizes complicate 250 B budgeting; generator dependency on constrained bridge"
+    },
+    {
+     "option": "CBOR / MessagePack",
+     "advantages": "Self-describing",
+     "disadvantages": "Overhead; schema validation weaker"
+    }
+   ],
+   "feasibility_and_dependencies": "ESP-NOW v1 devices (UGV bridge on IDF 4.4) truncate or drop frames >250 B (verified); v2 receivers accept v1 frames.",
+   "resource_implications": "NET-01/02 ≈ 2 M tasks; golden vectors reused by dashboard and Linux runtime.",
+   "risks": "Breaking v0.4 compatibility (v0.4 drops version≠1 frames) is intended; legacy demo uses legacy firmware.",
+   "compatibility": "v0.4 preserved separately; bridge and dedicated bridge use the same C99 codec.",
+   "evaluation_demo_extensibility_impact": "Fixed frame budget simplifies airtime evaluation; fragmentation only for bulk payloads (X08).",
+   "recommendation": "Adopt the custom codec with header v2, no fragmentation for real-time messages, a fragment container only for bulk transfer, COBS + CRC-16 framing on serial links.",
+   "rationale": "Cross-platform determinism and the 250 B interop constraint dominate.",
+   "required_validation": "Golden vectors identical across C and Python; fuzzing; G03 ESP-NOW interop test with Arduino 2.0.17.",
+   "approval_required": "MAINTAINER",
+   "needed_by": "M2 (NET-01)",
+   "notes": ""
+  },
+  {
+   "id": "ED-06",
+   "title": "Radio configuration and mesh channel policy",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "A04",
+    "X13"
+   ],
+   "requirement_refs": [
+    "FR-07"
+   ],
+   "question_refs": [
+    "Q16"
+   ],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": true,
+    "hardware_gated": true,
+    "externally_constrained": true
+   },
+   "alternatives": [
+    {
+     "option": "Fixed configurable mesh channel; 6 Mbps OFDM candidate rate; no Long Range mode; no ESP-NOW encryption (security non-goal, stated); TX power as experiment parameter",
+     "advantages": "Predictable; supports airtime budget (≈8% at 6 Mbps vs ≈42% at 1 Mbps for the illustrative workload, derived)",
+     "disadvantages": "UGV controller channel follows its own Wi-Fi state (hotspot ch 1, router channel when joined, scans hop channels)"
+    },
+    {
+     "option": "Channel hunting by mesh nodes following a bridge beacon",
+     "advantages": "Tolerates UGV channel changes",
+     "disadvantages": "Complexity; outages during scans"
+    },
+    {
+     "option": "Fixed-channel demo mode on UGV",
+     "advantages": "Simplest coexistence",
+     "disadvantages": "Changes UGV behaviour; requires UGV maintainer approval"
+    }
+   ],
+   "feasibility_and_dependencies": "UGV hotspot mode uses channel 1; scans occur every 60 s only when no hotspot client is associated, and after 15 s station loss.",
+   "resource_implications": "BRG-10 handles bridge beacon/channel announcement.",
+   "risks": "Mesh partition from the UGV during scans; must be bounded and explicit.",
+   "compatibility": "No change to UGV Wi-Fi behaviour without approval (F2).",
+   "evaluation_demo_extensibility_impact": "Demonstration should keep a client associated to the UGV hotspot (no-code stability) or use the dedicated bridge on a fixed channel.",
+   "recommendation": "Fixed mesh channel for embedded nodes; preferred demo arrangement: UGV in hotspot mode with a client associated and mesh on that channel; otherwise dedicated bridge fallback. Any UGV demo mode only with UGV maintainer approval.",
+   "rationale": "Preserves F2 while keeping the core mesh deterministic.",
+   "required_validation": "G03 and G10; BRG-06 measures outage durations on spare hardware.",
+   "approval_required": "MAINTAINER + UGV_MAINTAINER",
+   "needed_by": "M1 (NET-10, BRG-10)",
+   "notes": ""
+  },
+  {
+   "id": "ED-07",
+   "title": "Routing, forwarding and reliability baseline",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "A04",
+    "A15",
+    "C05",
+    "C06",
+    "C07"
+   ],
+   "requirement_refs": [
+    "FR-07",
+    "FR-08",
+    "NFR-02"
+   ],
+   "question_refs": [],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": true,
+    "hardware_gated": false,
+    "externally_constrained": false
+   },
+   "alternatives": [
+    {
+     "option": "Controlled flooding with per-origin seq + boot-epoch dedup, hop limit, lifetime expiry, random forwarding delay and overheard-copy suppression; reverse-path unicast for commands/ACKs with flooding fallback; pluggable ForwardingPolicy for C05/C06/C07",
+     "advantages": "Robust for ≤9–20 nodes, fast recovery, simple to verify",
+     "disadvantages": "Airtime overhead; mitigated by 6 Mbps and suppression"
+    },
+    {
+     "option": "Proactive distance-vector (hop count)",
+     "advantages": "Efficient unicast",
+     "disadvantages": "Convergence/recovery logic; more state"
+    },
+    {
+     "option": "ESP-WIFI-MESH",
+     "advantages": "Vendor stack",
+     "disadvantages": "Single-root tree, tied to router channel, root healing under 10 s; unsuitable"
+    },
+    {
+     "option": "Reactive AODV-like",
+     "advantages": "Low idle overhead",
+     "disadvantages": "Route discovery latency"
+    }
+   ],
+   "feasibility_and_dependencies": "Requires NET-03..07 and simulator scenarios (line, ring, dense, relay loss).",
+   "resource_implications": "≈5 M-size core tasks.",
+   "risks": "Broadcast storms under misconfiguration; queue starvation.",
+   "compatibility": "Independent of transport; same core on Linux.",
+   "evaluation_demo_extensibility_impact": "Enables C05–C07 comparisons at equal airtime; recovery bound ≤1 s (flooding) / ≤3.5 s (reverse-path unicast) proposed for EXP-12.",
+   "recommendation": "Adopt controlled flooding + reverse-path unicast; state messages unacknowledged with refresh and explicit staleness; commands end-to-end ACK with exactly-once handling and backoff until expiry; three priority classes with latest-value coalescing.",
+   "rationale": "Lowest risk to demonstrate A04 and relay recovery within schedule.",
+   "required_validation": "G08 simulation scenarios; G10 hardware capacity and relay-failure tests.",
+   "approval_required": "MAINTAINER",
+   "needed_by": "M2 (NET-05)",
+   "notes": ""
+  },
+  {
+   "id": "ED-08",
+   "title": "Multi-hop demonstration modes and disclosure",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "A04",
+    "B13"
+   ],
+   "requirement_refs": [
+    "CON-06"
+   ],
+   "question_refs": [],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": true,
+    "hardware_gated": true,
+    "externally_constrained": false
+   },
+   "alternatives": [
+    {
+     "option": "Label every run PHYSICAL, RF_REDUCED, RSSI_FILTER or LINK_MASK; headline claims only from PHYSICAL or RF_REDUCED",
+     "advantages": "Honest multi-hop evidence in a lab where all nodes hear each other",
+     "disadvantages": "Requires space or TX power reduction"
+    },
+    {
+     "option": "Software link masks only",
+     "advantages": "Convenient",
+     "disadvantages": "Emulated topology; weak claim"
+    }
+   ],
+   "feasibility_and_dependencies": "TX power control available in ESP-IDF; link characterisation NET-12 finds settings with ≥90% per-link PDR for ≥2-hop chains.",
+   "resource_implications": "Bench space; ≥5 boards.",
+   "risks": "Over-claiming multi-hop.",
+   "compatibility": "None.",
+   "evaluation_demo_extensibility_impact": "Topology panel and manifests carry the mode label.",
+   "recommendation": "Adopt the four-mode labelling; PHYSICAL or RF_REDUCED required for A04 claims.",
+   "rationale": "Prevents misleading claims.",
+   "required_validation": "Evidence auditor checks labels per run.",
+   "approval_required": "MAINTAINER",
+   "needed_by": "M3 (NET-12)",
+   "notes": ""
+  },
+  {
+   "id": "ED-09",
+   "title": "Time, freshness and age model",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "A06",
+    "X02"
+   ],
+   "requirement_refs": [
+    "FR-05",
+    "FR-06",
+    "T-04",
+    "T-05"
+   ],
+   "question_refs": [
+    "Q06"
+   ],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": false,
+    "hardware_gated": false,
+    "externally_constrained": false
+   },
+   "alternatives": [
+    {
+     "option": "Age accumulation: each observation carries acquisition time in its clock domain and an accumulated age; every forwarder adds residence time plus an uncertainty term; never refreshed by retransmission; optional time beacon for diagnostics",
+     "advantages": "No clock synchronisation needed in the safety path; matches FR-05",
+     "disadvantages": "Uncertainty grows with hops"
+    },
+    {
+     "option": "Network time synchronisation (beacon/FTSP-like)",
+     "advantages": "Absolute timestamps",
+     "disadvantages": "Adds dependency and failure mode"
+    },
+    {
+     "option": "Both, sync for evaluation only",
+     "advantages": "Better evaluation",
+     "disadvantages": "Extra work"
+    }
+   ],
+   "feasibility_and_dependencies": "UWB module contract adds module-clock acquisition and output times; host estimates offset with a lower-envelope method.",
+   "resource_implications": "NET-08, NET-13 rig, LNX-09.",
+   "risks": "Clock-domain errors invalidate EXP-09.",
+   "compatibility": "Replaces v0.4 receipt-time freshness (cached values could appear fresh ~3.2 s old).",
+   "evaluation_demo_extensibility_impact": "Supports expiry enforcement and age-aware coordination (C09).",
+   "recommendation": "Adopt age accumulation with explicit uncertainty; diagnostics-only time beacon; ground truth via GPIO timing observer.",
+   "rationale": "Removes the v0.4 stale-refresh defect without introducing clock-sync dependencies.",
+   "required_validation": "G11: |reported − true| p95 ≤5 ms, uncertainty bound covers truth ≥99%.",
+   "approval_required": "MAINTAINER",
+   "needed_by": "M2 (NET-08)",
+   "notes": ""
+  },
+  {
+   "id": "ED-10",
+   "title": "Definitions of frozen target metrics (age, rate, accuracy pooling)",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "A05",
+    "A06",
+    "A14"
+   ],
+   "requirement_refs": [
+    "T-02",
+    "T-03",
+    "T-04",
+    "T-06"
+   ],
+   "question_refs": [
+    "Q06",
+    "Q17"
+   ],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": true,
+    "hardware_gated": false,
+    "externally_constrained": false
+   },
+   "alternatives": [
+    {
+     "option": "Age: p95 over observations of (age at the instant of use + uncertainty u) ≤250 ms; rate: ≥95% of 1-s windows contain ≥5 valid estimates per mobile; accuracy: pooled unobstructed median/p95 with cluster-bootstrap CI per point",
+     "advantages": "Conservative, measurable, unambiguous",
+     "disadvantages": "Harder to meet"
+    },
+    {
+     "option": "Age at arrival; mean rate ≥5 Hz",
+     "advantages": "Easier",
+     "disadvantages": "Does not reflect consumer use; sample-and-hold at 5 Hz alone contributes up to 200 ms"
+    }
+   ],
+   "feasibility_and_dependencies": "Must be frozen before any evaluation run.",
+   "resource_implications": "None.",
+   "risks": "Post-hoc reinterpretation would invalidate claims.",
+   "compatibility": "Spec says 'accounting for clock uncertainty' but not the measurement point.",
+   "evaluation_demo_extensibility_impact": "Defines MET/NOT MET in the report.",
+   "recommendation": "Freeze the conservative definitions above, and report the alternative (age at arrival, mean rate) as secondary metrics.",
+   "rationale": "Avoids ambiguity identified independently by three investigations.",
+   "required_validation": "Maintainer approval recorded in EVAL-01 before runs.",
+   "approval_required": "MAINTAINER",
+   "needed_by": "M2 (EVAL-01)",
+   "notes": ""
+  },
+  {
+   "id": "ED-11",
+   "title": "Position computation location and published spatial data",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "A06",
+    "A10",
+    "X11"
+   ],
+   "requirement_refs": [
+    "FR-04",
+    "FR-11",
+    "NFR-04"
+   ],
+   "question_refs": [
+    "Q05"
+   ],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": true,
+    "hardware_gated": false,
+    "externally_constrained": false
+   },
+   "alternatives": [
+    {
+     "option": "One estimator per mobile on that mobile's host (car Glyph; UGV Jetson runtime); POSE broadcast each update; RANGE_SET to local API and logger; coordinator may recompute for evaluation only",
+     "advantages": "No central dependency; matches where ranges land with mobile-initiated TWR",
+     "disadvantages": "Car Glyph must host estimator (≤1 ms CPU, ≤4 KB RAM target)"
+    },
+    {
+     "option": "Central coordinator estimation",
+     "advantages": "Single implementation",
+     "disadvantages": "Central dependency; extra hop and age"
+    },
+    {
+     "option": "Laptop estimation",
+     "advantages": "Easy",
+     "disadvantages": "Violates laptop-independence"
+    }
+   ],
+   "feasibility_and_dependencies": "Depends on scheduler (ranges at mobile) or forwarding (ranges at BU03 reference in F1).",
+   "resource_implications": "LOC-07, LOC-08.",
+   "risks": "Compute budget on ESP32-S3 (float32 only).",
+   "compatibility": "Estimator is portable core code.",
+   "evaluation_demo_extensibility_impact": "Supports C09/C01 extensions.",
+   "recommendation": "Estimate on the mobile's host; publish POSE and raw RANGE_SET; never in the laptop.",
+   "rationale": "Satisfies standalone-processing and laptop-independence constraints.",
+   "required_validation": "G09 (≤1 ms CPU per mobile-round, ≤4 KB RAM).",
+   "approval_required": "MAINTAINER",
+   "needed_by": "M2 (LOC-01)",
+   "notes": ""
+  },
+  {
+   "id": "ED-12",
+   "title": "Estimator, outlier rejection and validity state machine",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "A06",
+    "A07"
+   ],
+   "requirement_refs": [
+    "FR-04",
+    "FR-05"
+   ],
+   "question_refs": [],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": true,
+    "hardware_gated": false,
+    "externally_constrained": false
+   },
+   "alternatives": [
+    {
+     "option": "2-D position with 3-D slant-range model at known heights; closed-form init + Gauss-Newton/LM snapshot with fault detection/exclusion; constant-velocity EKF with sequential scalar updates and χ² gate; selectable snapshot + alpha-beta baseline; five-layer rejection; VALID/DEGRADED/LOST with configurable thresholds (e.g. HDOP ≤2, r95 ≤0.5 m, age ≤250 ms; LOST >500 ms; promotion after 3 good updates)",
+     "advantages": "Consistent, testable, light",
+     "disadvantages": "Threshold tuning"
+    },
+    {
+     "option": "Snapshot least squares only",
+     "advantages": "Simplest",
+     "disadvantages": "Noisier, weaker outlier handling"
+    }
+   ],
+   "feasibility_and_dependencies": "Host-first development with synthetic generator (LOC-02).",
+   "resource_implications": "LOC-04..06 (M,M,S).",
+   "risks": "VALID label integrity under NLOS (G14).",
+   "compatibility": "float32/integer time on ESP32-S3.",
+   "evaluation_demo_extensibility_impact": "Validity labels feed coordination clearance.",
+   "recommendation": "Adopt the EKF + snapshot design with the alpha-beta baseline retained for comparison; freeze thresholds before experiments.",
+   "rationale": "Balances accuracy, robustness and compute.",
+   "required_validation": "G08 (NEES/NIS consistency); G14 integrity: P(error > r95 | VALID) ≤5%.",
+   "approval_required": "MAINTAINER",
+   "needed_by": "M2 (LOC-04)",
+   "notes": ""
+  },
+  {
+   "id": "ED-13",
+   "title": "Reference registration and invalidation",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "A06",
+    "B07"
+   ],
+   "requirement_refs": [
+    "FR-03"
+   ],
+   "question_refs": [
+    "Q04"
+   ],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": true,
+    "hardware_gated": true,
+    "externally_constrained": false
+   },
+   "alternatives": [
+    {
+     "option": "Survey (tape/laser) with least-squares adjustment and misclosure; each reference stores and broadcasts its coordinates with a registration epoch; invalidation via operator MOVED button, optional reference-to-reference range audit, and suspicion when one reference is repeatedly excluded",
+     "advantages": "Laptop-independent; satisfies FR-03",
+     "disadvantages": "Survey effort"
+    },
+    {
+     "option": "Laptop-held registration",
+     "advantages": "Simple",
+     "disadvantages": "Hidden laptop dependency"
+    }
+   ],
+   "feasibility_and_dependencies": "Requires arena (MECH-07) and buttons (FW-07).",
+   "resource_implications": "LOC-09, LOC-10.",
+   "risks": "Undetected movement.",
+   "compatibility": "Stored in NVS (FW-08).",
+   "evaluation_demo_extensibility_impact": "Registration epoch in every POSE.",
+   "recommendation": "Adopt node-held registration with epoch and three invalidation paths.",
+   "rationale": "Satisfies FR-03 without central dependency.",
+   "required_validation": "Synthetic survey recovery tests; registration-invalidation (move-detection) run.",
+   "approval_required": "ENGINEERING only if the maintainer approves the delegation at G00 (DECISION-BRIEF §2, delegation item); otherwise MAINTAINER. Escalates to MAINTAINER when it changes scope, a gate threshold, safety behaviour, hardware wiring or an approved decision",
+   "needed_by": "M2 (LOC-09)",
+   "notes": ""
+  },
+  {
+   "id": "ED-14",
+   "title": "Venue, arena layout and ground truth",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "B07",
+    "A06",
+    "A14"
+   ],
+   "requirement_refs": [
+    "FR-03",
+    "T-03",
+    "T-07"
+   ],
+   "question_refs": [
+    "Q04"
+   ],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": true,
+    "hardware_gated": true,
+    "externally_constrained": true
+   },
+   "alternatives": [
+    {
+     "option": "Indoor/sheltered 4×4 m (minimum 3×3 m) LOS area; references at four corners on tripods/non-metal masts at one surveyed height (Δh to mobile antennas ≤ ~0.6 m); straight car lane crossing the UGV path; 0.5 m ground-truth grid",
+     "advantages": "HDOP ≈1.0 modelled; controllable conditions",
+     "disadvantages": "Venue access"
+    },
+    {
+     "option": "Outdoor area between mess and academic blocks (original S02 plan)",
+     "advantages": "Larger space; original intent",
+     "disadvantages": "Weather, power, bystanders, Wi-Fi interference unknown"
+    },
+    {
+     "option": "Lab",
+     "advantages": "Power, benches",
+     "disadvantages": "Multipath, clutter"
+    }
+   ],
+   "feasibility_and_dependencies": "Original spec named an outdoor campus area; current context lists lab or lawn; no survey yet.",
+   "resource_implications": "MECH-07, SYS-10.",
+   "risks": "Venue unavailable near deadline.",
+   "compatibility": "Arena dimensions feed CAD mounts.",
+   "evaluation_demo_extensibility_impact": "Determines static/dynamic accuracy conditions.",
+   "recommendation": "Choose a reservable indoor or sheltered 4×4 m area for evaluation; hold the outdoor area as an optional demonstration venue only after rehearsal.",
+   "rationale": "Repeatability and survey quality matter more than size for the targets.",
+   "required_validation": "G12 (survey σ ≤3 cm; ≥12 points).",
+   "approval_required": "MAINTAINER",
+   "needed_by": "M2 (SYS-10)",
+   "notes": ""
+  },
+  {
+   "id": "ED-15",
+   "title": "Qorvo SDK, toolchain and vendor-code handling",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "A02",
+    "A05",
+    "X12"
+   ],
+   "requirement_refs": [
+    "FR-02"
+   ],
+   "question_refs": [
+    "Q01",
+    "Q13"
+   ],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": true,
+    "hardware_gated": false,
+    "externally_constrained": true
+   },
+   "alternatives": [
+    {
+     "option": "Qorvo DWM3001CDK SDK pinned (latest verifiable 1.1.1; keep 1.0.2 binaries), SEGGER Embedded Studio (free non-commercial) or Arm GCC/CMake, J-Link OB on board; vendor code fetched by script with hashes, not vendored in the public repo",
+     "advantages": "Supported path; licence-compliant",
+     "disadvantages": "Registration form (personal data) required; SDK 1.1.x known defects (TX_FAILED, HardFaults, HFCLK on battery)"
+    },
+    {
+     "option": "Zephyr/nRF Connect SDK port",
+     "advantages": "Open tooling",
+     "disadvantages": "Large disk footprint; DW3xxx driver port effort; FiRa MAC binary-only"
+    },
+    {
+     "option": "Stock binaries only",
+     "advantages": "No firmware work",
+     "disadvantages": "Cannot meet 2 mobiles × 4 references or mixed vendor"
+    }
+   ],
+   "feasibility_and_dependencies": "Boards ship blank; full chip erase wipes calibration (reload required). Qorvo staff report no many-to-many support; one-to-many limited to 8 responders.",
+   "resource_implications": "≈4–7 GB tools on the data volume; maintainer completes Qorvo registration personally.",
+   "risks": "Vendor defaults differ (preamble code 9 vs 10); always set PHY explicitly.",
+   "compatibility": "STM32-labelled probe needed only for BU03-Kit; Qorvo uses on-board J-Link.",
+   "evaluation_demo_extensibility_impact": "Custom firmware required for A05 regardless of interop.",
+   "recommendation": "Pin SDK 1.1.1 (REPORTED latest verifiable release, 2026-12; UWB-01 records the downloaded version and hashes) with 1.0.2 binaries retained; SES or Arm GCC; fetch-with-hash for vendor sources; never write OTP.",
+   "rationale": "Only supported route to custom DS-TWR and scheduler.",
+   "required_validation": "G01 tool capability records; G04 baselines on stock binaries.",
+   "approval_required": "MAINTAINER",
+   "needed_by": "M0 (UWB-01)",
+   "notes": ""
+  },
+  {
+   "id": "ED-16",
+   "title": "Mixed-vendor interoperability pathway and BU03 reflashing",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "A02",
+    "A01",
+    "A07"
+   ],
+   "requirement_refs": [
+    "FR-02"
+   ],
+   "question_refs": [
+    "Q01"
+   ],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": true,
+    "hardware_gated": true,
+    "externally_constrained": true
+   },
+   "alternatives": [
+    {
+     "option": "(b) Custom asymmetric DS-TWR on both vendors using the Qorvo DW3000 driver API (nRF52833 and BU03-Kit STM32F103CBT6), identical PHY config by construction",
+     "advantages": "Only credible route; same firmware serves the scheduler",
+     "disadvantages": "Two L firmware tasks; STM32F103 reply timing unknown"
+    },
+    {
+     "option": "(e1) ESP32 drives BU03 DW3000 over SPI with STM32 held in reset",
+     "advantages": "Avoids STM32 port",
+     "disadvantages": "Violates 'timing-critical UWB stays on module MCU'; needs approval"
+    },
+    {
+     "option": "(c) Qorvo emulates undocumented BU03 protocol",
+     "advantages": "No BU03 reflash",
+     "disadvantages": "Reverse engineering; uncertain"
+    },
+    {
+     "option": "(a) Both stock",
+     "advantages": "Zero effort",
+     "disadvantages": "Expected incompatible (FiRa SP3/STS vs proprietary frames); negative control only"
+    },
+    {
+     "option": "(d) FiRa on both",
+     "advantages": "Standard",
+     "disadvantages": "Infeasible on BU03"
+    }
+   ],
+   "feasibility_and_dependencies": "BU03 factory AT firmware is public as .hex (V1.0.0, V1.0.1), so reflashing is reversible after UWB-09 proves restore.",
+   "resource_implications": "UWB-07 (L), UWB-10 (L), UWB-11 (M), UWB-23 (M); ≈25–35 PD plus bench time.",
+   "risks": "Timebox overrun; STM32 timing jitter; crystal offset.",
+   "compatibility": "Requires reflashing both BU03-Kits (reversible).",
+   "evaluation_demo_extensibility_impact": "Success restores the full A configuration (4 mixed references, 2 mobiles).",
+   "recommendation": "Pursue (b) after proving BU03 restore (UWB-09); sniff stock BU03 (UWB-06) in parallel; keep (c)/(e1) as optional investigations only with approval.",
+   "rationale": "Both vendors use DW3xxx radios; matching configuration by construction is the most direct path.",
+   "required_validation": "G05 staged criteria (frame exchange ≥99% CRC-good both ways; role-reversed DS-TWR ≥95% valid; calibrated bias ≤0.10 m; repeatability ≤0.05 m).",
+   "approval_required": "MAINTAINER",
+   "needed_by": "M1 (UWB-09)",
+   "notes": ""
+  },
+  {
+   "id": "ED-17",
+   "title": "Multi-mobile ranging scheduler",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "A05",
+    "A07",
+    "A17",
+    "C04"
+   ],
+   "requirement_refs": [
+    "T-02"
+   ],
+   "question_refs": [
+    "Q03"
+   ],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": true,
+    "hardware_gated": true,
+    "externally_constrained": false
+   },
+   "alternatives": [
+    {
+     "option": "Mobile-initiated DS-TWR; references are passive responders returning a report message; TDMA superframe synchronised by a UWB beacon from the lowest-ID Qorvo reference (failover); 200 ms superframe for bring-up, 100 ms target; spare slot for a third mobile; listen-sync + backoff fallback",
+     "advantages": "≈15% channel occupancy for 2×4×5 Hz (derived); no ESP-NOW runtime dependency for timing",
+     "disadvantages": "Custom firmware"
+    },
+    {
+     "option": "Unsynchronised ALOHA",
+     "advantages": "Simple",
+     "disadvantages": "≈15% round loss in multi-minute bursts due to ppm-level period similarity (derived)"
+    },
+    {
+     "option": "Stock FiRa one-to-many",
+     "advantages": "No firmware",
+     "disadvantages": "Cannot serve two mobiles sharing responders (many-to-many unsupported)"
+    }
+   ],
+   "feasibility_and_dependencies": "Depends on custom Qorvo firmware (UWB-07) and, for mixed, BU03 firmware (UWB-10).",
+   "resource_implications": "UWB-14 (L), UWB-15 (M).",
+   "risks": "Hidden terminals; beacon master loss.",
+   "compatibility": "ESP-NOW carries configuration/telemetry only.",
+   "evaluation_demo_extensibility_impact": "Rate evidence for EXP-05; supports A17 expansion slot.",
+   "recommendation": "Adopt beacon-synchronised TDMA with mobile-initiated DS-TWR.",
+   "rationale": "Predictable capacity and measurable schedule.",
+   "required_validation": "G06: ≥5 Hz complete rounds (≥3 valid refs) in ≥95% of superframes over ≥10 min; module-output age p95 ≤20 ms.",
+   "approval_required": "ENGINEERING only if the maintainer approves the delegation at G00 (DECISION-BRIEF §2, delegation item); otherwise MAINTAINER. Escalates to MAINTAINER when it changes scope, a gate threshold, safety behaviour, hardware wiring or an approved decision",
+   "needed_by": "M4 (UWB-14)",
+   "notes": ""
+  },
+  {
+   "id": "ED-18",
+   "title": "UWB module-to-host contract (common Qorvo host protocol, X12)",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "X12",
+    "A05",
+    "A10"
+   ],
+   "requirement_refs": [
+    "FR-05",
+    "FR-11"
+   ],
+   "question_refs": [
+    "Q06"
+   ],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": false,
+    "hardware_gated": false,
+    "externally_constrained": false
+   },
+   "alternatives": [
+    {
+     "option": "Versioned binary records, COBS + CRC-16, little-endian: module/peer IDs, round sequence, module-clock acquisition and output time, raw range mm, status, local/peer signal levels, clock offset, NLOS hint, config/calibration IDs, temperature (~55 B/record; ~2.2 kB/s at 40 ranges/s); plus adapters for stock Qorvo CLI/UCI and stock BU03 outputs",
+     "advantages": "Same parser on ESP32 and Linux; FR-05 metadata preserved",
+     "disadvantages": "Custom firmware needed for full record"
+    },
+    {
+     "option": "Text CLI lines",
+     "advantages": "Human-readable",
+     "disadvantages": "Ambiguous, slower, weak integrity"
+    }
+   ],
+   "feasibility_and_dependencies": "Legacy BU03 UART2 37-byte frames carry only filtered ranges without tag ID, sequence or timestamp; raw records are on the BU03 USB port (CmdM).",
+   "resource_implications": "UWB-16 parser library (portable C + Python reference).",
+   "risks": "Stock-profile records lack acquisition time; age then bounded by receipt with explicit basis.",
+   "compatibility": "Used by FW-04 (ESP32) and LNX-04 (Jetson).",
+   "evaluation_demo_extensibility_impact": "Enables age evaluation and raw-range API.",
+   "recommendation": "Adopt the binary contract for custom firmware and explicit 'stock profile' adapters that label missing fields.",
+   "rationale": "One contract across embedded and Linux hosts.",
+   "required_validation": "Fixture parity C/Python; fuzzing; live capture comparison.",
+   "approval_required": "MAINTAINER",
+   "needed_by": "M2 (UWB-16)",
+   "notes": ""
+  },
+  {
+   "id": "ED-19",
+   "title": "UWB calibration method",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "A02",
+    "A06"
+   ],
+   "requirement_refs": [
+    "FR-02",
+    "T-03"
+   ],
+   "question_refs": [],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": true,
+    "hardware_gated": true,
+    "externally_constrained": false
+   },
+   "alternatives": [
+    {
+     "option": "Per-device antenna delay (TX=RX) by least squares over all pairs; stored in MCU flash with version ID; per-pair residual table; calibration and validation distances separate; never write OTP",
+     "advantages": "Generalises across pairs; reversible",
+     "disadvantages": "Requires survey-grade distances"
+    },
+    {
+     "option": "Per-pair offsets only",
+     "advantages": "Simple",
+     "disadvantages": "Does not generalise to new pairs"
+    },
+    {
+     "option": "Vendor defaults",
+     "advantages": "None",
+     "disadvantages": "Defaults differ by ~0.3 m one-way between vendors (estimate)"
+    }
+   ],
+   "feasibility_and_dependencies": "Requires stands, tape/laser and all six modules.",
+   "resource_implications": "UWB-12 (M).",
+   "risks": "Orientation and temperature effects.",
+   "compatibility": "Calibration stored with ID referenced in every range record.",
+   "evaluation_demo_extensibility_impact": "Directly affects accuracy targets.",
+   "recommendation": "Adopt least-squares per-device antenna delay with held-out validation; record per-pair residuals.",
+   "rationale": "Standard, reversible and auditable.",
+   "required_validation": "G05 calibration-robustness criteria and G13.",
+   "approval_required": "MAINTAINER",
+   "needed_by": "M4 (UWB-12)",
+   "notes": ""
+  },
+  {
+   "id": "ED-20",
+   "title": "Interoperability timebox and fallback disposition for A02/A07",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "A02",
+    "A07",
+    "A01"
+   ],
+   "requirement_refs": [
+    "FR-02",
+    "FR-04"
+   ],
+   "question_refs": [
+    "Q01",
+    "Q03"
+   ],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": true,
+    "hardware_gated": true,
+    "externally_constrained": false
+   },
+   "alternatives": [
+    {
+     "option": "F1: 3 Qorvo references + 1 Qorvo mobile (stock one-to-many suffices) + fixed-route car tracked by route-constrained 1-D estimation from the BU03 pair (anchor on the extension of a straight route segment, encoder fusion)",
+     "advantages": "Two mobiles tracked with honest labels; works on stock firmware",
+     "disadvantages": "A02 not achieved; car tracking is 1-D (cross-track unobserved)"
+    },
+    {
+     "option": "F2: 2 Qorvo references on one arena edge + half-plane constraint for 2 mobiles",
+     "advantages": "Both mobiles 2-D",
+     "disadvantages": "Weak geometry (HDOP 1.45–1.9 modelled), no redundancy"
+    },
+    {
+     "option": "F3: surrogate mobile when UGV unavailable",
+     "advantages": "Keeps demo live",
+     "disadvantages": "Not A11"
+    }
+   ],
+   "feasibility_and_dependencies": "Decision point after G05 within a timebox (proposed 10 bench days after the BU03 build reads DEV_ID; maintainer sets dates).",
+   "resource_implications": "F1 package UWB-18 + LOC-15 ≈ 2 M tasks; can be prepared in parallel.",
+   "risks": "Placing the BU03 anchor beside the route creates position ambiguity (forbidden).",
+   "compatibility": "Uses current inventory.",
+   "evaluation_demo_extensibility_impact": "Report wording: 'A02 not achieved (evidence)', 'A07 partially met (1-D route-constrained)'.",
+   "recommendation": "Prepare F1 in parallel from M1 (its issues open with the first wave) and invoke it at the G05 decision point. Under CUT-3W (the ≤3-week default) no F1 or G05 work falls inside the window: F1 is the planning route for the tranches after the cut (MASTER-PLAN §9.2), and G05 is decided at the timebox date set by SYS-12. A negative or timebox decision rests on UWB-06, UWB-09 and the F1 package. A positive (mixed) decision also needs UWB-11 and UWB-23, because every G05 criterion must be met; UWB-15 is used when complete. A positive G05 in a horizon that does not reach H2 still deploys F1 for MA: SYS-06 on the custom route needs the H2 custom closure (UWB-14, UWB-15).",
+   "rationale": "Guarantees a demonstrable two-mobile configuration without hiding the interoperability result.",
+   "required_validation": "UWB-18 acceptance (fallback soundness): route-1D error vs ≥10 surveyed route markers reported; single-mobile 2-D meets procedure.",
+   "approval_required": "MAINTAINER",
+   "needed_by": "M1 (timebox dates), M4 (decision)",
+   "notes": ""
+  },
+  {
+   "id": "ED-21",
+   "title": "Proximity-gated messaging semantics",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "X02",
+    "A04"
+   ],
+   "requirement_refs": [
+    "FR-06",
+    "FR-08"
+   ],
+   "question_refs": [
+    "Q07"
+   ],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": true,
+    "hardware_gated": false,
+    "externally_constrained": false
+   },
+   "alternatives": [
+    {
+     "option": "End-to-end: policy evaluated at source and destination; message carries the evidence used; forwarders do not evaluate proximity; unknown = deny; admit/continue hysteresis; policy kinds DIRECT range, DERIVED distance with uncertainty, ZONE; legacy v0.4 profile kept for regression only; coordination traffic never gated",
+     "advantages": "Clear semantics, independent of routing",
+     "disadvantages": "Mobiles do not range each other in baseline schedule (DERIVED needed)"
+    },
+    {
+     "option": "Per-hop proximity",
+     "advantages": "Spatial routing flavour",
+     "disadvantages": "Research (C05), confusing semantics"
+    },
+    {
+     "option": "Zone/context only",
+     "advantages": "Simple",
+     "disadvantages": "Loses direct-range use case"
+    }
+   ],
+   "feasibility_and_dependencies": "Requires neighbor table and POSE.",
+   "resource_implications": "APP-01/02/04.",
+   "risks": "Stale evidence admitted; mitigated by expiry.",
+   "compatibility": "v0.4 rule raw AND filtered ≤2 m ≡ max(raw, filtered) ≤2 m.",
+   "evaluation_demo_extensibility_impact": "EXP-10 measures false admission vs ground truth.",
+   "recommendation": "Adopt end-to-end semantics with DIRECT/DERIVED/ZONE kinds and unknown→deny.",
+   "rationale": "Matches X02 and topology separation.",
+   "required_validation": "Legacy-equivalence tests; EXP-10.",
+   "approval_required": "MAINTAINER",
+   "needed_by": "M2 (APP-01)",
+   "notes": ""
+  },
+  {
+   "id": "ED-22",
+   "title": "Shared-zone coordination protocol",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "A08",
+    "A09",
+    "C08",
+    "C09",
+    "C10"
+   ],
+   "requirement_refs": [
+    "FR-08",
+    "FR-09",
+    "FR-10",
+    "NFR-03"
+   ],
+   "question_refs": [
+    "Q36",
+    "Q40"
+   ],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": true,
+    "hardware_gated": false,
+    "externally_constrained": false
+   },
+   "alternatives": [
+    {
+     "option": "Lease-based mutual exclusion on one coordinator hosted on a communication-only Glyph; safety kernel separate from policy (FIFO baseline); vehicle lease timed from its own request send; heartbeat 150 ms carrying the car's run_enable (T_ctl 500 ms), coordinator lost after 600 ms; restart grace period (longest lease + margin) with no grants, ending FREE (restart clearance) only when every registered mobile is confirmed outside and UNCERTAIN otherwise; enter only if remaining lease covers crossing + margin; confirmed clearance = release (or post-reboot no-lease request) AND 3 fresh VALID estimates outside the inflated zone; expiry never counts as clearance; evacuation lease only to same holder when UNCERTAIN; logged operator CLEAR button as last resort",
+     "advantages": "Satisfies FR-09/NFR-03; formally checkable",
+     "disadvantages": "Liveness reduced when UGV tracking lost (by design)"
+    },
+    {
+     "option": "Token passing between vehicles",
+     "advantages": "No coordinator",
+     "disadvantages": "Harder to verify; violates FR-09 designation"
+    },
+    {
+     "option": "Release-only clearance",
+     "advantages": "Simple",
+     "disadvantages": "Crash/reboot leaves zone wrongly free"
+    }
+   ],
+   "feasibility_and_dependencies": "Needs NET-06 command/ACK, POSE validity and car watchdog.",
+   "resource_implications": "CRD-01..10.",
+   "risks": "NLOS-biased VALID estimates could clear wrongly; mitigated by requiring both release and position.",
+   "compatibility": "Coordinator role on a relay Glyph.",
+   "evaluation_demo_extensibility_impact": "EXP-16/17 measure conflicting grants (must be 0) and stop latency.",
+   "recommendation": "Adopt the lease/safety-kernel design with dual-condition clearance. The lease reserves the zone and authorises entry; motion permission is a separate run_enable that expires T_ctl (500 ms) after the coordinator created it and is refreshed by the coordinator heartbeat, so coordinator loss disables the car's motors within T_ctl + T_stop of the last heartbeat and halts it within T_ctl + T_halt, wherever it is. The zone stays reserved until a CLEARANCE: confirmed clearance, restart confirmation or a logged operator clear. New holders need SafetyPredicate (S2a); renewal and evacuation grants need HolderPredicate (S2b), including a two-slot holder record persisted before each grant; a late duplicate request never revives a released lease (Q40 confirms the stop policy; Q36 the operator clear).",
+   "rationale": "Safety argument rests on model checking, not on a small number of trials (0 conflicts in N trials bounds rate only at ≈3/N).",
+   "required_validation": "G08 model check of invariants S1, S2a, S2b, S3–S6, S8 and S9, with S7 unit- and property-tested; G15 bench watchdog.",
+   "approval_required": "MAINTAINER",
+   "needed_by": "M2 (CRD-01)",
+   "notes": ""
+  },
+  {
+   "id": "ED-23",
+   "title": "Vehicle consumer semantics (UGV constraints, car watchdog)",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "A09",
+    "A10",
+    "A11"
+   ],
+   "requirement_refs": [
+    "FR-10",
+    "FR-11"
+   ],
+   "question_refs": [
+    "Q09"
+   ],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": true,
+    "hardware_gated": false,
+    "externally_constrained": true
+   },
+   "alternatives": [
+    {
+     "option": "UGV: ProxiMesh publishes zone constraints with expiry; expired/missing constraint means zone forbidden; UGV planner remains responsible; ProxiMesh only alerts on intrusion and never publishes motion commands. Car: local watchdog stops on lease expiry/coordinator loss; stop line from route progress (encoders), not UWB alone",
+     "advantages": "Fail-closed; preserves UGV authority",
+     "disadvantages": "Requires UGV adoption"
+    },
+    {
+     "option": "ProxiMesh commands UGV stop",
+     "advantages": "Direct",
+     "disadvantages": "Puts ProxiMesh in UGV motion path; violates constraints"
+    }
+   ],
+   "feasibility_and_dependencies": "Agreed jointly with UGV maintainer (CRD-08).",
+   "resource_implications": "Small.",
+   "risks": "UGV non-compliance assumption A2.",
+   "compatibility": "No UGV behaviour change.",
+   "evaluation_demo_extensibility_impact": "A11 demonstration semantics.",
+   "recommendation": "Adopt fail-closed constraint semantics for UGV and local watchdog for car.",
+   "rationale": "Keeps safety responsibility with each vehicle.",
+   "required_validation": "Joint review; EXP-17 stop latency.",
+   "approval_required": "MAINTAINER + UGV_MAINTAINER",
+   "needed_by": "M2 (CRD-01, VEH-05); CRD-08 at M6",
+   "notes": ""
+  },
+  {
+   "id": "ED-24",
+   "title": "Coordination verification approach",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "A08",
+    "C10"
+   ],
+   "requirement_refs": [
+    "FR-09",
+    "NFR-03"
+   ],
+   "question_refs": [],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": true,
+    "hardware_gated": false,
+    "externally_constrained": false
+   },
+   "alternatives": [
+    {
+     "option": "Pure transition functions + exhaustive bounded state exploration in Python with message loss/dup/reorder/delay/crash and non-compliant UGV; seeded random simulation for liveness; optional TLA+ second check",
+     "advantages": "No new tools; counterexamples reproducible",
+     "disadvantages": "Bounded"
+    },
+    {
+     "option": "TLA+ only",
+     "advantages": "Mature",
+     "disadvantages": "Tool install; model–code drift"
+    },
+    {
+     "option": "Testing only",
+     "advantages": "Simple",
+     "disadvantages": "No safety argument"
+    }
+   ],
+   "feasibility_and_dependencies": "CRD-02/03; TLA+ (free) optional CRD-04.",
+   "resource_implications": "M-size.",
+   "risks": "Model drift from implementation; mitigate by running the same transition functions on target.",
+   "compatibility": "Same functions compiled into core.",
+   "evaluation_demo_extensibility_impact": "Supports report safety argument and C10.",
+   "recommendation": "Adopt exhaustive Python exploration on the reference transition functions; TLA+ optional.",
+   "rationale": "Strongest argument within schedule.",
+   "required_validation": "G08 includes the exhaustive coordination model check.",
+   "approval_required": "MAINTAINER",
+   "needed_by": "M2 (CRD-03)",
+   "notes": ""
+  },
+  {
+   "id": "ED-25",
+   "title": "File sharing (X08) and bounded payload disposition",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "X08",
+    "X02",
+    "B17"
+   ],
+   "requirement_refs": [
+    "FR-07"
+   ],
+   "question_refs": [
+    "Q08"
+   ],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": true,
+    "hardware_gated": false,
+    "externally_constrained": false
+   },
+   "alternatives": [
+    {
+     "option": "Defer general file sharing; meet X02 with single-frame GATED_MSG plus optional GATED_BLOB ≤4 KiB in RAM; reopen X08 only if resource gate G24 passes after MA; preserve v0.4 transfer as historical application",
+     "advantages": "Protects core timing; honours D06",
+     "disadvantages": "No general file sharing unless gate passes"
+    },
+    {
+     "option": "Port v0.4 file transfer onto new protocol now",
+     "advantages": "Feature continuity",
+     "disadvantages": "Flash-write stalls (MINI-1 lacks auto-suspend), queue contention"
+    }
+   ],
+   "feasibility_and_dependencies": "Flash writes stall both cores (verified) — relevant for any persistent file store.",
+   "resource_implications": "APP-07 measurement S.",
+   "risks": "Scope perception.",
+   "compatibility": "v0.4 unchanged.",
+   "evaluation_demo_extensibility_impact": "Demo shows gated messaging; file-sharing segment conditional.",
+   "recommendation": "Defer X08 behind G24; deliver GATED_MSG/GATED_BLOB for X02.",
+   "rationale": "Multi-hop and gating remain core independent of file sharing (D07).",
+   "required_validation": "G24 measured headroom and interference report.",
+   "approval_required": "MAINTAINER",
+   "needed_by": "MB (APP-07)",
+   "notes": ""
+  },
+  {
+   "id": "ED-26",
+   "title": "Logging, storage and flash partition",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "X09",
+    "A13",
+    "B14"
+   ],
+   "requirement_refs": [
+    "FR-13"
+   ],
+   "question_refs": [
+    "Q08"
+   ],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": true,
+    "hardware_gated": true,
+    "externally_constrained": false
+   },
+   "alternatives": [
+    {
+     "option": "RAM ring + host capture over USB + pre-erased 1 MB flash diagnostic ring erased only at boot/on command; flash writes suspended during timing runs; 8 MB layout: nvs 64 KB, two 2 MB OTA slots, coredump 64 KB, 1 MB diag ring, ~2.8 MB optional storage; SD only if X09 approved",
+     "advantages": "Bounded; on-node logs make operator-disconnect claims provable",
+     "disadvantages": "Flash budget"
+    },
+    {
+     "option": "SD logging on all nodes",
+     "advantages": "Large capacity",
+     "disadvantages": "Extra SPI load and hardware; not mandatory (D05)"
+    }
+   ],
+   "feasibility_and_dependencies": "Glyph flash 8 MB (verify on board).",
+   "resource_implications": "FW-08/09.",
+   "risks": "Erase stalls.",
+   "compatibility": "Consistent with D05/D08.",
+   "evaluation_demo_extensibility_impact": "EXP-18 needs complete on-node logs.",
+   "recommendation": "Adopt the layout and logging policy; X09 remains conditional.",
+   "rationale": "Meets FR-13 without mandatory SD.",
+   "required_validation": "G09 flash-write impact test.",
+   "approval_required": "ENGINEERING only if the maintainer approves the delegation at G00 (DECISION-BRIEF §2, delegation item); otherwise MAINTAINER. Escalates to MAINTAINER when it changes scope, a gate threshold, safety behaviour, hardware wiring or an approved decision",
+   "needed_by": "M3 (FW-09)",
+   "notes": ""
+  },
+  {
+   "id": "ED-27",
+   "title": "FreeRTOS task architecture and memory policy",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "B09",
+    "B10"
+   ],
+   "requirement_refs": [
+    "NFR-01"
+   ],
+   "question_refs": [
+    "Q08"
+   ],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": true,
+    "hardware_gated": false,
+    "externally_constrained": false
+   },
+   "alternatives": [
+    {
+     "option": "Core 0: Wi-Fi (system), host_link 6, storage 3, supervisor 2; Core 1: uwb_io 16, pm_core 15, input_pwr 8, ui 4; static queues; TWDT 3 s; run-time stats, stack/heap high-water marks; no full framebuffer; ≥48 KB min free heap after 30 min saturation",
+     "advantages": "Explicit budgets and measurable",
+     "disadvantages": "Needs measurement to confirm"
+    },
+    {
+     "option": "Arduino loop + cooperative services (v0.4 style)",
+     "advantages": "Familiar",
+     "disadvantages": "Synchronous waits; no isolation evidence"
+    }
+   ],
+   "feasibility_and_dependencies": "Free internal heap after Wi-Fi + LVGL unmeasured (G03).",
+   "resource_implications": "FW-01, FW-11.",
+   "risks": "Heap exhaustion.",
+   "compatibility": "ED-02.",
+   "evaluation_demo_extensibility_impact": "EXP-14 timing/resource evidence.",
+   "recommendation": "Adopt the proposed task map and static allocation; revise after G03/G09 measurements.",
+   "rationale": "Structured, testable B09 architecture.",
+   "required_validation": "G09.",
+   "approval_required": "ENGINEERING only if the maintainer approves the delegation at G00 (DECISION-BRIEF §2, delegation item); otherwise MAINTAINER. Escalates to MAINTAINER when it changes scope, a gate threshold, safety behaviour, hardware wiring or an approved decision",
+   "needed_by": "M1 (FW-01)",
+   "notes": ""
+  },
+  {
+   "id": "ED-28",
+   "title": "Display and input stack",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "B03",
+    "A13"
+   ],
+   "requirement_refs": [
+    "FR-12"
+   ],
+   "question_refs": [
+    "Q02"
+   ],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": true,
+    "hardware_gated": true,
+    "externally_constrained": false
+   },
+   "alternatives": [
+    {
+     "option": "esp_lcd + LVGL 9.x via esp_lvgl_port with two 240×32 partial buffers (~30 KB); minimal renderer fallback; two debounced buttons",
+     "advantages": "Maintained, memory-bounded",
+     "disadvantages": "Controller unknown (2.4-inch, touch unpopulated)"
+    },
+    {
+     "option": "TFT_eSPI / LovyanGFX",
+     "advantages": "Familiar",
+     "disadvantages": "TFT_eSPI stale; Arduino-centric"
+    },
+    {
+     "option": "OLED alternative",
+     "advantages": "Low power",
+     "disadvantages": "Smaller UI"
+    }
+   ],
+   "feasibility_and_dependencies": "Requires controller identification (ELEC-06).",
+   "resource_implications": "FW-06.",
+   "risks": "SPI sharing with SD; UI CPU load.",
+   "compatibility": "D09 TFT primary.",
+   "evaluation_demo_extensibility_impact": "Screens expose identity, role, power, peers, positioning health (FR-12).",
+   "recommendation": "Adopt esp_lcd + LVGL partial buffering after controller ID; buttons baseline.",
+   "rationale": "Bounded memory and maintained stack.",
+   "required_validation": "G03 display ID; G09 UI isolation (≤10% forwarding p95 change).",
+   "approval_required": "ENGINEERING only if the maintainer approves the delegation at G00 (DECISION-BRIEF §2, delegation item); otherwise MAINTAINER. Escalates to MAINTAINER when it changes scope, a gate threshold, safety behaviour, hardware wiring or an approved decision",
+   "needed_by": "M3 (FW-06)",
+   "notes": ""
+  },
+  {
+   "id": "ED-29",
+   "title": "Node power architecture and battery policy",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "B04",
+    "B05",
+    "A01"
+   ],
+   "requirement_refs": [
+    "T-06"
+   ],
+   "question_refs": [
+    "Q10"
+   ],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": true,
+    "hardware_gated": true,
+    "externally_constrained": false
+   },
+   "alternatives": [
+    {
+     "option": "Glyph onboard charger + one protected 18650 per node; DWM3001CDK fed from node cell via its battery input/regulator; BU03-Kit from Glyph 3V3; battery sense on GPIO1 (MSR pads closed)",
+     "advantages": "One charger per cell by design; USB-C charging/programming",
+     "disadvantages": "Charger IC, divider and charge current unpublished; 3V3 regulator 900 mA peak vs ~600–650 mA coincident peaks"
+    },
+    {
+     "option": "HW-465A UPS boards (two cells in parallel, USB-C input only, solder-pad output)",
+     "advantages": "Integrated protection",
+     "disadvantages": "Only six boards; characterisation needed"
+    },
+    {
+     "option": "USB power banks",
+     "advantages": "Zero design",
+     "disadvantages": "Not B04; acceptable for A demos if disclosed"
+    }
+   ],
+   "feasibility_and_dependencies": "Estimated runtime 7–16 h per MJ1 cell (≥9× target). Risks: brown-out, cell protection, back-feed, DWM3001CDK charger presence unresolved.",
+   "resource_implications": "ELEC-02..07; protection boards/holders/fuses may need purchase.",
+   "risks": "Two chargers on one cell (forbidden); bare cells; reverse polarity.",
+   "compatibility": "Vehicle power separate.",
+   "evaluation_demo_extensibility_impact": "EXP-15 blocked until decided.",
+   "recommendation": "Decide after G07 bench evidence; provisional preference Glyph-charger + protected cell; HW-465A fallback for UWB nodes; power banks permitted for Configuration A demos with disclosure.",
+   "rationale": "Simplest topology meeting the single-charger rule.",
+   "required_validation": "G07 (60 min combined load, 3V3 ≥3.1 V at peaks, 4.20±0.05 V termination, no back-feed, sense ±50 mV).",
+   "approval_required": "MAINTAINER",
+   "needed_by": "M1 (ELEC-07)",
+   "notes": ""
+  },
+  {
+   "id": "ED-30",
+   "title": "Standalone-node GPIO allocation",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "A12",
+    "B01",
+    "B06"
+   ],
+   "requirement_refs": [
+    "FR-12"
+   ],
+   "question_refs": [
+    "Q02"
+   ],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": true,
+    "hardware_gated": true,
+    "externally_constrained": false
+   },
+   "alternatives": [
+    {
+     "option": "UART1 17/18 to UWB; SPI 35/36/37; TFT CS/DC/RST 13/14/15; SD CS 16; buttons 2 and 6; backlight PWM 7; battery sense 1; optional I2C 4/5 (17 of 20 GPIO, 3 spare)",
+     "advantages": "Fits; avoids strapping/USB pins",
+     "disadvantages": "Board revision checks pending (EN pin, MSR divider, SPI sharing, UART directions)"
+    },
+    {
+     "option": "Vendor default labels (SCK35/MOSI36)",
+     "advantages": "Matches labels",
+     "disadvantages": "Vendor SPI labels reversed relative to native pins in the same image"
+    }
+   ],
+   "feasibility_and_dependencies": "Not UGV wiring; never transpose UGV pins.h.",
+   "resource_implications": "ELEC-02/06/08.",
+   "risks": "Pin conflicts on actual revision.",
+   "compatibility": "Perfboard and PCB share the table.",
+   "evaluation_demo_extensibility_impact": "None.",
+   "recommendation": "Adopt the proposed table as rev 0 pending ELEC-02/06 verification.",
+   "rationale": "Keeps one pin table for A12 and B01.",
+   "required_validation": "Independent electrical review; G19 perfboard functional test.",
+   "approval_required": "MAINTAINER",
+   "needed_by": "M3 (ELEC-08)",
+   "notes": ""
+  },
+  {
+   "id": "ED-31",
+   "title": "Carrier strategy, EDA tool and PCB process",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "A12",
+    "B01",
+    "B02",
+    "B15"
+   ],
+   "requirement_refs": [],
+   "question_refs": [
+    "Q11",
+    "Q13"
+   ],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": true,
+    "hardware_gated": true,
+    "externally_constrained": false
+   },
+   "alternatives": [
+    {
+     "option": "Perfboard first (same outline/hole pattern as future carrier); KiCad 10.0.x on the data volume with project-local libraries and recorded provenance; UGV single-side conventions as starting rules (back copper only, 1.0 mm tracks, 2 mm pads, 4 mm hole keep-out, wire links, mirrored laser SVGs); laser process coupon before rev A; common keyed 6-pin UWB connector + per-kit cable/bracket (B02)",
+     "advantages": "De-risks PCB; reuses proven conventions",
+     "disadvantages": "Laser process unknown"
+    },
+    {
+     "option": "Direct PCB without perfboard",
+     "advantages": "Faster if right",
+     "disadvantages": "High risk"
+    },
+    {
+     "option": "Paid outsourced fabrication",
+     "advantages": "Reliable",
+     "disadvantages": "Cost; needs approval; not free"
+    }
+   ],
+   "feasibility_and_dependencies": "KiCad is set up on the data volume when ELEC-08 starts; UGV boards are KiCad 10 format.",
+   "resource_implications": "ELEC-08..12 (L).",
+   "risks": "Fumes/lab rules; antenna detuning by copper.",
+   "compatibility": "Perfboard satisfies A12; PCB is B01.",
+   "evaluation_demo_extensibility_impact": "B15 documentation from native sources.",
+   "recommendation": "Perfboard → coupon → rev A sequence in KiCad 10; no fabrication before G21 approval.",
+   "rationale": "Converts A12 work directly into B01 inputs.",
+   "required_validation": "G19, G20, G21, G22.",
+   "approval_required": "MAINTAINER",
+   "needed_by": "M3 (ELEC-08)",
+   "notes": ""
+  },
+  {
+   "id": "ED-32",
+   "title": "CAD environment, native-source policy and rover licensing",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "B03",
+    "B08",
+    "B15"
+   ],
+   "requirement_refs": [
+    "CON-07"
+   ],
+   "question_refs": [
+    "Q11"
+   ],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": true,
+    "hardware_gated": false,
+    "externally_constrained": true
+   },
+   "alternatives": [
+    {
+     "option": "FreeCAD 1.1 parametric sources in Git + STEP/3MF/STL exports",
+     "advantages": "Local, versioned, free, private",
+     "disadvantages": "Learning curve"
+    },
+    {
+     "option": "Onshape Student plan (free, private; requires student verification) with exports committed",
+     "advantages": "Productive",
+     "disadvantages": "Native source not in Git; account dependency"
+    },
+    {
+     "option": "Onshape Free",
+     "advantages": "Free",
+     "disadvantages": "All documents public and non-commercial; never for rover-derived parts"
+    }
+   ],
+   "feasibility_and_dependencies": "Rover reference CC BY-NC-SA 4.0 (gokux); STEP may embed third-party models; native Fusion history unavailable.",
+   "resource_implications": "MECH-02.",
+   "risks": "Licence conflicts; UGV repo has no licence file.",
+   "compatibility": "Derived parts carry attribution, NC and SA notices.",
+   "evaluation_demo_extensibility_impact": "None.",
+   "recommendation": "FreeCAD as native source of record; Onshape Student acceptable with committed exports; rover-derived parts kept in a separately licensed folder.",
+   "rationale": "Native editable sources under version control satisfy WORKFLOW artifact gates.",
+   "required_validation": "Template opens on a clean machine; licence notices present.",
+   "approval_required": "MAINTAINER",
+   "needed_by": "M0 (MECH-02)",
+   "notes": ""
+  },
+  {
+   "id": "ED-33",
+   "title": "Enclosure and mounting architecture",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "B03",
+    "B06",
+    "B07"
+   ],
+   "requirement_refs": [],
+   "question_refs": [
+    "Q11"
+   ],
+   "classification": {
+    "mandatory_decision": false,
+    "reversible": true,
+    "hardware_gated": true,
+    "externally_constrained": false
+   },
+   "alternatives": [
+    {
+     "option": "Two-piece screw-fastened enclosure sized from measured boards (20–30 mm thickness unlikely), removable role brackets, tripod 1/4-inch-20 interface for references, strap mount for UGV tag",
+     "advantages": "Serviceable; repeatable heights",
+     "disadvantages": "Measurement campaign first"
+    },
+    {
+     "option": "Open trays only",
+     "advantages": "Fast",
+     "disadvantages": "Weaker B03"
+    }
+   ],
+   "feasibility_and_dependencies": "MECH-01 measurements; antenna clearance check MECH-05.",
+   "resource_implications": "MECH-03..06.",
+   "risks": "UWB detuning.",
+   "compatibility": "Perfboard outline shared.",
+   "evaluation_demo_extensibility_impact": "Antenna test may alter UWB bias (calibrate enclosed).",
+   "recommendation": "Adopt the two-piece design after measurements; calibrate ranging with final enclosures.",
+   "rationale": "Meets B03/B06 with low risk.",
+   "required_validation": "G23.",
+   "approval_required": "ENGINEERING only if the maintainer approves the delegation at G00 (DECISION-BRIEF §2, delegation item); otherwise MAINTAINER. Escalates to MAINTAINER when it changes scope, a gate threshold, safety behaviour, hardware wiring or an approved decision",
+   "needed_by": "MB (MECH-04)",
+   "notes": ""
+  },
+  {
+   "id": "ED-34",
+   "title": "Demonstration car: chassis, drivetrain, route following, controller topology, stop behaviour",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "A09",
+    "B08",
+    "X01"
+   ],
+   "requirement_refs": [
+    "FR-10"
+   ],
+   "question_refs": [
+    "Q10"
+   ],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": true,
+    "hardware_gated": true,
+    "externally_constrained": false
+   },
+   "alternatives": [
+    {
+     "option": "New parametric chassis informed by the rover (rover body 110×66 mm too small); 2WD with 2 of 4 N20 motors (2 spares) on a mechanically guided straight lane; encoder distance for stop line/zone/end; 5 V motor supply from a dedicated HW-465A pending motor tests (≈0.22 m/s, 50 mm wheels); separate car-controller Glyph receiving timed grants; spatial node standard and unwired to car; short-brake then disable on expiry/coordinator loss/stall/e-stop/low battery; pull-downs, latching e-stop, inline fuse, operator arming",
+     "advantages": "Simple, repeatable, safe",
+     "disadvantages": "Guide lane construction"
+    },
+    {
+     "option": "4WD rover adaptation with 3S pack",
+     "advantages": "Closer to reference",
+     "disadvantages": "TB6612 VM 13.5 V operating max vs 12.6 V full 3S; BMS status unknown; no 3S charger confirmed; no spare motors"
+    },
+    {
+     "option": "Line following",
+     "advantages": "Classic",
+     "disadvantages": "Sensors not in inventory"
+    }
+   ],
+   "feasibility_and_dependencies": "Motor characterisation VEH-01 required.",
+   "resource_implications": "VEH-01..10.",
+   "risks": "Motion safety; stall heating.",
+   "compatibility": "Motor control and safety separate from ProxiMesh services.",
+   "evaluation_demo_extensibility_impact": "Repeatable wait/proceed and stop-line metrics.",
+   "recommendation": "Adopt the guided-lane 2WD car with separate controller and layered stop behaviour; X01 PCB deferred unless perfboard proves unreliable.",
+   "rationale": "Simplest reliable fixed-route platform.",
+   "required_validation": "G15 bench (motor disable ≤100 ms after expiry, wheel stop ≤300 ms, 20/20 trials); G16 motion authorisation.",
+   "approval_required": "MAINTAINER",
+   "needed_by": "M1 (VEH-02)",
+   "notes": ""
+  },
+  {
+   "id": "ED-35",
+   "title": "UGV bridge link, framing, hook and enablement",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "X13",
+    "A11"
+   ],
+   "requirement_refs": [
+    "FR-11",
+    "CON-03"
+   ],
+   "question_refs": [
+    "Q09",
+    "Q16"
+   ],
+   "classification": {
+    "mandatory_decision": false,
+    "reversible": true,
+    "hardware_gated": true,
+    "externally_constrained": true
+   },
+   "alternatives": [
+    {
+     "option": "New `pmbridge` module compiled only with TINK_PROXIMESH_BRIDGE in a separate `env:glyph_pmbridge`; generic unknown-type hook in comms (~10 lines, all under #ifdef) + two main.cpp hooks; disabled at every boot, ESP-NOW initialised only after `pm.enable` lease from Jetson; `pm.*` JSON lines with base64 payloads ≤448 B accepted only from USB/UART; 16-slot callback queue, ≤4 frames per loop pass, only when link TX buffer has ≥1.5 kB free, 50 frames/s cap; no WiFi.mode/channel calls, no flash writes; flag-off build byte-identical to baseline",
+     "advantages": "Minimal footprint; provable non-regression",
+     "disadvantages": "Requires UGV maintainer agreement"
+    },
+    {
+     "option": "J6 UART dedicated to ProxiMesh (cable)",
+     "advantages": "OS-level separation; ProxiMesh can be refused motion via ctrl.src",
+     "disadvantages": "11,520 B/s at 115200; consumes J6"
+    },
+    {
+     "option": "Dedicated Glyph bridge (fallback 1)",
+     "advantages": "No UGV change",
+     "disadvantages": "Extra board on UGV"
+    },
+    {
+     "option": "Standalone ProxiMesh node (fallback 2)",
+     "advantages": "Independent",
+     "disadvantages": "Most hardware"
+    }
+   ],
+   "feasibility_and_dependencies": "Lines >511 chars overflow the 512-byte buffer and can switch the link to text mode; unknown types get a NACK only; only arm/stop/drive/tank/motors refresh the 500 ms failsafe.",
+   "resource_implications": "NET-11, BRG-04..08.",
+   "risks": "UGV maintainer declines or slow review; USB DTR/RTS reset stops motors.",
+   "compatibility": "No change to toolchain, partitions, Wi-Fi, GPIO or motor control (F1–F4).",
+   "evaluation_demo_extensibility_impact": "A11 live integration only after G18.",
+   "recommendation": "Propose the flag-gated, lease-enabled bridge to the UGV maintainer; build the dedicated-bridge fallback early on a spare Glyph; ProxiMesh Jetson process never publishes /cmd_vel.",
+   "rationale": "Smallest additive change with an objective equivalence check.",
+   "required_validation": "G17 agreement; BRG-05 byte-identical flag-off build; G18 regression gate.",
+   "approval_required": "MAINTAINER + UGV_MAINTAINER",
+   "needed_by": "M0 (BRG-02)",
+   "notes": ""
+  },
+  {
+   "id": "ED-36",
+   "title": "Wi-Fi channel coexistence on the UGV controller",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "X13",
+    "A11"
+   ],
+   "requirement_refs": [
+    "CON-03"
+   ],
+   "question_refs": [
+    "Q16"
+   ],
+   "classification": {
+    "mandatory_decision": false,
+    "reversible": true,
+    "hardware_gated": true,
+    "externally_constrained": true
+   },
+   "alternatives": [
+    {
+     "option": "Bridge follows current channel (ESP-NOW peer channel 0), announces channel to mesh; demonstrations keep a client associated to the UGV hotspot so scans stop",
+     "advantages": "No code change to UGV Wi-Fi",
+     "disadvantages": "Mesh must move to UGV channel"
+    },
+    {
+     "option": "Fixed-channel demo mode",
+     "advantages": "Stable",
+     "disadvantages": "UGV behaviour change; explicit upstream approval"
+    },
+    {
+     "option": "Dedicated bridge on fixed mesh channel",
+     "advantages": "Independent",
+     "disadvantages": "Extra hardware"
+    }
+   ],
+   "feasibility_and_dependencies": "UGV hotspot channel 1 (Arduino 2.0.17 softAP default); scans ~300 ms per channel.",
+   "resource_implications": "BRG-06/10.",
+   "risks": "Off-channel outages of seconds.",
+   "compatibility": "Preserves F2.",
+   "evaluation_demo_extensibility_impact": "Bounded, explicit bridge unavailability.",
+   "recommendation": "Follow-the-UGV-channel with hotspot client association during demos; dedicated bridge if outages exceed agreed bounds.",
+   "rationale": "Respects F2 without approval for behaviour change.",
+   "required_validation": "BRG-06 measured outage durations.",
+   "approval_required": "MAINTAINER + UGV_MAINTAINER",
+   "needed_by": "M6 (BRG-06)",
+   "notes": ""
+  },
+  {
+   "id": "ED-37",
+   "title": "Linux runtime architecture and local API",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "X12",
+    "A10",
+    "B12"
+   ],
+   "requirement_refs": [
+    "FR-11"
+   ],
+   "question_refs": [
+    "Q09"
+   ],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": true,
+    "hardware_gated": false,
+    "externally_constrained": false
+   },
+   "alternatives": [
+    {
+     "option": "`proximeshd` C++17 daemon (portable core, Qorvo adapter, transport adapters, Unix-socket NDJSON API, recorder export) + Python client SDK; systemd + udev on Jetson; DTR/RTS-safe serial policy; developed on x86 WSL/Docker with pty mocks",
+     "advantages": "Reuses core; testable without Jetson",
+     "disadvantages": "Jetson access later"
+    },
+    {
+     "option": "ROS 2 node only",
+     "advantages": "Native to UGV",
+     "disadvantages": "Ties API to ROS; harder to test core"
+    },
+    {
+     "option": "Python runtime",
+     "advantages": "Fast to write",
+     "disadvantages": "Cannot reuse C++ core directly"
+    }
+   ],
+   "feasibility_and_dependencies": "Jetson target reported as Orin Nano 8 GB on JetPack 7.2+ (Ubuntu 24.04) with Jazzy; actual installed version unknown (LNX-01).",
+   "resource_implications": "LNX-02..10.",
+   "risks": "Jetson CPU load from perception stack; USB resets.",
+   "compatibility": "UGV owns map/odom frames.",
+   "evaluation_demo_extensibility_impact": "API is B12 deliverable with SDK.",
+   "recommendation": "Adopt proximeshd + UDS NDJSON API + Python SDK; ROS adapter as separate process.",
+   "rationale": "Clean separation and offline testability.",
+   "required_validation": "Contract tests; LNX-11 load characterisation (age p95 ≤250 ms).",
+   "approval_required": "MAINTAINER",
+   "needed_by": "M2 (LNX-02)",
+   "notes": ""
+  },
+  {
+   "id": "ED-38",
+   "title": "ROS 2 interface: distribution, messages, frames and fusion responsibility",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "X14",
+    "A10",
+    "C11"
+   ],
+   "requirement_refs": [
+    "FR-11"
+   ],
+   "question_refs": [
+    "Q09"
+   ],
+   "classification": {
+    "mandatory_decision": false,
+    "reversible": true,
+    "hardware_gated": false,
+    "externally_constrained": true
+   },
+   "alternatives": [
+    {
+     "option": "Separate rclpy adapter; custom `proximesh_msgs`; PoseWithCovarianceStamped in `proximesh_map` frame; stamps = acquisition time; no heading claimed; ProxiMesh never publishes map/odom; `uwb_tag` frame added to UGV URDF; fusion stays with UGV; build matrix Jazzy + Humble × amd64 + arm64 in containers",
+     "advantages": "Matches UGV stack (Jazzy) and covers JetPack 6 case",
+     "disadvantages": "Needs UGV URDF change by upstream"
+    },
+    {
+     "option": "micro-ROS on controller",
+     "advantages": "Native",
+     "disadvantages": "Exclusive serial use; conflicts with bridge"
+    }
+   ],
+   "feasibility_and_dependencies": "UGV simulation targets ROS 2 Jazzy; Jetson JetPack 7.2+ planned.",
+   "resource_implications": "ROS-01..07.",
+   "risks": "Distro mismatch on actual Jetson.",
+   "compatibility": "No UGV behaviour change.",
+   "evaluation_demo_extensibility_impact": "C11 tighter fusion remains research.",
+   "recommendation": "Adopt the adapter design and Jazzy primary / Humble secondary build matrix.",
+   "rationale": "Aligns with UGV maintainer's stack while keeping ProxiMesh out of control path.",
+   "required_validation": "ROS-04 matrix; ROS-07 live checklist.",
+   "approval_required": "MAINTAINER + UGV_MAINTAINER",
+   "needed_by": "M6 (ROS-01)",
+   "notes": ""
+  },
+  {
+   "id": "ED-39",
+   "title": "Dashboard architecture, observer boundary and command safety classes",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "A13",
+    "X03",
+    "X04",
+    "X05",
+    "B13",
+    "B14"
+   ],
+   "requirement_refs": [
+    "FR-12",
+    "FR-13",
+    "NFR-04",
+    "CON-04"
+   ],
+   "question_refs": [],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": true,
+    "hardware_gated": false,
+    "externally_constrained": false
+   },
+   "alternatives": [
+    {
+     "option": "Gateway node (non-critical role) → USB serial → Python ingest (thread per port) → asyncio hub → recorder + WebSocket → browser UI (plain JS modules, SVG/Canvas, no CDN); host never supplies time, configuration or estimates to the network; command classes C0 host-local, C1 benign, C2 fault injection only on locally armed nodes with auto-revert and logging, C3 vehicle motion prohibited",
+     "advantages": "Observer-only; reuses existing GUI pattern; installed packages",
+     "disadvantages": "pyserial must be installed in a venv"
+    },
+    {
+     "option": "Tkinter extension",
+     "advantages": "Existing",
+     "disadvantages": "Limited visualisation"
+    },
+    {
+     "option": "Node-hosted Wi-Fi AP for tablet",
+     "advantages": "Original S02 idea",
+     "disadvantages": "Ties Wi-Fi to ESP-NOW channel"
+    }
+   ],
+   "feasibility_and_dependencies": "Opening USB can reset the gateway (legacy note); gateway role must be non-critical.",
+   "resource_implications": "DASH-01..12.",
+   "risks": "Hidden host dependency creeping in.",
+   "compatibility": "Legacy v0.4 adapter keeps the old firmware viewable.",
+   "evaluation_demo_extensibility_impact": "EXP-18/19 prove independence and correctness.",
+   "recommendation": "Adopt the observer architecture with C0–C3 classes; tablet view deferred (read-only, LAN-bound) unless time allows.",
+   "rationale": "Meets CON-04 and FR-12 with existing tooling.",
+   "required_validation": "G31 observer verification (EXP-18, EXP-19).",
+   "approval_required": "MAINTAINER",
+   "needed_by": "M2 (DASH-02)",
+   "notes": ""
+  },
+  {
+   "id": "ED-40",
+   "title": "Provenance vocabulary and event envelope",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "A13",
+    "X03",
+    "X05",
+    "X06",
+    "X07"
+   ],
+   "requirement_refs": [
+    "FR-13",
+    "CON-06"
+   ],
+   "question_refs": [
+    "Q06"
+   ],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": true,
+    "hardware_gated": false,
+    "externally_constrained": false
+   },
+   "alternatives": [
+    {
+     "option": "Envelope `proximesh.event/1` with origin, derivation, simulation tier, replay flag, clock domain and age basis per timestamp; display classes LIVE_HARDWARE, DERIVED, RECORDED, SIMULATED-ENGINEERING, SIMULATED-CALIBRATED, ILLUSTRATIVE, MOCK (+ GROUND_TRUTH proposed); freshness FRESH/STALE/MISSING/LOST/DISCONNECTED/INVALID; panel takes weakest label; text + pattern, never colour alone; live/mock/sim never share a session",
+     "advantages": "Computed labels, not hand-added",
+     "disadvantages": "Schema discipline"
+    },
+    {
+     "option": "Manual labels per panel",
+     "advantages": "Simple",
+     "disadvantages": "Error-prone (FleetMesh precedent added provenance by hand)"
+    }
+   ],
+   "feasibility_and_dependencies": "Pydantic models generate JSON Schema.",
+   "resource_implications": "DASH-01.",
+   "risks": "Mislabelled panels.",
+   "compatibility": "Linux API mapped by deterministic adapter.",
+   "evaluation_demo_extensibility_impact": "Every report figure inherits a provenance class.",
+   "recommendation": "Adopt the envelope and vocabulary including GROUND_TRUTH.",
+   "rationale": "Enforces the context's provenance rule mechanically.",
+   "required_validation": "Provenance × freshness matrix QA (DASH-12).",
+   "approval_required": "MAINTAINER",
+   "needed_by": "M2 (DASH-01)",
+   "notes": ""
+  },
+  {
+   "id": "ED-41",
+   "title": "Simulation tiers and framework",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "X06",
+    "X07",
+    "C05",
+    "C08"
+   ],
+   "requirement_refs": [],
+   "question_refs": [
+    "Q12"
+   ],
+   "classification": {
+    "mandatory_decision": false,
+    "reversible": true,
+    "hardware_gated": false,
+    "externally_constrained": false
+   },
+   "alternatives": [
+    {
+     "option": "Tiers: illustrative (never evidence), engineering (versioned model, assumptions table, seeds), calibrated (fitted to identified runs, validated on held-out runs within documented range), mock; custom Python discrete-event kernel (stdlib) with policy interface calling the portable C core via ctypes; network scenarios driven by the C host harness (NET-09)",
+     "advantages": "No new dependencies; reuses core",
+     "disadvantages": "Kernel authoring"
+    },
+    {
+     "option": "SimPy",
+     "advantages": "Mature",
+     "disadvantages": "Not installed; little gain"
+    },
+    {
+     "option": "ns-3/OMNeT++",
+     "advantages": "Fidelity",
+     "disadvantages": "Heavy; poor fit to schedule"
+    }
+   ],
+   "feasibility_and_dependencies": "Banned wording outside calibrated range: 'scales', 'proves', 'validated'.",
+   "resource_implications": "SIM-01, SIM-04, SIM-06..08.",
+   "risks": "Simulation mistaken for evidence.",
+   "compatibility": "Shares envelope with dashboard.",
+   "evaluation_demo_extensibility_impact": "X06 visuals; X07 only after physical calibration data.",
+   "recommendation": "Adopt the tier vocabulary and stdlib kernel; GDOP and capacity tools treated as design aids under A05/A06, not X07.",
+   "rationale": "Fit to purpose and schedule.",
+   "required_validation": "Seed reproducibility; EXP-24 for calibrated claims.",
+   "approval_required": "MAINTAINER",
+   "needed_by": "MB (SIM-01)",
+   "notes": ""
+  },
+  {
+   "id": "ED-42",
+   "title": "Evidence: run IDs, manifests, raw-data storage and publication",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "A14",
+    "C14"
+   ],
+   "requirement_refs": [
+    "CON-06"
+   ],
+   "question_refs": [
+    "Q15"
+   ],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": true,
+    "hardware_gated": false,
+    "externally_constrained": false
+   },
+   "alternatives": [
+    {
+     "option": "Run ID `<class>-<EXP>-<UTC>-<pm7>[-<ugv7>]-a<n>`; manifest with SHAs + dirty flag, per-node firmware hashes, allocation, geometry/registration, environment, ground truth, clock sync, data hashes, as-run notes; refuses dirty tree or hash mismatch; text evidence in repo; video/logic captures as hashed GitHub Release assets or local archive until publication approved; analysis in versioned scripts",
+     "advantages": "Auditable; small repo",
+     "disadvantages": "Release assets public once published"
+    },
+    {
+     "option": "Git LFS",
+     "advantages": "Integrated",
+     "disadvantages": "Quota and complexity"
+    },
+    {
+     "option": "Everything local",
+     "advantages": "Private",
+     "disadvantages": "Not reproducible by reviewers"
+    }
+   ],
+   "feasibility_and_dependencies": ".gitignore excludes *.zip and *.bin (relevant to raw storage).",
+   "resource_implications": "EVAL-02, DASH-03.",
+   "risks": "Loss of raw data; privacy of video.",
+   "compatibility": "Matches templates/experiment.md.",
+   "evaluation_demo_extensibility_impact": "Every report number traceable to a run ID.",
+   "recommendation": "Adopt the run ID/manifest scheme with repo text evidence and hashed release assets after approval.",
+   "rationale": "Balances auditability and repository size.",
+   "required_validation": "Tamper test on verify script; auditor re-analysis.",
+   "approval_required": "MAINTAINER",
+   "needed_by": "M2 (EVAL-02)",
+   "notes": ""
+  },
+  {
+   "id": "ED-43",
+   "title": "Ground-truth methods (survey, camera, timing) and privacy",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "A14",
+    "A06"
+   ],
+   "requirement_refs": [
+    "T-03",
+    "T-04"
+   ],
+   "question_refs": [
+    "Q04"
+   ],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": true,
+    "hardware_gated": true,
+    "externally_constrained": false
+   },
+   "alternatives": [
+    {
+     "option": "Static: tape/laser survey with adjustment; dynamic: overhead camera with ArUco markers via OpenCV (install approval), with known-path cross-track fallback; timing: shared GPIO line / logic analyser if available; camera use restricted to the arena with no bystanders recorded",
+     "advantages": "Independent of UWB",
+     "disadvantages": "Camera calibration effort"
+    },
+    {
+     "option": "UWB-only self-consistency",
+     "advantages": "No equipment",
+     "disadvantages": "Not ground truth (forbidden by EVALUATION)"
+    }
+   ],
+   "feasibility_and_dependencies": "Logic analyser availability unknown.",
+   "resource_implications": "EVAL-04/05, NET-13.",
+   "risks": "Bystander capture.",
+   "compatibility": "None.",
+   "evaluation_demo_extensibility_impact": "Dynamic accuracy (EXP-07) P1 depends on camera.",
+   "recommendation": "Adopt survey + camera (optional for P0) + GPIO timing observer; privacy rule for recordings.",
+   "rationale": "Required independence of ground truth.",
+   "required_validation": "EXP-00 qualification (survey σ ≤3 cm, camera p95 ≤5 cm).",
+   "approval_required": "MAINTAINER",
+   "needed_by": "M2 (EVAL-01)",
+   "notes": ""
+  },
+  {
+   "id": "ED-44",
+   "title": "Documentation toolchain, deck format and academic disclosure",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "B15",
+    "B16",
+    "C15"
+   ],
+   "requirement_refs": [
+    "CON-01"
+   ],
+   "question_refs": [
+    "Q15",
+    "Q17"
+   ],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": true,
+    "hardware_gated": false,
+    "externally_constrained": false
+   },
+   "alternatives": [
+    {
+     "option": "Markdown sources → pandoc → DOCX → PDF (Word); Mermaid/Graphviz sources rendered via npm packages and headless Edge; deck in PPTX following midterm precedent; live dashboard presentation mode with MP4 backups; academic AI-use disclosure per course policy",
+     "advantages": "Editable sources, existing Office",
+     "disadvantages": "pandoc and renderer installs"
+    },
+    {
+     "option": "LaTeX",
+     "advantages": "Typesetting",
+     "disadvantages": "Extra toolchain"
+    },
+    {
+     "option": "HTML deck",
+     "advantages": "Embeds dashboard",
+     "disadvantages": "Optional extra"
+    }
+   ],
+   "feasibility_and_dependencies": "Course rubric and disclosure requirements unknown (Q17, Q32).",
+   "resource_implications": "DOC-01..08.",
+   "risks": "Late tool issues near deadline.",
+   "compatibility": "Midterm report source precedent in Markdown.",
+   "evaluation_demo_extensibility_impact": "All claims traced via claim ledger.",
+   "recommendation": "Adopt Markdown→pandoc→DOCX/PDF and PPTX; render diagrams from sources; complete disclosure per course policy.",
+   "rationale": "Reuses midterm workflow and installed Office.",
+   "required_validation": "Rendered output inspection; claim audit script.",
+   "approval_required": "MAINTAINER",
+   "needed_by": "M2 (DOC-02)",
+   "notes": ""
+  },
+  {
+   "id": "ED-45",
+   "title": "Location of agent-role records versus public artifacts",
+   "status": "PROPOSED",
+   "scope_refs": [],
+   "requirement_refs": [
+    "CON-06"
+   ],
+   "question_refs": [],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": true,
+    "hardware_gated": false,
+    "externally_constrained": false
+   },
+   "alternatives": [
+    {
+     "option": "Private local `proximesh-ops/` for packets, handoffs, reviews naming agent roles; neutral summaries in PRs and registers",
+     "advantages": "Satisfies WORKFLOW (agent roles in private handoffs) and Git narration rules",
+     "disadvantages": "Records outside version control unless a private repo is used"
+    },
+    {
+     "option": "Private Git repository for ops records",
+     "advantages": "Versioned",
+     "disadvantages": "Another repo to manage; requires approval"
+    },
+    {
+     "option": "Everything in public repo",
+     "advantages": "Simple",
+     "disadvantages": "Violates the no-narration and private-handoff rules"
+    }
+   ],
+   "feasibility_and_dependencies": "No dependencies.",
+   "resource_implications": "Negligible.",
+   "risks": "Loss of local records; mitigate with periodic hashed backup.",
+   "compatibility": "Consistent with WORKFLOW and STYLE-AND-GIT.",
+   "evaluation_demo_extensibility_impact": "Review/QA evidence remains auditable through neutral PR summaries and hashes.",
+   "recommendation": "Private local `proximesh-ops/` directory (optionally a private Git repo later).",
+   "rationale": "Least governance overhead while honouring existing rules.",
+   "required_validation": "Maintainer confirmation.",
+   "approval_required": "MAINTAINER",
+   "needed_by": "M0",
+   "notes": ""
+  },
+  {
+   "id": "ED-46",
+   "title": "Workstation tool installation plan under disk constraints",
+   "status": "PROPOSED",
+   "scope_refs": [],
+   "requirement_refs": [
+    "CON-05"
+   ],
+   "question_refs": [
+    "Q13"
+   ],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": true,
+    "hardware_gated": false,
+    "externally_constrained": false
+   },
+   "alternatives": [
+    {
+     "option": "Install everything on the data volume; relocate Docker Desktop and WSL disk images to the data volume before pulling images; per-project Python venv on the data volume",
+     "advantages": "Protects the system volume",
+     "disadvantages": "One-time relocation effort"
+    },
+    {
+     "option": "Install to default locations on the system volume",
+     "advantages": "Simple",
+     "disadvantages": "System-volume exhaustion; ESP-IDF image alone ~3.9 GB compressed"
+    }
+   ],
+   "feasibility_and_dependencies": "D17 approves free additional tools with verified MCPs. ED-46 proposes recording a standing approval for free, trustworthy tools under D17's criteria (SYS-11); until it is recorded, each TOOL_INSTALL task asks for approval. Installs occur when the workstream begins.",
+   "resource_implications": "Estimated data-volume usage ≈ 15–25 GB across ESP-IDF image, Qorvo SDK + SEGGER tools, Arm GCC, KiCad 10, FreeCAD, ROS 2 containers, OpenCV, pandoc.",
+   "risks": "Vendor tools with registration (Qorvo form, myST, SEGGER non-commercial licence) recorded in tools register.",
+   "compatibility": "No change to existing installed tools.",
+   "evaluation_demo_extensibility_impact": "Prerequisite for every build and hardware task.",
+   "recommendation": "Adopt data-volume-only installation with Docker/WSL relocation first; record every tool with a capability check (templates/capability.md).",
+   "rationale": "Avoids system-volume exhaustion during toolchain setup.",
+   "required_validation": "Capability records; system-volume free space ≥5 GB after setup.",
+   "approval_required": "MAINTAINER",
+   "needed_by": "M0 (BLD-01, UWB-01)",
+   "notes": ""
+  },
+  {
+   "id": "ED-47",
+   "title": "Approval of amendment scope tags X01–X15",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "X01",
+    "X02",
+    "X03",
+    "X04",
+    "X05",
+    "X06",
+    "X07",
+    "X08",
+    "X09",
+    "X10",
+    "X11",
+    "X12",
+    "X13",
+    "X14",
+    "X15"
+   ],
+   "requirement_refs": [],
+   "question_refs": [
+    "Q14"
+   ],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": true,
+    "hardware_gated": false,
+    "externally_constrained": false
+   },
+   "alternatives": [
+    {
+     "option": "Approve the tags as recorded",
+     "advantages": "Planning priorities become authoritative",
+     "disadvantages": "None"
+    },
+    {
+     "option": "Adjust individual tags",
+     "advantages": "Maintainer control",
+     "disadvantages": "Re-plan affected items"
+    }
+   ],
+   "feasibility_and_dependencies": "Tags currently 'not individually approved' (SPECIFICATION).",
+   "resource_implications": "None.",
+   "risks": "Priority disputes later.",
+   "compatibility": "No change to the 49 historical entries.",
+   "evaluation_demo_extensibility_impact": "Fixes P-levels used by the cut-line.",
+   "recommendation": "Approve as recorded, with X08 remaining conditional and X06 at B·P2.",
+   "rationale": "The plan uses these tags for ordering.",
+   "required_validation": "Maintainer decision recorded in decisions.json (D28+).",
+   "approval_required": "MAINTAINER",
+   "needed_by": "M0 (SYS-11)",
+   "notes": ""
+  },
+  {
+   "id": "ED-48",
+   "title": "Configuration C entry criteria",
+   "status": "PROPOSED",
+   "scope_refs": [
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "C05",
+    "C06",
+    "C07",
+    "C08",
+    "C09",
+    "C10",
+    "C11",
+    "C12",
+    "C13",
+    "C14",
+    "C15",
+    "X07",
+    "X10",
+    "X15",
+    "A16",
+    "A17"
+   ],
+   "requirement_refs": [],
+   "question_refs": [],
+   "classification": {
+    "mandatory_decision": true,
+    "reversible": true,
+    "hardware_gated": false,
+    "externally_constrained": false
+   },
+   "alternatives": [
+    {
+     "option": "C items start only after MA acceptance (software-only simulation studies) or MB acceptance (hardware studies), each with an equal-budget experiment definition approved before work",
+     "advantages": "Protects critical path",
+     "disadvantages": "Research deferred"
+    },
+    {
+     "option": "Opportunistic C work in parallel",
+     "advantages": "Earlier research",
+     "disadvantages": "Diverts capacity"
+    }
+   ],
+   "feasibility_and_dependencies": "D16 defers prior-art review; D20 prioritises the course project.",
+   "resource_implications": "SYS-08.",
+   "risks": "Scope creep.",
+   "compatibility": "Hooks (selection, forwarding policy, coordination policy) are built into baseline at no extra cost.",
+   "evaluation_demo_extensibility_impact": "C results never presented as course core.",
+   "recommendation": "Adopt the entry criteria; A16/A17 additionally require procurement.",
+   "rationale": "Research must not delay embedded core.",
+   "required_validation": "SYS-08 review record.",
+   "approval_required": "MAINTAINER",
+   "needed_by": "MA (before SYS-08)",
+   "notes": ""
+  }
+ ]
+}

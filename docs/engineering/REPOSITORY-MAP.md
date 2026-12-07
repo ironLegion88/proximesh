@@ -1,6 +1,6 @@
 # Workspace and ownership
 
-Sibling directories, no parent Git repo or submodules assumed: `proximesh/` active, `proximesh-archive/` private historical reference (not initialized at independent review), `UGV/` live external repository, `proximesh-original-sources/` immutable local source bundle, `proximesh-onboarding/` local staging only. Active repo must be self-contained for normal development. Do not nest, move or recreate repositories. Do not initialize or publish archive without approval.
+Three sibling repositories, no parent Git repo or submodules: `proximesh/` (this repository, public), `proximesh-archive/` (private: the knowledge archive under `knowledge/`, the immutable original-source bundle under `original-sources/` and the planning and review records under `planning/`) and `UGV/` (live external repository). The active repo must be self-contained for normal development. Never copy archive content into this repository. Do not nest or recreate repositories, and do not publish the archive without the maintainer's approval.
 
 | Existing path in proximesh | Role |
 |---|---|

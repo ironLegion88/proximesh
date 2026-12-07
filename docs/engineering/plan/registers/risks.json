@@ -1,0 +1,494 @@
+{
+ "schema": "proximesh.plan.risks/1",
+ "status": "CANDIDATE — PROPOSED, NOT APPROVED",
+ "description": "Risks, assumptions and external dependencies.",
+ "planning_base": {
+  "proximesh_develop": "865d11e50edc82ba557bc97e33258b673a8f48ab",
+  "proximesh_main": "87395ce776a518876c4b5cc62aa0924f2ca5c888",
+  "ugv_main": "996ad7ac738fb95154acea464272d281e3fe7c22"
+ },
+ "items": {
+  "risks": [
+   {
+    "id": "RK01",
+    "category": "schedule",
+    "risk": "Course deadline too short for custom UWB firmware and the new firmware stack",
+    "likelihood": "H",
+    "impact": "H",
+    "mitigation": "ED-01 horizons; shortest credible route first; parallel agent sessions; cut-line",
+    "owner_task": "SYS-12",
+    "trigger": "Q17 answered with ≤3 weeks"
+   },
+   {
+    "id": "RK02",
+    "category": "technical",
+    "risk": "Mixed-vendor DS-TWR fails or exceeds the timebox (A02)",
+    "likelihood": "M",
+    "impact": "H",
+    "mitigation": "Prove BU03 restore first; staged gates; F1 prepared in parallel",
+    "owner_task": "UWB-19",
+    "trigger": "G05 fail or timebox expiry"
+   },
+   {
+    "id": "RK03",
+    "category": "technical",
+    "risk": "Two-mobile scheduler cannot sustain ≥5 Hz per mobile",
+    "likelihood": "M",
+    "impact": "H",
+    "mitigation": "Beacon TDMA; shorten PLEN; fewer references per mobile; record shortfall",
+    "owner_task": "UWB-15",
+    "trigger": "G06 fail"
+   },
+   {
+    "id": "RK04",
+    "category": "technical",
+    "risk": "Qorvo SDK 1.1.x defects (TX_FAILED, HardFaults, HFCLK on battery)",
+    "likelihood": "M",
+    "impact": "M",
+    "mitigation": "Full erase, explicit PHY config, pinned SDK, 1.0.2 binaries retained, battery test in G04",
+    "owner_task": "UWB-03",
+    "trigger": "Battery-responder failure"
+   },
+   {
+    "id": "RK05",
+    "category": "technical",
+    "risk": "BU03-Kit STM32F103 reply timing jitter or crystal offset prevents accurate DS-TWR",
+    "likelihood": "M",
+    "impact": "H",
+    "mitigation": "Measure reply delay; asymmetric DS-TWR; CFO correction; fallback F1",
+    "owner_task": "UWB-10",
+    "trigger": "Reply delay unstable"
+   },
+   {
+    "id": "RK06",
+    "category": "technical",
+    "risk": "BU03 reflash not reversible (readout protection, toolchain issue)",
+    "likelihood": "L",
+    "impact": "M",
+    "mitigation": "UWB-09 reads out and hashes the shipped image, then proves restore with the hashed public hex on one board before the second board or any custom build",
+    "owner_task": "UWB-09",
+    "trigger": "Restore fails"
+   },
+   {
+    "id": "RK07",
+    "category": "technical",
+    "risk": "Antenna-delay, orientation or NLOS bias exceeds the accuracy budget",
+    "likelihood": "M",
+    "impact": "H",
+    "mitigation": "Least-squares calibration, held-out validation, 4 references, obstructed tests separate",
+    "owner_task": "UWB-12",
+    "trigger": "G13 fail"
+   },
+   {
+    "id": "RK08",
+    "category": "safety",
+    "risk": "NLOS-biased estimates labelled VALID cause a false clearance",
+    "likelihood": "M",
+    "impact": "H",
+    "mitigation": "Clearance needs release AND position; G14 integrity gate; inflated occupancy",
+    "owner_task": "CRD-05",
+    "trigger": "G14 fail"
+   },
+   {
+    "id": "RK09",
+    "category": "external",
+    "risk": "UGV maintainer declines or delays bridge review",
+    "likelihood": "M",
+    "impact": "M",
+    "mitigation": "Dedicated bridge built early (BRG-09); standalone node fallback; A11 disposition",
+    "owner_task": "BRG-02",
+    "trigger": "No answer within agreed period"
+   },
+   {
+    "id": "RK10",
+    "category": "technical",
+    "risk": "UGV Wi-Fi scans/mode changes take the mesh off-channel",
+    "likelihood": "M",
+    "impact": "M",
+    "mitigation": "Follow channel, hotspot client association during demos, explicit bridge availability",
+    "owner_task": "BRG-06",
+    "trigger": "Measured outage > bound"
+   },
+   {
+    "id": "RK11",
+    "category": "safety",
+    "risk": "Host opening the UGV USB port toggles DTR/RTS and resets the controller, stopping motors abruptly",
+    "likelihood": "M",
+    "impact": "H",
+    "mitigation": "DTR/RTS-safe open policy; prefer J6 UART; bench tests with wheels lifted",
+    "owner_task": "LNX-03",
+    "trigger": "Reset observed"
+   },
+   {
+    "id": "RK12",
+    "category": "technical",
+    "risk": "Overlong lines (>511 chars) switch the UGV link to text mode",
+    "likelihood": "M",
+    "impact": "M",
+    "mitigation": "Bridge lines ≤448 B; report upstream",
+    "owner_task": "BRG-04",
+    "trigger": "Parser mode change in tests"
+   },
+   {
+    "id": "RK13",
+    "category": "technical",
+    "risk": "ESP-NOW flood starves UGV core 0 (Wi-Fi/web)",
+    "likelihood": "L",
+    "impact": "M",
+    "mitigation": "Rate caps, bounded queue, saturation case in G18",
+    "owner_task": "BRG-07",
+    "trigger": "Regression in G18"
+   },
+   {
+    "id": "RK14",
+    "category": "external",
+    "risk": "Jetson unavailable or on a different JetPack/ROS distribution",
+    "likelihood": "M",
+    "impact": "M",
+    "mitigation": "WSL/Docker development; Jazzy+Humble build matrix; laptop Linux consumer for A10",
+    "owner_task": "LNX-01",
+    "trigger": "LNX-01 record differs"
+   },
+   {
+    "id": "RK15",
+    "category": "technical",
+    "risk": "ESP-NOW airtime saturation with flooding",
+    "likelihood": "M",
+    "impact": "M",
+    "mitigation": "6 Mbps, suppression, local processing of raw ranges, G10 capacity test",
+    "owner_task": "NET-12",
+    "trigger": "Delivery <95% in G10"
+   },
+   {
+    "id": "RK16",
+    "category": "technical",
+    "risk": "Heap exhaustion after Wi-Fi + LVGL; flash-write stalls (MINI-1 lacks auto-suspend)",
+    "likelihood": "M",
+    "impact": "M",
+    "mitigation": "Partial buffers; static queues; no flash writes in timing windows",
+    "owner_task": "FW-11",
+    "trigger": "G09 fail"
+   },
+   {
+    "id": "RK17",
+    "category": "technical",
+    "risk": "Gateway node resets when the laptop connects",
+    "likelihood": "M",
+    "impact": "M",
+    "mitigation": "Gateway role on non-critical node; characterise in EXP-18",
+    "owner_task": "DASH-05",
+    "trigger": "Reset on connect"
+   },
+   {
+    "id": "RK18",
+    "category": "architecture",
+    "risk": "Hidden laptop dependency creeps into networking/localization/coordination",
+    "likelihood": "L",
+    "impact": "H",
+    "mitigation": "Observer boundary; host never supplies time/config/estimates; G31",
+    "owner_task": "DASH-02",
+    "trigger": "Review finding"
+   },
+   {
+    "id": "RK19",
+    "category": "evaluation",
+    "risk": "Clock-domain errors invalidate age results",
+    "likelihood": "M",
+    "impact": "H",
+    "mitigation": "Explicit clock domains, GPIO timing observer, G11",
+    "owner_task": "NET-13",
+    "trigger": "G11 fail"
+   },
+   {
+    "id": "RK20",
+    "category": "safety",
+    "risk": "Battery hazards: unprotected cells, reverse polarity, two chargers on one cell, unknown 3S BMS, no 3S charger",
+    "likelihood": "M",
+    "impact": "H",
+    "mitigation": "G02, protected cells, single-charger rule, keyed connectors, approvals",
+    "owner_task": "ELEC-03",
+    "trigger": "Any unapproved battery wiring"
+   },
+   {
+    "id": "RK21",
+    "category": "technical",
+    "risk": "Glyph 3V3 brown-out at coincident peaks (~600–650 mA vs 900 mA regulator peak)",
+    "likelihood": "M",
+    "impact": "M",
+    "mitigation": "G07 scope measurement; bulk capacitance; feed UWB kit from cell regulator",
+    "owner_task": "ELEC-07",
+    "trigger": "3V3 <3.1 V"
+   },
+   {
+    "id": "RK22",
+    "category": "safety",
+    "risk": "Car runaway, stall heating or uncontrolled motion",
+    "likelihood": "L",
+    "impact": "H",
+    "mitigation": "Layered stop, e-stop, fuse, pull-downs, arming, G15/G16",
+    "owner_task": "VEH-06",
+    "trigger": "Bench failure"
+   },
+   {
+    "id": "RK23",
+    "category": "safety",
+    "risk": "Laser PCB process unknown; fumes and lab rules",
+    "likelihood": "L",
+    "impact": "M",
+    "mitigation": "Coupon first; lab approval; perfboard fallback",
+    "owner_task": "ELEC-10",
+    "trigger": "Lab refusal"
+   },
+   {
+    "id": "RK24",
+    "category": "technical",
+    "risk": "Enclosure or carrier copper detunes UWB antennas",
+    "likelihood": "M",
+    "impact": "M",
+    "mitigation": "Keep-outs; MECH-05 enclosed ranging test; calibrate enclosed",
+    "owner_task": "MECH-05",
+    "trigger": "G23 fail"
+   },
+   {
+    "id": "RK25",
+    "category": "legal",
+    "risk": "Licence conflicts: rover CC BY-NC-SA, Qorvo licence, UGV repository without licence, Onshape public documents, third-party STEP content",
+    "likelihood": "M",
+    "impact": "M",
+    "mitigation": "Separate folders and notices; fetch-with-hash for vendor code; ask UGV maintainer; no rover parts in public Onshape",
+    "owner_task": "MECH-02",
+    "trigger": "Redistribution step"
+   },
+   {
+    "id": "RK26",
+    "category": "external",
+    "risk": "Venue unavailable or unsuitable near deadline",
+    "likelihood": "M",
+    "impact": "H",
+    "mitigation": "Book early; indoor 3×3 m minimum; portable references",
+    "owner_task": "SYS-10",
+    "trigger": "No booking by M3"
+   },
+   {
+    "id": "RK27",
+    "category": "evaluation",
+    "risk": "Over-claiming multi-hop, accuracy, safety or simulation results",
+    "likelihood": "M",
+    "impact": "H",
+    "mitigation": "Topology mode labels; claim ledger; independent claim review; banned wording",
+    "owner_task": "EVAL-09",
+    "trigger": "Review finding"
+   },
+   {
+    "id": "RK28",
+    "category": "evaluation",
+    "risk": "Firmware change after evidence runs invalidates evidence",
+    "likelihood": "M",
+    "impact": "M",
+    "mitigation": "Evidence freeze T−5; manifests refuse dirty trees",
+    "owner_task": "EVAL-02",
+    "trigger": "Post-freeze change"
+   },
+   {
+    "id": "RK29",
+    "category": "tooling",
+    "risk": "System-volume exhaustion during installs",
+    "likelihood": "H",
+    "impact": "M",
+    "mitigation": "ED-46 data-volume-only installs; relocate Docker/WSL first",
+    "owner_task": "BLD-01",
+    "trigger": "System volume below 5 GB free"
+   },
+   {
+    "id": "RK30",
+    "category": "tooling",
+    "risk": "Workspace path contains spaces; ESP-IDF unsupported",
+    "likelihood": "H",
+    "impact": "L",
+    "mitigation": "Build in Docker with space-free mount or subst drive",
+    "owner_task": "BLD-01",
+    "trigger": "Build failure"
+   },
+   {
+    "id": "RK31",
+    "category": "external",
+    "risk": "Instruments unavailable (logic analyser, current-limited supply)",
+    "likelihood": "M",
+    "impact": "M",
+    "mitigation": "Spare Glyph as timing observer; USB meters; adjust methods with approval",
+    "owner_task": "ELEC-01",
+    "trigger": "Q25 negative"
+   },
+   {
+    "id": "RK32",
+    "category": "compliance",
+    "risk": "UWB regulatory uncertainty at venue",
+    "likelihood": "L",
+    "impact": "M",
+    "mitigation": "Confirm with course staff; low duty cycle",
+    "owner_task": "SYS-10",
+    "trigger": "Q28 negative"
+   },
+   {
+    "id": "RK33",
+    "category": "privacy",
+    "risk": "Camera footage captures bystanders",
+    "likelihood": "L",
+    "impact": "M",
+    "mitigation": "Arena-only framing; consent; local storage until approved",
+    "owner_task": "EVAL-04",
+    "trigger": "Bystanders present"
+   },
+   {
+    "id": "RK34",
+    "category": "technical",
+    "risk": "Formal coordination model drifts from implementation",
+    "likelihood": "L",
+    "impact": "M",
+    "mitigation": "Same transition functions compiled on target; re-run explorer in CI",
+    "owner_task": "CRD-03",
+    "trigger": "Code change without model re-run"
+   },
+   {
+    "id": "RK35",
+    "category": "demo",
+    "risk": "Loss of UGV tracking blocks car grants by design, stalling the demo",
+    "likelihood": "M",
+    "impact": "M",
+    "mitigation": "Surrogate mobile; operator CLEAR procedure; run-sheet fallback",
+    "owner_task": "CRD-10",
+    "trigger": "Demo stall"
+   },
+   {
+    "id": "RK36",
+    "category": "process",
+    "risk": "Agent-produced work accumulates defects without independent review",
+    "likelihood": "M",
+    "impact": "M",
+    "mitigation": "Fresh reviewer and QA sessions per task; exact-SHA records",
+    "owner_task": "SYS-02",
+    "trigger": "Skipped review"
+   }
+  ],
+  "assumptions": [
+   {
+    "id": "AS01",
+    "assumption": "Inventory quantities are as reported in the acquired workbook until ELEC-01 counts them"
+   },
+   {
+    "id": "AS02",
+    "assumption": "One maintainer performs all hardware, flashing, battery and motion steps; agents work in parallel on software and analysis"
+   },
+   {
+    "id": "AS03",
+    "assumption": "Effort sizes: S ≤2 PD, M 3–5 PD, L 6–10 PD of focused work including review loops; live tasks additionally bound by bench and venue time"
+   },
+   {
+    "id": "AS04",
+    "assumption": "The proximesh GitHub repository stays public, so standard GitHub Actions runners are free"
+   },
+   {
+    "id": "AS05",
+    "assumption": "The UGV maintainer is cooperative and available for questions, review and joint bench tests"
+   },
+   {
+    "id": "AS06",
+    "assumption": "Jetson Orin Nano 8 GB with JetPack 7.2+ and ROS 2 Jazzy (reported, not verified)"
+   },
+   {
+    "id": "AS07",
+    "assumption": "Planning models assume range noise σ ≈0.10 m without bias or NLOS; actual noise is measured in G04/G13"
+   },
+   {
+    "id": "AS08",
+    "assumption": "Vehicles comply with grants; no adversary; no authentication (no security claim)"
+   },
+   {
+    "id": "AS09",
+    "assumption": "Crystal drift within ±10 ppm for age calculations"
+   },
+   {
+    "id": "AS10",
+    "assumption": "An LOS area of at least 3×3 m can be reserved for evaluation"
+   },
+   {
+    "id": "AS11",
+    "assumption": "Vendor tools that are free of charge with registration (Qorvo SDK, SEGGER non-commercial) satisfy the free-tools rule; licence terms are recorded"
+   },
+   {
+    "id": "AS12",
+    "assumption": "Laboratory 3D printer and xTool F2 Ultra remain accessible under laboratory rules"
+   },
+   {
+    "id": "AS13",
+    "assumption": "No additional UWB boards will be procured during the course timeframe (A16/A17 remain expansion)"
+   },
+   {
+    "id": "AS14",
+    "assumption": "1 EU is about one focused working day of one person. About 40% of a hardware, live, mixed or software-then-hardware task's EU needs the maintainer at the bench; maintainer review of software work is additional and is not counted in bench time"
+   }
+  ],
+  "external_dependencies": [
+   {
+    "id": "EXT01",
+    "party": "Course staff",
+    "dependency": "Deadline, rubric, demonstration format, AI-use disclosure policy",
+    "refs": "Q17, Q32"
+   },
+   {
+    "id": "EXT02",
+    "party": "UGV maintainer",
+    "dependency": "Integration agreement, review and merge authority, joint regression tests",
+    "refs": "Q29, G17, G18"
+   },
+   {
+    "id": "EXT03",
+    "party": "UGV project",
+    "dependency": "UGV and Jetson hardware availability and software state",
+    "refs": "Q44, A11"
+   },
+   {
+    "id": "EXT04",
+    "party": "Qorvo",
+    "dependency": "SDK download via registration form; licence terms",
+    "refs": "Q20"
+   },
+   {
+    "id": "EXT05",
+    "party": "Ai-Thinker",
+    "dependency": "Secondary-development SDK (Baidu Pan), firmware hex availability",
+    "refs": "UWB-22"
+   },
+   {
+    "id": "EXT06",
+    "party": "University facilities",
+    "dependency": "Venue booking, regulatory acceptability",
+    "refs": "Q04, Q28"
+   },
+   {
+    "id": "EXT07",
+    "party": "Laboratory",
+    "dependency": "Instruments, laser and printer access, safety rules, fume extraction",
+    "refs": "Q25, Q26"
+   },
+   {
+    "id": "EXT08",
+    "party": "Procurement",
+    "dependency": "Protection boards, holders, fuses, fasteners, possible 3S charger",
+    "refs": "Q27"
+   },
+   {
+    "id": "EXT09",
+    "party": "PCBCupid",
+    "dependency": "Glyph-S3 schematic details",
+    "refs": "Q23"
+   },
+   {
+    "id": "EXT10",
+    "party": "GitHub",
+    "dependency": "Actions runners, Releases for evidence assets",
+    "refs": "ED-04, ED-42"
+   }
+  ]
+ }
+}
