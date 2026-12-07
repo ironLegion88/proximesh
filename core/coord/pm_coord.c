@@ -83,10 +83,12 @@ static void send_grant(pm_coord_t *c, uint32_t now, uint8_t dst, const pm_zone_g
     push(c, &o);
 }
 
-static void send_ack_release(pm_coord_t *c, uint32_t now, uint8_t dst, uint32_t lease, uint8_t st) {
+/* Broadcast, not unicast: the mesh layer consumes unicast ACKs addressed to a node as
+ * replies to its own commands, and this ACK names a lease, not a frame. */
+static void send_ack_release(pm_coord_t *c, uint32_t now, uint8_t src, uint32_t lease, uint8_t st) {
     pm_coord_out_t o;
-    out_init(&o, PM_CO_ACK, PM_T_ACK, dst, now, 1000);
-    o.u.ack.acked_origin = dst;
+    out_init(&o, PM_CO_ACK, PM_T_ACK, PM_NODE_BROADCAST, now, 1000);
+    o.u.ack.acked_origin = src;
     o.u.ack.epoch = (uint8_t)PM_LEASE_EPOCH(lease);
     o.u.ack.acked_id = PM_LEASE_CTR(lease);
     o.u.ack.acked_type = PM_T_ZONE_RELEASE;

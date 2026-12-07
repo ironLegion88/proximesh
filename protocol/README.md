@@ -71,7 +71,9 @@ nested `pose` struct in C and flat `pose_*` keys in Python and the vectors.
 - ACK: acked_origin u8, epoch u8, acked_id u16, acked_type u8, status u8.
   An ACK of a ZONE_RELEASE identifies the released lease rather than the frame: acked_origin =
   releasing vehicle, epoch = low byte of the lease epoch, acked_id = lease counter (low 16 bits of
-  lease_id), acked_type = 0x35. Any RELEASE copy is therefore acknowledged by the same ACK.
+  lease_id), acked_type = 0x35. Any RELEASE copy is therefore acknowledged by the same ACK. It is
+  broadcast (dst 255), so a mesh layer that matches unicast ACKs against its own pending commands
+  by (epoch, seq) never consumes or mismatches it; clients filter on acked_origin.
 
 ## Zone enumerations (normative)
 

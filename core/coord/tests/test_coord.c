@@ -440,7 +440,7 @@ static void test_grant_release_cycle(void) {
     h_release(&h, CAR, l1, pose_car(3300));
     const pm_coord_out_t *a = h_last(&h, PM_CO_ACK);
     CHECK(a && a->u.ack.status == PM_ACK_OK && a->u.ack.acked_type == PM_T_ZONE_RELEASE &&
-              a->u.ack.acked_id == PM_LEASE_CTR(l1) && a->u.ack.epoch == 3 && a->dst == CAR,
+              a->u.ack.acked_id == PM_LEASE_CTR(l1) && a->u.ack.epoch == 3 && a->dst == PM_NODE_BROADCAST,
           "RELEASE ACK names the lease");
     CHECK(h.c.state == PM_ZS_CLEARING, "GRANTED -> CLEARING");
     h_run(&h, 150, &car_beyond_e, UGV_OUT);
