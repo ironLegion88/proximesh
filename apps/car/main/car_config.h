@@ -2,6 +2,7 @@
 #ifndef CAR_CONFIG_H
 #define CAR_CONFIG_H
 #include "car_sm.h"
+#include "demo_registration.h"
 
 /* Encoder: x4 quadrature counts per wheel revolution = motor CPR x gear ratio. Measure (VEH-01). */
 #define CAR_ENC_COUNTS_PER_WHEEL_REV 1400.0f
@@ -44,8 +45,9 @@
 #define CAR_ROUTE_TAG_Z 0.10f
 
 static inline car_cfg_t car_default_cfg(void) {
-    car_cfg_t c = {.request_point_m = 2.0f, .stop_line_m = 3.0f, .brake_margin_m = 0.10f,
-                   .exit_line_m = 4.0f, .route_end_m = 5.5f, .v_cruise_mps = 0.20f,
+    /* Stop and exit lines are the coordinator's registered route lines (demo_registration.h). */
+    car_cfg_t c = {.request_point_m = 2.0f, .stop_line_m = DEMO_ROUTE_STOP_MM / 1000.0f, .brake_margin_m = 0.10f,
+                   .exit_line_m = DEMO_ROUTE_EXIT_MM / 1000.0f, .route_end_m = 5.5f, .v_cruise_mps = 0.20f,
                    .v_approach_mps = 0.12f, .v_cross_mps = 0.15f, .t_cross_max_ms = 4000,
                    .entry_margin_ms = 1000, .t_retry_ms = 500};
     return c;
