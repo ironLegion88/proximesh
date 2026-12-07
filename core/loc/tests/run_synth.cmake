@@ -1,0 +1,8 @@
+execute_process(COMMAND ${PY} ${SYNTH} ${KIND} --seed 7 --out ${OUT} RESULT_VARIABLE r)
+if(NOT r EQUAL 0)
+  message(FATAL_ERROR "synth.py failed")
+endif()
+execute_process(COMMAND ${TEST} --csv ${KIND} ${OUT} RESULT_VARIABLE r)
+if(NOT r EQUAL 0)
+  message(FATAL_ERROR "csv check failed")
+endif()
