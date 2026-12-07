@@ -26,9 +26,9 @@ Header position uses the vendor PDF numbering. Needs verification on the actual 
 | 16 | 20 | SD_CS – optional | O | 10 k pull-up to 3V3 mandatory if SD socket fitted with card; else NC. |
 | 17 | 21 | UART1 TX → UWB RX | O | No ROM boot output on this pin. |
 | 18 | 22 | UART1 RX ← UWB TX | I | Confirm UWB TX direction (J10 pin 8/10 ambiguity; BU03 PA2). |
-| 35 | 23 | SPI SCK (vendor label) | O | IOMUX native is MOSI; GPIO matrix routing fine for TFT clock range — firmware to confirm. |
-| 36 | 24 | SPI MOSI (vendor label) | O | IOMUX native is CLK. Alternative: swap 35/36 for IOMUX-direct. **Decide before PCB freeze.** |
-| 37 | 25 | SPI MISO (TFT SDO + SD MISO) | I | Needed to read TFT ID and for SD; check ILI9341 SDO tri-state when CS high. |
+| 35 | 23 | SPI MOSI (IOMUX-direct) | O | DECIDED for the node carrier PCB (hardware/pcb/node-carrier/PINS.md): GPIO35 = MOSI. The Glyph silkscreen labels GPIO35 as SCK, so firmware follows PINS.md, not the silkscreen. |
+| 36 | 24 | SPI SCK (IOMUX-direct) | O | DECIDED for the node carrier PCB: GPIO36 = SCK. The Glyph silkscreen labels GPIO36 as MOSI; firmware follows PINS.md. Route the clock and data through the GPIO matrix or IOMUX as the SPI driver requires. |
+| 37 | 25 | SPI MISO (decided with 35/36 for the PCB) (TFT SDO + SD MISO) | I | Needed to read TFT ID and for SD; check ILI9341 SDO tri-state when CS high. |
 | 43 | 27 | UART0 TX – debug/expansion header only | O | Emits ROM boot log at reset; nothing safety-related. |
 | 44 | 26 | UART0 RX – debug/expansion | I | |
 | 21 | (internal) | Onboard LED | O | Not on header. |
