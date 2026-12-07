@@ -1,8 +1,9 @@
 """Contract tests for host/uwb parsers.
 
-Every sample below is SYNTHETIC: constructed from the format notes in the
+The BU03 samples below are SYNTHETIC: constructed from the format notes in the
 repository, not captured from hardware. They pin the parsers' behaviour; they do
-not confirm the real vendor formats (see README.md, UNCONFIRMED list).
+not confirm the real vendor formats (see README.md, UNCONFIRMED list). The Qorvo
+samples marked CAPTURED are verbatim stock CLI output from the bench.
 """
 import os
 import random
@@ -76,29 +77,66 @@ class Bu03Uart2(unittest.TestCase):
         self.assertIsNone(bu03.parse_at_distance(iter(["OK", "IIC Error 3"])))
 
 
-class QorvoProvisional(unittest.TestCase):
-    # Synthetic lines in PROVISIONAL (UNCONFIRMED) grammars.
-    A = ('SESSION_INFO_NTF: {session_handle=1, sequence_number=7, block_index=12, n_measurements=2, '
-         'measurements=[{mac_address=0x0001, status="SUCCESS", distance[cm]=152}, '
-         '{mac_address=0x0002, status="RX_TIMEOUT", distance[cm]=0}]}')
-    B = 'JS0042{"Block":13,"results":[{"Addr":"0x0003","Status":"Ok","D_cm":210}]}'
+class QorvoCli(unittest.TestCase):
+    # CAPTURED: stock CLI 1.1.0, one initiator and three responders, raw line endings kept.
+    BLOCK = ('SESSION_INFO_NTF: {session_handle=1, sequence_number=5, block_index=5, n_measurements=3\r\r\n'
+             '\r [mac_address=0x0001, status="SUCCESS", distance[cm]=104];\r\r\n'
+             '\r [mac_address=0x0002, status="SUCCESS", distance[cm]=108];\r\r\n'
+             '\r [mac_address=0x0003, status="SUCCESS", distance[cm]=364]}\r\r\n')
+    # CAPTURED: first block after start, before the peers answered.
+    NO_RANGE = ('SESSION_INFO_NTF: {session_handle=1, sequence_number=0, block_index=0, n_measurements=3\r\r\n'
+                '\r [mac_address=0x0001, status="Unknown"];\r\r\n'
+                '\r [mac_address=0x0002, status="SUCCESS", distance[cm]=2147483647];\r\r\n'
+                '\r [mac_address=0x0003, status="SUCCESS", distance[cm]=2147483647]}\r\r\n')
+    # CAPTURED: session start on a responder.
+    STATUS = ('SESSION_STATUS_NTF: {state="INIT", reason="State change with session management commands"}\r\n'
+              'SESSION_STATUS_NTF: {state="ACTIVE", reason="State change with session management commands"}\r\n')
 
-    def test_grammar_a(self):
-        r = qorvo.parse_line(self.A)
-        self.assertEqual(len(r), 2)
-        self.assertEqual((r[0].block, r[0].peer, r[0].distance_cm), (12, 1, 152))
-        self.assertTrue(r[0].ok)
-        self.assertEqual(r[0].range_mm, 1520)
-        self.assertFalse(r[1].ok)
+    def test_block(self):
+        r = qorvo.QorvoStream().feed(self.BLOCK)
+        self.assertEqual([(x.block, x.peer, x.distance_cm) for x in r], [(5, 1, 104), (5, 2, 108), (5, 3, 364)])
+        self.assertTrue(all(x.ok for x in r))
+        self.assertEqual(r[0].range_mm, 1040)
 
-    def test_grammar_b(self):
-        r = qorvo.parse_line(self.B)
-        self.assertEqual((r[0].block, r[0].peer, r[0].distance_cm), (13, 3, 210))
-        self.assertTrue(r[0].ok)
+    def test_no_range_is_not_ok(self):
+        r = qorvo.parse_text(self.NO_RANGE)
+        self.assertEqual([(x.peer, x.status, x.distance_cm) for x in r],
+                         [(1, "Unknown", None), (2, "SUCCESS", 2147483647), (3, "SUCCESS", 2147483647)])
+        self.assertFalse(any(x.ok for x in r))
+        self.assertEqual([x.range_mm for x in r], [None, None, None])
+
+    def test_any_chunking(self):
+        s = qorvo.QorvoStream()
+        text = self.STATUS + self.NO_RANGE + self.BLOCK
+        out = []
+        for ch in text:
+            out += s.feed(ch)
+        self.assertEqual(out, qorvo.parse_text(text))
+        self.assertEqual(len(out), 6)
+        self.assertEqual(s.feed(""), [])
+
+    def test_status_lines_ignored(self):
+        self.assertEqual(qorvo.parse_text(self.STATUS), [])
+        r = qorvo.parse_text(self.BLOCK.replace("\r [mac_address=0x0002", self.STATUS + "\r [mac_address=0x0002"))
+        self.assertEqual([x.peer for x in r], [1, 2, 3])  # SYNTHETIC: a status line inside a block
+
+    def test_cut_block_dropped(self):
+        s = qorvo.QorvoStream()
+        cut = self.BLOCK.split("\r [mac_address=0x0003")[0]  # SYNTHETIC: header plus two peers, no close
+        r = s.feed(cut + self.BLOCK.replace("block_index=5", "block_index=6"))
+        self.assertEqual([(x.block, x.peer) for x in r], [(6, 1), (6, 2), (6, 3)])
+        self.assertEqual(s.cut_blocks, 1)
+        self.assertEqual(s.count_mismatch, 0)
+
+    def test_count_mismatch(self):
+        s = qorvo.QorvoStream()
+        r = s.feed(self.BLOCK.replace("n_measurements=3", "n_measurements=4"))  # SYNTHETIC
+        self.assertEqual(len(r), 3)
+        self.assertEqual(s.count_mismatch, 1)
 
     def test_rejects_other_lines(self):
-        for line in ("", "stat: ok", "{not json", '{"Block": 1}', "block_index=3 garbage"):
-            self.assertEqual(qorvo.parse_line(line), [])
+        for line in ("", "ok", "STAT", "{not json", "block_index=3 garbage", " [mac_address=0x0001, status=\"SUCCESS\", distance[cm]=5]}"):
+            self.assertEqual(qorvo.parse_text(line), [])
 
 
 class Synth(unittest.TestCase):
