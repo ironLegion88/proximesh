@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="154.0mm" height="116.0mm" viewBox="0 0 154.0 116.0" font-family="Arial, Helvetica, sans-serif">
+<title>ProxiMesh node carrier - outline and mounting holes</title>
+<rect width="154.0" height="116.0" fill="#ffffff"/>
+<g transform="translate(22 18)">
+<text x="0" y="-11" font-size="4" font-weight="bold">ProxiMesh node carrier, rev A: outline, holes and part positions</text>
+<text x="0" y="-7.5" font-size="2.6" fill="#333">Top view (component side), 1:1, dimensions in mm.</text>
+<text x="0" y="-4" font-size="2.6" fill="#333">Origin: top-left corner of the board, X right, Y down.</text>
+<path d="M 6.0 0 H 94.0 A 6.0 6.0 0 0 1 100.0 6.0 V 64.0 A 6.0 6.0 0 0 1 94.0 70.0 H 6.0 A 6.0 6.0 0 0 1 0 64.0 V 6.0 A 6.0 6.0 0 0 1 6.0 0 Z" fill="#f3f3f3" stroke="#000" stroke-width="0.4"/>
+<circle cx="4.5" cy="4.5" r="4" fill="none" stroke="#c00" stroke-width="0.2" stroke-dasharray="1 0.8"/>
+<circle cx="4.5" cy="4.5" r="1.6" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<path d="M 2.1 4.5 H 6.9 M 4.5 2.1 V 6.9" stroke="#000" stroke-width="0.15"/>
+<text x="0.5" y="11.2" font-size="2.4" text-anchor="start">H1 (4.5, 4.5)</text>
+<circle cx="95.5" cy="4.5" r="4" fill="none" stroke="#c00" stroke-width="0.2" stroke-dasharray="1 0.8"/>
+<circle cx="95.5" cy="4.5" r="1.6" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<path d="M 93.1 4.5 H 97.9 M 95.5 2.1 V 6.9" stroke="#000" stroke-width="0.15"/>
+<text x="99.5" y="11.2" font-size="2.4" text-anchor="end">H2 (95.5, 4.5)</text>
+<circle cx="4.5" cy="65.5" r="4" fill="none" stroke="#c00" stroke-width="0.2" stroke-dasharray="1 0.8"/>
+<circle cx="4.5" cy="65.5" r="1.6" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<path d="M 2.1 65.5 H 6.9 M 4.5 63.1 V 67.9" stroke="#000" stroke-width="0.15"/>
+<text x="0.5" y="59.8" font-size="2.4" text-anchor="start">H3 (4.5, 65.5)</text>
+<circle cx="95.5" cy="65.5" r="4" fill="none" stroke="#c00" stroke-width="0.2" stroke-dasharray="1 0.8"/>
+<circle cx="95.5" cy="65.5" r="1.6" fill="#fff" stroke="#000" stroke-width="0.3"/>
+<path d="M 93.1 65.5 H 97.9 M 95.5 63.1 V 67.9" stroke="#000" stroke-width="0.15"/>
+<text x="99.5" y="59.8" font-size="2.4" text-anchor="end">H4 (95.5, 65.5)</text>
+<rect x="0.6" y="30.55" width="50.8" height="22.900000000000002" fill="#f7e9c8" fill-opacity="0.8" stroke="#036" stroke-width="0.2"/>
+<text x="26.0" y="42.8" font-size="2.2" text-anchor="middle" fill="#036">U1  Glyph S3 module (50.8 x 22.9), centre 26.0, 42.0</text>
+<path d="M 0 37.5 V 46.5" stroke="#c00" stroke-width="1.2"/>
+<text x="1.5" y="36.4" font-size="2.2" fill="#c00">USB-C opening, left edge, centred on Y = 42.0</text>
+<rect x="3.05" y="13.6" width="17.4" height="5.799999999999999" fill="#dfe9f5" fill-opacity="0.8" stroke="#036" stroke-width="0.2"/>
+<text x="11.7" y="17.3" font-size="2.2" text-anchor="middle" fill="#036">J1 UWB port, JST-XH 6P</text>
+<rect x="8.6" y="2.1" width="7.4" height="5.800000000000001" fill="#dfe9f5" fill-opacity="0.8" stroke="#036" stroke-width="0.2"/>
+<text x="12.3" y="5.8" font-size="1.7" text-anchor="middle" fill="#036">J3 UPS</text>
+<rect x="12.23" y="61.23" width="35.56" height="2.5400000000000063" fill="#dfe9f5" fill-opacity="0.8" stroke="#036" stroke-width="0.2"/>
+<text x="30.009999999999998" y="63.3" font-size="2.2" text-anchor="middle" fill="#036">J2 TFT 1x14, pin 1 at (13.5, 62.5)</text>
+<rect x="50.1" y="26.75" width="6.049999999999997" height="6.049999999999997" fill="#e8e8e8" fill-opacity="0.8" stroke="#036" stroke-width="0.2"/>
+<text x="53.125" y="30.575" font-size="2.2" text-anchor="middle" fill="#036">SW1</text>
+<rect x="66.1" y="21.75" width="6.050000000000011" height="6.050000000000001" fill="#e8e8e8" fill-opacity="0.8" stroke="#036" stroke-width="0.2"/>
+<text x="69.125" y="25.575" font-size="2.2" text-anchor="middle" fill="#036">SW2</text>
+<circle cx="53.27" cy="12" r="2" fill="#fdd" stroke="#900" stroke-width="0.2"/><text x="53.3" y="9.2" font-size="2.2" text-anchor="middle" fill="#900">D1 LED</text>
+<rect x="38.5" y="10.7" width="10.600000000000001" height="2.6000000000000014" fill="#e8e8e8" fill-opacity="0.8" stroke="#036" stroke-width="0.2"/>
+<text x="43.8" y="12.8" font-size="2.2" text-anchor="middle" fill="#036">R1</text>
+<rect x="14.6" y="4.7" width="10.200000000000001" height="2.5999999999999996" fill="#e8e8e8" fill-opacity="0.8" stroke="#036" stroke-width="0.2"/>
+<text x="19.7" y="6.8" font-size="2.2" text-anchor="middle" fill="#036">D2</text>
+<rect x="18.3" y="55.9" width="7.800000000000001" height="3.200000000000003" fill="#e8e8e8" fill-opacity="0.8" stroke="#036" stroke-width="0.2"/>
+<text x="22.200000000000003" y="58.3" font-size="1.8" text-anchor="middle" fill="#036">W1</text>
+<rect x="82.9" y="38.7" width="10.199999999999989" height="2.5999999999999943" fill="#e8e8e8" fill-opacity="0.8" stroke="#036" stroke-width="0.2"/>
+<text x="88.0" y="40.8" font-size="1.8" text-anchor="middle" fill="#036">W2 GND link</text>
+<text x="0" y="87.0" font-size="2.4" fill="#444">Holes: 3.2 mm (M3 clearance), not plated. Dashed circle: 4 mm radius, no copper except the GND pour.</text>
+<text x="0" y="94.0" font-size="2.4" fill="#444">Boxes are part bodies and pad extents; check heights against the enclosure.</text>
+<text x="0" y="90.5" font-size="2.4" fill="#444">Board: 1.6 mm FR4, single-sided copper on the back (B.Cu). Every part is on the top (component) side.</text>
+<rect x="46.2" y="30" width="5.8" height="24" fill="#c00" fill-opacity="0.12" stroke="#c00" stroke-width="0.2" stroke-dasharray="1 0.8"/>
+<text x="49.1" y="57.2" font-size="1.9" text-anchor="middle" fill="#c00">antenna keep-out, no copper</text>
+<path d="M 0 76.0 H 100.0 M 0 74.8 V 77.2 M 100.0 74.8 V 77.2" stroke="#036" stroke-width="0.2" fill="none"/>
+<text x="50.0" y="74.5" font-size="2.6" text-anchor="middle" fill="#036">100.0</text>
+<path d="M 0 81.0 H 4.5 M 0 79.8 V 82.2 M 4.5 79.8 V 82.2" stroke="#036" stroke-width="0.2" fill="none"/>
+<text x="2.25" y="79.5" font-size="2.6" text-anchor="middle" fill="#036">4.5</text>
+<path d="M 95.5 81.0 H 100.0 M 95.5 79.8 V 82.2 M 100.0 79.8 V 82.2" stroke="#036" stroke-width="0.2" fill="none"/>
+<text x="97.75" y="79.5" font-size="2.6" text-anchor="middle" fill="#036">4.5</text>
+<path d="M 4.5 81.0 H 95.5 M 4.5 79.8 V 82.2 M 95.5 79.8 V 82.2" stroke="#036" stroke-width="0.2" fill="none"/>
+<text x="50.0" y="79.5" font-size="2.6" text-anchor="middle" fill="#036">91.0 (hole pitch X)</text>
+<path d="M -6 0 V 70.0 M -7.2 0 H -4.8 M -7.2 70.0 H -4.8" stroke="#036" stroke-width="0.2" fill="none"/>
+<text x="-7.5" y="35.0" font-size="2.6" text-anchor="middle" fill="#036" transform="rotate(-90 -7.5 35.0)">70.0</text>
+<path d="M -11 0 V 4.5 M -12.2 0 H -9.8 M -12.2 4.5 H -9.8" stroke="#036" stroke-width="0.2" fill="none"/>
+<text x="-12.5" y="2.25" font-size="2.6" text-anchor="middle" fill="#036" transform="rotate(-90 -12.5 2.25)">4.5</text>
+<path d="M -11 65.5 V 70.0 M -12.2 65.5 H -9.8 M -12.2 70.0 H -9.8" stroke="#036" stroke-width="0.2" fill="none"/>
+<text x="-12.5" y="67.75" font-size="2.6" text-anchor="middle" fill="#036" transform="rotate(-90 -12.5 67.75)">4.5</text>
+<path d="M -16 4.5 V 65.5 M -17.2 4.5 H -14.8 M -17.2 65.5 H -14.8" stroke="#036" stroke-width="0.2" fill="none"/>
+<text x="-17.5" y="35.0" font-size="2.6" text-anchor="middle" fill="#036" transform="rotate(-90 -17.5 35.0)">61.0 (hole pitch Y)</text>
+<text x="7.0" y="-0.8" font-size="2.6" fill="#036">corner radius R6.0 (all four corners)</text>
+</g>
+</svg>
