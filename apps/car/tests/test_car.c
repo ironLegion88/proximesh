@@ -125,6 +125,38 @@ static void test_progress_lost_in_zone(void) {
     CHECK(sm.state == CAR_STOPPED_IN_ZONE && !o.drive_allowed);
 }
 
+/* After a completed pass the car starts a new pass: it must stop at the line again. */
+static void test_second_pass_requests_again(void) {
+    car_cfg_t c = cfg(); car_sm_t sm; car_out_t o; car_in_t i = base();
+    car_sm_init(&sm);
+    i.s_m = 2.9f; i.lease_valid = true; i.lease_remaining_ms = 8000;
+    car_sm_step(&sm, &c, &i, &o); car_sm_step(&sm, &c, &i, &o);
+    CHECK(sm.state == CAR_CROSSING);
+    i.s_m = 4.1f; i.release_acked = true; car_sm_step(&sm, &c, &i, &o); car_sm_step(&sm, &c, &i, &o);
+    CHECK(sm.state == CAR_CRUISE && sm.passed_zone);
+    i.s_m = 6.0f; car_sm_step(&sm, &c, &i, &o);
+    CHECK(sm.state == CAR_STOPPED);
+    /* restarted at the start mark, no lease */
+    i = base(); i.s_m = 0.0f; i.now_ms = 10000; car_sm_step(&sm, &c, &i, &o);
+    CHECK(sm.state == CAR_CRUISE && !sm.passed_zone);
+    i.s_m = 2.1f; i.now_ms = 10100; car_sm_step(&sm, &c, &i, &o);
+    CHECK(sm.state == CAR_APPROACH && o.send_request);
+    i.s_m = 2.95f; i.now_ms = 10200; car_sm_step(&sm, &c, &i, &o);
+    CHECK(sm.state == CAR_WAIT_AT_LINE && !o.drive_allowed);
+    /* progress moved back to the start while cruising after the zone, with no stop in between
+     * (the car was carried back and its position estimate followed) */
+    car_sm_init(&sm); i = base(); i.s_m = 2.9f; i.lease_valid = true; i.lease_remaining_ms = 8000;
+    car_sm_step(&sm, &c, &i, &o); car_sm_step(&sm, &c, &i, &o);
+    i.s_m = 4.1f; i.release_acked = true; car_sm_step(&sm, &c, &i, &o); car_sm_step(&sm, &c, &i, &o);
+    CHECK(sm.state == CAR_CRUISE && sm.passed_zone);
+    i = base(); i.s_m = 5.0f; i.now_ms = 20000; car_sm_step(&sm, &c, &i, &o);
+    CHECK(sm.state == CAR_CRUISE && sm.passed_zone);
+    i.s_m = 0.5f; car_sm_step(&sm, &c, &i, &o);
+    CHECK(sm.state == CAR_CRUISE && !sm.passed_zone);
+    i.s_m = 2.1f; i.now_ms = 20100; car_sm_step(&sm, &c, &i, &o);
+    CHECK(sm.state == CAR_APPROACH && o.send_request);
+}
+
 static void test_run_wd(void) {
     run_wd_t w; run_wd_init(&w);
     CHECK(!run_wd_valid(&w, 0));
@@ -165,7 +197,7 @@ static void test_pi(void) {
 int main(void) {
     test_default_off(); test_wait_then_cross(); test_lease_before_line_no_stop();
     test_run_enable_loss(); test_fault_and_stop(); test_progress_lost_in_zone();
-    test_run_wd(); test_pi();
+    test_second_pass_requests_again(); test_run_wd(); test_pi();
     printf("%d checks, %d failed\n", g_run, g_fail);
     return g_fail ? 1 : 0;
 }

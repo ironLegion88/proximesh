@@ -76,6 +76,9 @@ void car_sm_step(car_sm_t *sm, const car_cfg_t *cfg, const car_in_t *in, car_out
             out->in_zone_stopped = (sm->state == CAR_STOPPED_IN_ZONE);
             return;
         }
+        /* Progress before the request point is a new pass (restart at the start mark, or the
+         * position moved back): the zone must be requested again. */
+        if (in->s_m < cfg->request_point_m) sm->passed_zone = false;
         if (s == CAR_CRUISE && !sm->passed_zone && in->s_m >= cfg->request_point_m) {
             s = CAR_APPROACH;
             sm->req_sent = false;
