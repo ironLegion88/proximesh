@@ -1,0 +1,322 @@
+{
+ "schema": "proximesh.plan.tests/1",
+ "status": "CANDIDATE — PROPOSED, NOT APPROVED",
+ "description": "Test levels T0–T15 and requirement coverage (PRIMARY/SUPPORTING).",
+ "planning_base": {
+  "proximesh_develop": "865d11e50edc82ba557bc97e33258b673a8f48ab",
+  "proximesh_main": "87395ce776a518876c4b5cc62aa0924f2ca5c888",
+  "ugv_main": "996ad7ac738fb95154acea464272d281e3fe7c22"
+ },
+ "items": {
+  "levels": [
+   {
+    "id": "T0",
+    "scope": "Static: schema validity, lint, links, manifest completeness, register validation",
+    "environment": "SW",
+    "cadence": "every PR"
+   },
+   {
+    "id": "T1",
+    "scope": "Host unit: dashboard ingest/hub/recorder/replay/adapters, analysis metrics, the four v0.4 tests",
+    "environment": "SW",
+    "cadence": "every PR"
+   },
+   {
+    "id": "T2",
+    "scope": "Firmware build/static: each target with pinned toolchain, size/partition report, warnings (compile ≠ hardware verified)",
+    "environment": "SW",
+    "cadence": "every firmware PR"
+   },
+   {
+    "id": "T3",
+    "scope": "Portable core unit: codec, estimator, neighbour/routing state, policy logic on host",
+    "environment": "SW",
+    "cadence": "every core PR"
+   },
+   {
+    "id": "T4",
+    "scope": "Protocol/interop: vectors across ESP32/Linux/host, malformed-frame fuzz, version handling",
+    "environment": "SW + bench",
+    "cadence": "every protocol PR"
+   },
+   {
+    "id": "T5",
+    "scope": "Bring-up: per-board power, UART, UWB, display, buttons, battery monitor",
+    "environment": "LIVE",
+    "cadence": "per board/revision"
+   },
+   {
+    "id": "T6",
+    "scope": "Timing/resources (EXP-14)",
+    "environment": "LIVE",
+    "cadence": "per firmware release candidate"
+   },
+   {
+    "id": "T7",
+    "scope": "Localization (EXP-05…EXP-09)",
+    "environment": "LIVE",
+    "cadence": "per deployed configuration"
+   },
+   {
+    "id": "T8",
+    "scope": "Network/fault (EXP-11…EXP-13, EXP-18)",
+    "environment": "LIVE",
+    "cadence": "per network release candidate"
+   },
+   {
+    "id": "T9",
+    "scope": "Coordination: exhaustive exploration + EXP-16/17",
+    "environment": "SW + LIVE",
+    "cadence": "per coordination change"
+   },
+   {
+    "id": "T10",
+    "scope": "Power (EXP-15)",
+    "environment": "LIVE",
+    "cadence": "per power topology"
+   },
+   {
+    "id": "T11",
+    "scope": "Combined UGV (EXP-20/21)",
+    "environment": "LIVE (bench)",
+    "cadence": "per bridge build"
+   },
+   {
+    "id": "T12",
+    "scope": "Dashboard (EXP-19), provenance matrix, headless screenshots, visual review",
+    "environment": "SW + LIVE",
+    "cadence": "per dashboard release"
+   },
+   {
+    "id": "T13",
+    "scope": "Simulation verification: determinism, invariants, validation (EXP-24)",
+    "environment": "SW",
+    "cadence": "per simulation change"
+   },
+   {
+    "id": "T14",
+    "scope": "Demo rehearsal (EXP-22)",
+    "environment": "LIVE",
+    "cadence": "MA, MB, final"
+   },
+   {
+    "id": "T15",
+    "scope": "Documentation: claim audit, figure regeneration hashes, render and inspect PDF/PPTX",
+    "environment": "SW",
+    "cadence": "MF"
+   }
+  ],
+  "coverage": {
+   "FR-01": {
+    "T2": "SUPPORTING",
+    "T3": "PRIMARY",
+    "T4": "PRIMARY",
+    "T5": "PRIMARY",
+    "T8": "SUPPORTING",
+    "T12": "SUPPORTING",
+    "T14": "SUPPORTING"
+   },
+   "FR-02": {
+    "T2": "SUPPORTING",
+    "T4": "SUPPORTING",
+    "T5": "PRIMARY",
+    "T7": "PRIMARY"
+   },
+   "FR-03": {
+    "T3": "PRIMARY",
+    "T7": "PRIMARY",
+    "T12": "SUPPORTING"
+   },
+   "FR-04": {
+    "T3": "PRIMARY",
+    "T7": "PRIMARY",
+    "T12": "SUPPORTING",
+    "T13": "SUPPORTING",
+    "T14": "SUPPORTING"
+   },
+   "FR-05": {
+    "T3": "PRIMARY",
+    "T4": "PRIMARY",
+    "T7": "PRIMARY",
+    "T12": "SUPPORTING"
+   },
+   "FR-06": {
+    "T3": "PRIMARY",
+    "T4": "PRIMARY",
+    "T8": "PRIMARY",
+    "T12": "SUPPORTING"
+   },
+   "FR-07": {
+    "T3": "PRIMARY",
+    "T4": "PRIMARY",
+    "T6": "SUPPORTING",
+    "T8": "PRIMARY",
+    "T12": "SUPPORTING",
+    "T13": "PRIMARY",
+    "T14": "SUPPORTING"
+   },
+   "FR-08": {
+    "T3": "PRIMARY",
+    "T4": "PRIMARY",
+    "T8": "SUPPORTING",
+    "T9": "PRIMARY"
+   },
+   "FR-09": {
+    "T3": "PRIMARY",
+    "T9": "PRIMARY",
+    "T12": "SUPPORTING",
+    "T13": "PRIMARY",
+    "T14": "SUPPORTING"
+   },
+   "FR-10": {
+    "T3": "SUPPORTING",
+    "T5": "PRIMARY",
+    "T9": "PRIMARY",
+    "T14": "SUPPORTING"
+   },
+   "FR-11": {
+    "T3": "SUPPORTING",
+    "T4": "PRIMARY",
+    "T11": "PRIMARY"
+   },
+   "FR-12": {
+    "T1": "PRIMARY",
+    "T4": "SUPPORTING",
+    "T5": "PRIMARY",
+    "T12": "PRIMARY",
+    "T14": "PRIMARY"
+   },
+   "FR-13": {
+    "T1": "PRIMARY",
+    "T4": "SUPPORTING",
+    "T12": "PRIMARY",
+    "T14": "SUPPORTING"
+   },
+   "NFR-01": {
+    "T2": "PRIMARY",
+    "T6": "PRIMARY",
+    "T8": "SUPPORTING"
+   },
+   "NFR-02": {
+    "T3": "SUPPORTING",
+    "T8": "PRIMARY",
+    "T13": "PRIMARY",
+    "T14": "PRIMARY"
+   },
+   "NFR-03": {
+    "T3": "SUPPORTING",
+    "T9": "PRIMARY",
+    "T13": "PRIMARY",
+    "T14": "SUPPORTING"
+   },
+   "NFR-04": {
+    "T8": "PRIMARY",
+    "T12": "PRIMARY",
+    "T14": "PRIMARY"
+   },
+   "T-01": {
+    "T7": "PRIMARY"
+   },
+   "T-02": {
+    "T7": "PRIMARY"
+   },
+   "T-03": {
+    "T7": "PRIMARY"
+   },
+   "T-04": {
+    "T3": "SUPPORTING",
+    "T7": "PRIMARY"
+   },
+   "T-05": {
+    "T3": "SUPPORTING",
+    "T7": "PRIMARY"
+   },
+   "T-06": {
+    "T10": "PRIMARY"
+   },
+   "T-07": {
+    "T7": "PRIMARY"
+   },
+   "CON-02": {
+    "T1": "PRIMARY",
+    "T2": "SUPPORTING",
+    "T5": "SUPPORTING"
+   },
+   "CON-03": {
+    "T11": "PRIMARY"
+   },
+   "CON-04": {
+    "T8": "PRIMARY",
+    "T12": "PRIMARY"
+   },
+   "CON-06": {
+    "T0": "PRIMARY",
+    "T15": "PRIMARY"
+   },
+   "A13": {
+    "T1": "PRIMARY",
+    "T12": "PRIMARY",
+    "T14": "PRIMARY"
+   },
+   "X02": {
+    "T3": "PRIMARY",
+    "T4": "SUPPORTING",
+    "T7": "PRIMARY",
+    "T12": "SUPPORTING",
+    "T14": "PRIMARY"
+   },
+   "X03": {
+    "T1": "PRIMARY",
+    "T12": "PRIMARY",
+    "T14": "PRIMARY"
+   },
+   "X04": {
+    "T1": "PRIMARY",
+    "T8": "SUPPORTING",
+    "T12": "PRIMARY",
+    "T14": "PRIMARY"
+   },
+   "X05": {
+    "T1": "PRIMARY",
+    "T12": "PRIMARY",
+    "T14": "PRIMARY"
+   },
+   "X06": {
+    "T3": "SUPPORTING",
+    "T12": "SUPPORTING",
+    "T13": "PRIMARY",
+    "T14": "SUPPORTING"
+   },
+   "X07": {
+    "T3": "SUPPORTING",
+    "T12": "SUPPORTING",
+    "T13": "PRIMARY"
+   },
+   "X08": {
+    "T1": "PRIMARY",
+    "T4": "PRIMARY",
+    "T6": "SUPPORTING",
+    "T8": "SUPPORTING",
+    "T12": "SUPPORTING"
+   },
+   "B13": {
+    "T8": "PRIMARY",
+    "T9": "PRIMARY",
+    "T12": "SUPPORTING",
+    "T14": "PRIMARY"
+   },
+   "B14": {
+    "T1": "SUPPORTING",
+    "T6": "PRIMARY",
+    "T12": "PRIMARY"
+   }
+  },
+  "status_values": [
+   "PASS",
+   "FAIL",
+   "NOT_RUN",
+   "BLOCKED",
+   "NOT_APPLICABLE"
+  ]
+ }
+}
