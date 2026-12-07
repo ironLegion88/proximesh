@@ -6,6 +6,7 @@ Three sibling repositories, no parent Git repo or submodules: `proximesh/` (this
 |---|---|
 | `firmware/ProxiMesh/ProxiMesh.ino` | Legacy v0.4 implementation; preserve behavior |
 | `host/` | Serial GUI/CLI, BU03 setup and launch tools |
+| `dashboard/` | Observer-only live dashboard (FastAPI, plain HTML/JS): serial and mock ingest, state model, JSONL recorder; run `python -m proximesh_dashboard --mock` |
 | `tests/` | Four existing mocked host tests and binary fixtures |
 | `docs/midterm/` | Historical submitted/recovered artifacts; identity limitations apply |
 | `docs/final-project/` | Original specification and planned BoM; immutable historical input |
