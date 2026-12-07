@@ -79,3 +79,17 @@ void nav_on_range_mm(uint32_t range_mm) {
     if (s_started) loc_route1d_range(&s_est, (float)range_mm / 1000.0f, (uint32_t)(esp_timer_get_time() / 1000));
     portEXIT_CRITICAL(&s_lock);
 }
+
+void nav_on_position(float s_m, uint32_t age_ms) {
+    uint32_t now_ms = (uint32_t)(esp_timer_get_time() / 1000);
+    portENTER_CRITICAL(&s_lock);
+    /* the car kept moving while the estimate travelled */
+    float s = s_m + 0.5f * (s_n.v_l + s_n.v_r) * (float)age_ms * 1e-3f;
+    if (!s_started) {
+        s_n.s_odo_m = s; s_n.s_m = s; s_n.progress_known = true; s_started = true;
+        loc_route1d_set_start(&s_est, s, 0.05f, now_ms);
+    } else {
+        s_n.s_odo_m += CAR_POS_GAIN * (s - s_n.s_odo_m);
+    }
+    portEXIT_CRITICAL(&s_lock);
+}

@@ -37,6 +37,10 @@
 #define CAR_BENCH_MAX_MPS 0.30f
 #define CAR_BENCH_DEFAULT_TTL_MS 3000
 
+/* Share of the gap to a received route position (POSITION_EST) closed per estimate; the
+ * encoders carry progress between estimates. */
+#define CAR_POS_GAIN 0.3f
+
 /* Taped route and zone, along-route metres (placeholders, set from the lane survey) */
 #define CAR_ROUTE_LEN_M 6.0f
 #define CAR_ROUTE_ANCHOR_X 3.0f
