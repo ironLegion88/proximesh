@@ -7,14 +7,14 @@ Python (stdlib only, Python 3.10+). Run the tests from `host/`:
 | File | Purpose |
 |---|---|
 | `bu03.py` | Stock BU03-Kit UART2 37-byte frame parser (single frame and resynchronising stream) and `AT+DISTANCE` reply parser |
-| `qorvo.py` | PROVISIONAL parser for stock DWM3001CDK range output (two guessed grammars) |
+| `qorvo.py` | Parser for the stock DWM3001CDK CLI range output (`SESSION_INFO_NTF` blocks), checked against bench captures |
 | `synth.py` | Seeded synthetic generator: Gaussian noise, positive NLOS bias, dropouts. Output is SIMULATED and feeds the `core/loc` CTest cases |
-| `tests/test_parsers.py` | Contract tests. Every sample is synthetic and labelled as such |
+| `tests/test_parsers.py` | Contract tests. BU03 samples are synthetic; Qorvo samples are captured CLI output, each labelled |
 | `BENCH-CHECKLIST.md` | What the maintainer connects and captures so the parsers can be checked |
 
 ## Status of the formats
 
-Confirmed means stated in this repository (legacy firmware, its report, the plan registers). No sample of any real UWB output is stored anywhere in the repository or the project archive, so nothing below is confirmed against hardware.
+Confirmed means stated in this repository (legacy firmware, its report, the plan registers) or, where marked, checked on the bench. Only the Qorvo CLI output has been checked against hardware so far.
 
 ### BU03 UART2 frame
 - CONFIRMED in the legacy firmware: 37 bytes; byte 0 `0xAA`; byte 1 `0x23` or `0x25`; byte 2 `0x01`; 32 data bytes; byte 35 checksum; byte 36 `0x55`; first four data bytes little-endian are the range slot.
@@ -33,10 +33,12 @@ Confirmed means stated in this repository (legacy firmware, its report, the plan
 - UNCONFIRMED: which Type-C port carries it. Sources disagree; identify by USB identity.
 
 ### Qorvo DWM3001CDK stock CLI/UCI
-- NOT CONFIRMED: both line grammars in `qorvo.py` are provisional recollections of the vendor demo output, used so the chain can be built. They must be replaced or adjusted from a real capture.
-- CONFIRMED only at the level of the plan: stock firmware exposes sequence or block index, per-peer address, status and distance in centimetres (IF-UWB-HOST). No acquisition timestamp exists; use host receipt time.
-- UNCONFIRMED: exact CLI command names and arguments for one-to-many ranging, the output line layout, status strings, whether JSON output is a selectable mode, the UCI binary framing (not implemented).
-- UNCONFIRMED: SDK release, its contents and its licence terms (question Q20).
+- CONFIRMED on the bench (CLI 1.1.0, UWB stack R12.7.0, one initiator and three responders): each block is a `SESSION_INFO_NTF: {... block_index=N, n_measurements=K` line, then one `[mac_address=0x000n, status="...", distance[cm]=D];` line per peer, the last ending in `]}`. Lines end in `\r\r\n\r`. `SESSION_STATUS_NTF` lines report session state changes.
+- CONFIRMED on the bench: a peer that did not range prints `status="Unknown"` with no distance, or `status="SUCCESS"` with `distance[cm]=2147483647`; `qorvo.py` treats both as no range.
+- CONFIRMED: the commands that set up one-to-many ranging (BENCH-CHECKLIST, section 1). `STAT` answers with a `JS<4 hex digits>` prefix and a JSON object.
+- No acquisition timestamp exists; use host receipt time.
+- SDK release: DW3_QM33_SDK 1.1.1. UNCONFIRMED: its licence terms (question Q20). SDK files stay out of this repository.
+- UNCONFIRMED: the status words for other failures (blocked or powered-off anchor), and the UCI binary framing (not implemented).
 
 ## Time
 Neither stock path gives a module acquisition time. Adapters stamp each record with host receipt time minus an estimated transfer latency, and record that uncertainty (`t_acq_unc_ms` in IF-SPATIAL).

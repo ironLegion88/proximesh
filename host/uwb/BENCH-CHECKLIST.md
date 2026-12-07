@@ -14,13 +14,29 @@ Needed: the SDK with a prebuilt CLI or UCI image for this board (CONFIRMED by th
 
 Flash (approval-gated: flashing is task UWB-02 with the FLASH approval): readout and hash, then erase, then write the image, then power-cycle. Afterwards `stat` on the CLI (or the UCI device-info script) shows the version. Reload calibration after the erase, because the erase wipes it.
 
-Configure anchors and tag for one-to-many ranging:
-- CONFIRMED (REPORTED by vendor staff, in the decision register): stock FiRa supports one controller ranging with up to 8 responders, and no many-to-many.
-- CONFIRMED (plan): the CLI has `initf` (initiator) and `respf` (responder) commands that take explicit PHY arguments; defaults reported as channel 9, preamble code 9, 200 ms interval. Set every PHY parameter explicitly on all boards.
-- UNCONFIRMED: the exact argument lists, how a single initiator is pointed at three responders, the role (controller or controlee) and address assignment, and whether the 3-anchors plus 1-tag layout is configured by one `initf` call or by session setup. The SDK documentation is the source; none is in the repository.
-- Intended layout: tag on the UGV is the initiator; three anchors are responders. Record every command that works, verbatim.
+CONFIRMED on the bench (four boards, DW3_QM33_SDK 1.1.1 image `Binaries/DWM3001CDK/DWM3001CDK-CLI-FreeRTOS.hex`):
+- The boards arrived blank. J-Link Commander with `-device NRF52833_XXAA -if SWD -speed 4000`, script `erase`, `loadfile <hex>`, `exit`, then `r` and `g` (or a power cycle) to start it.
+- `STAT` reports `"Device":"DWM3001CDK - DW3_QM33_SDK - FreeRTOS"`, `"Version":"1.1.0"`, `"UWB stack":"R12.7.0-405-gb33c5c4272"`, apps `LISTENER`, `RESPF`, `INITF`.
+- The CLI is on **J20** (nRF USB CDC, VID 1915 PID 520F), 115200 8N1, commands ended with CR LF. The J9 virtual COM port stays silent.
+- A board flashed from blank stops ranging after the first block until two calibration keys are set (values from the SDK calibration file for the non-AoA DWM3001CDK): `CALKEY ant1.port 0x01`, `CALKEY ant_set0.tx_power_control 0x01`, then `SAVE`. The query forms of `CALKEY` answer KO in this build; `LISTCAL` shows the table.
 
-## 2. DWM3001CDK captures (needed so `host/uwb/qorvo.py` can be corrected)
+Configure anchors and tag for one-to-many ranging (CONFIRMED on the bench, one tag and three anchors):
+- Stock FiRa supports one controller ranging with up to 8 responders, and no many-to-many (vendor staff, in the decision register).
+- Tag, the initiator on the UGV:
+
+      INITF -MULTI -ADDR=0 -PADDR=[1,2,3] -CHAN=9 -PCODE=10 -BLOCK=200 -ID=42
+
+  Write the peer list without spaces: `-PADDR=[1, 2, 3]` fails with `unknown argument`.
+- Anchor n (1, 2, 3), a responder:
+
+      RESPF -MULTI -PADDR=0 -ADDR=n -CHAN=9 -PCODE=10 -BLOCK=200 -ID=42
+
+- To start the role at power-up: `STOP`, `SETAPP INITF` (or `SETAPP RESPF`), `SAVE`. A bare `INITF` or `RESPF` then starts with the saved parameters.
+- The resulting session is DS-TWR deferred, one-to-many, 200 ms blocks, channel 9, preamble code 10, SFD 2, STS packet configuration SP3.
+- UNCONFIRMED: start-up after a real power cycle with the saved roles (only a bare `INITF` or `RESPF` was checked).
+
+## 2. DWM3001CDK captures
+Done so far: two three-anchor captures of 50 blocks each (anchors 1.1 to 3.0 m from the tag by tape) and the first blocks after start; `host/uwb/qorvo.py` now parses them. Still to do:
 - Capture at least 300 rounds with one tag and one anchor at 1.00, 2.00 and 4.00 m, then with three anchors, as raw serial text saved to a file. Include the first 30 lines after starting ranging and one stopped session.
 - Note the true separation, antenna height, orientation, firmware version and the commands used.
 - Add one capture with an anchor powered off or blocked, to see the status strings for a failed range.
