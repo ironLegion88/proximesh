@@ -18,7 +18,7 @@
 #include "safety.h"
 #include "speed_pi.h"
 
-#define FW_VERSION "0.1.0"
+#define FW_VERSION "0.2.0"
 static const char *TAG = "car";
 car_ctl_t g_ctl;
 
@@ -79,6 +79,10 @@ static void control_task(void *arg) {
             if (out.send_release) car_link_release();
             car_link_report_stopped_in_zone(out.in_zone_stopped);
             if (sm.state != last_state) {
+                /* tell the zone client: committed to the zone, or gave it up before entry */
+                if (sm.state == CAR_CROSSING) car_link_entered();
+                else if (sm.state == CAR_STOPPED && (last_state == CAR_APPROACH || last_state == CAR_WAIT_AT_LINE))
+                    car_link_abort();
                 ESP_LOGI(TAG, "state %s -> %s (s=%.2f)", car_state_name(last_state), car_state_name(sm.state), (double)n.s_m);
                 last_state = sm.state;
             }

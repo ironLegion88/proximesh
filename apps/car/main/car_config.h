@@ -26,7 +26,6 @@
 #define CAR_T_CTL_MS 500
 #define CAR_T_STOP_BUDGET_US 100000
 #define CAR_T_HALT_BUDGET_US 300000
-#define CAR_AGE_UNCERTAINTY_PER_HOP_MS 10
 
 /* Stall / encoder fault: commanded motion with no wheel movement */
 #define CAR_STALL_SPEED_FRAC 0.2f

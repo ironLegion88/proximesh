@@ -19,7 +19,7 @@ static int cmd_status(int argc, char **argv) {
            (int)motor_stby_is_high());
     printf("v_l=%.3f v_r=%.3f m/s  s=%.3f m (odo %.3f) known=%d fusion=%d sigma=%.3f\n", (double)n.v_l, (double)n.v_r,
            (double)n.s_m, (double)n.s_odo_m, n.progress_known, n.fusion, (double)n.sigma_s_m);
-    car_link_stub_print();
+    car_link_print();
     return 0;
 }
 
@@ -49,6 +49,17 @@ static int cmd_bench(int argc, char **argv) {
     else { g_ctl.bench = false; g_ctl.bench_run = false; safety_expire_now(); printf("BENCH mode off\n"); }
     return 0;
 }
+/* Bench spin and duty: the stub link feeds run_enable once for ttl, then it lapses (G15 timing).
+ * With the mesh link run_enable comes only from the coordinator's ZONE_STATUS. */
+static void bench_run_enable(uint32_t ttl_ms) {
+#ifdef CAR_LINK_STUB
+    car_link_stub_run(ttl_ms);
+#else
+    (void)ttl_ms;
+    if (!safety_run_enable_valid()) printf("no run_enable from the coordinator: the wheels stay off\n");
+#endif
+}
+
 /* spin <mm/s> [ttl_ms]: closed-loop wheel speed, run_enable fed once for ttl then left to expire */
 static int cmd_spin(int argc, char **argv) {
     if (!g_ctl.bench) { printf("refused: 'bench on' first\n"); return 1; }
@@ -59,7 +70,7 @@ static int cmd_spin(int argc, char **argv) {
     if (v > CAR_BENCH_MAX_MPS) v = CAR_BENCH_MAX_MPS;
     if (v < -CAR_BENCH_MAX_MPS) v = -CAR_BENCH_MAX_MPS;
     g_ctl.bench_mps = v; g_ctl.bench_open_loop = false; g_ctl.bench_run = true;
-    car_link_stub_run(ttl);
+    bench_run_enable(ttl);
     printf("spin %.3f m/s, run_enable for %" PRIu32 " ms\n", (double)v, ttl);
     return 0;
 }
@@ -72,7 +83,7 @@ static int cmd_duty(int argc, char **argv) {
     if (d > CAR_DUTY_MAX) d = CAR_DUTY_MAX;
     if (d < -CAR_DUTY_MAX) d = -CAR_DUTY_MAX;
     g_ctl.bench_duty = d; g_ctl.bench_open_loop = true; g_ctl.bench_run = true;
-    car_link_stub_run(ttl);
+    bench_run_enable(ttl);
     printf("duty %.0f%%, run_enable for %" PRIu32 " ms\n", (double)(d * 100.0f), ttl);
     return 0;
 }
@@ -95,11 +106,26 @@ static int cmd_report(int argc, char **argv) {
     else printf("wheels not yet measured stationary\n");
     return 0;
 }
-/* Stub link injection for rehearsal: run <ttl_ms>, coord 0|1, lease <ms>, ack 0|1, start <s_m> */
+#ifdef CAR_LINK_STUB
+/* Stub link injection for rehearsal: run <ttl_ms>, coord 0|1, lease <ms>, ack 0|1 */
 static int cmd_run(int argc, char **argv) { car_link_stub_run(argc > 1 ? (uint32_t)atoi(argv[1]) : 2000); return 0; }
 static int cmd_coord(int argc, char **argv) { car_link_stub_coord(argc > 1 && atoi(argv[1])); return 0; }
 static int cmd_lease(int argc, char **argv) { car_link_stub_lease(argc > 1 ? (uint32_t)atoi(argv[1]) : 0); return 0; }
 static int cmd_ack(int argc, char **argv) { car_link_stub_ack(argc > 1 && atoi(argv[1])); return 0; }
+#else
+/* set node_id <1-239> | set channel <1-13>: stored in NVS, applied after a reset */
+static int cmd_set(int argc, char **argv) {
+    char *end = NULL;
+    long v = argc == 3 ? strtol(argv[2], &end, 10) : 0;
+    if (argc != 3 || !*argv[2] || *end || car_link_cfg_set(argv[1], v) != 0) {
+        printf("error: set node_id <1-239> | set channel <1-13>\n");
+        return 1;
+    }
+    printf("ok %s=%ld (reset to apply)\n", argv[1], v);
+    return 0;
+}
+#endif
+/* start <s_m>: declare the route progress at the start mark */
 static int cmd_start(int argc, char **argv) { nav_set_start(argc > 1 ? (float)atof(argv[1]) : 0.0f); printf("progress set\n"); return 0; }
 static int cmd_range(int argc, char **argv) { if (argc > 1) nav_on_range_mm((uint32_t)atoi(argv[1])); return 0; }
 
@@ -120,10 +146,14 @@ void cli_start(void) {
         {.command = "duty", .help = "duty <percent> [ttl_ms] open-loop (bench)", .func = cmd_duty},
         {.command = "loserun", .help = "simulate run_enable loss now", .func = cmd_loserun},
         {.command = "report", .help = "print T_stop / T_halt timestamps", .func = cmd_report},
+#ifdef CAR_LINK_STUB
         {.command = "run", .help = "stub link: feed run_enable <ttl_ms>", .func = cmd_run},
         {.command = "coord", .help = "stub link: coord 0|1 (fresh for 600 ms)", .func = cmd_coord},
         {.command = "lease", .help = "stub link: lease <remaining_ms>, 0 clears", .func = cmd_lease},
         {.command = "ack", .help = "stub link: release acked 0|1", .func = cmd_ack},
+#else
+        {.command = "set", .help = "set node_id <1-239> | set channel <1-13> (NVS, after reset)", .func = cmd_set},
+#endif
         {.command = "start", .help = "set route progress s0 [m] at the start mark", .func = cmd_start},
         {.command = "range", .help = "inject a BU03 range <mm>", .func = cmd_range},
     };
