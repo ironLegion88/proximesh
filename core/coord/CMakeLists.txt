@@ -20,3 +20,10 @@ add_executable(test_coord tests/test_coord.c)
 target_link_libraries(test_coord PRIVATE pm_coord)
 set_target_properties(test_coord PROPERTIES C_STANDARD 99)
 add_test(NAME coord_kernel COMMAND test_coord)
+
+# Seeded random-walk explorer: 200 walks of 90 s simulated time per CTest run.
+# Longer runs: coord_explore <walks> <seconds> <first seed> [-v]
+add_executable(coord_explore tests/explore.c)
+target_link_libraries(coord_explore PRIVATE pm_coord)
+set_target_properties(coord_explore PROPERTIES C_STANDARD 99)
+add_test(NAME coord_explore COMMAND coord_explore 200 90 1)
