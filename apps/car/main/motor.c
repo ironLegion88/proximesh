@@ -15,8 +15,9 @@ static const int k_in2[2] = {CAR_PIN_AIN2, CAR_PIN_BIN2};
 static const bool k_inv[2] = {CAR_MOTOR_L_INVERT, CAR_MOTOR_R_INVERT};
 
 void motor_init(void) {
-    /* STBY first: low, before any other pin is configured. */
-    gpio_config_t sb = {.pin_bit_mask = 1ULL << CAR_PIN_STBY, .mode = GPIO_MODE_OUTPUT,
+    /* STBY first: low, before any other pin is configured. Input stays enabled so that
+     * motor_stby_is_high() reads the pad; gpio_get_level() returns 0 for an output-only pad. */
+    gpio_config_t sb = {.pin_bit_mask = 1ULL << CAR_PIN_STBY, .mode = GPIO_MODE_INPUT_OUTPUT,
                         .pull_down_en = GPIO_PULLDOWN_ENABLE};
     gpio_set_level(CAR_PIN_STBY, 0);
     gpio_config(&sb);
