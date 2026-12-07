@@ -159,7 +159,7 @@ typedef struct {
     int8_t rssi_dbm;
     uint32_t last_heard_ms, last_hello_ms, hello_count;
 } pm_net_nbr;
-typedef struct { uint8_t used, origin, next_hop, hops; uint32_t t_ms; } pm_net_route;
+typedef struct { uint8_t used, origin, next_hop, hops; uint32_t t_ms; } pm_net_rt;
 typedef struct { uint8_t used, origin, epoch; uint16_t seq; uint32_t t_ms; } pm_net_retx;
 typedef struct {
     uint8_t used;
@@ -183,7 +183,7 @@ typedef struct pm_net {
     uint8_t retx_next;
     pm_net_origin origins[PM_NET_MAX_ORIGINS];
     pm_net_nbr nbrs[PM_NET_MAX_NEIGHBORS];
-    pm_net_route routes[PM_NET_MAX_ROUTES];
+    pm_net_rt routes[PM_NET_MAX_ROUTES];
     pm_net_retx retx[PM_NET_RETX_CACHE];
     pm_net_fwd fwd[PM_NET_FWD_QUEUE];
     pm_net_pending pending[PM_NET_MAX_PENDING];
@@ -246,11 +246,11 @@ int pm_net_bridge_unpack_frame(const uint8_t *payload, size_t len, uint32_t *rx_
                                uint16_t *queue_delay_us, uint8_t src_mac[6], int8_t *rssi_dbm,
                                uint8_t *channel, const uint8_t **frame);
 
-/* HOST_TELEMETRY payload, 28 bytes little-endian:
+/* HOST_TELEMETRY payload, 32 bytes little-endian:
  *   node_id u8, role_bitmap u8, channel u8, neighbor_count u8, uptime_s u32,
  *   rx_frames u32, rx_dup u32, delivered u32, fwd_sent u32, tx_sent u32,
  *   radio_rx_drop u32 */
-#define PM_TELEMETRY_LEN 28u
+#define PM_TELEMETRY_LEN 32u
 typedef struct {
     uint8_t node_id, role_bitmap, channel, neighbor_count;
     uint32_t uptime_s, rx_frames, rx_dup, delivered, fwd_sent, tx_sent, radio_rx_drop;
