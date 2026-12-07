@@ -13,6 +13,10 @@ Image: `apps/car/build/proximesh_car.bin`, with the mesh link to the coordinator
 
     idf.py -C apps/car -B <stub build dir> -DCAR_LINK_STUB=1 build
 
+The no-wheels bench image runs the zone rehearsal on a bare Glyph S3 with no motor driver, motors or encoders. Its stall check is off, and it says so at boot and in `status`. Never fit it to the car:
+
+    idf.py -C apps/car -B <no-wheels build dir> -DCAR_NO_WHEELS=1 build
+
 Host tests for the logic (state machine, PI, run_enable timing, zone client glue):
 
     cmake -S apps/car/tests -B apps/car/tests/build

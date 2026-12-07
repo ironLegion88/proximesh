@@ -20,3 +20,8 @@ idf_component_register(
 if(CAR_LINK_STUB)
     target_compile_definitions(${COMPONENT_LIB} PRIVATE CAR_LINK_STUB=1)
 endif()
+# `idf.py -DCAR_NO_WHEELS=1` builds the no-wheels bench image: the stall check is off, so the zone
+# rehearsal runs on a bare Glyph S3 with no motors or encoders. Never fit that image to the car.
+if(CAR_NO_WHEELS)
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE CAR_NO_WHEELS=1)
+endif()
