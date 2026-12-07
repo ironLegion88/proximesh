@@ -33,7 +33,7 @@ Configure anchors and tag for one-to-many ranging (CONFIRMED on the bench, one t
 
 - To start the role at power-up: `STOP`, `SETAPP INITF` (or `SETAPP RESPF`), `SAVE`. A bare `INITF` or `RESPF` then starts with the saved parameters.
 - The resulting session is DS-TWR deferred, one-to-many, 200 ms blocks, channel 9, preamble code 10, SFD 2, STS packet configuration SP3.
-- UNCONFIRMED: start-up after a real power cycle with the saved roles (only a bare `INITF` or `RESPF` was checked).
+- After a power cycle (J20 unplugged and replugged) all four boards start their saved role without a command, and the tag ranges all three anchors in every block.
 
 ## 2. DWM3001CDK captures
 Done so far: two three-anchor captures of 50 blocks each (anchors 1.1 to 3.0 m from the tag by tape) and the first blocks after start; `host/uwb/qorvo.py` now parses them. Still to do:
