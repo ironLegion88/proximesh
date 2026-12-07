@@ -69,6 +69,25 @@ nested `pose` struct in C and flat `pose_*` keys in Python and the vectors.
   lease_remaining_ms u32, run_enable u8, queue_n u8 + up to 4 vehicle IDs, health_n u8 + up to 8
   {node u8, health u8}.
 - ACK: acked_origin u8, epoch u8, acked_id u16, acked_type u8, status u8.
+  An ACK of a ZONE_RELEASE identifies the released lease rather than the frame: acked_origin =
+  releasing vehicle, epoch = low byte of the lease epoch, acked_id = lease counter (low 16 bits of
+  lease_id), acked_type = 0x35. Any RELEASE copy is therefore acknowledged by the same ACK. It is
+  broadcast (dst 255), so a mesh layer that matches unicast ACKs against its own pending commands
+  by (epoch, seq) never consumes or mismatches it; clients filter on acked_origin.
+
+## Zone enumerations (normative)
+
+Defined as `PM_*` constants in `pm_wire.h`, as module constants and the `ENUMS` table in
+`pm_wire.py`, and in `vectors/enums.json`, which both suites check.
+
+| Field | Values |
+|---|---|
+| ZONE_STATUS `zone_state` | 0 BOOT_GRACE, 1 FREE, 2 GRANTED, 3 CLEARING, 4 UNCERTAIN |
+| WAIT `reason` | 0 GRANTED_OTHER, 1 OCCUPANCY_UNCERTAIN, 2 REQUESTER_POSE_INVALID, 3 BOOT_GRACE, 4 INTRUSION, 5 QUEUE |
+| ZONE_RELEASE `reason` | 1 EXITED, 2 ABORTED_BEFORE_ENTRY |
+| ZONE_CLEARANCE `basis` | 1 RELEASE+POSITION, 2 RESTART+POSITION, 3 OPERATOR |
+| ZONE_STATUS health entry `health` | 0 LOST, 1 DEGRADED, 2 VALID (coordinator's view of the mobile's estimate; stale reports LOST) |
+| ACK `status` | 0 OK, 1 IGNORED (received, deliberately not acted on, e.g. a RELEASE for a lease that is not current) |
 - Serial framing: `COBS([link_type u8][flags u8][len u16][payload][crc16]) 0x00`. CRC-16/CCITT-FALSE
   (poly 0x1021, init 0xFFFF; check value 0x29B1 for "123456789") over link_type..payload, stored
   little-endian. Link types: 1 MESH_FRAME, 2 BRIDGE_STATUS, 3 HOST_CMD, 4 HOST_TELEMETRY, 5 LOG.

@@ -1,0 +1,35 @@
+{
+ "zone_state": {
+  "BOOT_GRACE": 0,
+  "FREE": 1,
+  "GRANTED": 2,
+  "CLEARING": 3,
+  "UNCERTAIN": 4
+ },
+ "wait_reason": {
+  "GRANTED_OTHER": 0,
+  "OCCUPANCY_UNCERTAIN": 1,
+  "REQUESTER_POSE_INVALID": 2,
+  "BOOT_GRACE": 3,
+  "INTRUSION": 4,
+  "QUEUE": 5
+ },
+ "release_reason": {
+  "EXITED": 1,
+  "ABORTED_BEFORE_ENTRY": 2
+ },
+ "clearance_basis": {
+  "RELEASE_POSITION": 1,
+  "RESTART_POSITION": 2,
+  "OPERATOR": 3
+ },
+ "health": {
+  "LOST": 0,
+  "DEGRADED": 1,
+  "VALID": 2
+ },
+ "ack_status": {
+  "OK": 0,
+  "IGNORED": 1
+ }
+}
