@@ -50,9 +50,8 @@
 #define CAR_ROUTE_ANCHOR_Z 0.30f
 #define CAR_ROUTE_TAG_Z 0.10f
 
-/* BU03 UART2 range (uwb.c). The unit is UNCONFIRMED until a bench capture: millimetres assumed.
- * Frames failing the documented checksum (sum mod 256) are dropped; if the bench shows the rule is
- * wrong, every frame lands in csum_dropped and this is the switch to revisit. */
+/* BU03 UART2 range (uwb.c). Bench capture (host/uwb/README.md): slot 0 is in millimetres and the
+ * documented checksum (sum mod 256) holds, so frames failing it are dropped. */
 #define CAR_UWB_MM_PER_UNIT 1u
 #define CAR_UWB_STRICT_CHECKSUM 1
 #define CAR_UWB_MAX_RANGE_MM 30000u

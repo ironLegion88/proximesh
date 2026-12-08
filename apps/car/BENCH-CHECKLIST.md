@@ -43,7 +43,7 @@ Goal: with the real coordinator link, show that run_enable comes only from the c
 Boards, all on the same channel (default 1) and net_id (default 1):
 
 - coordinator: `apps/coordinator` image, node 7;
-- car controller: default `apps/car` image, on the stand as for G15;
+- car controller: default `apps/car` image, on the stand as for G15, with `uwb off` (the default; with `uwb on` the car is its own position source and drops records about itself, so injected positions have no effect);
 - injector: `apps/node` image (with the `tx` command), on USB to the PC; provision it once from a terminal with `set node_id 1`, `set role relay`, `set channel 1`, `reboot` (any ID except 6, 7 and 30).
 
 The injected records are indistinguishable from the spatial pipeline's. Unplug the injector before any run that uses real positions.
