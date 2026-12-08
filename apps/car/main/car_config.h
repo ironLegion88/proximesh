@@ -78,6 +78,17 @@
 #define CAR_RAIL_ON_MV 6000u  /* rail on above this ... */
 #define CAR_RAIL_OFF_MV 4000u /* ... off below this */
 
+/* ARM button: a short press arms on release (if the gate allows it), holding CAR_BTN_LONG_MS disarms. */
+#define CAR_BTN_DEBOUNCE_MS 50u
+#define CAR_BTN_LONG_MS 1500u
+
+/* Status LED on GPIO43 (pad TX, U0TXD). The console is on the native USB; only the ROM boot messages use UART0
+ * TX, before the application takes the pin. 0 leaves GPIO43 to UART0 (needed for a UART console). */
+#ifndef CAR_STATUS_LED
+#define CAR_STATUS_LED 1
+#endif
+#define CAR_STATUS_LED_ACTIVE_HIGH 1 /* LED from the pin to GND through its resistor */
+
 /* Bench mode limits */
 #define CAR_BENCH_MAX_MPS 0.30f
 #define CAR_BENCH_DEFAULT_TTL_MS 3000

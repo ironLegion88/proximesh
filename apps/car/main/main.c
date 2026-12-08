@@ -19,6 +19,7 @@
 #include "power.h"
 #include "safety.h"
 #include "speed_pi.h"
+#include "sdkconfig.h"
 #include "uwb.h"
 #include "wheel_enc.h"
 
@@ -36,6 +37,18 @@ static const underspeed_cfg_t k_slow = {.frac = CAR_STALL_SPEED_FRAC, .min_targe
                                         .time_ms = CAR_STALL_TIME_MS};
 static const char *const k_wheel_name[WHEEL_N] = {"front left", "rear left", "front right", "rear right"};
 static uint32_t s_faults_seen;
+static const btn_cfg_t k_btn = {.debounce_ms = CAR_BTN_DEBOUNCE_MS, .long_ms = CAR_BTN_LONG_MS};
+
+#if CAR_STATUS_LED && CAR_PIN_STATUS_LED == 43 && defined(CONFIG_ESP_CONSOLE_UART_NUM) && CONFIG_ESP_CONSOLE_UART_NUM == 0
+#error "status LED on GPIO43 (U0TXD) while the console uses UART0: set CAR_STATUS_LED 0 or keep the console on USB"
+#endif
+static void led_set(bool on) {
+#if CAR_STATUS_LED
+    gpio_set_level(CAR_PIN_STATUS_LED, on == (bool)CAR_STATUS_LED_ACTIVE_HIGH);
+#else
+    (void)on;
+#endif
+}
 
 static float clampf(float v, float lim) { return v > lim ? lim : (v < -lim ? -lim : v); }
 
@@ -66,7 +79,7 @@ static void control_task(void *arg) {
     car_cfg_t cfg = car_default_cfg();
     car_sm_t sm; car_sm_init(&sm);
     int64_t last_us = esp_timer_get_time();
-    int btn_low_ms = 0;
+    btn_t btn; btn_init(&btn, gpio_get_level(CAR_PIN_ARM_BTN) == 0);
     car_state_t last_state = CAR_STOPPED;
     TickType_t wake = xTaskGetTickCount();
 
@@ -84,12 +97,21 @@ static void control_task(void *arg) {
 
         power_update(CAR_CTRL_PERIOD_MS);
 
-        /* ARM button: held low 100 ms arms when the arming preconditions hold; the motor kill switch is
-         * independent hardware */
-        btn_low_ms = (gpio_get_level(CAR_PIN_ARM_BTN) == 0) ? btn_low_ms + CAR_CTRL_PERIOD_MS : 0;
-        if (btn_low_ms == 100) {
+        /* ARM button (active low): a short press arms on release if the arming gate allows it, a long press
+         * disarms. The motor kill switch is independent hardware. */
+        switch (btn_step(&btn, &k_btn, gpio_get_level(CAR_PIN_ARM_BTN) == 0, CAR_CTRL_PERIOD_MS)) {
+        case BTN_ARM: {
             arm_block_t b = car_arm();
-            if (b != ARM_OK) ESP_LOGW(TAG, "ARM button: refused, %s", arm_block_text(b));
+            if (b == ARM_OK) ESP_LOGI(TAG, "ARM button: armed");
+            else ESP_LOGW(TAG, "ARM button: refused, %s", arm_block_text(b));
+            break;
+        }
+        case BTN_DISARM:
+            car_disarm();
+            ESP_LOGI(TAG, "ARM button (long press): disarmed");
+            break;
+        default:
+            break;
         }
 
         if (g_ctl.start_request) { nav_set_start(0.0f); g_ctl.start_request = false; }
@@ -177,6 +199,11 @@ static void control_task(void *arg) {
             }
         }
 
+        {
+            arm_in_t ai; arm_inputs(&ai);
+            led_set(led_on(led_mode(g_ctl.armed, safety_faults(), arm_check(&ai)), now_ms));
+        }
+
         /* G15 measurement: wheels stationary after an expiry */
         car_stop_trace_t tr; safety_trace_get(&tr);
         if (tr.pending && tr.nsleep_done && !tr.halt_done && n.stationary) {
@@ -200,6 +227,12 @@ void app_main(void) {
     power_init();
     gpio_config_t b = {.pin_bit_mask = 1ULL << CAR_PIN_ARM_BTN, .mode = GPIO_MODE_INPUT, .pull_up_en = GPIO_PULLUP_ENABLE};
     gpio_config(&b);
+#if CAR_STATUS_LED
+    /* takes GPIO43 from U0TXD: after this the ROM boot messages of the next reset are the only UART0 output */
+    gpio_config_t led = {.pin_bit_mask = 1ULL << CAR_PIN_STATUS_LED, .mode = GPIO_MODE_OUTPUT};
+    gpio_config(&led);
+    led_set(false);
+#endif
     encoder_init();
     nav_init();
     uwb_init(); /* first: the link asks whether the car is its own position estimator */
