@@ -210,6 +210,59 @@ void loc_route1d_odometry(loc_route1d_t *e, float ds_m, uint32_t now_ms);
 loc_route1d_update_t loc_route1d_range(loc_route1d_t *e, float range_m, uint32_t now_ms);
 void loc_route1d_estimate(const loc_route1d_t *e, uint32_t now_ms, loc_route1d_est_t *out);
 
+/* ------------------------------------------- ROUTE_1D reference calibration */
+
+/* Calibration in place: the ROUTE_1D reference position (x, y; its height is given) and a
+ * constant range bias b, fitted to ranges logged at known route progress s:
+ * range = h(s) + b. A coarse grid picks the start, Levenberg-Marquardt refines it, then
+ * ranges more than 3 RMS of the inliers (at least 0.15 m) off the fit are dropped and the
+ * fit repeated until the inliers settle. A prior b ~ N(0, sigma_bias) separates b from x
+ * when the reference sits on the lane line, where only x + b would be observable. On a
+ * straight route the side of the reference is not observable; the fit reports one of the
+ * two mirror positions, and both give the same range model. Samples with s outside
+ * [0, route length] (1 mm slack) are skipped. */
+#define LOC_RCAL_MAX_ITER 50
+
+typedef struct {
+    float s_m, range_m;
+} loc_rcal_obs_t;
+
+typedef struct {
+    float anchor_z, tag_z;  /* heights, m */
+    float sigma_r_m;        /* range noise, 0.10 */
+    float sigma_bias_m;     /* prior on b around 0, 0.30 */
+    float min_span_m;       /* s span the samples must cover, 1.0 */
+    float max_rms_m;        /* accepted residual RMS, 0.15 */
+    float valid_drds;       /* |dh/ds| the estimator needs for VALID (report), 0.9 */
+    uint16_t min_obs;       /* 20 */
+} loc_rcal_cfg_t;
+
+typedef enum {
+    LOC_RCAL_OK = 0,
+    LOC_RCAL_TOO_FEW,       /* fewer than min_obs usable samples */
+    LOC_RCAL_SPAN,          /* samples cover less than min_span_m of the route */
+    LOC_RCAL_NO_CONVERGE,
+    LOC_RCAL_RESIDUAL       /* fitted, but the RMS is above max_rms_m: bad ranges or wrong s */
+} loc_rcal_status_t;
+
+typedef struct {
+    loc_pt3_t anchor;
+    float bias_m;
+    float rms_m;
+    float sd_x_m, sd_y_m, sd_b_m; /* 1-sigma, scaled by the residual RMS (at least sigma_r / 5) */
+    float min_drds;               /* smallest |dh/ds| along the route with the fitted reference */
+    float valid_frac;             /* share of the route where |dh/ds| >= valid_drds */
+    uint16_t n_used, n_rejected, n_outside;
+    uint8_t iterations;
+    loc_rcal_status_t status;
+} loc_rcal_result_t;
+
+void loc_rcal_cfg_default(loc_rcal_cfg_t *cfg, float anchor_z, float tag_z);
+/* Fills *out (anchor, bias and report are set whenever a fit ran) and returns out->status. */
+loc_rcal_status_t loc_route_cal_fit(const loc_route_t *route, const loc_rcal_obs_t *obs, uint16_t n,
+                                    const loc_rcal_cfg_t *cfg, loc_rcal_result_t *out);
+const char *loc_rcal_status_name(loc_rcal_status_t s);
+
 #ifdef __cplusplus
 }
 #endif
