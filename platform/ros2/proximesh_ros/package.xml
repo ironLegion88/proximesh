@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>proximesh_ros</name>
+  <version>0.1.0</version>
+  <description>ProxiMesh on the UGV: UWB position from a stock Qorvo tag, forwarded to the ProxiMesh mesh through the UGV controller Glyph and published for ROS 2.</description>
+  <maintainer email="proximesh@example.invalid">ProxiMesh maintainers</maintainer>
+  <!-- The repository declares no licence yet; set this when it does. -->
+  <license>TBD</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>ament_cmake_python</buildtool_depend>
+
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>python3-serial</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>
