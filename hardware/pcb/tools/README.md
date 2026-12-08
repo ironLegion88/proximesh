@@ -5,7 +5,9 @@ Every ProxiMesh in-house board is described by a `build.py` next to it, which ca
 1. Place parts from a `Spec` (outline, M3 holes, parts with pad nets, keep-outs, silkscreen text).
 2. Route every net except GND on B.Cu with a grid A* router: 0.25 mm grid, 45 degree bends, 1.0 mm tracks, 0.3 mm
    clearance, nothing within 1.3 mm of the edge, and no non-GND copper within 4 mm of a hole centre. Failed nets
-   are moved to the front and the routing is retried.
+   are moved to the front and the routing is retried. Tracks given in `Spec.fixed` (net to polylines) are laid
+   first, kept on every retry, and count as part of their net's tree, so a board can place the lines whose order
+   matters by hand and leave the rest to the router.
 3. Pour GND on B.Cu (0.4 mm clearance, 0.5 mm thermal spokes) and run KiCad's DRC with zones refilled.
 4. Write the fabrication files (mirrored copper, engrave and cut SVGs, 1:1 silkscreen PDF, Gerbers, drill, STEP)
    and `netlist.md`.
