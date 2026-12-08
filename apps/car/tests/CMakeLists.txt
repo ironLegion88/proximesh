@@ -2,7 +2,8 @@ cmake_minimum_required(VERSION 3.16)
 project(proximesh_car_logic C)
 set(CMAKE_C_STANDARD 99)
 set(ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../../..)
-add_library(car_logic STATIC ../logic/car_sm.c ../logic/speed_pi.c ../logic/run_wd.c ../logic/bu03_uart2.c)
+add_library(car_logic STATIC ../logic/car_sm.c ../logic/speed_pi.c ../logic/run_wd.c ../logic/bu03_uart2.c
+            ../logic/drv8833.c)
 target_include_directories(car_logic PUBLIC ../logic)
 # car_coord drives the zone client kernel (core/coord) and decodes with protocol/pm_wire.
 add_library(car_coord STATIC ../logic/car_coord.c ${ROOT}/core/coord/pm_client.c ${ROOT}/core/coord/pm_zone.c
@@ -22,3 +23,6 @@ add_test(NAME car_coord COMMAND test_car_coord)
 add_executable(test_bu03 test_bu03.c)
 target_link_libraries(test_bu03 car_logic)
 add_test(NAME car_bu03 COMMAND test_bu03)
+add_executable(test_drv8833 test_drv8833.c)
+target_link_libraries(test_drv8833 car_logic)
+add_test(NAME car_drv8833 COMMAND test_drv8833)
