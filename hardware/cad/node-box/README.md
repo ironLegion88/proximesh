@@ -32,7 +32,7 @@ Main dimensions and part volumes are in [`out/dimensions.md`](out/dimensions.md)
 |---|---|
 | `params.py` | Every dimension, with its source tag. Run it to print the derived Z stack |
 | `common.py` | Geometry helpers (boxes, cylinders, rounded rectangles, prisms) |
-| `components.py` | Stand-in solids: TFT, keys board, HW-465A with cells, carrier with Glyph and connectors, jumper route, switch, USB-C plugs, screws |
+| `components.py` | Stand-in solids: TFT, keys board, HW-465A with cells, carrier rev B with Glyph and connectors, the three jumper bundles, switch, USB-C plugs, screws |
 | `base.py` | Base tray. `python base.py [rocker\|toggle]` |
 | `lid.py` | Lid with the role label. `python lid.py "RELAY 1"` |
 | `keycaps.py` | The four key caps |
@@ -110,7 +110,8 @@ Notes:
 | M2 x 5 socket screw + M2 washer (x 6 at most) | 4 | TFT corner holes into the lid bosses; the screw cuts its own thread in the 1.8 mm pilot |
 | M2 x 6 socket screw + M2 washer (x 8 at most) | 4 | Keys board holes into the lid bosses, same way |
 | Power switch | 1 | Snap-in rocker (KCD1 type, cut-out 13.2 x 19.2) or mini toggle (MTS-102 type, 6.4 mm hole). Build the matching base |
-| Female-female Dupont jumpers, 10 cm | 14 | TFT header to carrier J2 |
+| Female-female Dupont jumpers, 10 cm | 14 | TFT header: pins 1 to 9 to carrier J2, pins 10 to 14 (touch) to J5. The longest needs about 76 mm of wire between the housings |
+| Keys lead: 4 wires with a female Dupont housing on one end | 1 | Soldered to the keys board pads J1, plugged onto carrier J4. About 50 mm between pad and housing |
 | 18650 cell | 1 | In the HW-465A holder nearer the front (the second holder stays empty but still fits a cell) |
 
 The M2 lengths are capped so that the tip stays inside the pilot hole and does not push through the face.
@@ -163,9 +164,17 @@ Calipers are enough for all of them.
 | `INSERT_M3_D` | MEASURE | Hole for your M3 heat-set inserts (4.0 suits inserts with 4.5 to 5.0 OD) | 4.0 | All insert holes |
 | `M2_PILOT_D` | MEASURE | Pilot for M2 self-tapping into PETG. Try a test hole if unsure (1.6 to 1.9) | 1.8 | TFT and keys bosses |
 
-Fixed by the board design inputs (the PCB lane lays out to these): carrier 46 x 66 with holes at (4, 4), (42, 4),
-(4, 62), (42, 62); keys board 46 x 46 with holes at (4, 4), (42, 4), (4, 42), (42, 42); key centres UP (20, 11),
-OK (20, 23), DOWN (20, 35), BACK (34, 33); LED (34, 10); Glyph position; antenna keep-out 10 mm.
+Fixed by the board layouts (`FIXED` in `params.py`):
+
+- Carrier rev B (final): 46 x 66 with holes at (4, 4), (42, 4), (4, 62), (42, 62).
+  - Glyph upright at x 11.55 to 34.45, y 15.2 to 66.
+  - J2 (TFT pins 1 to 9) at x 38.5, y 54.57 to 34.25. J5 (touch) at x 9.0, y 29.2 to 39.36.
+  - J4 (keys lead) at x 4.5, y 21.58 to 29.2. J3 (UPS input) and J1 (UWB) are vertical JST-XH.
+  - D2 lies flat at y 47.8.
+- Keys board: 46 x 46 with holes at (4, 4), (42, 4), (4, 42), (42, 42).
+  - Key centres UP (20, 11), OK (20, 23), DOWN (20, 35), BACK (34, 33); LED (34, 10).
+  - Lead pads J1 at x 42.5, y 17.62 (pin 1) to 10.0.
+- Antenna keep-out: 10 mm.
 
 ## Assembly
 
@@ -184,6 +193,7 @@ OK (20, 23), DOWN (20, 35), BACK (34, 33); LED (34, 10); Glyph position; antenna
    - Lay the glass into the pocket behind the window, header toward the keys.
    - Screw the TFT PCB to its four bosses with M2 x 5 and washers, gently.
    - Push the 14 jumpers onto the TFT header.
+   - Solder the 4-wire keys lead to the keys board pads J1 (1 KEYS_REF, 2 LED, 3 GND, 4 KEYS).
 5. **HW-465A.**
    - Fit the 18650 cell.
    - Slide the board's USB-C end under the two wedge lips on the left wall, USB-C into its opening.
@@ -195,14 +205,25 @@ OK (20, 23), DOWN (20, 35), BACK (34, 33); LED (34, 10); Glyph position; antenna
    - Set the carrier on its four posts, Glyph USB-C to the front opening.
    - Screw the two left holes down with M3 x 8 and washers into the base inserts. The right holes stay free for the
      lid screws.
-8. **Wiring.**
-   - HW-465A 5 V output, through the switch, to carrier J3. Check the polarity.
-   - Keys board leads (3V3, GND, KEYS, LED) to J4.
-   - The 14 jumpers from the TFT header to J2, pin for pin. TFT pin 1 (VCC) ends up at the front of the box and J2
-     pin 1 at the back, so the bundle crosses over itself once.
+8. **Wiring** (routes in `out/preview/base_with_boards.png` and `section_y22.png`):
+   - HW-465A 5 V output, through the switch, to carrier J3 (front left of the carrier; the plug goes in from above).
+     Check the polarity.
+   - **TFT pins 1 to 9 to J2**, pin for pin.
+     - The wires drop from the TFT header into the bay, turn up beside the carrier's left edge, and pass between J3
+       and J5.
+     - They then cross the front half of the Glyph, just under the keys board, and drop into J2 on the right of the
+       Glyph.
+     - Both ends have pin 1 at the front, so the wires run straight.
+   - **TFT pins 10 to 14 (touch) to J5**, TFT pin 10 to J5 pin 1.
+     - Same path through the bay, but the run stays in front of J4 and drops into J5 on the left of the Glyph.
+     - J5 pin 1 is at its back end, so these five wires cross once.
+   - **Keys lead to J4.**
+     - It rises from J4, runs under the keys board to the pads at its right edge, and goes up into them.
+     - J4 pin 1 is at the back and pad 1 is at the front, so these four wires cross once too.
 9. **Close.**
-   - Lower the lid, folding the jumper loop down into the bay between the HW-465A and the carrier. The route needs
-     about 30 mm per wire; fold the rest of the 10 cm jumpers into the bay.
+   - Lower the lid, folding the jumpers' slack down into the bay between the HW-465A and the carrier.
+   - The shortest routes are 70 mm (TFT to J2) and 56 mm (touch to J5). The rest of each 10 cm jumper goes into the
+     bay below the U-turn.
    - The two snap tabs on the left click into the grooves in the left wall.
    - From below, drive the 4 x M3 x 12 into the lid inserts. Two go through the bay pillars. Two go through the
      right posts and the carrier's right holes, which clamps the carrier between the posts and the lid columns.
@@ -215,8 +236,13 @@ by the snap tabs.
 
 - **Layout** (X left to right, Y front to back, Z up; origin at the inner left-front corner, Z = 0 on the bed):
   - HW-465A along the left, USB-C in the left wall.
-  - A 10 mm ribbon bay for the TFT header, its jumpers and two lid pillars.
+  - A 10 mm bay for the TFT header, the jumpers' U-turn and slack, and two lid pillars.
   - Carrier on the right, Glyph USB-C in the front wall, antenna toward the back.
+  - Jumper bundles run just under the keys board (0.7 mm clear of its lead envelope), above the Glyph and the
+    housings on J2, J4 and J5.
+  - The Dupont housings are modelled seated on the header plastic, with their tops 16.5 mm above the carrier. The
+    carrier's 22.5 mm envelope (header, housings, wires turning over) is checked against the keys board in
+    `params.check()`.
   - The TFT hangs from the lid over the HW-465A. The keys board hangs from the lid over the carrier.
 - **Z stack.** The HW-465A sets the height: floor 1.6, supports 10, PCB 1.6, holder 21. Then 1 mm clearance, the
   TFT back parts, PCB and glass, and a 1 mm skin over the glass border. Face at Z = 44.3, seam at Z = 31.
@@ -228,23 +254,35 @@ by the snap tabs.
     growing the stand-ins by 0.5 mm.
   - Designed contacts (bosses on boards, screws in holes, switch in its cut-out) are listed in the report and only
     checked for overlap.
-  - Both switch variants are checked: 0 failures at the default parameters.
+  - The jumpers are three bundles. Each has a fan of wires at each connector and a bunched route of
+    axis-aligned segments. They are checked against each other and against everything else.
+  - Both switch variants are checked (413 and 431 pairs): 0 failures at the default parameters.
 - **Antenna keep-out.** Every metal, copper or battery item placed by the enclosure is at least 10.7 mm from the
   Glyph's PCB antenna (board y 15.2 to 28): keys board 12.7, its leads 10.7, screws 11.9 or more, HW-465A 22.7.
-  Some items placed by the carrier layout are closer (see below).
+  The connectors of carrier rev B are closer, and so are the jumpers where they meet them (see below).
 
-### Requests and open points for the carrier and keys board layouts
+### Open points with carrier rev B
 
-- **Carrier top side.** Keep the area within about 4 mm of the right holes (42, 4) and (42, 62) clear of parts.
-  The lid columns land on the carrier there.
-- **Antenna keep-out.** The carrier layout in the design inputs cannot meet the 10 mm keep-out:
-  - J2 (x 5.5, y 14 to 49) runs alongside the antenna (y 15.2 to 28). Its housings are 4.8 mm away and the pins
-    9.8 mm.
-  - Any metal on the right strip (x 35 to 46) at y < 38 is within about 1 mm.
-  - The jumper bundle follows J2, so it is about 6.6 mm away.
-  - These are carrier-layout decisions, flagged in `out/checks.md`.
-- **J2 pin order.** With J2 pin 1 at the top (y = 14), the jumpers cross over each other once. Putting pin 1 at
-  y = 49 would let them run straight.
+- **Lid columns.** The columns land on the carrier around (42, 4) and (42, 62). The nearest parts are J1's courtyard
+  (from y 13.5) and J2's (to y 56.2), both clear.
+- **Antenna keep-out.** Distances from the antenna, from `out/checks.md` (inputs ask for 10 mm):
+
+  | Item | Distance |
+  |---|---|
+  | J1 (UWB, with plug) | 1.1 mm |
+  | J5 housings | 1.3 mm |
+  | J2 housings | 5.7 mm |
+  | J4 housings | 5.8 mm |
+  | Touch jumpers | 4.3 mm, at J5 |
+  | TFT jumpers | 7.3 mm, at J2 |
+  | Keys lead | 7.5 mm, at J4 |
+
+  - The TFT bundle crosses the Glyph at least 13 mm in front of the antenna.
+  - The keys lead has to pass over the antenna, about 8.4 mm above it, because J4 and the keys pads both sit level
+    with the antenna's end of the module.
+  - These follow from the final carrier layout and are flagged in the report.
+- **Crossovers.** The touch wires (J5 pin 1 at its back end) and the keys lead (J4 pin 1 at the back, pad 1 at the
+  front) each cross once. The TFT-to-J2 wires run straight.
 - **Keys with 12 x 12 switches.** Set `SW_BODY`, `SW_BODY_H`, `SW_H` and `SW_ACT_D`. The caps grow to the largest
   size the 12 mm key pitch allows (9.2 mm stem). The keys board moves up or down with `SW_H`, and the fit check
   reports any clash with the carrier connectors.
