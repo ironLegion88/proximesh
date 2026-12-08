@@ -38,6 +38,7 @@ void nav_set_start(float s0) {
 void nav_clear_start(void) {
     portENTER_CRITICAL(&s_lock);
     s_n.progress_known = false; s_started = false;
+    s_n.fusion = LOC_LOST; s_n.est_ms = 0;
     portEXIT_CRITICAL(&s_lock);
 }
 
@@ -62,6 +63,8 @@ void nav_update(int64_t now_us, float dt_s) {
         loc_route1d_estimate(&s_est, now_ms, &e);
         s_n.fusion = (int)e.validity;
         s_n.sigma_s_m = e.sigma_s_m;
+        s_n.s_est_m = e.s_m;
+        s_n.est_ms = now_ms ? now_ms : 1u;
         /* ranges refine s only while the estimator vouches for it; otherwise encoders alone */
         s_n.s_m = (e.validity == LOC_VALID) ? e.s_m : s_n.s_odo_m;
     }

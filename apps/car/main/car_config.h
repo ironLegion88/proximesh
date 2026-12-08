@@ -56,6 +56,8 @@
 #define CAR_UWB_MM_PER_UNIT 1u
 #define CAR_UWB_STRICT_CHECKSUM 1
 #define CAR_UWB_MAX_RANGE_MM 30000u
+/* Own ROUTE_1D POSITION_EST period when the car estimates its own position (NVS uwb = 1). */
+#define CAR_POS_PERIOD_MS 100u
 
 static inline car_cfg_t car_default_cfg(void) {
     /* Stop and exit lines are the coordinator's registered route lines (demo_registration.h). */
