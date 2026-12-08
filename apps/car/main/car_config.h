@@ -41,7 +41,7 @@
 #define CAR_T_HALT_BUDGET_US 300000
 
 /* Stall: a wheel on a side driven at CAR_STALL_DUTY_MIN or more that has not turned CAR_STALL_MIN_COUNTS in the
- * commanded direction for CAR_STALL_TIME_MS latches a fault: nSLEEP low until the next arm. The
+ * commanded direction for CAR_STALL_TIME_MS latches a fault: nSLEEP low and disarm, cleared by the next arm. The
  * closed-loop under-speed check (side speed below CAR_STALL_SPEED_FRAC of a target of at least
  * CAR_STALL_MIN_TARGET_MPS for the same time) does the same. */
 #ifndef CAR_NO_WHEELS

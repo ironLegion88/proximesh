@@ -34,6 +34,7 @@ static const wheel_stall_cfg_t k_stall = {.duty_min = CAR_STALL_DUTY_MIN, .time_
 static const underspeed_cfg_t k_slow = {.frac = CAR_STALL_SPEED_FRAC, .min_target_mps = CAR_STALL_MIN_TARGET_MPS,
                                         .time_ms = CAR_STALL_TIME_MS};
 static const char *const k_wheel_name[WHEEL_N] = {"front left", "rear left", "front right", "rear right"};
+static uint32_t s_faults_seen;
 
 static float clampf(float v, float lim) { return v > lim ? lim : (v < -lim ? -lim : v); }
 
@@ -64,6 +65,18 @@ static void control_task(void *arg) {
         if (btn_low_ms == 100) { safety_clear_faults(); g_ctl.stop_cmd = false; g_ctl.armed = true; }
 
         if (g_ctl.start_request) { nav_set_start(0.0f); g_ctl.start_request = false; }
+
+        /* Driver fault held low while awake: the ISR catches the edge, this catches the level. */
+        if (safety_nfault_low() && motor_nsleep_is_high()) safety_fault(FAULT_DRIVER);
+        /* A latched fault disarms: motion needs a new arm, which clears it. */
+        uint32_t faults = safety_faults();
+        if (faults & ~s_faults_seen & FAULT_DRIVER) ESP_LOGE(TAG, "driver fault (nFAULT low): nSLEEP low");
+        s_faults_seen = faults;
+        if (faults && g_ctl.armed) {
+            g_ctl.armed = false; g_ctl.bench_run = false;
+            safety_disable_drivers();
+            ESP_LOGE(TAG, "disarmed: fault 0x%x latched; arm to clear", (unsigned)faults);
+        }
 
         bool run_ok = safety_run_enable_valid();
         bool want = false;
@@ -146,6 +159,7 @@ void app_main(void) {
     /* First action: drivers off. External pull-downs cover the time before this line. */
     motor_init();
     safety_init();
+    safety_nfault_init();
     gpio_config_t b = {.pin_bit_mask = 1ULL << CAR_PIN_ARM_BTN, .mode = GPIO_MODE_INPUT, .pull_up_en = GPIO_PULLUP_ENABLE};
     gpio_config(&b);
     encoder_init();

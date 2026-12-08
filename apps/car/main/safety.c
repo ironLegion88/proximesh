@@ -1,6 +1,9 @@
 #include "safety.h"
 #include "car_pins.h"
+#include "driver/gpio.h"
+#include "driver/gpio_filter.h"
 #include "esp_attr.h"
+#include "esp_log.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "motor.h"
@@ -11,6 +14,7 @@ static run_wd_t s_wd;
 static volatile uint32_t s_faults;
 static esp_timer_handle_t s_timer;
 static car_stop_trace_t s_trace;
+static volatile uint32_t s_nfault_events;
 
 /* ISR-dispatched: independent of every task. */
 static void IRAM_ATTR wd_expired_cb(void *arg) {
@@ -86,12 +90,50 @@ void safety_disable_drivers(void) {
     motor_outputs_zero();
 }
 
+/* Faults are also set from the nFAULT ISR, so every update holds the lock. */
 void safety_fault(car_fault_t f) {
+    portENTER_CRITICAL(&s_lock);
     s_faults |= (uint32_t)f;
-    safety_disable_drivers();
+    motor_nsleep_low();
+    portEXIT_CRITICAL(&s_lock);
+    motor_outputs_zero();
 }
 uint32_t safety_faults(void) { return s_faults; }
-void safety_clear_faults(void) { s_faults = 0; }
+void safety_clear_faults(void) {
+    portENTER_CRITICAL(&s_lock);
+    s_faults = 0;
+    portEXIT_CRITICAL(&s_lock);
+}
+
+/* nFAULT falling edge: over-current or over-temperature in either DRV8833. Only meaningful while the drivers
+ * are awake; asleep, nFAULT is released and an edge can only be noise or the motor rail going down. */
+static void IRAM_ATTR nfault_isr(void *arg) {
+    (void)arg;
+    portENTER_CRITICAL_ISR(&s_lock);
+    if (motor_nsleep_is_high()) {
+        motor_nsleep_low();
+        s_faults |= (uint32_t)FAULT_DRIVER;
+        s_nfault_events++;
+    }
+    portEXIT_CRITICAL_ISR(&s_lock);
+}
+
+void safety_nfault_init(void) {
+    gpio_config_t c = {.pin_bit_mask = 1ULL << CAR_PIN_NFAULT, .mode = GPIO_MODE_INPUT,
+                       .pull_up_en = GPIO_PULLUP_ENABLE, .intr_type = GPIO_INTR_NEGEDGE};
+    ESP_ERROR_CHECK(gpio_config(&c));
+    /* drops pulses shorter than two IO-MUX clocks (~25 ns): switching spikes, not DRV8833 fault pulses */
+    gpio_glitch_filter_handle_t f;
+    gpio_pin_glitch_filter_config_t fc = {.clk_src = GLITCH_FILTER_CLK_SRC_DEFAULT, .gpio_num = CAR_PIN_NFAULT};
+    if (gpio_new_pin_glitch_filter(&fc, &f) != ESP_OK || gpio_glitch_filter_enable(f) != ESP_OK)
+        ESP_LOGW("safety", "nFAULT glitch filter unavailable");
+    esp_err_t e = gpio_install_isr_service(ESP_INTR_FLAG_IRAM);
+    if (e != ESP_OK && e != ESP_ERR_INVALID_STATE) ESP_ERROR_CHECK(e); /* INVALID_STATE: already installed */
+    ESP_ERROR_CHECK(gpio_isr_handler_add(CAR_PIN_NFAULT, nfault_isr, NULL));
+}
+
+bool safety_nfault_low(void) { return gpio_get_level(CAR_PIN_NFAULT) == 0; }
+uint32_t safety_nfault_events(void) { return s_nfault_events; }
 
 void safety_trace_get(car_stop_trace_t *out) {
     portENTER_CRITICAL(&s_lock);

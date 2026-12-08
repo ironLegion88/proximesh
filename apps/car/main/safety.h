@@ -5,7 +5,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-typedef enum { FAULT_NONE = 0, FAULT_STALL = 1, FAULT_ENCODER = 2, FAULT_MANUAL = 4 } car_fault_t;
+/* Latched faults: nSLEEP low and the car disarmed; the next arm clears them. */
+typedef enum { FAULT_NONE = 0, FAULT_STALL = 1, FAULT_ENCODER = 2, FAULT_MANUAL = 4, FAULT_DRIVER = 8 } car_fault_t;
 
 typedef struct {
     int64_t t_expiry_us;     /* scheduled (or forced) expiry instant */
@@ -24,9 +25,14 @@ bool safety_run_enable_valid(void);
 /* Enable the drivers only if run_enable is valid and no fault is latched. */
 bool safety_try_enable_drivers(void);
 void safety_disable_drivers(void);     /* task context: nSLEEP low then PWM inputs low */
-void safety_fault(car_fault_t f);
+void safety_fault(car_fault_t f);     /* latch f and drop nSLEEP */
 uint32_t safety_faults(void);
 void safety_clear_faults(void);
+/* nFAULT of both DRV8833 (open drain, low = over-current or over-temperature). A falling edge while nSLEEP is
+ * high drops nSLEEP from the GPIO ISR and latches FAULT_DRIVER, with no task involved. */
+void safety_nfault_init(void);
+bool safety_nfault_low(void);         /* pin level now */
+uint32_t safety_nfault_events(void);  /* faults latched by the ISR since boot */
 void safety_trace_get(car_stop_trace_t *out);
 void safety_trace_halt(int64_t t_us); /* control task: wheels stationary after the expiry */
 #endif
