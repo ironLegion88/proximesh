@@ -27,13 +27,14 @@ Host tests for the logic (state machine, PI, run_enable timing, zone client glue
 
 | Path | Content |
 |---|---|
-| `logic/` | Pure C99: `car_sm` (state machine), `speed_pi`, `run_wd` (run_enable expiry arithmetic), `car_coord` (car side of the zone protocol over `core/coord` pm_client). Host-tested. |
+| `logic/` | Pure C99: `car_sm` (state machine), `speed_pi`, `run_wd` (run_enable expiry arithmetic), `car_coord` (car side of the zone protocol over `core/coord` pm_client), `bu03_uart2` (stock BU03-Kit UART2 frame parser, twin of `host/uwb/bu03.py`). Host-tested. |
 | `main/car_pins.h` | Every GPIO assignment. Change pins here only. |
 | `main/car_config.h` | Tunables: encoder counts, wheel size, PI gains, timing, route and zone. Mechanical values are placeholders until VEH-01. |
 | `main/motor.c` | TB6612FNG: LEDC PWM, direction pins, STBY. STBY is the first thing driven at boot. |
 | `main/safety.c` | run_enable watchdog. An `esp_timer` ISR-dispatched callback drives STBY low at expiry, with no task involved. |
 | `main/encoder.c` | PCNT quadrature (x4), glitch filter, overflow accumulation. |
 | `main/nav.c` | Wheel speeds and route progress s from encoders, corrected by route positions (POSITION_EST) or fused with BU03 ranges by `core/loc` ROUTE_1D. |
+| `main/uwb.c` | BU03 reader: UART1 RX on GPIO44, frames to `nav_on_range_mm`, counters and hex dump (see BU03 on the car). |
 | `main/cli.c` | USB CLI (native USB, GPIO19/20) for bench mode and rehearsal. |
 | `main/car_link.h` | Narrow interface to the coordinator client and mesh, see Coordinator link. |
 | `main/car_link_mesh.c` | Default link: pm_net on ESP-NOW, mesh task, NVS node settings. |
@@ -70,6 +71,7 @@ STOPPED, CRUISE, APPROACH, WAIT_AT_LINE, CROSSING, EXITED, STOPPED_IN_ZONE as in
 | 2 | ARM button (active low, internal pull-up) | IF-HARDWARE lists "E-STOP_SENSE / ARM"; this firmware uses it as ARM only |
 | 9 | Status LED (reserved, not driven) | |
 | 1, 10 | VBAT and VMOTOR sense (reserved, not read) | ADC1 |
+| 44 | BU03 UART2 TX in (UART1 RX, 115200 8N1) | U0RXD, free with the console on native USB; internal pull-up; read only with `uwb on` |
 | 19, 20 | USB console and CLI | |
 
 No strapping pins (0, 3, 45, 46) and no USB pins are used for the car I/O.
@@ -79,14 +81,28 @@ No strapping pins (0, 3, 45, 46) and no USB pins are used for the car I/O.
 The car joins the ESP-NOW mesh as a leaf (`pm_net`, role CAR, no relaying) and runs the zone client `core/coord/pm_client.h` through `logic/car_coord`. A mesh task drains the radio queue, ticks pm_net and the client every few milliseconds and sends REQUEST, RENEW and RELEASE to the coordinator; it subscribes to the task watchdog.
 
 - **run_enable**: only a ZONE_STATUS from the coordinator node (`DEMO_COORD_NODE_ID`) that the client accepts as newer than the last one feeds the watchdog, with wire age = header `age_ms` + local queue delay and u = 10 ms x (hop_count + 1). A newer ZONE_STATUS without run_enable expires it at once. Nothing else extends it.
-- **Position**: POSITION_EST records with target = this car, frame_id = the registration version, mode ROUTE_1D and an age below t_occ (500 ms) give the route position s. The first one makes progress known; later ones pull the encoder progress towards them (`CAR_POS_GAIN`). The latest estimate is also the pose the client reports in its zone messages.
+- **Position (received, `uwb off`)**: POSITION_EST records with target = this car, frame_id = the registration version, mode ROUTE_1D and an age below t_occ (500 ms) give the route position s. The first one makes progress known; later ones pull the encoder progress towards them (`CAR_POS_GAIN`). The latest estimate is also the pose the client reports in its zone messages.
+- **Position (own, `uwb on`)**: the car is its own estimator (see BU03 on the car). Received records about the car are dropped, so the coordinator never sees two sources for one vehicle; it keeps the newest of any.
 - **Entry (X-01)**: before entry the lease counts only while the client's `may_enter` holds (the latest ZONE_STATUS names this car as holder of its own lease_id, enough lease time, fresh coordinator) and the latest own position is VALID and younger than t_occ. A stale, DEGRADED or missing position keeps the car at the line.
 - **Lease**: the client retransmits, renews at half the lease while inside, asks for an evacuation lease when it stops in the zone, and retransmits RELEASE until the broadcast ACK. The state machine reports entering (CROSSING) and giving up before entry (stopped from APPROACH or WAIT_AT_LINE).
 - **Settings** (NVS namespace `proximesh`, applied after a reset): `set node_id <1-239>` (default 6, the car ID the coordinator registers) and `set channel <1-13>` (default 1, the same on every node). `status` prints the link block: coordinator heartbeat, client phase, lease, position age and counters.
 
+## BU03 on the car
+
+The demo has no laptop or fixed spatial node in the loop, so the car computes its own route position. One BU03-Kit rides on the car (the reporting board, BU03 anchor 0, `host/bu03_config_windows.py --role anchor`); the other is the fixed lane reference (`--role tag`). The car board's stock UART2 output goes into the car Glyph.
+
+- **Wiring**: BU03 A2 (UART2 TX, 3.3 V) to car GPIO44, grounds joined. Nothing goes back to the BU03.
+- **Enable**: `uwb on` then reset (NVS `uwb`, default off). With it off the car behaves as before: positions come from the mesh, e.g. the bench injector.
+- **Data path**: each well-framed UART2 frame's slot 0 is a range to the lane reference; it goes to `nav_on_range_mm` and the ROUTE_1D fusion with the encoders (`core/loc`). Frames failing the documented checksum, zero ranges and ranges past 30 m are counted and not used.
+- **Publishing**: every 100 ms the car hands its estimate (s, sigma, validity) to the zone client, which uses it for the entry rule and in REQUEST, RENEW and RELEASE, and broadcasts it as a ROUTE_1D POSITION_EST (target and estimator = car ID, frame = registration version, STATE class, 4 hops, 500 ms lifetime). Before the start mark it publishes LOST.
+- **CLI**: `uwb` prints bytes, frames per second, used and dropped counts, parser counters and the last slots; `uwb raw [n]` dumps the next n frames as hex; `status` includes the reader block and names the position source.
+- **UNCONFIRMED until a bench capture** (`host/uwb/README.md`): the range unit (millimetres assumed, `CAR_UWB_MM_PER_UNIT`), the checksum rule (`CAR_UWB_STRICT_CHECKSUM`; if it is wrong every frame lands in `csum_dropped`) and the frame rate. The fusion needs a range at least every 300 ms to stay VALID.
+- **Placeholder lane reference**: with `CAR_ROUTE_ANCHOR_*` at (3.0, 1.5, 0.3) m, beside the middle of the 6 m route, |dh/ds| stays below the 0.9 the estimator needs for VALID everywhere on the route, so the car's own estimate tops out at DEGRADED and the car never enters the zone on it. The real reference position comes from calibration in place; a reference on the lane extension, 1 to 2 m past the route end, keeps |dh/ds| near 1 along the whole route.
+
+Bench check without a BU03 (no-wheels image on a bare Glyph S3, coordinator running): with `uwb on`, `start 0` and `range 3360` injected every 100 ms, the car published 164 records in about 16 s (10 Hz) with no send failure; the coordinator's health for node 6 went LOST, DEGRADED while ranges arrived, then LOST about a second after they stopped. The reader saw no bytes on the idle line.
+
 ## Interfaces that are stubbed
 
-- **BU03 range** (`nav_on_range_mm`): the spatial node on the car is not wired to the controller; the CLI `range` command injects one. Route positions arrive over the mesh as POSITION_EST.
 - **Steering**: the firmware drives both wheels at the same speed; there is no line following or heading control. The route is assumed straight or guided mechanically.
 
 ## Not done
