@@ -6,7 +6,7 @@ deck x1: 18.9 cm3 each, print envelope 130.0 x 92.0 x 8.0 mm, fits the K1C bed
 motor_clamp x4: 0.8 cm3 each, print envelope 24.5 x 6.7 x 11.0 mm, fits the K1C bed
 wheel x4: 8.5 cm3 each, print envelope 60.0 x 60.0 x 16.0 mm, fits the K1C bed
 mast x1: 20.8 cm3 each, print envelope 145.8 x 39.3 x 18.2 mm, fits the K1C bed
-cover x1: 13.1 cm3 each, print envelope 100.0 x 70.0 x 22.5 mm, fits the K1C bed
+cover x1: 12.9 cm3 each, print envelope 100.0 x 70.0 x 22.5 mm, fits the K1C bed
 
 ## Interference (common volume above 0.01 mm3 between any two solids)
 none

@@ -58,8 +58,8 @@ including the wheels, the mast and the BU03-Kit; mast top 159 mm, BU03 antenna t
   is reached with a 1.5 mm L key from the open side. Two grooves take rubber bands.
 - The optional **cover** is a lattice roof on four posts over the board, clamped by the
   board screws (M3 x 25 instead of M3 x 8). Its sides are open for the leads and the USB-C
-  plug; the ARM button is reached through the lattice or through a hole placed by
-  `ARM_BUTTON` once the board layout fixes it. The car runs without it.
+  plug; a 12 mm hole over the ARM button (`ARM_BUTTON`, the car controller's SW1) lets a
+  finger tip or a pen reach it. The car runs without it.
 
 ## Files
 
@@ -100,7 +100,7 @@ PETG minimum layer time makes small parts slow when printed one at a time.
 | 3 | `deck.stl` x1 (18.9 cm3) | top face up, standoffs up | 43 min | 18 g |
 | 4 | `mast.stl` x1 (20.8 cm3) | lying on the face that bears on the rear wall | 44 min | 22 g |
 | | **car total** | | **5 h 22 min** | **137 g** |
-| optional | `cover.stl` x1 (13.1 cm3) | roof down, posts up | 45 min | 14 g |
+| optional | `cover.stl` x1 (12.9 cm3) | roof down, posts up | 45 min | 14 g |
 
 Every part fits the K1C bed (largest: mast 146 x 39 x 18 mm, body 130 x 92 x 29 mm) and
 prints without supports.

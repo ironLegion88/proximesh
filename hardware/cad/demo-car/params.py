@@ -122,7 +122,7 @@ COVER_GAP = 0.5           # roof underside above the board component envelope
 COVER_T = 2.0             # roof thickness
 COVER_POST_D = 8.0        # posts land on the board top around its M3 holes
 COVER_SCREW = 25.0        # M3 screw length through roof, post and board into the insert
-ARM_BUTTON = None         # board (x, y) of the ARM button; None leaves the lattice open
+ARM_BUTTON = (8.75, 14.25)   # board (x, y) of the ARM button (car controller SW1); None leaves the lattice open
 ARM_HOLE_D = 12.0         # roof opening over the ARM button when ARM_BUTTON is set
 
 # Deck screw positions (into inserts in the body)
