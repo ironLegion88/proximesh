@@ -56,6 +56,28 @@
 #define CAR_ENC_DISAGREE_MPS 0.05f
 #define CAR_ENC_DISAGREE_MS 300
 
+/* Power sense on ADC1 (12 dB, eFuse curve-fitting calibration), sampled every CAR_POWER_PERIOD_MS. Arming needs the
+ * motor rail on and the battery not low; an armed car disarms when either fails. The no-wheels bench image runs on a
+ * bare Glyph and does not check them. */
+#ifndef CAR_POWER_CHECKS
+#define CAR_POWER_CHECKS (!CAR_NO_WHEELS)
+#endif
+#define CAR_POWER_PERIOD_MS 50u
+/* 3S pack through 47 k / 10 k: 12.6 V full gives 2.21 V at the pin. */
+#define CAR_VBAT_R_TOP_OHM 47000u
+#define CAR_VBAT_R_BOT_OHM 10000u
+#define CAR_VBAT_TRIM 1.0f    /* MEASURE: multimeter pack voltage / reported vbat */
+#define CAR_VBAT_LOW_MV 9900u /* 3.3 V per cell */
+#define CAR_VBAT_HYST_MV 300u /* arming possible again above 10.2 V */
+#define CAR_VBAT_HOLD_MS 500u /* below the threshold this long (load dips at motor start do not count) */
+/* Motor rail after the kill switch through 33 k / 10 k: 10 V gives 2.33 V at the pin. That is below the S3's
+ * guaranteed logic-high level (0.75 x 3.3 V), so the rail is read as a voltage, not as a digital input. */
+#define CAR_KILL_R_TOP_OHM 33000u
+#define CAR_KILL_R_BOT_OHM 10000u
+#define CAR_KILL_TRIM 1.0f
+#define CAR_RAIL_ON_MV 6000u  /* rail on above this ... */
+#define CAR_RAIL_OFF_MV 4000u /* ... off below this */
+
 /* Bench mode limits */
 #define CAR_BENCH_MAX_MPS 0.30f
 #define CAR_BENCH_DEFAULT_TTL_MS 3000

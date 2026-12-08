@@ -16,6 +16,7 @@
 #include "freertos/task.h"
 #include "motor.h"
 #include "nav.h"
+#include "power.h"
 #include "safety.h"
 #include "speed_pi.h"
 #include "uwb.h"
@@ -37,6 +38,27 @@ static const char *const k_wheel_name[WHEEL_N] = {"front left", "rear left", "fr
 static uint32_t s_faults_seen;
 
 static float clampf(float v, float lim) { return v > lim ? lim : (v < -lim ? -lim : v); }
+
+static void arm_inputs(arm_in_t *in) {
+    power_state_t p; power_get(&p);
+    in->power_checked = p.checked; in->sense_ok = p.sense_ok; in->rail_on = p.rail_on; in->vbat_low = p.vbat_low;
+    in->nfault_low = safety_nfault_low();
+}
+
+arm_block_t car_arm(void) {
+    arm_in_t in; arm_inputs(&in);
+    arm_block_t b = arm_check(&in);
+    if (b != ARM_OK) return b;
+    safety_clear_faults();
+    g_ctl.stop_cmd = false;
+    g_ctl.armed = true;
+    return ARM_OK;
+}
+
+void car_disarm(void) {
+    g_ctl.armed = false; g_ctl.bench_run = false;
+    safety_disable_drivers();
+}
 
 static void control_task(void *arg) {
     (void)arg;
@@ -60,9 +82,15 @@ static void control_task(void *arg) {
         nav_state_t n; nav_get(&n);
         uint32_t now_ms = (uint32_t)(now / 1000);
 
-        /* ARM button: held low 100 ms arms; the latching e-stop on the motor bus is independent hardware */
+        power_update(CAR_CTRL_PERIOD_MS);
+
+        /* ARM button: held low 100 ms arms when the arming preconditions hold; the motor kill switch is
+         * independent hardware */
         btn_low_ms = (gpio_get_level(CAR_PIN_ARM_BTN) == 0) ? btn_low_ms + CAR_CTRL_PERIOD_MS : 0;
-        if (btn_low_ms == 100) { safety_clear_faults(); g_ctl.stop_cmd = false; g_ctl.armed = true; }
+        if (btn_low_ms == 100) {
+            arm_block_t b = car_arm();
+            if (b != ARM_OK) ESP_LOGW(TAG, "ARM button: refused, %s", arm_block_text(b));
+        }
 
         if (g_ctl.start_request) { nav_set_start(0.0f); g_ctl.start_request = false; }
 
@@ -73,9 +101,18 @@ static void control_task(void *arg) {
         if (faults & ~s_faults_seen & FAULT_DRIVER) ESP_LOGE(TAG, "driver fault (nFAULT low): nSLEEP low");
         s_faults_seen = faults;
         if (faults && g_ctl.armed) {
-            g_ctl.armed = false; g_ctl.bench_run = false;
-            safety_disable_drivers();
+            car_disarm();
             ESP_LOGE(TAG, "disarmed: fault 0x%x latched; arm to clear", (unsigned)faults);
+        }
+        /* The arming preconditions hold for as long as the car is armed: kill switch off, battery low or the
+         * sense failing disarms it, and turning the rail back on needs a new arm. */
+        if (g_ctl.armed) {
+            arm_in_t ai; arm_inputs(&ai);
+            arm_block_t b = arm_check(&ai);
+            if (b != ARM_OK) {
+                car_disarm();
+                ESP_LOGE(TAG, "disarmed: %s", arm_block_text(b));
+            }
         }
 
         bool run_ok = safety_run_enable_valid();
@@ -160,6 +197,7 @@ void app_main(void) {
     motor_init();
     safety_init();
     safety_nfault_init();
+    power_init();
     gpio_config_t b = {.pin_bit_mask = 1ULL << CAR_PIN_ARM_BTN, .mode = GPIO_MODE_INPUT, .pull_up_en = GPIO_PULLUP_ENABLE};
     gpio_config(&b);
     encoder_init();

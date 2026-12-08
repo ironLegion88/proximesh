@@ -10,6 +10,7 @@
 #include "esp_timer.h"
 #include "motor.h"
 #include "nav.h"
+#include "power.h"
 #include "safety.h"
 #include "uwb.h"
 
@@ -29,6 +30,13 @@ static int cmd_status(int argc, char **argv) {
            (double)n.v_w[WHEEL_FL], (double)n.v_w[WHEEL_RL], (double)n.v_w[WHEEL_FR], (double)n.v_w[WHEEL_RR],
            n.count[WHEEL_FL], n.count[WHEEL_RL], n.count[WHEEL_FR], n.count[WHEEL_RR], n.disagree[SIDE_L],
            n.disagree_events[SIDE_L], n.disagree[SIDE_R], n.disagree_events[SIDE_R]);
+    power_state_t p; power_get(&p);
+    if (!p.checked) printf("power: rail and battery not checked (no-wheels image)\n");
+    else if (!p.sense_ok) printf("power: sense not running, arming refused\n");
+    else
+        printf("power: vbat=%.2f V%s rail=%.2f V %s%s\n", (double)p.vbat_mv / 1000.0, p.vbat_low ? " LOW" : "",
+               (double)p.rail_mv / 1000.0, p.rail_on ? "on" : "OFF (kill switch)",
+               p.calibrated ? "" : " (uncalibrated ADC)");
     car_link_print();
     uwb_print();
     return 0;
@@ -36,15 +44,17 @@ static int cmd_status(int argc, char **argv) {
 
 static int cmd_arm(int argc, char **argv) {
     (void)argc; (void)argv;
-    safety_clear_faults();
-    g_ctl.stop_cmd = false;
-    g_ctl.armed = true;
+    arm_block_t b = car_arm();
+    if (b != ARM_OK) {
+        printf("refused: %s\n", arm_block_text(b));
+        return 1;
+    }
     printf("armed (drivers still need run_enable)\n");
     return 0;
 }
 static int cmd_disarm(int argc, char **argv) {
     (void)argc; (void)argv;
-    g_ctl.armed = false; g_ctl.bench_run = false; safety_disable_drivers();
+    car_disarm();
     printf("disarmed, drivers off\n");
     return 0;
 }
@@ -166,7 +176,7 @@ void cli_start(void) {
     esp_console_register_help_command();
     static const esp_console_cmd_t cmds[] = {
         {.command = "status", .help = "print state", .func = cmd_status},
-        {.command = "arm", .help = "operator arm, clear faults and STOP", .func = cmd_arm},
+        {.command = "arm", .help = "operator arm if rail, battery and driver are ok; clears faults and STOP", .func = cmd_arm},
         {.command = "disarm", .help = "disarm and disable drivers", .func = cmd_disarm},
         {.command = "stop", .help = "stop now, drivers off", .func = cmd_stop},
         {.command = "bench", .help = "bench on|off (wheels off the ground)", .func = cmd_bench},
