@@ -243,3 +243,39 @@ class Pipeline(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@unittest.skipUnless(lib_available(), "core/loc library not built (set PM_LOC_LIB)")
+class BiasInPipeline(unittest.TestCase):
+    def test_bias_is_subtracted_before_solving(self):
+        from proximesh_ros.ugv_uwb import UwbConfig, UwbPipeline
+        anchors = {1: (0.0, 0.0, 1.0), 2: (4.0, 0.0, 1.0), 3: (2.0, 3.0, 1.0)}
+        bias = {1: 0.20, 2: -0.10, 3: 0.15}
+        cfg = UwbConfig.from_dict({"frame_id": 1, "tag_z_m": TAG_Z, "anchors": [
+            {"mac": m, "x": x, "y": y, "z": z, "bias": bias[m]} for m, (x, y, z) in anchors.items()]})
+        self.assertEqual(cfg.bias_m, bias)
+        truth = (1.5, 1.0)
+        t = [100000]
+        pipe = UwbPipeline(cfg, clock=lambda: t[0])
+
+        def block(i):
+            lines = [f"SESSION_INFO_NTF: {{session_handle=1, sequence_number={i}, block_index={i}, n_measurements=3"]
+            for k, (m, (x, y, z)) in enumerate(sorted(anchors.items())):
+                d = math.sqrt((truth[0] - x) ** 2 + (truth[1] - y) ** 2 + (TAG_Z - z) ** 2) + bias[m]
+                lines.append(f' [mac_address=0x{m:04x}, status="SUCCESS", distance[cm]={round(d * 100)}]'
+                             + (";" if k < 2 else "}"))
+            return "\r\r\n\r".join(lines) + "\r\r\n\r"
+
+        est = []
+        for i in range(4):
+            t[0] += 200
+            est += pipe.feed(block(i))
+        fix = est[-1].fix
+        self.assertAlmostEqual(fix.x, truth[0], delta=0.03)
+        self.assertAlmostEqual(fix.y, truth[1], delta=0.03)
+
+    def test_bias_out_of_range_is_refused(self):
+        from proximesh_ros.ugv_uwb import UwbConfig
+        with self.assertRaises(ValueError):
+            UwbConfig.from_dict({"anchors": [{"mac": 1, "x": 0, "y": 0, "z": 1, "bias": 1.5},
+                                             {"mac": 2, "x": 1, "y": 0, "z": 1}, {"mac": 3, "x": 0, "y": 1, "z": 1}]})

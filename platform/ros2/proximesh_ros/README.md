@@ -57,7 +57,7 @@ A JSON file (example: [config/ugv_uwb.example.json](config/ugv_uwb.example.json)
 | Key | Meaning |
 |---|---|
 | `frame_id` | Registration version; must equal the coordinator's (`DEMO_REG_VERSION`), or the coordinator ignores the positions. |
-| `anchors` | Each responder: `mac` as the tag prints it (`0x0001`), and `x`, `y`, `z` in metres **in the coordinator's frame** (the frame of the zone geometry). 3 to 8 anchors. |
+| `anchors` | Each responder: `mac` as the tag prints it (`0x0001`), and `x`, `y`, `z` in metres **in the coordinator's frame** (the frame of the zone geometry). Optional `bias`: range bias in metres, subtracted from every range of that anchor (within ±1 m). 3 to 8 anchors. |
 | `tag_z_m` | Height of the tag antenna. |
 | `bounds` | Optional arena `[x_min, x_max, y_min, y_max]`; fixes outside it are not valid. |
 | `block_period_ms` | The tag's ranging interval, 200 ms for the bench session. |
