@@ -1,4 +1,5 @@
-/* bu03_uart2: the same contract cases as host/uwb/tests/test_parsers.py (synthetic frames). */
+/* bu03_uart2: the same contract cases as host/uwb/tests/test_parsers.py (synthetic frames, plus the
+ * captured frames of Bu03Captured). */
 #include <stdio.h>
 #include <string.h>
 
@@ -109,11 +110,53 @@ static void test_fuzz(void) {
     CHECK(n_got >= 1 && got[n_got - 1] == 4242);
 }
 
+/* CAPTURED: five consecutive UART2 frames from a stock anchor (firmware V1.0.0, Rate 1) ranging one
+ * tag about 0.9 m away, read by the car Glyph on GPIO44. Same frames as the Python test. */
+static const char *const k_captured[] = {
+    "aa 25 01 7a 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 4d 55",
+    "aa 25 01 8e 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 61 55",
+    "aa 25 01 84 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 57 55",
+    "aa 25 01 c0 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 93 55",
+    "aa 25 01 ac 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 7f 55",
+};
+static const uint32_t k_captured_mm[] = {890, 910, 900, 960, 940};
+
+static int hex_frame(const char *hex, uint8_t *f) {
+    int n = 0;
+    unsigned v;
+    while (n < BU03_FRAME_LEN && sscanf(hex, "%2x", &v) == 1) {
+        f[n++] = (uint8_t)v;
+        hex += 2;
+        while (*hex == ' ') hex++;
+    }
+    return n;
+}
+
+static void test_captured(void) {
+    uint8_t all[5 * BU03_FRAME_LEN];
+    bu03_frame_t out;
+    for (int i = 0; i < 5; i++) {
+        uint8_t *f = all + i * BU03_FRAME_LEN;
+        CHECK(hex_frame(k_captured[i], f) == BU03_FRAME_LEN);
+        CHECK(bu03_parse_frame(f, BU03_FRAME_LEN, &out) && out.checksum_ok && out.length_byte == 0x25);
+        CHECK(out.slot[0] == k_captured_mm[i]);
+        int rest_zero = 1;
+        for (int k = 1; k < BU03_SLOTS; k++) rest_zero &= out.slot[k] == 0;
+        CHECK(rest_zero);
+    }
+    bu03_stream_t s;
+    bu03_stream_init(&s, 1);
+    n_got = 0;
+    CHECK(bu03_stream_feed(&s, all, sizeof all, collect, NULL) == 5 && s.bad_checksum == 0);
+    CHECK(n_got == 5 && got[0] == 890 && got[4] == 940);
+}
+
 int main(void) {
     test_parse();
     test_stream_resync();
     test_strict();
     test_fuzz();
+    test_captured();
     printf("%d checks, %d failed\n", g_run, g_fail);
     return g_fail ? 1 : 0;
 }

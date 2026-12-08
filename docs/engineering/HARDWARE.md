@@ -40,3 +40,10 @@ Candidate 4 references (Q1/Q2, BU03 B1/B2), Q3 UGV, Q4 car; 3 communication-only
 
 ## UGV carrier exception (S19 / F3)
 Generic Glyph defaults are not UGV wiring. `UGV/firmware/src/pins.h` assigns motor PWM including 43/44, I2C14/16, J6 17/18 and LEDs36/37; GPIO35 is spare expansion, not free by assumption. No new peripheral on UGV Glyph; reuse actual existing Jetson link. Do not transpose these pins to standalone ProxiMesh. UGV uses a 4 MB configured flash layout regardless of physical board capacity. See UGV-INTEGRATION.
+
+## Since the baseline (2026-12-08)
+Bench facts, recorded in detail in the component docs. The inventory table above is the archive's and has not been recounted.
+- DWM3001CDK, four boards: arrived blank, flashed with the stock DW3_QM33_SDK 1.1.1 CLI image; one tag ranges three anchors (one-to-many, 200 ms blocks) and every board starts its saved role at power-up (`host/uwb/BENCH-CHECKLIST.md`, section 1).
+- BU03-Kit, two boards: stock firmware V1.0.0, set up as an anchor/tag pair. UART2 confirmed on the bench (range in mm, sum-modulo-256 checksum, 10 frames per second) with the anchor's PA2 read on a Glyph GPIO44 (`host/uwb/README.md`). Each kit needs a USB port that can supply 500 mA.
+- Glyph S3: the ESP-IDF v6.1.1 node, coordinator and car firmware run on the boards. The car reads its BU03 on GPIO44 (UART0 RX, free because the console uses native USB), which differs from the debug use of 43/44 in IF-HARDWARE 4.2 (`apps/car/README.md`).
+- Node carrier PCB rev A is designed around the HW-465 UPS input (`hardware/pcb/node-carrier/`); not fabricated.

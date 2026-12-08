@@ -36,15 +36,15 @@ Configure anchors and tag for one-to-many ranging (CONFIRMED on the bench, one t
 - After a power cycle (J20 unplugged and replugged) all four boards start their saved role without a command, and the tag ranges all three anchors in every block.
 
 ## 2. DWM3001CDK captures
-Done so far: two three-anchor captures of 50 blocks each (anchors 1.1 to 3.0 m from the tag by tape) and the first blocks after start; `host/uwb/qorvo.py` now parses them. Still to do:
-- Capture at least 300 rounds with one tag and one anchor at 1.00, 2.00 and 4.00 m, then with three anchors, as raw serial text saved to a file. Include the first 30 lines after starting ranging and one stopped session.
-- Note the true separation, antenna height, orientation, firmware version and the commands used.
+Done so far: two three-anchor captures of 50 blocks each (anchors 1.1 to 3.0 m from the tag by tape) and the first blocks after start; `host/uwb/qorvo.py` now parses them. Range accuracy against a tape measure is not planned for the demo: the anchors are calibrated in place, where they stand for the demo (`platform/ros2/proximesh_ros/README.md`). Still to do:
 - Add one capture with an anchor powered off or blocked, to see the status strings for a failed range.
 - Check: are there lines with several peers? What are the fields, the units, the status words? Is a JSON mode selectable?
 - If the board offers a binary UCI mode, capture a short session of that too.
 
 ## 3. BU03 pair
-Connect: both BU03-Kits by USB-C, one at a time for configuration. Identify each port by its USB identity (WCH CH340 versus STMicroelectronics Virtual COM Port), not by silkscreen: sources disagree (HARDWARE-BRINGUP 4.2).
+Connect: both BU03-Kits by USB-C, one at a time for configuration. Identify each port by its USB identity (WCH CH340 versus STMicroelectronics Virtual COM Port), not by silkscreen: sources disagree (HARDWARE-BRINGUP 4.2). Each kit needs a port that can supply 500 mA: on one bus-powered hub both kits dropped off USB every few seconds, on another they were stable.
+
+Done (2026-12-08): both kits queried read-only (`AT+GETVER`, `AT+GETCFG`, `AT+GETDEV`, `AT+GETUWBMODE`, `AT+GETWORKMODE`). They already held an anchor/tag pair (ID 0, channel 1, rate 1, firmware V1.0.0), kept across a power cycle, so nothing was written. The CH340 has no USB serial number: tell the two kits apart with `AT+GETCFG` (`Role:1` is the anchor) until they are labelled.
 
 Configure with the existing helper, one board per call, other utilities closed:
 
@@ -56,12 +56,11 @@ Configure with the existing helper, one board per call, other utilities closed:
 
 The anchor writes settings and saves; archive the `query` output of each board first (HARDWARE-BRINGUP: record before changing). For the route use, the reporting anchor is the board whose consumer is the car (IF-UWB-HOST, ASSUMPTION).
 
-## 4. BU03 captures (needed to resolve the UNCONFIRMED items in README.md)
-- At 1, 2 and 3 m with a tape measure: log `AT+DISTANCE` replies, photograph the OLED, and capture at least 1000 UART2 frames. UART2 is the anchor's PA2 pin at 3.3 V into a USB-TTL adapter (115200 8N1), ground shared; the legacy firmware's raw hex dump (`PC_UWB_RAW ON`) is an alternative source.
-- Capture the USB `CmdM` stream from the other Type-C port at the same distances, as raw bytes and as text.
-- Capture once with `kalman_enable` on and once off (`AT+SETDEV`), to see which slot changes.
-- Ask yourself: what is the unit, is the checksum the sum modulo 256, does the length byte change, how fast do frames arrive?
-- Walk the tag along the route marks (taped lane, 0.5 m marks) with the anchor on the lane extension, 1 to 2 m beyond the end, logging the range at each mark. This is the data ROUTE_1D needs.
+## 4. BU03 captures
+Done (2026-12-08): UART2 read by the car Glyph, anchor A2 (PA2, 3.3 V) to GPIO44 with grounds joined, `uwb on`, `uwb raw 5` and `uwb` (see `apps/car/README.md`). The unit (mm), the checksum rule (sum modulo 256) and the rate (10 frames per second) are confirmed; README.md has the details. Range accuracy against a tape measure is not planned for the demo: the car calibrates the lane reference in place (`cal`, `apps/car/README.md`), which also replaces walking the tag along the route marks. Still to do, none of it needed for the demo:
+- Capture the USB `CmdM` stream from the other Type-C port, as raw bytes and as text, to write its parser.
+- Capture once with `kalman_enable` on and once off (`AT+SETDEV`), to see whether slot 0 is filtered.
+- With more than one tag, see what slots 1 to 7 carry and whether the length byte changes.
 
 ## 5. Send back
 Files with plain names (do not commit raw captures without checking them for local paths or personal data): the `query` outputs, the raw serial captures with the true distances, the exact commands used, the SDK release name and licence statement, and a note of any step that behaved differently from this sheet.

@@ -1,12 +1,11 @@
 """Stock BU03-Kit output parsers (UART2 binary frame, AT+DISTANCE text reply).
 
-Confirmed from the legacy firmware and its report: 37-byte frame, start 0xAA,
-length byte 0x23 or 0x25, version 0x01, 32 data bytes, checksum byte, end 0x55,
-first four data bytes little-endian are the range slot. Everything else is
-UNCONFIRMED until bench captures exist (see README.md): the unit (millimetres is
-assumed), the checksum rule (sum modulo 256 over bytes 0..34 is the documented
-one), the meaning of the other seven data slots, and whether slots are raw or
-filtered.
+Confirmed from the legacy firmware and on the bench (README.md): 37-byte frame,
+start 0xAA, length byte 0x23 or 0x25 (0x25 seen), version 0x01, eight
+little-endian 32-bit slots, checksum byte (sum modulo 256 over bytes 0..34),
+end 0x55; slot 0 is the range in millimetres, about 10 frames per second with
+the stock Rate 1 setting. UNCONFIRMED: the meaning of slots 1..7 with more than
+one tag, and whether the slots are raw or filtered.
 """
 import re
 import struct
@@ -24,8 +23,8 @@ N_SLOTS = 8
 @dataclass(frozen=True)
 class Uart2Frame:
     length_byte: int
-    slots: tuple          # eight unsigned 32-bit values, units UNCONFIRMED (mm assumed)
-    checksum_ok: bool     # UNCONFIRMED rule: sum(bytes[0:35]) mod 256
+    slots: tuple          # eight unsigned 32-bit values; slot 0 is the range in mm
+    checksum_ok: bool     # sum(bytes[0:35]) mod 256 matches byte 35 (rule confirmed on the bench)
 
     @property
     def range_mm(self) -> int:
@@ -90,8 +89,7 @@ _DIST = re.compile(r"\bdistance\s*[:=]\s*(-?\d+(?:\.\d+)?)", re.I)
 def parse_at_distance(lines: Iterator[str]) -> Optional[float]:
     """Number from an AT+DISTANCE reply (pattern used by the legacy helper).
 
-    The unit is UNCONFIRMED; the legacy helper prints it for comparison with a
-    measured separation.
+    The stock reply is `distance: <metres>` followed by `OK` (confirmed on the bench).
     """
     for line in lines:
         m = _DIST.search(line)

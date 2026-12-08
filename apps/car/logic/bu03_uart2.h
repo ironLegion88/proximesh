@@ -1,10 +1,10 @@
 /* Stock BU03-Kit UART2 binary frame parser, the C twin of host/uwb/bu03.py.
  *
- * Confirmed (legacy firmware and the vendor UART2 frame note): 115200 8N1; 37-byte frame,
- * byte 0 0xAA, byte 1 length 0x23 or 0x25, byte 2 version 0x01, 32 data bytes as eight
- * little-endian uint32 slots (tag to anchor 0..7 ranges), byte 35 checksum, byte 36 0x55.
- * UNCONFIRMED until a bench capture: the unit (millimetres assumed), the checksum rule
- * (sum of bytes 0..34 modulo 256, the documented one) and the meaning of slots 1..7.
+ * Confirmed (legacy firmware, the vendor UART2 frame note and a bench capture, host/uwb/README.md):
+ * 115200 8N1; 37-byte frame, byte 0 0xAA, byte 1 length 0x23 or 0x25 (0x25 seen), byte 2 version
+ * 0x01, 32 data bytes as eight little-endian uint32 slots, byte 35 checksum (sum of bytes 0..34
+ * modulo 256), byte 36 0x55; slot 0 is the range in millimetres, 10 frames per second at Rate 1.
+ * UNCONFIRMED: the meaning of slots 1..7 with more than one tag (zero with one tag).
  *
  * Pure C99, no I/O, no allocation. Feed received bytes in any chunking; each complete frame
  * is handed to the callback. A frame with bad framing costs one byte (resync on the next 0xAA).
@@ -25,7 +25,7 @@
 typedef struct {
     uint8_t length_byte;
     bool checksum_ok;
-    uint32_t slot[BU03_SLOTS]; /* slot[0] is the range used (unit UNCONFIRMED, mm assumed) */
+    uint32_t slot[BU03_SLOTS]; /* slot[0] is the range used, in mm */
     uint8_t raw[BU03_FRAME_LEN];
 } bu03_frame_t;
 
