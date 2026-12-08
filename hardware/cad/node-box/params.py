@@ -72,16 +72,20 @@ CARRIER_R = 3.0  # FIXED corner radius
 CARRIER_HOLES = [(4.0, 4.0), (42.0, 4.0), (4.0, 62.0), (42.0, 62.0)]  # FIXED, board coordinates
 CARRIER_HOLE_D = 3.2  # FIXED
 CARRIER_STANDOFF = 6.0  # DESIGN floor to carrier underside (room for THT leads, insert depth for M3 x 8)
-CARRIER_PARTS_H = 20.0  # FIXED (inputs) connectors with plugs on the right strip
-J2_X = 5.5  # FIXED (~) TFT ribbon header column, board x
-J2_Y0 = 14.0  # FIXED (~) pin 1 end, board y
-J2_PINS = 14
+CARRIER_PARTS_H = 20.0  # FIXED (inputs) JST-XH connectors with their plugs and wires, above the carrier
 HDR_PITCH = 2.54
-MALE_HDR_PLASTIC = 2.5  # standard 2.54 mm male header plastic
-DUPONT_L = 14.0  # standard female Dupont housing length
+MALE_HDR_PLASTIC = 2.5  # standard 2.54 mm male header plastic (pins 8.5 above the board)
+DUPONT_L = 14.0  # standard female Dupont housing length; seated on the plastic it ends 16.5 above the board
 DUPONT_W = 2.54
-RIGHT_STRIP_X = (35.5, 45.5)  # FIXED strip x 35-46 (J1, J3, J4, D2); kept 0.5 inside the outline
-RIGHT_STRIP_Y = (8.0, 58.0)  # DESIGN keep-out request: no part within 4 mm of holes (42,4) and (42,62)
+JUMPER_ENVELOPE_H = 22.5  # FIXED (carrier rev B) header with Dupont housings and the wires turning over
+# carrier rev B connectors (final layout), board coordinates: (x, y of pin 1, number of pins); pin n at y1 + dir*(n-1)*2.54
+J2 = (38.5, 54.57, 9, -1)  # FIXED TFT pins 1-9 (VCC GND CS RESET DC SDI SCK LED SDO), pin 1 at the USB end
+J5 = (9.0, 29.2, 5, +1)  # FIXED TFT pins 10-14 (touch), pin 1 = TFT pin 10
+J4 = (4.5, 21.58, 4, +1)  # FIXED keys lead: 1 KEYS_REF, 2 LED, 3 GND, 4 KEYS
+J3_COURTYARD = (0.5, 9.0, 51.1, 57.95)  # FIXED JST-XH 2P vertical, UPS input; plug inserts from above
+J1_COURTYARD = (35.55, 42.4, 13.5, 32.0)  # FIXED JST-XH 6P vertical, UWB port (optional)
+D2_PADS = ((2.58, 47.8), (10.2, 47.8))  # FIXED axial diode lying flat
+D2_H = 3.0  # FIXED (~)
 
 # Glyph S3 on female sockets
 GLYPH_W = 22.9
@@ -128,7 +132,7 @@ KEYS_HOLES = [(4.0, 4.0), (42.0, 4.0), (4.0, 42.0), (42.0, 42.0)]  # FIXED
 KEYS_HOLE_D = 3.2
 KEYS = {"UP": (20.0, 11.0), "OK": (20.0, 23.0), "DOWN": (20.0, 35.0), "BACK": (34.0, 33.0)}  # FIXED centres
 LED_XY = (34.0, 10.0)  # FIXED status LED centre
-J1_PADS = [(43.5, 10.0 + i * 2.54) for i in range(4)]  # FIXED soldered lead pads (3V3, GND, KEYS, LED)
+J1_PADS = [(42.5, 17.62 - i * 2.54) for i in range(4)]  # FIXED soldered lead pads 1-4 (KEYS_REF, LED, GND, KEYS)
 KEYS_LEADS = 2.0  # MEASURE THT leads and solder below the keys board
 SW_BODY = 6.0  # MEASURE push-button body side (6 x 6 and 12 x 12 are both common)
 SW_BODY_H = 3.5  # MEASURE body height above the PCB (12 x 12: about 3.8)
@@ -258,6 +262,18 @@ def carrier_xy(x, y):
     return CARRIER_X0 + x, CARRIER_Y0 + CARRIER_H - y
 
 
+def header_pins(conn):
+    """Board coordinates of the pins of a carrier header given as (x, y of pin 1, pins, direction)."""
+    x, y1, n, d = conn
+    return [(x, y1 + d * i * HDR_PITCH) for i in range(n)]
+
+
+def tft_pin_xy(n):
+    """Box X, Y of TFT header pin n (1 = VCC). The drawing puts pin 1 at 8.49 from the long edge that ends up
+    at the front of the box (glass up, header toward the keys)."""
+    return TFT_HDR_X, TFT_Y0 + TFT_HDR_SPAN[0] + (n - 1) * HDR_PITCH
+
+
 def keys_xy(x, y):
     """Keys board coordinates (KiCad, y down, seen from the face) to box X, Y."""
     return KEYS_X0 + x, KEYS_Y0 + KEYS_H - y
@@ -303,6 +319,7 @@ def check():
     assert Z_SPLIT - SNAP_TAB_L > UPS_PCB_Z + UPS_PCB_T, "snap tabs reach the HW-465A"
     assert CAP_D >= 5.0, "key pitch too small for a printable cap"
     assert KEYS_PCB_Z - KEYS_LEADS > CARRIER_TOP_Z + CARRIER_PARTS_H + MIN_CLEAR, "keys board meets carrier plugs"
+    assert KEYS_PCB_Z - KEYS_LEADS >= CARRIER_TOP_Z + JUMPER_ENVELOPE_H + MIN_CLEAR, "keys board meets the jumpers"
     return True
 
 

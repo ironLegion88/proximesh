@@ -7,8 +7,6 @@ clearance without offsetting complex solids.
 These are envelopes for fit checking, not detailed models: dimensions come from params.py (many are MEASURE).
 """
 
-from build123d import Line, Plane, Rectangle, ThreePointArc, Wire, sweep
-
 import params as P
 from common import box, cyl, cyl_x
 
@@ -66,6 +64,11 @@ def keys(g=0.0):
     leads = box(x0 + 0.5, x0 + P.KEYS_W - 0.5, y0 + 0.5, y0 + P.KEYS_H - 0.5, zb - P.KEYS_LEADS, zb, g)
     for x, y in holes:
         leads = leads - cyl(x, y, zb - P.KEYS_LEADS - 1, zb + 1, 7.0 - 2 * g)
+    # the J1 pads carry the soldered keys lead (modelled with the jumpers), not THT leads
+    pads = [P.keys_xy(x, y) for x, y in P.J1_PADS]
+    px = pads[0][0]
+    py0, py1 = min(p[1] for p in pads), max(p[1] for p in pads)
+    leads = leads - box(px - 1.5, px + 1.5, py0 - 1.5, py1 + 1.5, zb - P.KEYS_LEADS - 1, zb + 1, -g)
     out["leads"] = leads
     return out
 
@@ -147,14 +150,30 @@ def carrier(g=0.0):
         gz0 + P.GLYPH_T + P.UPS_USBC_H,
         g,
     )
-    jx, jy0 = P.carrier_xy(P.J2_X, P.J2_Y0)
-    jy1 = jy0 - P.J2_PINS * P.HDR_PITCH
-    out["j2_header"] = box(jx - 1.27, jx + 1.27, jy1, jy0, zt, zt + P.MALE_HDR_PLASTIC, g)
-    out["j2_housings"] = box(jx - 1.27, jx + 1.27, jy1, jy0, zt + P.MALE_HDR_PLASTIC, zt + P.MALE_HDR_PLASTIC + P.DUPONT_L, g)
-    rx0, ry1 = P.carrier_xy(P.RIGHT_STRIP_X[0], P.RIGHT_STRIP_Y[0])
-    rx1, ry0 = P.carrier_xy(P.RIGHT_STRIP_X[1], P.RIGHT_STRIP_Y[1])
-    out["right_strip"] = box(rx0, rx1, ry0, ry1, zt, zt + P.CARRIER_PARTS_H, g)
+    # male headers with Dupont housings seated on their plastic: J2 and J5 (TFT), J4 (keys lead)
+    zh = zt + P.MALE_HDR_PLASTIC
+    for name, conn in (("j2", P.J2), ("j5", P.J5), ("j4", P.J4)):
+        x0h, x1h, y0h, y1h = header_extent(conn)
+        out[f"{name}_header"] = box(x0h, x1h, y0h, y1h, zt, zh, g)
+        out[f"{name}_housings"] = box(x0h, x1h, y0h, y1h, zh, zh + P.DUPONT_L, g)
+    # vertical JST-XH connectors with their plugs and wires (courtyard footprint)
+    for name, (cx0, cx1, cy0, cy1) in (("j3_ups", P.J3_COURTYARD), ("j1_uwb", P.J1_COURTYARD)):
+        bx0, by1 = P.carrier_xy(cx0, cy0)
+        bx1, by0 = P.carrier_xy(cx1, cy1)
+        out[name] = box(bx0, bx1, by0, by1, zt, zt + P.CARRIER_PARTS_H, g)
+    (dx0, dy), (dx1, _) = P.D2_PADS
+    bx0, by = P.carrier_xy(dx0, dy)
+    bx1, _ = P.carrier_xy(dx1, dy)
+    out["d2"] = box(bx0 - 1.0, bx1 + 1.0, by - 1.5, by + 1.5, zt, zt + P.D2_H, g)
     return out
+
+
+def header_extent(conn):
+    """Box X0, X1, Y0, Y1 of a 2.54 mm header on the carrier."""
+    pins = [P.carrier_xy(x, y) for x, y in P.header_pins(conn)]
+    xs = [p[0] for p in pins]
+    ys = [p[1] for p in pins]
+    return min(xs) - 1.27, max(xs) + 1.27, min(ys) - 1.27, max(ys) + 1.27
 
 
 def antenna_zone():
@@ -164,54 +183,124 @@ def antenna_zone():
     return box(x0, x1, y0, y1, P.GLYPH_PCB_Z, P.GLYPH_PCB_Z + P.GLYPH_T)
 
 
-# ------------------------------------------------------------------------------------------------ jumper ribbon
-RIBBON_T = 1.4  # bundle thickness (one layer of 1.2 mm Dupont wires)
-RIBBON_U_Z = 19.0  # centre height of the U-turn below the TFT header
-RIBBON_UP_X = 93.0  # where the bundle rises past the carrier's left edge
+# ------------------------------------------------------------------------------------------------ jumper bundles
+# Three bundles of Dupont jumpers, each modelled as a fan of wires at both connectors plus a bunched route of
+# axis-aligned segments (a segment's box is its end points grown by half the bunch size, so corners are filled):
+#   tft    TFT pins 1-9  -> J2 (right of the Glyph): down from the TFT, U-turn in the bay, over the Glyph front half
+#   touch  TFT pins 10-14 -> J5 (left of the Glyph): down, U-turn in the bay, along the carrier's left strip
+#   keys   carrier J4 -> keys board pads J1: up from J4, along the keys board's underside, up into the pads
+# Routes are the shortest practical paths; jumper slack folds into the bay below the U-turns.
+BUNDLE_SIZE = {"tft": (3.0, 6.0, 3.0), "touch": (2.6, 5.0, 2.6), "keys": (2.0, 5.6, 1.6)}  # X, Y, Z of the bunch
+FAN_L = 2.0  # wires leaving a connector before they bunch
+FAN_HALF = 1.0  # fan half-width around the end pins (one wire is about 1.3 mm)
+BAY_DOWN_DX = 2.0  # descent column in the bay, from the TFT header
+BAY_UP_GAP = 2.5  # rise column centre, from the carrier's left edge
+U_BELOW_FAN = 2.9  # U-turn centre below the TFT fan
+TFT_BUNCH_Y = 22.5  # tft bundle centre Y in the bay and over the carrier (between J3 and J5, in front of the antenna)
+TOUCH_BUNCH_Y = (45.4, 31.0)  # touch bundle centre Y under the TFT fan, then from the U-turn on (in front of J4)
 
 
-def ribbon_path():
-    """Centre line in the XZ plane (Y fixed): TFT housings down, U-turn, up past the carrier edge, over, down into J2."""
+def _route(points, size, g):
+    sx, sy, sz = (s / 2 + g for s in size)
+    segs = []
+    for (x0, y0, z0), (x1, y1, z1) in zip(points, points[1:]):
+        segs.append(box(min(x0, x1) - sx, max(x0, x1) + sx, min(y0, y1) - sy, max(y0, y1) + sy,
+                        min(z0, z1) - sz, max(z0, z1) + sz))
+    return _fuse(segs)
+
+
+def _fan_down(x, ys, z_end, g):
+    """Wires leaving housings that point down (TFT header), FAN_L long."""
+    return box(x - 0.7, x + 0.7, min(ys) - FAN_HALF, max(ys) + FAN_HALF, z_end - FAN_L, z_end, g)
+
+
+def _fan_up(x, ys, z_end, g, length=FAN_L):
+    """Wires leaving housings or pads that point up from z_end."""
+    return box(x - 0.7, x + 0.7, min(ys) - FAN_HALF, max(ys) + FAN_HALF, z_end, z_end + length, g)
+
+
+def _polyline_len(points):
+    return sum(sum((a - b) ** 2 for a, b in zip(p, q)) ** 0.5 for p, q in zip(points, points[1:]))
+
+
+def jumper_routes():
+    """Centre lines of the three bundles and their connector pins (box coordinates)."""
+    za = P.TFT_PCB_BACK_Z - P.TFT_DUPONT_DROP  # TFT housings end, wires point down
+    zc = P.CARRIER_TOP_Z + P.MALE_HDR_PLASTIC + P.DUPONT_L  # carrier housings end, wires point up
+    z_top = P.KEYS_PCB_Z - P.KEYS_LEADS - P.MIN_CLEAR - 0.2  # runs pass just under the keys board
     xa = P.TFT_HDR_X
-    za = P.TFT_PCB_BACK_Z - P.TFT_DUPONT_DROP
-    xj, _ = P.carrier_xy(P.J2_X, 0)
-    zj = P.CARRIER_TOP_Z + P.MALE_HDR_PLASTIC + P.DUPONT_L
-    zarc = zj + 0.3
-    xu = RIBBON_UP_X
-    r1 = (xu - xa) / 2
-    r2 = (xj - xu) / 2
-    return {
-        "pts": [(xa, za), (xa, RIBBON_U_Z), (xa + r1, RIBBON_U_Z - r1), (xu, RIBBON_U_Z), (xu, zarc),
-                (xu + r2, zarc + r2), (xj, zarc), (xj, zj)],
-        "r1": r1,
-        "r2": r2,
+    x_down = xa + BAY_DOWN_DX
+    x_up = P.CARRIER_X0 - BAY_UP_GAP
+    z_u = za - FAN_L - U_BELOW_FAN
+    routes = {}
+
+    tft_pins = [P.tft_pin_xy(n)[1] for n in range(1, 10)]
+    j2 = [P.carrier_xy(x, y) for x, y in P.header_pins(P.J2)]
+    xj2 = j2[0][0]
+    y, z_run = TFT_BUNCH_Y, z_top - BUNDLE_SIZE["tft"][2] / 2
+    routes["tft"] = {
+        "pts": [(xa, y, za - FAN_L), (x_down, y, za - FAN_L), (x_down, y, z_u), (x_up, y, z_u), (x_up, y, z_run),
+                (xj2, y, z_run), (xj2, y, zc + FAN_L)],
+        "a": (xa, tft_pins, za), "b": (xj2, [p[1] for p in j2], zc), "pairs": list(zip(tft_pins, [p[1] for p in j2])),
     }
 
+    touch_pins = [P.tft_pin_xy(n)[1] for n in range(10, 15)]
+    j5 = [P.carrier_xy(x, y) for x, y in P.header_pins(P.J5)]
+    xj5 = j5[0][0]
+    y0, y1 = TOUCH_BUNCH_Y
+    z_run = z_top - BUNDLE_SIZE["touch"][2] / 2
+    routes["touch"] = {
+        "pts": [(xa, y0, za - FAN_L), (x_down, y0, za - FAN_L), (x_down, y0, z_u), (x_down, y1, z_u), (x_up, y1, z_u),
+                (x_up, y1, z_run), (xj5, y1, z_run), (xj5, y1, zc + FAN_L)],
+        "a": (xa, touch_pins, za), "b": (xj5, [p[1] for p in j5], zc),
+        "pairs": list(zip(touch_pins, [p[1] for p in j5])),
+    }
 
-def ribbon(g=0.0):
-    rp = ribbon_path()
-    (a, b, c, d, e, f, h, k) = rp["pts"]
-    yj0 = P.carrier_xy(0, P.J2_Y0)[1]
-    yj1 = yj0 - P.J2_PINS * P.HDR_PITCH
-    ylo = min(P.TFT_Y0 + P.TFT_HDR_SPAN[0] - 1.27, yj1) - g
-    yhi = max(P.TFT_Y0 + P.TFT_HDR_SPAN[1] + 1.27, yj0) + g
-    ym = (ylo + yhi) / 2
+    j4 = [P.carrier_xy(x, y) for x, y in P.header_pins(P.J4)]
+    xj4 = j4[0][0]
+    pads = [P.keys_xy(x, y) for x, y in P.J1_PADS]
+    xp = pads[0][0]
+    yk = (sum(p[1] for p in j4) / 4 + sum(p[1] for p in pads) / 4) / 2
+    z_run = z_top - BUNDLE_SIZE["keys"][2] / 2
+    routes["keys"] = {
+        "pts": [(xj4, yk, zc + FAN_L), (xj4, yk, z_run), (xp, yk, z_run), (xp, yk, P.KEYS_PCB_Z - P.KEYS_LEADS)],
+        "a": (xj4, [p[1] for p in j4], zc), "b": (xp, [p[1] for p in pads], P.KEYS_PCB_Z - P.KEYS_LEADS),
+        "pairs": list(zip([p[1] for p in j4], [p[1] for p in pads])),
+    }
+    run_start = {"tft": 4, "touch": 5, "keys": 1}  # index of the point where the long run along X begins
+    for name, r in routes.items():
+        pts = r["pts"]
+        k = run_start[name]
+        leg_a = FAN_L + _polyline_len(pts[: k + 1])
+        leg_b = _polyline_len(pts[k:]) + FAN_L
+        core = leg_a + leg_b
+        # a wire whose pin is off the bundle centre spreads diagonally over the leg on that side
+        extra = max(
+            ((leg_a ** 2 + (ya - pts[0][1]) ** 2) ** 0.5 - leg_a) + ((leg_b ** 2 + (yb - pts[-1][1]) ** 2) ** 0.5 - leg_b)
+            for ya, yb in r["pairs"]
+        )
+        r["length"] = core
+        r["longest"] = core + extra
+        # order check: a bundle that keeps its wires side by side keeps the pin order along Y at both ends
+        ya = [p[0] for p in r["pairs"]]
+        yb = [p[1] for p in r["pairs"]]
+        r["crossover"] = (ya[-1] - ya[0]) * (yb[-1] - yb[0]) < 0
+    return routes
 
-    def v(p):
-        return (p[0], ym, p[1])
 
-    path = Wire(
-        [
-            Line(v(a), v(b)),
-            ThreePointArc(v(b), v(c), v(d)),
-            Line(v(d), v(e)),
-            ThreePointArc(v(e), v(f), v(h)),
-            Line(v(h), v(k)),
-        ]
-    )
-    plane = Plane(origin=v(a), x_dir=(1, 0, 0), z_dir=(0, 0, -1))
-    profile = plane * Rectangle(RIBBON_T + 2 * g, yhi - ylo)
-    return {"bundle": sweep(profile, path)}, path.length
+def jumpers(g=0.0):
+    """Dict of bundle name -> {'fan_a', 'route', 'fan_b'} solids."""
+    out = {}
+    for name, r in jumper_routes().items():
+        xa, ysa, za = r["a"]
+        xb, ysb, zb = r["b"]
+        fan_a = _fan_down(xa, ysa, za, g) if name != "keys" else _fan_up(xa, ysa, za, g)
+        if name == "keys":
+            fan_b = box(xb - 0.7, xb + 0.7, min(ysb) - FAN_HALF, max(ysb) + FAN_HALF, zb, P.KEYS_PCB_Z, g)
+        else:
+            fan_b = _fan_up(xb, ysb, zb, g)
+        out[name] = {"fan_a": fan_a, "route": _route(r["pts"], BUNDLE_SIZE[name], g), "fan_b": fan_b}
+    return out
 
 
 # ------------------------------------------------------------------------------------------------ power switch
@@ -308,14 +397,16 @@ def screws(g=0.0):
 # ------------------------------------------------------------------------------------------------ everything
 def all_components(g=0.0, switch=None):
     """Dict of group name -> dict of sub-solids."""
-    rib, _ = ribbon(g)
+    jp = jumpers(g)
     sc = screws(g)
     return {
         "tft": tft(g),
         "keys": keys(g),
         "ups": ups(g),
         "carrier": carrier(g),
-        "ribbon": rib,
+        "jumpers_tft": jp["tft"],
+        "jumpers_touch": jp["touch"],
+        "jumpers_keys": jp["keys"],
         "switch": power_switch(switch, g),
         "plug_ups": plug_ups(g),
         "plug_glyph": plug_glyph(g),

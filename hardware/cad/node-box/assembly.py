@@ -42,8 +42,12 @@ CONTACTS = {
     ("caps", "keys.sw_OK"): "cap rests 0.2 mm over the button",
     ("caps", "keys.sw_DOWN"): "cap rests 0.2 mm over the button",
     ("caps", "keys.sw_BACK"): "cap rests 0.2 mm over the button",
-    ("ribbon", "tft.housings"): "jumpers leave the TFT header housings",
-    ("ribbon", "carrier.j2_housings"): "jumpers enter the J2 housings",
+    ("jumpers_tft", "tft.housings"): "jumpers leave the TFT header housings",
+    ("jumpers_tft", "carrier.j2_housings"): "jumpers enter the J2 housings",
+    ("jumpers_touch", "tft.housings"): "jumpers leave the TFT header housings",
+    ("jumpers_touch", "carrier.j5_housings"): "jumpers enter the J5 housings",
+    ("jumpers_keys", "carrier.j4_housings"): "jumpers enter the J4 housings",
+    ("jumpers_keys", "keys"): "leads soldered to the keys board pads",
     ("screws_tft", "tft"): "screws through the TFT holes",
     ("screws_keys", "keys"): "screws through the keys board holes",
     ("screws_carrier", "carrier"): "screws through the carrier holes",
@@ -63,10 +67,18 @@ KEEPOUT_ITEMS = [
     ("screws_keys", None, "enclosure layout"),
     ("screws_tft", None, "enclosure layout"),
     ("switch", None, "enclosure layout"),
-    ("ribbon", None, "follows J2 (carrier layout)"),
-    ("carrier", "j2_header", "carrier layout (inputs)"),
-    ("carrier", "j2_housings", "carrier layout (inputs)"),
-    ("carrier", "right_strip", "carrier layout (inputs)"),
+    ("jumpers_tft", None, "route (enclosure), ends at J2 (carrier layout)"),
+    ("jumpers_touch", None, "route (enclosure), ends at J5 (carrier layout)"),
+    ("jumpers_keys", None, "route (enclosure), starts at J4 (carrier layout)"),
+    ("carrier", "j2_header", "carrier layout"),
+    ("carrier", "j2_housings", "carrier layout"),
+    ("carrier", "j5_header", "carrier layout"),
+    ("carrier", "j5_housings", "carrier layout"),
+    ("carrier", "j4_header", "carrier layout"),
+    ("carrier", "j4_housings", "carrier layout"),
+    ("carrier", "j1_uwb", "carrier layout"),
+    ("carrier", "j3_ups", "carrier layout"),
+    ("carrier", "d2", "carrier layout"),
 ]
 
 
@@ -161,9 +173,9 @@ def run_checks(printed, switch=None, log=print):
         solids = nom[g].items() if sub is None else [(sub, nom[g][sub])]
         dmin = min(ant.distance_to(s) for _, s in solids)
         keep.append((g if sub is None else f"{g}.{sub}", dmin, dmin >= P.ANTENNA_KEEPOUT, owner))
-    _, rib_len = C.ribbon(0.0)
+    routes = C.jumper_routes()
     log(f"checks done in {time.time() - t0:.0f} s: {len(rows)} rows, {len(fails)} failures")
-    return {"rows": rows, "fails": fails, "keepout": keep, "ribbon_len": rib_len}
+    return {"rows": rows, "fails": fails, "keepout": keep, "routes": routes}
 
 
 def report_md(variants):
@@ -179,11 +191,15 @@ def report_md(variants):
     for switch, res in variants:
         lines.append(f"- Base with the `{switch}` switch: {len(res['rows'])} pairs checked, {len(res['fails'])} failures.")
     res0 = variants[0][1]
-    lines += [
-        f"- Jumper ribbon centre-line length (TFT housings to J2 housings): {res0['ribbon_len']:.0f} mm; "
-        "10 cm jumpers leave the rest as a loop in the ribbon bay.",
-        "",
-    ]
+    lines += ["", "## Jumper routes", "",
+              "Shortest practical route of each bundle, housing to housing (or pad). Slack from longer jumpers folds "
+              "into the bay below the U-turns.", "",
+              "| bundle | wires | route mm | longest wire mm | pin order |", "|---|---|---|---|---|"]
+    wires = {"tft": "TFT 1-9 to J2", "touch": "TFT 10-14 to J5", "keys": "J4 to keys board J1"}
+    for name, r in res0["routes"].items():
+        order = "reversed: the wires cross once" if r["crossover"] else "same order, no crossover"
+        lines.append(f"| {name} | {wires[name]} | {r['length']:.0f} | {r['longest']:.0f} | {order} |")
+    lines.append("")
     for switch, res in variants:
         if res["fails"]:
             lines += [f"## Failures ({switch})", "", "| A | B | check | volume mm3 | where |", "|---|---|---|---|---|"]

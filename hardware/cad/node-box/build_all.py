@@ -36,6 +36,7 @@ from lid import export as export_lid
 HERE = Path(__file__).parent
 OUT = HERE / "out"
 PREV = OUT / "preview"
+JUMPERS = ["jumpers_tft", "jumpers_touch", "jumpers_keys"]
 
 
 def log(msg, t0=[time.time()]):
@@ -78,7 +79,7 @@ def previews(printed, switch):
              title=f"Base: left wall with HW-465A USB-C and {switch} switch openings")
     R.render([(base, col["base"], 1.0)], PREV / "base_bottom.png", elev=-60, azim=-60,
              title="Base underside: four lid screws, vents")
-    R.render([(base, col["base"], 1.0)] + comp_items(base_groups + ["ribbon"]), PREV / "base_with_boards.png",
+    R.render([(base, col["base"], 1.0)] + comp_items(base_groups + JUMPERS), PREV / "base_with_boards.png",
              elev=60, azim=-70, title="Base with HW-465A (one cell), carrier rev B, switch and jumper route")
     R.render([(caps, col["caps"], 1.0)], PREV / "keycaps.png", elev=60, azim=-90, max_edge=1.0,
              title="Key caps in place: UP, OK, DOWN, BACK")
@@ -93,11 +94,11 @@ def previews(printed, switch):
     # sections
     allp = [(base, col["base"]), (lid, col["lid"]), (caps, col["caps"])]
     allc = [(C.fused(nom[g]), col["screws" if g.startswith("screws") else g])
-            for g in ["tft", "keys", "ups", "carrier", "ribbon", "switch", "screws_lid", "screws_carrier",
+            for g in ["tft", "keys", "ups", "carrier", *JUMPERS, "switch", "screws_lid", "screws_carrier",
                       "screws_tft", "screws_keys"]]
     for name, axis, v, elev, azim, title in [
         ("section_y34", "y", 34.0, 0, -90, "Section Y = 34 (through TFT, HW-465A cell, OK key), seen from the front"),
-        ("section_y25", "y", 25.5, 0, -90, "Section Y = 25.5 (HW-465A USB-C, ribbon bay, DOWN key)"),
+        ("section_y22", "y", 22.5, 0, -90, "Section Y = 22.5 (TFT-to-J2 jumpers, HW-465A USB-C, DOWN key)"),
         ("section_x116", "x", 116.5, 0, 180, "Section X = 116.5 (Glyph USB-C, keys column), seen from the left"),
     ]:
         items = []
