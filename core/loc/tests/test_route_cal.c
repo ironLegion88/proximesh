@@ -83,6 +83,13 @@ static void test_on_lane_extension(void)
     CHECK(model_err(a, 0.10f, &f) < 0.04);
     NEAR(f.anchor.x + f.bias_m, 7.6, 0.08);
     CHECK(f.valid_frac == 1.0f && f.min_drds > 0.9f);
+    CHECK(isfinite(f.sd_x_m) && isfinite(f.sd_b_m) && (f.sd_y_m < 0.0f || isfinite(f.sd_y_m)));
+    /* exactly on the lane line: the offset is reported as not observable, the rest stays finite */
+    loc_pt3_t on = {7.5f, 0.0f, 0.3f};
+    n = simulate(on, 0.10f, 0.0f, 6.0f, 0.05f, 0.02, 0);
+    CHECK(loc_route_cal_fit(&g_r, g_obs, n, &c, &f) == LOC_RCAL_OK);
+    CHECK(f.anchor.y == 0.0f && f.sd_y_m < 0.0f && isfinite(f.sd_x_m) && f.sd_x_m < 1.0f && isfinite(f.sd_b_m));
+    CHECK(model_err(on, 0.10f, &f) < 0.03);
 }
 
 static void test_outliers(void)

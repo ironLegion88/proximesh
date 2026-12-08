@@ -249,7 +249,8 @@ typedef struct {
     loc_pt3_t anchor;
     float bias_m;
     float rms_m;
-    float sd_x_m, sd_y_m, sd_b_m; /* 1-sigma, scaled by the residual RMS (at least sigma_r / 5) */
+    float sd_x_m, sd_y_m, sd_b_m; /* 1-sigma, scaled by the residual RMS (at least sigma_r / 5);
+                                   * sd_y_m < 0: fitted on the lane line, offset not observable */
     float min_drds;               /* smallest |dh/ds| along the route with the fitted reference */
     float valid_frac;             /* share of the route where |dh/ds| >= valid_drds */
     uint16_t n_used, n_rejected, n_outside;

@@ -255,18 +255,25 @@ loc_rcal_status_t loc_route_cal_fit(const loc_route_t *route, const loc_rcal_obs
     /* spread: inverse of the information matrix, rescaled from sigma_r to the residual RMS */
     double floor_r = cfg->sigma_r_m / 5.0, sr = out->rms_m > floor_r ? out->rms_m : floor_r;
     double scale = (sr * sr) / ((double)cfg->sigma_r_m * cfg->sigma_r_m);
-    double Ainv[3][3];
-    for (int col = 0; col < 3; col++) {
-        double e[3] = {0, 0, 0}, x[3];
-        e[col] = 1.0;
-        double M[3][3];
-        memcpy(M, A, sizeof M);
-        if (solve3(M, e, x) != 0) { x[0] = x[1] = x[2] = INFINITY; }
-        for (int r = 0; r < 3; r++) Ainv[r][col] = x[r];
+    if (A[1][1] > 1e-12 * (A[0][0] + A[2][2])) {
+        double Ainv[3][3];
+        for (int col = 0; col < 3; col++) {
+            double e[3] = {0, 0, 0}, x[3];
+            e[col] = 1.0;
+            double M[3][3];
+            memcpy(M, A, sizeof M);
+            if (solve3(M, e, x) != 0) { x[0] = x[1] = x[2] = INFINITY; }
+            for (int r = 0; r < 3; r++) Ainv[r][col] = x[r];
+        }
+        out->sd_x_m = (float)sqrt(fabs(Ainv[0][0] * scale));
+        out->sd_y_m = (float)sqrt(fabs(Ainv[1][1] * scale));
+        out->sd_b_m = (float)sqrt(fabs(Ainv[2][2] * scale));
+    } else { /* fitted exactly on the lane line: the offset carries no information; (x, b) alone */
+        double det = A[0][0] * A[2][2] - A[0][2] * A[2][0];
+        out->sd_x_m = det > 0.0 ? (float)sqrt(A[2][2] / det * scale) : INFINITY;
+        out->sd_b_m = det > 0.0 ? (float)sqrt(A[0][0] / det * scale) : INFINITY;
+        out->sd_y_m = -1.0f;
     }
-    out->sd_x_m = (float)sqrt(fabs(Ainv[0][0] * scale));
-    out->sd_y_m = (float)sqrt(fabs(Ainv[1][1] * scale));
-    out->sd_b_m = (float)sqrt(fabs(Ainv[2][2] * scale));
 
     /* geometry report along the route with the fitted reference */
     float len = loc_route_length(route), mind = INFINITY;
