@@ -1,0 +1,194 @@
+"""Parameters for the fixed UWB kit boxes and their printed stands. Units: mm, grams.
+
+Every value marked MEASURE is a starting value that has not been measured on the real part. Check it with
+calipers before printing (README, measurement table), change it here and run `build_all.py`.
+
+Board coordinates follow the shared inputs: origin at the top-left corner of the PCB seen from the component
+side, u to the right, v down, with the antenna edge at the top (v = 0). In the box the board stands vertical
+with its antenna up.
+
+Box frame (assembly): x to the right, y from the back wall towards the lid, z up. The interior starts at
+(0, 0, 0); the walls lie outside it.
+"""
+
+# --- Printer and material ----------------------------------------------------------------------------------
+BED_X = 220.0  # Creality K1C build plate
+BED_Y = 220.0
+BED_Z = 250.0
+PRINT_MARGIN = 5.0  # kept free at the plate edge and under the gantry when sizing parts
+PETG_DENSITY = 1.27  # g/cm3, eSUN PETG+
+
+# --- General fits (0.4 mm nozzle, PETG) ---------------------------------------------------------------------
+FIT = 0.25  # sliding clearance per side (spigot in socket, key in recess)
+PCB_CLEAR = 0.5  # clearance around a PCB outline inside its fence
+
+# --- Fasteners and inserts ----------------------------------------------------------------------------------
+M2_PILOT_D = 1.7  # M2 screw self-taps into PETG
+M2_CLEAR_D = 2.4
+M3_CLEAR_D = 3.4
+M3_HEAD_D = 5.5  # socket head
+M3_INSERT_HOLE_D = 4.0  # MEASURE: hole for the M3 x 4 brass insert on hand (supplier value, often 4.0-4.2)
+M3_INSERT_L = 4.0
+M3_INSERT_HOLE_DEPTH = 5.5  # mount pads: M3 x 10 through the 5 mm head plate ends 5.0 into the box
+EAR_HOLE_DEPTH = 10.0  # lid ears: M3 x 8 (or x 10) through the 1.2 mm lid
+M4_CLEAR_D = 4.5
+M4_HEAD_D = 7.0
+M4_INSERT_HOLE_D = 5.6  # MEASURE: hole for the M4 x 6 brass insert on hand (supplier value, often 5.6-5.8)
+M4_INSERT_L = 6.0
+M4_INSERT_HOLE_DEPTH = 11.0  # takes M4 x 10 or x 12 through the 1.26 mm socket wall
+INSERT_OD_M3 = 4.6  # brass insert outer diameter, used only for the RF metal check
+INSERT_OD_M4 = 6.0
+
+# --- Box walls -----------------------------------------------------------------------------------------------
+WALL = 1.26  # side walls: 3 extrusion lines, prints solid
+BACK_WALL = 1.2  # back wall (printed on the build plate): 5 layers of 0.24
+TOP_WALL = 1.26  # wall over the antenna: plain PETG, no metal or copper
+LID_T = 1.2  # 5 layers; the lip and four screws keep it flat
+LID_LIP_W = 1.2  # locating lip inside the tray opening
+LID_LIP_H = 3.0
+EAR_R = 4.2  # lid screw columns outside the left and right walls
+EAR_OFFSET = 3.4  # column axis distance outside the inner wall plane
+EAR_Z_MARGIN = 6.0  # column axis distance from the inner top/bottom planes
+LID_SCREW = "M3 x 8 socket head"
+EAR_INSERT = "M3 x 4 brass insert"
+LIGHT_WINDOW_SKIN = 0.44  # lid thickness left over the LEDs (2 layers; white PETG passes the light)
+LABEL_DEPTH = 0.44
+LABEL_HEIGHT = 11.0  # cap height of the engraved label
+LABEL_FONT = "Arial"
+
+BACK_WINDOW_MARGIN = 6.0  # back-wall windows behind each PCB, this far inside its outline (air for the UPS)
+BACK_WINDOW_RIB = 6.0
+
+# --- Board retention -----------------------------------------------------------------------------------------
+CORNER_PAD = 5.0  # square support pad under each PCB corner (corners carry the mounting holes, so no parts)
+FENCE_T = 1.5  # L-shaped corner fence just outside the PCB outline
+FENCE_LEN = 5.0
+FENCE_ABOVE_PCB = 1.2  # fence height above the PCB component face
+CLAMP_POST_D = 5.0  # post beside a PCB edge, M2 screw self-taps into it
+CLAMP_TAB_T = 2.0  # printed tab, M2 x 8 screw
+CLAMP_TAB_W = 7.0
+CLAMP_OVERLAP = 2.5  # tab overlap onto the PCB edge: keep parts out of this strip at the tab positions
+CLAMP_SCREW = "M2 x 8 socket head"
+
+# --- HW-465A UPS (one 18650 fitted, second holder empty) ----------------------------------------------------
+UPS = dict(
+    l=82.0,  # MEASURE: PCB length (along the cells)
+    w=44.0,  # MEASURE: PCB width
+    t=1.6,
+    front_h=21.0,  # MEASURE: holder/cell top above the PCB component face
+    holder_l=77.0,  # MEASURE: holder length (two holders side by side, 18650 dia 18.5 x 65.5)
+    holder_w=42.0,  # MEASURE: width of both holders together
+    holder_gap_at_usb_end=5.0,  # MEASURE: PCB length left free by the holders at the USB-C end
+    back_h=10.0,  # MEASURE: tallest part under the PCB (capacitors)
+    back_inset=4.0,  # assumed free strip at the PCB edges under the board (corner pads sit there)
+    usbc_u=22.0,  # MEASURE: USB-C centre from the PCB left edge, holders facing you, USB-C end up
+    usbc_side="front",  # MEASURE: "front" = same side as the holders, "back" = capacitor side
+)
+UPS_WALL_GAP = 2.0  # UPS PCB edge to the left wall (room for the lid lip beside the holders)
+UPS_LID_GAP = 1.0  # holder top to the lid: the lid captures the UPS
+UPS_END_GAP = 0.5  # UPS PCB end to the top wall (the USB-C plug must reach the port)
+CELL = dict(d=18.5, l=65.5)
+
+# USB-C plug (charging cable) envelope, used for the cut-out and the access check
+USBC_RECEPTACLE = (9.0, 3.3, 7.4)  # width, height, depth
+USBC_OVERMOLD = (12.5, 7.0, 28.0)  # width, thickness, length of a typical cable's moulded body
+USB_CUTOUT_MARGIN = 1.0  # cut-out bigger than the overmold by this much per side
+
+# Micro-USB plug envelope (DWM3001CDK J9/J20)
+MICROUSB_RECEPTACLE = (7.5, 2.6, 5.7)
+MICROUSB_OVERMOLD = (11.0, 7.5, 25.0)
+
+# --- UWB boards ----------------------------------------------------------------------------------------------
+# u/v positions are in board coordinates (top-left origin, antenna edge up, component side towards you).
+DWM = dict(
+    name="DWM3001CDK",
+    w=43.0,  # PCB edge that carries the antenna (maintainer measured 55 x 43; MEASURE which edge)
+    h=55.0,
+    t=1.6,
+    ant_w=14.0,  # MEASURE: width of the module part that overhangs the PCB
+    ant_len=8.0,  # antenna overhang beyond the PCB edge (inputs: ~8)
+    ant_u=None,  # MEASURE: left end of the overhang from the PCB left edge; None = centred
+    ant_t=3.0,  # MEASURE: module thickness at the overhang
+    back_clear=5.0,  # MEASURE: tallest part or pin end on the back of the PCB
+    front_clear=22.0,  # MEASURE: tallest part on the front incl. Dupont housings on J10 and the wire bend
+    usb_kind="micro",
+    usb_edge="right",  # MEASURE: edge with J9 (J-Link, reflashing) and J20: "right", "left" (box mirrors) or "bottom"
+    usb_pos=(20.0, 34.0),  # MEASURE: centre of each port along that edge (v for right, u for bottom)
+    usb_y=1.5,  # MEASURE: port centre above the PCB component face
+    clamp_v=(10.0, 47.0),  # tab positions along the left and right edges; keep clear of the USB ports
+    led_window=(6.0, 36.0, 31.0, 12.0),  # MEASURE: u, v, width, height of the light window over the LEDs
+)
+BU03 = dict(
+    name="BU03-Kit",
+    w=35.56,
+    h=55.0,
+    t=1.6,
+    ant_w=14.0,  # MEASURE
+    ant_len=8.5,
+    ant_u=None,  # MEASURE (None = centred)
+    ant_t=3.0,  # MEASURE
+    back_clear=5.0,  # MEASURE
+    front_clear=20.0,  # MEASURE: Dupont housings on the 5V/GND pins plus the wire bend
+    usb_kind="c",
+    usb_edge="bottom",  # inputs: USB on the edge opposite the antenna
+    usb_pos=(11.0, 24.5),  # MEASURE: centres of the two Type-C ports along the bottom edge (u)
+    usb_y=1.65,  # MEASURE
+    clamp_v=(12.0, 44.0),
+    led_window=(5.0, 30.0, 25.0, 12.0),  # MEASURE
+)
+UWB_TOP_AIR = 3.0  # air between the antenna tip and the top wall
+UWB_SIDE_MARGIN = 5.5  # PCB side edge to the column edge: room for the clamp posts
+RF_KEEPOUT = 15.0  # no battery, metal or copper this close to the antenna (sideways, forwards, up)
+
+# --- Power switch (in series with the HW-465A 5 V output) ---------------------------------------------------
+SWITCH_TYPES = ("rocker", "toggle")
+SWITCH = dict(
+    rocker_cut=(13.0, 19.2),  # MEASURE: panel cut-out (along y, along z) of the snap-in rocker
+    rocker_bezel=(15.0, 21.0),
+    rocker_depth=24.0,  # MEASURE: body depth behind the panel incl. soldered lugs
+    toggle_hole_d=6.3,  # MEASURE: bushing hole of the flick switch (MTS-102 style, M6 bushing)
+    toggle_body=(8.0, 13.0, 22.0),  # MEASURE: body (along y, along z, depth behind the panel incl. lugs)
+)
+
+# --- Box-to-stand mount ----------------------------------------------------------------------------------------
+MOUNT_SCREW_DX = 16.5  # two M3 x 10 screws from below, this far either side of the mast axis (box bottom is flat)
+MOUNT_PAD_H = 5.0  # pads inside the bottom wall that hold the M3 x 4 inserts
+MOUNT_PAD_W = 10.0
+
+# --- Stand ---------------------------------------------------------------------------------------------------
+ANCHOR_ANTENNA_HEIGHT = 500.0  # shared: Qorvo anchors, antenna centre above the floor
+LANE_ANTENNA_HEIGHT = 160.0  # shared: same height as the car BU03 antenna
+
+MAST_A = 20.0  # square mast tube, outer (about 2 mm deflection per newton of side push at 0.4 m)
+MAST_WALL = 1.26  # 3 extrusion lines
+SPIGOT_LEN = 30.0
+SPIGOT_CHAMFER = 1.5
+JOINT_INSERT_Z = (9.0, 21.0)  # insert depths below the shoulder: on the +x face and on the -y face
+JOINT_SCREW = "M4 x 10 socket head + washer"
+JOINT_INSERT = "M4 x 6 brass insert"
+SEGMENT_MAX_H = BED_Z - PRINT_MARGIN  # tallest printable segment incl. its spigot
+MIN_SEGMENT_BODY = 60.0  # shorter remainders go into the head neck instead of an extra segment
+
+BASE_LEG_R = 144.0  # leg tip radius; legs lie on the build plate diagonals
+BASE_LEG_W = 6.0
+BASE_LEG_H_ROOT = 9.0
+BASE_LEG_H_TIP = 4.5
+BASE_CUP_D = 90.0  # ballast cup, outer
+BASE_CUP_H = 24.0
+BASE_CUP_WALL = 1.26
+BASE_FLOOR = 0.72  # 3 layers; the legs under it carry the ballast
+BASE_SHOULDER_Z = SPIGOT_LEN + 1.0 + 1.2  # pedestal top (socket rim): the first segment or the head sits here
+
+HEAD_PLATE = (41.0, 30.0, 5.0)  # x, y, thickness
+HEAD_MIN_NECK = 0.0
+
+# --- Estimated masses for the stability check (grams) ---------------------------------------------------------
+MASS = dict(
+    cell=47.0,  # 18650
+    ups=30.0,  # HW-465A board with holders, MEASURE
+    dwm=15.0,  # MEASURE
+    bu03=10.0,  # MEASURE
+    switch=5.0,
+    screws_inserts=12.0,
+)
+BALLAST_G = 400.0  # e.g. a bag of coins or nuts in the base cup; the README gives the margins without it too
