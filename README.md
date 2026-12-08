@@ -1,4 +1,71 @@
-# ProxiMesh v0.4 — Desktop GUI + hard 2 m UWB transfer gate
+# ProxiMesh
+
+Distributed spatial networking and coordination for small embedded nodes. ESP32-S3 nodes form an ESP-NOW mesh; UWB ranging gives the vehicles their positions; a zone coordinator lets a demonstration car and a UGV share a zone, with motion permission that lapses on its own when the coordinator goes quiet. The vehicles compute their own positions, so no laptop is in the loop; a dashboard only observes.
+
+Status: course demonstration build. Each component README records what has been checked on the bench and what has not; nothing here is a performance claim. The car runs wheels-off on the bench until its motion authorisation (G16).
+
+## System
+
+```
+Qorvo anchors (3) ..UWB.. Qorvo tag --USB--> UGV Jetson (proximesh_ros) --USB--> UGV Glyph --+
+BU03 lane reference ..UWB.. BU03 on the car --UART--> car Glyph ------------------------------+
+                                                                                              |
+                     relay nodes <--ESP-NOW mesh, channel 1--> zone coordinator <--------------+
+                                         |
+                                         +--> bridge node --USB--> dashboard (observer only)
+```
+
+- Nodes: Glyph S3 boards (ESP32-S3) running ESP-IDF v6.1.1 firmware from `apps/`.
+- UWB: four Qorvo DWM3001CDK and two Ai-Thinker BU03-Kit, all on stock vendor firmware. The Qorvo kits range one tag on the UGV to three anchors (2-D); the BU03 pair gives the car a range to one lane reference, fused with its encoders along the route (ROUTE_1D).
+- The UGV and its controller firmware live in a separate repository; its Glyph joins the mesh through a narrow mesh link, and its position comes from `platform/ros2/proximesh_ros` on its Jetson.
+
+## Layout
+
+| Path | Content |
+|---|---|
+| `apps/node/` | Mesh node firmware: relay and bridge roles, USB CLI, NVS settings |
+| `apps/coordinator/` | Zone coordinator firmware |
+| `apps/car/` | Demonstration car controller: motor safety, zone client, BU03 reader, own route position, lane reference calibration |
+| `apps/common/` | Demonstration registration shared by the apps: node IDs, zone, route lines |
+| `core/net/`, `core/coord/`, `core/loc/` | Portable C99 libraries: mesh, zone coordination, positioning and calibration; host-tested |
+| `protocol/` | Wire codec (C99 and a Python mirror) with shared test vectors |
+| `platform/esp-idf/components/` | ESP-IDF wrappers: `pm_wire`, `pm_net`, `pm_espnow` |
+| `platform/arduino-bridge/` | Arduino-ESP32 leaf client for existing firmware such as the UGV controller |
+| `platform/ros2/proximesh_ros/` | UGV position on the Jetson: Qorvo tag parsing, 2-D solve, anchor calibration, ROS 2 topics |
+| `dashboard/` | Observer-only live dashboard (FastAPI, plain HTML/JS), serial or mock input, JSONL recorder |
+| `host/` | BU03 setup helper, UWB parsers (`host/uwb/`), and the legacy v0.4 GUI and CLI |
+| `hardware/pcb/node-carrier/` | Node carrier PCB, rev A (KiCad), designed, not yet fabricated |
+| `firmware/ProxiMesh/` | Legacy v0.4 Arduino prototype, preserved |
+| `docs/engineering/` | Specification, engineering context and the frozen master plan (`plan/`) |
+
+`docs/engineering/REPOSITORY-MAP.md` has the full map and ownership rules; `START-HERE.md` and `AGENTS.md` are the entry points for contributors.
+
+## Build and test
+
+Portable code on the host (CMake 3.16+, a C99 compiler):
+
+    cmake --preset host
+    cmake --build --preset host
+    ctest --preset host
+
+This covers `protocol`, `core/net` and `core/coord`. `core/loc` and `apps/car/tests` build standalone; see their READMEs.
+
+Firmware (ESP-IDF v6.1.1, target esp32s3), from the repository root:
+
+    idf.py -C apps/node build
+    idf.py -C apps/coordinator build
+    idf.py -C apps/car build
+
+Python parts (3.10+):
+- `host/uwb` and `protocol/python` use the standard library only; their READMEs give the test commands.
+- `dashboard/`: install `dashboard/requirements.txt`, then from `dashboard/` run `python -m proximesh_dashboard --mock` (or `--serial <bridge port>`) and test with `python -m pytest tests`.
+- `platform/ros2/proximesh_ros`: see its README (runs with or without ROS 2).
+
+Bench procedures: `apps/node/BENCH-CHECKLIST.md`, `apps/car/BENCH-CHECKLIST.md`, `host/uwb/BENCH-CHECKLIST.md`.
+
+## Legacy v0.4 prototype
+
+The original two-node Arduino prototype (desktop GUI and a firmware-enforced 2 m UWB transfer gate) is kept unchanged in `firmware/ProxiMesh/` and `host/`. Its instructions follow as they were written; they do not describe the system above.
 
 This release extends the **working v0.3** two-node ESP-NOW file-sharing system.
 
@@ -12,7 +79,7 @@ This release extends the **working v0.3** two-node ESP-NOW file-sharing system.
 - LCD redraws during long operations instead of relying on only the outer `loop()`. A persistent serial session reduces repeated CP210x-triggered resets.
 - Direct CLI utility retained as fallback (`proximesh_host.py`).
 
-## Hardware: unchanged from v0.3
+### Hardware: unchanged from v0.3
 
 | Device | Windows COM | Connection |
 |---|---|---|
@@ -27,7 +94,7 @@ This release extends the **working v0.3** two-node ESP-NOW file-sharing system.
 
 **No router, batteries, microSD cards, or additional ESP-NOW accessories.** The BU03 TTL USB cables can remain plugged into the computer, but only the ESP32 COM ports are needed for ordinary transfers.
 
-## Install
+### Install
 
 In PowerShell in the extracted folder (you can use the existing venv):
 
@@ -53,7 +120,7 @@ py host/proximesh_gui.py
 9. Click **Send file →** in the source node card, choose a file (maximum **128 KiB**), and let the node send it over ESP-NOW. Click **Download ↓** in the receiving node card to save the result to the PC. This final receiver-to-PC download uses USB serial and is **not** subject to the 2 m *node-to-node* proximity gate.
 10. Use **Record CSV** to save periodic proximity measurements for your research work.
 
-### BU03 operations in the same GUI
+#### BU03 operations in the same GUI
 
 The **BU03-KIT TOOLS** row defaults to **COM12** (anchor) and **COM14** (tag):
 
@@ -63,7 +130,7 @@ The **BU03-KIT TOOLS** row defaults to **COM12** (anchor) and **COM14** (tag):
 
 The separate `bu03_config_windows.py` is provided as a troubleshooting fallback if desired.
 
-## 2-metre rule — exactly what is guaranteed
+### 2-metre rule — exactly what is guaranteed
 
 The gate is based on the **most recent usable UWB measurement**, not perfect geometric truth:
 
@@ -76,7 +143,7 @@ The gate is based on the **most recent usable UWB measurement**, not perfect geo
 
 **Compatibility note:** The UWB UART parser retains the v0.3 factory-firmware frame assumptions and its permissive checksum setting (`UWB_STRICT_CHECKSUM=false`), which was intended for bring-up. If you plan to use these readings as research ground truth or as a security boundary, verify the frame format and checksum on your exact firmware first, then enable strict validation. Do not claim that a plausible but unverified frame proves the physical distance.
 
-## Diagnosing apparent LCD/peer dropouts
+### Diagnosing apparent LCD/peer dropouts
 
 **Problem A: serial port resets.** Opening/closing a CP210x serial port can momentarily change DTR/RTS, resetting an ESP32 on some dev boards. The original command-line utilities reopened the COM port on *every operation*, hence discovery and LCD briefly started over. The GUI keeps the serial port open for the full session. pyserial requests inactive DTR/RTS before opening, but USB-UART/Windows can still produce a transient on first connection. The remedy for the final hardware revision is appropriate reset/auto-program circuitry, not aggressive software polling.
 
@@ -84,7 +151,7 @@ The gate is based on the **most recent usable UWB measurement**, not perfect geo
 
 **Problem C: peer disappears temporarily.** v0.3 used a 10 s peer heartbeat timeout; a brief flicker suggests reboot/reconnection rather than a genuine peer timeout. Look for `BOOT NODE=...` in the firmware log if diagnosing resets. The app keeps one persistent serial connection per ESP32.
 
-## Manual commands (only if you need to debug)
+### Manual commands (only if you need to debug)
 
 Use Arduino Serial Monitor at **115200 baud** on an ESP32 COM port (close the GUI first):
 
@@ -107,7 +174,7 @@ py host/proximesh_host.py --port COM15 get --output received_node2.bin
 
 **Do not open the GUI, Arduino Serial Monitor and another utility against the same COM port at the same time.**
 
-## Reproducible tests
+### Reproducible tests
 
 1. **1.0 m:** Move BU03 boards to ~1 m, wait for fresh readings; both cards show enabled, then transfer a small file from Node 1 to Node 2; download it and compare SHA-256 hashes.
 2. **2.5–3.0 m:** Move boards beyond 2 m and wait for fresh readings; GUI's send button disables. Try a direct `PC_SEND` command with a terminal/CLI (with GUI disconnected) and confirm firmware returns `OUT_OF_RANGE`.
@@ -116,7 +183,7 @@ py host/proximesh_host.py --port COM15 get --output received_node2.bin
 5. **Two directions:** Repeat with Node 2 as sender; enforcement must apply in both directions.
 6. **Repeated GUI interactions:** Refresh status, send, download multiple times. The nodes should not reboot every time; only initial GUI connect may cause a one-time USB serial reset.
 
-### Known limitations
+#### Known limitations
 
 - Two nodes only; no k-NN beyond the trivial 1-neighbor case; no multi-hop routing yet.
 - The UART frame interpretation and checksum are not cryptographic, and there is no ESP-NOW authentication. An attacker can spoof telemetry; this is not a secure proximity access-control system.
@@ -125,11 +192,11 @@ py host/proximesh_host.py --port COM15 get --output received_node2.bin
 - One client request at a time per USB port; the GUI's background worker makes UI responsive but serial operations on one node remain serialized.
 - Energy/battery and UWB sampling trade-off experiments are future work.
 
-## Development verification
+### Development verification
 
 Python modules are syntax checked and the GUI is smoke-tested using a virtual display and mocked serial package. Actual ESP32 firmware compilation and hardware/ranging validation require your Arduino toolchain and connected boards. Do not interpret software-only tests as proof of the 2 m gate's physical accuracy.
 
-## Offline source checks (developer-oriented)
+### Offline source checks (developer-oriented)
 
 To test the Python send/download protocol without hardware:
 
