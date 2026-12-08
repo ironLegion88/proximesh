@@ -12,6 +12,8 @@ typedef struct {
     bool progress_known;
     int fusion;              /* 0 odometry only, 1 DEGRADED, 2 VALID (loc_validity_t) */
     float sigma_s_m;
+    float s_est_m;           /* ROUTE_1D estimator output (what the car publishes as its position) */
+    uint32_t est_ms;         /* local time of that estimate; 0 before the start mark */
     int64_t last_move_us;    /* last control period with a nonzero encoder count */
     bool stationary;         /* three consecutive periods without counts */
 } nav_state_t;

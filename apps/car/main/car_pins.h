@@ -24,4 +24,10 @@
 /* Optional, not driven by this firmware yet: VBAT sense GPIO1, VMOTOR sense GPIO10 (ADC1), status LED GPIO9 */
 #define CAR_PIN_STATUS_LED 9
 
+/* BU03-Kit UART2 TX (the board's A2 pin, 3.3 V) into UART1 RX; grounds shared. GPIO44 is U0RXD,
+ * free because the console is on the native USB. Only read when NVS uwb = 1 (uwb.h). */
+#ifndef CAR_PIN_UWB_RX
+#define CAR_PIN_UWB_RX 44
+#endif
+
 #endif

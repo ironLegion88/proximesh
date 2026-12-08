@@ -50,6 +50,15 @@
 #define CAR_ROUTE_ANCHOR_Z 0.30f
 #define CAR_ROUTE_TAG_Z 0.10f
 
+/* BU03 UART2 range (uwb.c). The unit is UNCONFIRMED until a bench capture: millimetres assumed.
+ * Frames failing the documented checksum (sum mod 256) are dropped; if the bench shows the rule is
+ * wrong, every frame lands in csum_dropped and this is the switch to revisit. */
+#define CAR_UWB_MM_PER_UNIT 1u
+#define CAR_UWB_STRICT_CHECKSUM 1
+#define CAR_UWB_MAX_RANGE_MM 30000u
+/* Own ROUTE_1D POSITION_EST period when the car estimates its own position (NVS uwb = 1). */
+#define CAR_POS_PERIOD_MS 100u
+
 static inline car_cfg_t car_default_cfg(void) {
     /* Stop and exit lines are the coordinator's registered route lines (demo_registration.h). */
     car_cfg_t c = {.request_point_m = 2.0f, .stop_line_m = DEMO_ROUTE_STOP_MM / 1000.0f, .brake_margin_m = 0.10f,

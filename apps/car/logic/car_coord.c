@@ -19,6 +19,10 @@ static void on_position(car_coord_t *k, uint32_t now, const pm_rx_t *rx, const u
     for (unsigned i = 0; i < m.count; i++) {
         const pm_pose_rec *r = &m.rec[i];
         if (r->target != k->cfg.car_id) continue;
+        if (k->cfg.self_pos) { /* one source per vehicle: the coordinator keeps the newest of any */
+            k->n_pos_drop++;
+            continue;
+        }
         pm_est_t e;
         pm_est_from_pose_rec(&e, r, rx); /* age bound: record age + its uncertainty + wire age + u */
         uint32_t acq = now - e.age_ms;
@@ -96,6 +100,39 @@ void car_coord_on_frame(car_coord_t *k, uint32_t now_ms, const pm_header *h, uin
     }
     default: return;
     }
+}
+
+void car_coord_own_pose(car_coord_t *k, uint8_t state, int32_t s_mm, uint32_t acq_ms) {
+    if (k->have_pos && !pm_time_ge(acq_ms, k->pos_acq_ms + 1u)) {
+        k->n_pos_drop++;
+        return;
+    }
+    k->have_pos = true;
+    k->pos_state = state;
+    k->pos_s_mm = state == PM_STATE_LOST ? 0 : s_mm;
+    k->pos_acq_ms = acq_ms;
+    k->n_pos++;
+    pm_pose_sum ps = {PM_MODE_ROUTE_1D, state, k->pos_s_mm, 0, 0};
+    pm_client_set_pose(&k->cl, &ps, acq_ms);
+}
+
+void car_coord_pose_rec(const car_coord_cfg_t *cfg, uint8_t state, int32_t s_mm, uint32_t sigma_mm,
+                        uint32_t age_us, uint8_t seq, pm_pose_rec *out) {
+    memset(out, 0, sizeof *out);
+    out->target = cfg->car_id;
+    out->estimator_id = cfg->car_id;
+    out->frame_id = cfg->reg_version;
+    out->mode = PM_MODE_ROUTE_1D;
+    out->state = state;
+    out->age_us = age_us;
+    out->age_unc_10us = 100; /* the estimate time is known to the 1 ms tick */
+    out->est_seq = seq;
+    if (state == PM_STATE_LOST) return;
+    out->n_refs = 1;
+    out->ref_bitmap = 1u;
+    out->x_mm = s_mm;
+    uint64_t v = (uint64_t)sigma_mm * sigma_mm; /* sigma_s^2, mm^2 */
+    out->cov_xx = v > 0xFFFFFFFFull ? 0xFFFFFFFFu : (uint32_t)v;
 }
 
 bool car_coord_pos_fresh(const car_coord_t *k, uint32_t now_ms) {

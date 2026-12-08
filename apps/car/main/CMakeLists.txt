@@ -11,11 +11,11 @@ else()
     set(LINK_REQUIRES coord pm_wire pm_net pm_espnow esp_hw_support)
 endif()
 idf_component_register(
-    SRCS main.c motor.c encoder.c safety.c nav.c cli.c ${LINK_SRCS}
-         "${LOGIC_DIR}/car_sm.c" "${LOGIC_DIR}/speed_pi.c" "${LOGIC_DIR}/run_wd.c"
+    SRCS main.c motor.c encoder.c safety.c nav.c cli.c uwb.c ${LINK_SRCS}
+         "${LOGIC_DIR}/car_sm.c" "${LOGIC_DIR}/speed_pi.c" "${LOGIC_DIR}/run_wd.c" "${LOGIC_DIR}/bu03_uart2.c"
          "${LOC_DIR}/loc_route.c"
     INCLUDE_DIRS "." "${LOGIC_DIR}" "${LOC_DIR}" "../../common"
-    REQUIRES driver esp_driver_gpio esp_driver_ledc esp_driver_pcnt esp_timer console
+    REQUIRES driver esp_driver_gpio esp_driver_ledc esp_driver_uart esp_driver_pcnt esp_timer console
              esp_driver_usb_serial_jtag nvs_flash ${LINK_REQUIRES})
 if(CAR_LINK_STUB)
     target_compile_definitions(${COMPONENT_LIB} PRIVATE CAR_LINK_STUB=1)
