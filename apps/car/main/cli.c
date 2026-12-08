@@ -10,6 +10,7 @@
 #include "motor.h"
 #include "nav.h"
 #include "safety.h"
+#include "uwb.h"
 
 static int cmd_status(int argc, char **argv) {
     (void)argc; (void)argv;
@@ -21,6 +22,7 @@ static int cmd_status(int argc, char **argv) {
     printf("v_l=%.3f v_r=%.3f m/s  s=%.3f m (odo %.3f) known=%d fusion=%d sigma=%.3f\n", (double)n.v_l, (double)n.v_r,
            (double)n.s_m, (double)n.s_odo_m, n.progress_known, n.fusion, (double)n.sigma_s_m);
     car_link_print();
+    uwb_print();
     return 0;
 }
 
@@ -129,6 +131,23 @@ static int cmd_set(int argc, char **argv) {
 /* start <s_m>: declare the route progress at the start mark */
 static int cmd_start(int argc, char **argv) { nav_set_start(argc > 1 ? (float)atof(argv[1]) : 0.0f); printf("progress set\n"); return 0; }
 static int cmd_range(int argc, char **argv) { if (argc > 1) nav_on_range_mm((uint32_t)atoi(argv[1])); return 0; }
+/* uwb | uwb raw [n] | uwb on|off */
+static int cmd_uwb(int argc, char **argv) {
+    if (argc == 1) {
+        uwb_print();
+        return 0;
+    }
+    if (!strcmp(argv[1], "raw")) {
+        uwb_dump(argc > 2 ? (unsigned)atoi(argv[2]) : 10u);
+        return 0;
+    }
+    if ((!strcmp(argv[1], "on") || !strcmp(argv[1], "off")) && uwb_cfg_set(!strcmp(argv[1], "on")) == 0) {
+        printf("ok uwb=%s (reset to apply)\n", argv[1]);
+        return 0;
+    }
+    printf("error: uwb | uwb raw [n] | uwb on|off\n");
+    return 1;
+}
 
 void cli_start(void) {
     esp_console_repl_t *repl = NULL;
@@ -157,6 +176,8 @@ void cli_start(void) {
 #endif
         {.command = "start", .help = "set route progress s0 [m] at the start mark", .func = cmd_start},
         {.command = "range", .help = "inject a BU03 range <mm>", .func = cmd_range},
+        {.command = "uwb", .help = "BU03 reader: uwb | uwb raw [n] (hex dump) | uwb on|off (NVS, after reset)",
+         .func = cmd_uwb},
     };
     for (size_t i = 0; i < sizeof cmds / sizeof cmds[0]; i++) ESP_ERROR_CHECK(esp_console_cmd_register(&cmds[i]));
     ESP_ERROR_CHECK(esp_console_start_repl(repl));

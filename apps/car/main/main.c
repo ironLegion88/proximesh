@@ -17,6 +17,7 @@
 #include "nav.h"
 #include "safety.h"
 #include "speed_pi.h"
+#include "uwb.h"
 
 #define FW_VERSION "0.2.0"
 static const char *TAG = "car";
@@ -136,6 +137,7 @@ void app_main(void) {
     gpio_config(&b);
     encoder_init();
     nav_init();
+    uwb_init(); /* first: the link asks whether the car is its own position estimator */
     car_link_init();
     speed_pi_init(&s_pi[0], CAR_PI_KP, CAR_PI_KI, CAR_PI_KFF, CAR_DUTY_MAX);
     speed_pi_init(&s_pi[1], CAR_PI_KP, CAR_PI_KI, CAR_PI_KFF, CAR_DUTY_MAX);
