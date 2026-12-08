@@ -82,8 +82,7 @@
 #define CAR_BTN_DEBOUNCE_MS 50u
 #define CAR_BTN_LONG_MS 1500u
 
-/* Status LED on GPIO43 (pad TX, U0TXD). The console is on the native USB; only the ROM boot messages use UART0
- * TX, before the application takes the pin. 0 leaves GPIO43 to UART0 (needed for a UART console). */
+/* Status LED on CAR_PIN_STATUS_LED. 0 leaves the pin unused. */
 #ifndef CAR_STATUS_LED
 #define CAR_STATUS_LED 1
 #endif

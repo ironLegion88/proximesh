@@ -39,8 +39,10 @@ static const char *const k_wheel_name[WHEEL_N] = {"front left", "rear left", "fr
 static uint32_t s_faults_seen;
 static const btn_cfg_t k_btn = {.debounce_ms = CAR_BTN_DEBOUNCE_MS, .long_ms = CAR_BTN_LONG_MS};
 
-#if CAR_STATUS_LED && CAR_PIN_STATUS_LED == 43 && defined(CONFIG_ESP_CONSOLE_UART_NUM) && CONFIG_ESP_CONSOLE_UART_NUM == 0
-#error "status LED on GPIO43 (U0TXD) while the console uses UART0: set CAR_STATUS_LED 0 or keep the console on USB"
+#define CAR_PIN_ON_UART0(p) ((p) == 43 || (p) == 44)
+#if defined(CONFIG_ESP_CONSOLE_UART_NUM) && CONFIG_ESP_CONSOLE_UART_NUM == 0 && \
+    (CAR_PIN_ON_UART0(CAR_PIN_L_IN1) || CAR_PIN_ON_UART0(CAR_PIN_L_IN2))
+#error "left DRV8833 inputs on UART0's pads (GPIO43/44) while the console uses UART0: keep the console on USB"
 #endif
 static void led_set(bool on) {
 #if CAR_STATUS_LED
@@ -228,7 +230,6 @@ void app_main(void) {
     gpio_config_t b = {.pin_bit_mask = 1ULL << CAR_PIN_ARM_BTN, .mode = GPIO_MODE_INPUT, .pull_up_en = GPIO_PULLUP_ENABLE};
     gpio_config(&b);
 #if CAR_STATUS_LED
-    /* takes GPIO43 from U0TXD: after this the ROM boot messages of the next reset are the only UART0 output */
     gpio_config_t led = {.pin_bit_mask = 1ULL << CAR_PIN_STATUS_LED, .mode = GPIO_MODE_OUTPUT};
     gpio_config(&led);
     led_set(false);
