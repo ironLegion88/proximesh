@@ -1,4 +1,4 @@
 (fp_lib_table
   (version 7)
-  (lib (name "NodeCarrier")(type "KiCad")(uri "${KIPRJMOD}/lib/NodeCarrier.pretty")(options "")(descr "ProxiMesh node carrier footprints (Glyph S3 sockets, TFT socket, wire links)"))
+  (lib (name "ProxiMesh")(type "KiCad")(uri "${KIPRJMOD}/../tools/ProxiMesh.pretty")(options "")(descr "ProxiMesh in-house footprints"))
 )
