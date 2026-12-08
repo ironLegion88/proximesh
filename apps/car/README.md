@@ -2,7 +2,7 @@
 
 ESP-IDF firmware for the Glyph S3 that drives the small car along a fixed taped route. The car stops at the stop line of the shared zone unless it holds a lease for it. Motors are off by default and on every fault. Contracts: `docs/engineering/plan/interfaces/IF-COORDINATION.md` section 4.11 and 4.13, `IF-HARDWARE.md` section 4.2.
 
-The car is a 4WD chassis on the car controller board (`hardware/pcb/car-controller`): four 12 V 120 rpm N20 encoder motors on two DRV8833 drivers, one per side, each motor rail at about 10 V from its own MP1584, a 3S pack, a motor kill switch, an ARM button and a status LED. Earlier versions of this firmware drove two motors through a TB6612FNG.
+The car is a 4WD chassis on the car controller board (`hardware/pcb/car-controller`): four 12 V 120 rpm N20 encoder motors on two DRV8833 drivers, one per side, a 10 V motor rail from one MP1584 behind the kill switch, a 5 V MP1584 for the logic, a 3S pack, a motor kill switch, an ARM button and a status LED. Earlier versions of this firmware drove two motors through a TB6612FNG.
 
 Status: bench firmware for G15 (wheels off the ground). The DRV8833 drive, the four encoders, the power sense, the ARM button and the status LED are built and host-tested only; none of it has run on hardware yet (see BENCH-CHECKLIST.md). Nothing here authorises motion on the floor (G16).
 
@@ -37,7 +37,7 @@ Host tests for the logic (state machine, PI, run_enable timing, zone client glue
 | `main/power.c` | Battery and motor rail sense on ADC1 with the eFuse calibration. |
 | `main/encoder.c` | Four PCNT units, quadrature (x4), glitch filter, overflow accumulation. |
 | `main/nav.c` | Wheel and side speeds and route progress s from the encoders, corrected by route positions (POSITION_EST) or fused with BU03 ranges by `core/loc` ROUTE_1D. |
-| `main/uwb.c` | BU03 reader: UART1 RX on GPIO44, frames to `nav_on_range_mm`, counters and hex dump (see BU03 on the car). |
+| `main/uwb.c` | BU03 reader: UART1 RX on GPIO8, frames to `nav_on_range_mm`, counters and hex dump (see BU03 on the car). |
 | `main/cal.c` | Lane reference calibration in place: log, fit (`core/loc`), NVS store (see Calibrating the lane reference). |
 | `main/cli.c` | USB CLI (native USB, GPIO19/20) for bench mode and rehearsal. |
 | `main/car_link.h` | Narrow interface to the coordinator client and mesh, see Coordinator link. |
@@ -47,15 +47,16 @@ Host tests for the logic (state machine, PI, run_enable timing, zone client glue
 
 ## Safety design
 
-nSLEEP (GPIO7, shared by both DRV8833) is the hardware cut-off: low puts both drivers to sleep with every motor output off, whatever the PWM inputs do.
+nSLEEP (GPIO6, shared by both DRV8833) is the hardware cut-off: low puts both drivers to sleep with every motor output off, whatever the PWM inputs do.
 
-- nSLEEP is configured as a driven-low output before any other pin. The board's 10 k pull-down on nSLEEP (behind 1 k in series) holds it low through reset and the bootloader; the DRV8833 inputs have internal pull-downs.
+- nSLEEP is configured as a driven-low output before any other pin. The board's 10 k pull-down on nSLEEP holds it low through reset and the bootloader; the DRV8833 inputs have internal pull-downs.
+- The left driver's inputs are on UART0's pads (GPIO43, GPIO44). The console and CLI are on the native USB (`CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG`, no secondary console), and the second-stage bootloader and the application log there too. The first-stage ROM bootloader still prints its boot banner on UART0 TX (GPIO43) at every reset (`CONFIG_BOOT_ROM_LOG_ALWAYS_ON`, the default; turning it off burns an eFuse), so the left IN1 toggles for a moment at reset while the pull-down holds both drivers asleep. A build with the console on UART0 stops with an error.
 - `drive_allowed` needs: armed, no fault, no STOP, `run_enable` valid on the local clock, route progress known. Otherwise nSLEEP low and every PWM input low.
 - The arm state is not stored: after every reset the car stays stopped until the operator arms it (CLI `arm` or a short press of the ARM button).
 - Arming needs every precondition of the arming gate: the rail and battery sense running, the motor rail on (kill switch), the battery not low, nFAULT high. A refused arm names the reason. The gate keeps holding while armed: the kill switch, a low battery or a failed sense disarms the car, so turning the rail back on needs a new arm.
 - run_enable expiry on the local clock is `receipt + T_ctl - (wire age + u)`, never later than `receipt + T_ctl`. A timer fires at that instant from the timer ISR and drives nSLEEP low; `safety_try_enable_drivers` re-checks validity and faults under the same lock, so the control task cannot re-enable a car whose permission just expired or that just faulted.
 - The ISR path is IRAM-only (register writes for nSLEEP, `run_wd` linked into IRAM by `main/linker.lf`), so it also runs while the flash cache is off during NVS writes.
-- Driver fault: a falling edge on nFAULT (GPIO8, both drivers, open drain) while the drivers are awake drops nSLEEP from a GPIO ISR and latches FAULT_DRIVER; the control task also latches on nFAULT held low while awake.
+- Driver fault: a falling edge on nFAULT (GPIO2, both drivers, open drain) while the drivers are awake drops nSLEEP from a GPIO ISR and latches FAULT_DRIVER; the control task also latches on nFAULT held low while awake.
 - Stall: a wheel of a side driven at 30 % duty or more that does not turn in the commanded direction for 1 s, or a side below 20 % of its closed-loop target for 1 s, latches FAULT_STALL. Every wheel is checked on its own, so a blocked wheel, a motor wired backwards or a dead encoder cannot hide behind the side mean.
 - A latched fault (stall or driver) drops nSLEEP and disarms; the next arm clears it.
 - The task watchdog resets the chip if the control task hangs; a reset leaves nSLEEP low.
@@ -71,19 +72,19 @@ Glyph S3 pad labels as printed on the module. This map follows the car controlle
 
 | GPIO | Pad | Function | Notes |
 |---|---|---|---|
-| 5, 4 | SCL, SDA | Left DRV8833 IN1, IN2 (front-left and rear-left motors) | LEDC PWM; AIN1 = BIN1 and AIN2 = BIN2 joined on the board |
-| 2, 6 | A2, A6 | Right DRV8833 IN1, IN2 (front-right and rear-right motors) | LEDC PWM |
-| 7 | A7 | nSLEEP (EEP) of both DRV8833 | 1 k series, 10 k pull-down; low = motors off |
-| 8 | A8 | nFAULT (ULT) of both DRV8833 | open drain, 10 k pull-up to 3V3 (internal pull-up also on); falling edge interrupt |
-| 9 | A9 | Motor rail after the kill switch | 33 k / 10 k, ADC1 channel 8 |
-| 10 | A10 | 3S battery | 47 k / 10 k, ADC1 channel 9 |
-| 13, 14 | D13, D14 | Encoder front left A, B | PCNT unit 0, 3.3 V encoder supply |
-| 15, 16 | D15, D16 | Encoder rear left A, B | PCNT unit 1 |
-| 17, 18 | D17, D18 | Encoder front right A, B | PCNT unit 2 |
-| 35, 36 | SCK, MO | Encoder rear right A, B | PCNT unit 3 |
-| 37 | MI | ARM button to GND | internal pull-up, debounced |
-| 43 | TX | Status LED | U0TXD; `CAR_STATUS_LED 0` leaves it to UART0 |
-| 44 | RX | BU03 UART2 TX in (UART1 RX, 115200 8N1) | U0RXD, free with the console on native USB; internal pull-up; read only with `uwb on` |
+| 43, 44 | TX, RX | Left DRV8833 IN1, IN2 (front-left and rear-left motors) | LEDC PWM; AIN1 = BIN1 and AIN2 = BIN2 joined on the board; UART0's pads, free with the console on native USB |
+| 10, 9 | A10, A9 | Right DRV8833 IN1, IN2 (front-right and rear-right motors) | LEDC PWM |
+| 6 | A6 | nSLEEP (EEP) of both DRV8833 | driven directly, 10 k pull-down; low = motors off |
+| 2 | A2 | nFAULT (ULT) of both DRV8833 | open drain, internal pull-up; falling edge interrupt |
+| 5 | SCL | Motor supply after the kill switch | 33 k / 10 k, ADC1 channel 4 |
+| 4 | SDA | 3S battery after the main switch | 47 k / 10 k, ADC1 channel 3 |
+| 13, 14 | D13, D14 | Encoder front right A, B | PCNT, 3.3 V encoder supply |
+| 15, 16 | D15, D16 | Encoder front left A, B | PCNT |
+| 17, 18 | D17, D18 | Encoder rear right A, B | PCNT |
+| 35, 36 | SCK, MO | Encoder rear left A, B | PCNT |
+| 7 | A7 | ARM button to GND | internal pull-up, debounced |
+| 37 | MI | Status LED | 330 ohm to GND |
+| 8 | A8 | BU03 UART2 TX in (UART1 RX, 115200 8N1) | internal pull-up; read only with `uwb on` |
 | 19, 20 | USB-C | USB console and CLI | |
 
 No strapping pins (0, 3, 45, 46) and no USB pins are used for the car I/O. GPIO1 (pad A1) is the Glyph's own battery sense and is not used.
@@ -99,14 +100,14 @@ No strapping pins (0, 3, 45, 46) and no USB pins are used for the car I/O. GPIO1
 
 ## Power sense, kill switch and ARM button
 
-- Battery: GPIO10 through 47 k / 10 k, ADC1 at 12 dB with the eFuse curve-fitting calibration (falls back to a nominal scale, shown as uncalibrated in `status`), 8 samples averaged every 50 ms. Low below 9.9 V (3.3 V per cell) for 500 ms, so a dip at motor start does not count; cleared above 10.2 V. `CAR_VBAT_TRIM` corrects the chain from one multimeter reading.
-- Motor kill switch: GPIO9 senses the motor rail after the switch through 33 k / 10 k. A 10 V rail gives 2.33 V at the pin, below the S3's guaranteed logic-high level (0.75 x 3.3 V = 2.48 V), so the firmware reads it on ADC1 as a voltage: on above 6 V, off below 4 V. The switch cuts the motor rail in hardware; the firmware reports it, refuses to arm while it is off and disarms when it goes off.
-- ARM button: GPIO37 to GND with the internal pull-up, sampled every 10 ms and debounced 50 ms. A short press arms on its release, through the same gate as CLI `arm`; holding it 1.5 s disarms at once and the release then does nothing. A button held or stuck at boot never arms.
+- Battery: GPIO4 through 47 k / 10 k (after the main switch), ADC1 at 12 dB with the eFuse curve-fitting calibration (falls back to a nominal scale, shown as uncalibrated in `status`), 8 samples averaged every 50 ms. Low below 9.9 V (3.3 V per cell) for 500 ms, so a dip at motor start does not count; cleared above 10.2 V. `CAR_VBAT_TRIM` corrects the chain from one multimeter reading.
+- Motor kill switch: GPIO5 senses the motor supply after the switch (battery voltage, before the motor buck) through 33 k / 10 k: 2.93 V at the pin from a full pack, 2.30 V at 9.9 V. That can sit below the S3's guaranteed logic-high level (0.75 x 3.3 V = 2.48 V), so the firmware reads it on ADC1 as a voltage: on above 6 V, off below 4 V. The switch cuts the motor supply in hardware; the firmware reports it, refuses to arm while it is off and disarms when it goes off.
+- ARM button: GPIO7 to GND with the internal pull-up, sampled every 10 ms and debounced 50 ms. A short press arms on its release, through the same gate as CLI `arm`; holding it 1.5 s disarms at once and the release then does nothing. A button held or stuck at boot never arms.
 - `status` prints the battery and rail voltages, the rail state, the nFAULT level and the number of driver faults the ISR latched.
 
 ## Status LED
 
-GPIO43 is U0TXD. The console and CLI are on the native USB (`CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG`, no secondary console), and the second-stage bootloader and the application log there too, so nothing the firmware prints uses UART0 TX. The first-stage ROM bootloader still prints its boot banner on UART0 TX at every reset (`CONFIG_BOOT_ROM_LOG_ALWAYS_ON`, the default; turning it off burns an eFuse), and the pad idles high as U0TXD until the application takes it: the LED lights and flickers for a moment at reset. The application then drives it:
+GPIO37 drives the LED through 330 ohm to GND:
 
 | Pattern | Meaning |
 |---|---|
@@ -115,7 +116,7 @@ GPIO43 is U0TXD. The console and CLI are on the native USB (`CONFIG_ESP_CONSOLE_
 | on | armed |
 | 5 Hz blink | latched stall or driver fault (disarmed; arm to clear) |
 
-`CAR_STATUS_LED 0` leaves GPIO43 to UART0; a build with the LED on and the console on UART0 stops with an error.
+`CAR_STATUS_LED 0` leaves the pin unused.
 
 ## Values to measure
 
@@ -150,7 +151,7 @@ The car joins the ESP-NOW mesh as a leaf (`pm_net`, role CAR, no relaying) and r
 
 The demo has no laptop or fixed spatial node in the loop, so the car computes its own route position. One BU03-Kit rides on the car (the reporting board, BU03 anchor 0, `host/bu03_config_windows.py --role anchor`); the other is the fixed lane reference (`--role tag`). The car board's stock UART2 output goes into the car Glyph.
 
-- **Wiring**: BU03 A2 (UART2 TX, 3.3 V) to car GPIO44, grounds joined. Nothing goes back to the BU03.
+- **Wiring**: the car board's BU03 port (1 5V, 2 GND, 3 RX): BU03 5V and GND to pins 1 and 2, BU03 A2 (UART2 TX, 3.3 V) to pin 3 (GPIO8). Nothing goes back to the BU03.
 - **Enable**: `uwb on` then reset (NVS `uwb`, default off). With it off the car behaves as before: positions come from the mesh, e.g. the bench injector.
 - **Data path**: each well-framed UART2 frame's slot 0 is a range to the lane reference; it goes to `nav_on_range_mm` and the ROUTE_1D fusion with the encoders (`core/loc`). Frames failing the documented checksum, zero ranges and ranges past 30 m are counted and not used.
 - **Publishing**: every 100 ms the car hands its estimate (s, sigma, validity) to the zone client, which uses it for the entry rule and in REQUEST, RENEW and RELEASE, and broadcasts it as a ROUTE_1D POSITION_EST (target and estimator = car ID, frame = registration version, STATE class, 4 hops, 500 ms lifetime). Before the start mark it publishes LOST.
