@@ -35,7 +35,7 @@ Bench capture (2026-12-08): stock kits with firmware `V1.0.0` as an anchor/tag p
 - The role settings are kept across a power cycle.
 
 ### BU03 USB `CmdM` records
-- NOT IMPLEMENTED. The plan names the fields (timer, tag ID, anchor ID, sequence, mask, raw and filtered ranges for up to 8 anchors) but no text layout is recorded anywhere. A parser needs a capture first (BENCH-CHECKLIST, section 3).
+- NOT IMPLEMENTED. The plan names the fields (timer, tag ID, anchor ID, sequence, mask, raw and filtered ranges for up to 8 anchors) but no text layout is recorded anywhere. A parser needs a capture first (BENCH-CHECKLIST, section 4).
 - UNCONFIRMED: which Type-C port carries it. Sources disagree; identify by USB identity.
 
 ### Qorvo DWM3001CDK stock CLI/UCI
