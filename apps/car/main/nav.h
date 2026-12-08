@@ -4,6 +4,7 @@
 #define CAR_NAV_H
 #include <stdbool.h>
 #include <stdint.h>
+#include "loc.h"
 
 typedef struct {
     float v_l, v_r;          /* filtered m/s */
@@ -18,7 +19,20 @@ typedef struct {
     bool stationary;         /* three consecutive periods without counts */
 } nav_state_t;
 
+/* Lane reference of the ROUTE_1D fusion: the BU03 board's position, a constant range bias
+ * (subtracted from every range) and an odometry scale (multiplies the encoder distance).
+ * nav_init() starts from the car_config.h values; calibration (cal.c) replaces them. */
+typedef struct {
+    loc_pt3_t anchor;
+    float bias_m;
+    float odo_scale;
+} nav_ref_t;
+
 void nav_init(void);
+/* Applies a new reference at once; route progress and its uncertainty are kept. */
+void nav_set_ref(const nav_ref_t *r);
+void nav_get_ref(nav_ref_t *r);
+const loc_route_t *nav_route(void);
 /* Declare the car is at s0 (arming at the known start mark). */
 void nav_set_start(float s0_m);
 void nav_clear_start(void);

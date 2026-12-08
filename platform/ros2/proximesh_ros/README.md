@@ -57,12 +57,32 @@ A JSON file (example: [config/ugv_uwb.example.json](config/ugv_uwb.example.json)
 | Key | Meaning |
 |---|---|
 | `frame_id` | Registration version; must equal the coordinator's (`DEMO_REG_VERSION`), or the coordinator ignores the positions. |
-| `anchors` | Each responder: `mac` as the tag prints it (`0x0001`), and `x`, `y`, `z` in metres **in the coordinator's frame** (the frame of the zone geometry). 3 to 8 anchors. |
+| `anchors` | Each responder: `mac` as the tag prints it (`0x0001`), and `x`, `y`, `z` in metres **in the coordinator's frame** (the frame of the zone geometry). Optional `bias`: range bias in metres, subtracted from every range of that anchor (within ±1 m). 3 to 8 anchors. |
 | `tag_z_m` | Height of the tag antenna. |
 | `bounds` | Optional arena `[x_min, x_max, y_min, y_max]`; fixes outside it are not valid. |
 | `block_period_ms` | The tag's ranging interval, 200 ms for the bench session. |
 
-Anchor coordinates come from the survey of the final positions (the dashboard calibrator, when it exists).
+## Calibrate the anchors in place
+
+Anchor `x`, `y` and `bias` come from calibration with the anchors where they stand for the demo; only their
+heights `z` are entered by hand. Hold the tag still for a few seconds at each of several marked points of the zone
+frame (the marks that define the frame, such as the zone corners, plus a few around them: at least 4, not on one
+line; 6 to 8 spread over and around the area is better):
+
+```
+python -m proximesh_ros.calibrate --tag /dev/ttyACM0 --config ugv_uwb.json --points points.json \
+  --out ugv_uwb.json --capture capture.json
+```
+
+`points.json` is `{"points": [{"name": "P1", "x": 2.6, "y": 1.1}, ...]}` in metres. At each point the tool takes the
+median of the successful ranges per anchor (the first second after Enter is skipped while hands leave the tag; the tool reads the tag all the time and drops the burst of output the tag held, as the node does).
+For every anchor it fits `range = |P - A| + bias` (Levenberg-Marquardt from a grid start, weak bias prior) and
+prints the position, bias, their spread, the RMS and each point's residual. An anchor is rejected when the RMS is
+above 0.15 m (a point or its range is wrong), its position spread is above 0.2 m (move points around it), or the
+points are close to one line; the file is then not written unless `--force`. The output is the input config with
+`x`, `y`, `bias` replaced and a `calibration` record (points, per-anchor RMS, spread and residuals), which the node
+ignores. `--from-capture capture.json` refits a saved capture without the tag. Stop the node first: the tool needs
+the tag's port.
 
 ## Run
 
@@ -125,3 +145,9 @@ tag ranges reached the coordinator as node 30 estimates, and the coordinator's b
 them; 25 s run: 107 blocks, all valid, 105 forwarded, none dropped by the Glyph. The anchor layout in that run was
 fitted to the measured ranges, not surveyed, so it shows the data path, not accuracy. Not yet run: the ROS layer
 (`node.py`, the launch file, colcon build), Linux serial behaviour, the real UGV board.
+
+Calibration: the fit is tested on synthetic captures (four anchors, six points, 2 cm noise: positions within 0.1 m,
+biases within 0.06 m; a wrong point and a missing anchor are flagged). On the bench the capture step ran on the real
+tag, standing still: it dropped the 133 held blocks the tag drained after the port opened and kept the current
+ones at 5 per second (each anchor's ranges over 4 s spread 4 to 16 cm). A whole calibration with the tag carried to marked points
+has not been run yet.

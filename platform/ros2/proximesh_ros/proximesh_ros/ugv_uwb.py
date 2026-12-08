@@ -7,9 +7,9 @@ Configuration (JSON):
       "frame_id": 1,                 registration version; must match the coordinator's
       "tag_z_m": 0.30,               tag antenna height above the floor
       "anchors": [                   references in the coordinator's frame, metres; "mac" is the
-        {"mac": 1, "x": 0.0, "y": 0.0, "z": 1.0},   responder address the tag prints (0x0001)
-        ...
-      ],
+        {"mac": 1, "x": 0.0, "y": 0.0, "z": 1.0},   responder address the tag prints (0x0001);
+        ...                                         optional "bias": range bias in metres, subtracted
+      ],                                            from every range (calibrate.py fits it)
       "bounds": [x_min, x_max, y_min, y_max],       optional arena, metres
       "block_period_ms": 200         the tag's ranging interval (stock one-to-many session: 200 ms)
     }
@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import json
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Callable, Dict, List, Optional, Tuple
 
 from .pmloc import LOC_MAX_REFS, LOST, Fix, Locator
@@ -36,20 +36,26 @@ class UwbConfig:
     anchors: Dict[int, Tuple[float, float, float]]  # responder address -> (x, y, z)
     bounds: Optional[Tuple[float, float, float, float]] = None
     block_period_ms: int = 200
+    bias_m: Dict[int, float] = field(default_factory=dict)  # responder address -> range bias
 
     @classmethod
     def from_dict(cls, d: dict) -> "UwbConfig":
-        anchors = {}
+        anchors, bias = {}, {}
         for a in d["anchors"]:
             mac = int(a["mac"], 0) if isinstance(a["mac"], str) else int(a["mac"])
             if mac in anchors:
                 raise ValueError(f"anchor {mac:#06x} listed twice")
             anchors[mac] = (float(a["x"]), float(a["y"]), float(a["z"]))
+            b = float(a.get("bias", 0.0))
+            if not -1.0 <= b <= 1.0:
+                raise ValueError(f"anchor {mac:#06x}: bias {b} m is outside +-1 m")
+            if b:
+                bias[mac] = b
         if not 3 <= len(anchors) <= LOC_MAX_REFS:
             raise ValueError(f"need 3 to {LOC_MAX_REFS} anchors, got {len(anchors)}")
         b = d.get("bounds")
         return cls(int(d.get("frame_id", 1)), float(d.get("tag_z_m", 0.0)), anchors,
-                   tuple(float(v) for v in b) if b else None, int(d.get("block_period_ms", 200)))
+                   tuple(float(v) for v in b) if b else None, int(d.get("block_period_ms", 200)), bias)
 
     @classmethod
     def load(cls, path: str) -> "UwbConfig":
@@ -73,6 +79,7 @@ class UwbPipeline:
         self._clock = clock
         self._stream = QorvoStream()
         self._ref_of = {mac: i for i, mac in enumerate(sorted(cfg.anchors))}  # reference id = index
+        self._bias_mm = {mac: int(round(b * 1000)) for mac, b in cfg.bias_m.items()}
         self.ref_macs = sorted(cfg.anchors)
         self._loc = Locator({self._ref_of[m]: p for m, p in cfg.anchors.items()}, cfg.tag_z_m, cfg.bounds)
         self._seq = 0
@@ -110,7 +117,8 @@ class UwbPipeline:
             if ref is None:
                 self.unknown_peers += 1
                 continue
-            self._loc.ingest(ref, r.ok, r.range_mm or 0, now, now)
+            rng = max(0, (r.range_mm or 0) - self._bias_mm.get(r.peer, 0)) if r.ok else 0
+            self._loc.ingest(ref, r.ok, rng, now, now)
         fix = self._loc.solve(now)
         self._seq = (self._seq + 1) & 0xFF
         return Estimate(fix, now, self._seq, recs[0].block)

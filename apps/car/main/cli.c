@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "cal.h"
 #include "car_config.h"
 #include "car_ctl.h"
 #include "car_link.h"
@@ -178,6 +179,8 @@ void cli_start(void) {
         {.command = "range", .help = "inject a BU03 range <mm>", .func = cmd_range},
         {.command = "uwb", .help = "BU03 reader: uwb | uwb raw [n] (hex dump) | uwb on|off (NVS, after reset)",
          .func = cmd_uwb},
+        {.command = "cal", .help = "lane reference calibration: cal | cal start | cal mark <s_m> | cal solve | cal save | "
+                                   "cal clear", .func = cal_cli},
     };
     for (size_t i = 0; i < sizeof cmds / sizeof cmds[0]; i++) ESP_ERROR_CHECK(esp_console_cmd_register(&cmds[i]));
     ESP_ERROR_CHECK(esp_console_start_repl(repl));

@@ -1,6 +1,7 @@
 /* ProxiMesh demonstration car controller (Glyph S3). Motors are off by default and on every fault. */
 #include <math.h>
 #include <stdio.h>
+#include "cal.h"
 #include "car_config.h"
 #include "car_ctl.h"
 #include "car_link.h"
@@ -138,6 +139,7 @@ void app_main(void) {
     encoder_init();
     nav_init();
     uwb_init(); /* first: the link asks whether the car is its own position estimator */
+    cal_init(); /* stored lane reference, if any (NVS is up after uwb_init) */
     car_link_init();
     speed_pi_init(&s_pi[0], CAR_PI_KP, CAR_PI_KI, CAR_PI_KFF, CAR_DUTY_MAX);
     speed_pi_init(&s_pi[1], CAR_PI_KP, CAR_PI_KI, CAR_PI_KFF, CAR_DUTY_MAX);
