@@ -1,0 +1,5 @@
+#!/usr/bin/env python3
+"""ros2 run proximesh_ros ugv_uwb_node"""
+from proximesh_ros.node import main
+
+main()
