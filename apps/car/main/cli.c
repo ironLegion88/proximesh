@@ -17,11 +17,16 @@ static int cmd_status(int argc, char **argv) {
     (void)argc; (void)argv;
     nav_state_t n; nav_get(&n);
     if (CAR_NO_WHEELS) printf("NO-WHEELS bench image: stall check OFF\n");
-    printf("mode=%s armed=%d stop=%d faults=0x%x run_enable=%d stby=%d\n", g_ctl.bench ? "BENCH" : "AUTO",
+    printf("mode=%s armed=%d stop=%d faults=0x%x run_enable=%d nsleep=%d\n", g_ctl.bench ? "BENCH" : "AUTO",
            g_ctl.armed, g_ctl.stop_cmd, (unsigned)safety_faults(), safety_run_enable_valid(),
-           (int)motor_stby_is_high());
+           (int)motor_nsleep_is_high());
     printf("v_l=%.3f v_r=%.3f m/s  s=%.3f m (odo %.3f) known=%d fusion=%d sigma=%.3f\n", (double)n.v_l, (double)n.v_r,
            (double)n.s_m, (double)n.s_odo_m, n.progress_known, n.fusion, (double)n.sigma_s_m);
+    printf("wheels m/s: fl=%.3f rl=%.3f fr=%.3f rr=%.3f  counts: fl=%" PRId64 " rl=%" PRId64 " fr=%" PRId64
+           " rr=%" PRId64 "  disagree: l=%d (%" PRIu32 ") r=%d (%" PRIu32 ")\n",
+           (double)n.v_w[WHEEL_FL], (double)n.v_w[WHEEL_RL], (double)n.v_w[WHEEL_FR], (double)n.v_w[WHEEL_RR],
+           n.count[WHEEL_FL], n.count[WHEEL_RL], n.count[WHEEL_FR], n.count[WHEEL_RR], n.disagree[SIDE_L],
+           n.disagree_events[SIDE_L], n.disagree[SIDE_R], n.disagree_events[SIDE_R]);
     car_link_print();
     uwb_print();
     return 0;
@@ -44,7 +49,7 @@ static int cmd_disarm(int argc, char **argv) {
 static int cmd_stop(int argc, char **argv) {
     (void)argc; (void)argv;
     g_ctl.bench_run = false; g_ctl.stop_cmd = true; safety_expire_now(); safety_disable_drivers();
-    printf("stopped: run_enable cleared, STBY low (use 'arm' to clear STOP)\n");
+    printf("stopped: run_enable cleared, nSLEEP low (use 'arm' to clear STOP)\n");
     return 0;
 }
 static int cmd_bench(int argc, char **argv) {
@@ -102,9 +107,9 @@ static int cmd_report(int argc, char **argv) {
     car_stop_trace_t t; safety_trace_get(&t);
     if (!t.pending) { printf("no expiry measured yet\n"); return 0; }
     printf("t_expiry_us=%" PRId64 "\n", t.t_expiry_us);
-    if (t.stby_done) printf("t_stby_low_us=%" PRId64 "  T_stop=%" PRId64 " us (budget %d)\n", t.t_stby_low_us,
-                            t.t_stby_low_us - t.t_expiry_us, CAR_T_STOP_BUDGET_US);
-    else printf("STBY not yet low (expiry pending)\n");
+    if (t.nsleep_done) printf("t_nsleep_low_us=%" PRId64 "  T_stop=%" PRId64 " us (budget %d)\n", t.t_nsleep_low_us,
+                              t.t_nsleep_low_us - t.t_expiry_us, CAR_T_STOP_BUDGET_US);
+    else printf("nSLEEP not yet low (expiry pending)\n");
     if (t.halt_done) printf("t_halt_us=%" PRId64 "  T_halt=%" PRId64 " us (budget %d)\n", t.t_halt_us,
                             t.t_halt_us - t.t_expiry_us, CAR_T_HALT_BUDGET_US);
     else printf("wheels not yet measured stationary\n");

@@ -16,10 +16,10 @@ static car_stop_trace_t s_trace;
 static void IRAM_ATTR wd_expired_cb(void *arg) {
     (void)arg;
     portENTER_CRITICAL_ISR(&s_lock);
-    motor_stby_low();
+    motor_nsleep_low();
     int64_t t = esp_timer_get_time();
     run_wd_expire(&s_wd);
-    if (s_trace.pending && !s_trace.stby_done) { s_trace.t_stby_low_us = t; s_trace.stby_done = true; }
+    if (s_trace.pending && !s_trace.nsleep_done) { s_trace.t_nsleep_low_us = t; s_trace.nsleep_done = true; }
     portEXIT_CRITICAL_ISR(&s_lock);
 }
 
@@ -27,7 +27,7 @@ void safety_init(void) {
     run_wd_init(&s_wd);
     esp_timer_create_args_t a = {.callback = wd_expired_cb, .dispatch_method = ESP_TIMER_ISR, .name = "run_wd"};
     ESP_ERROR_CHECK(esp_timer_create(&a, &s_timer));
-    motor_stby_low();
+    motor_nsleep_low();
 }
 
 bool safety_feed_run_enable(uint32_t t_ctl_ms, uint32_t wire_age_ms, uint32_t u_ms) {
@@ -39,7 +39,7 @@ bool safety_feed_run_enable(uint32_t t_ctl_ms, uint32_t wire_age_ms, uint32_t u_
     if (ok) {
         esp_timer_stop(s_timer);
         s_trace.t_expiry_us = exp;
-        s_trace.pending = true; s_trace.stby_done = false; s_trace.halt_done = false;
+        s_trace.pending = true; s_trace.nsleep_done = false; s_trace.halt_done = false;
         esp_timer_start_once(s_timer, (uint64_t)(exp - now));
     }
     portEXIT_CRITICAL(&s_lock);
@@ -52,12 +52,12 @@ void safety_expire_now(void) {
     portENTER_CRITICAL(&s_lock);
     esp_timer_stop(s_timer);
     run_wd_expire(&s_wd);
-    motor_stby_low();
-    if (!s_trace.pending || s_trace.stby_done || s_trace.t_expiry_us > now) {
-        s_trace.t_expiry_us = now; s_trace.stby_done = false; s_trace.halt_done = false;
+    motor_nsleep_low();
+    if (!s_trace.pending || s_trace.nsleep_done || s_trace.t_expiry_us > now) {
+        s_trace.t_expiry_us = now; s_trace.nsleep_done = false; s_trace.halt_done = false;
     }
     s_trace.pending = true;
-    if (!s_trace.stby_done) { s_trace.t_stby_low_us = esp_timer_get_time(); s_trace.stby_done = true; }
+    if (!s_trace.nsleep_done) { s_trace.t_nsleep_low_us = esp_timer_get_time(); s_trace.nsleep_done = true; }
     portEXIT_CRITICAL(&s_lock);
 }
 
@@ -74,14 +74,14 @@ bool safety_try_enable_drivers(void) {
     bool ok;
     portENTER_CRITICAL(&s_lock);
     ok = run_wd_valid(&s_wd, now) && s_faults == 0;
-    if (ok) motor_stby_high();
+    if (ok) motor_nsleep_high();
     portEXIT_CRITICAL(&s_lock);
     return ok;
 }
 
 void safety_disable_drivers(void) {
     portENTER_CRITICAL(&s_lock);
-    motor_stby_low();
+    motor_nsleep_low();
     portEXIT_CRITICAL(&s_lock);
     motor_outputs_zero();
 }
@@ -100,6 +100,6 @@ void safety_trace_get(car_stop_trace_t *out) {
 }
 void safety_trace_halt(int64_t t_us) {
     portENTER_CRITICAL(&s_lock);
-    if (s_trace.pending && s_trace.stby_done && !s_trace.halt_done) { s_trace.t_halt_us = t_us; s_trace.halt_done = true; }
+    if (s_trace.pending && s_trace.nsleep_done && !s_trace.halt_done) { s_trace.t_halt_us = t_us; s_trace.halt_done = true; }
     portEXIT_CRITICAL(&s_lock);
 }

@@ -158,7 +158,7 @@ static void publish_own(uint32_t now) {
 
 static void mesh_task(void *arg) {
     (void)arg;
-    bool wdt = esp_task_wdt_add(NULL) == ESP_OK; /* a hung link resets the chip; STBY stays low */
+    bool wdt = esp_task_wdt_add(NULL) == ESP_OK; /* a hung link resets the chip; nSLEEP stays low */
     uint32_t next_nbrs = 0, next_pos = 0;
     pm_espnow_rx rx;
     for (;;) {

@@ -1,5 +1,5 @@
 /* Motion permission and the drivers-off guarantee.
- * The run_enable expiry timer fires from the esp_timer ISR and drives STBY low without any task. */
+ * The run_enable expiry timer fires from the esp_timer ISR and drives nSLEEP low without any task. */
 #ifndef CAR_SAFETY_H
 #define CAR_SAFETY_H
 #include <stdbool.h>
@@ -9,10 +9,10 @@ typedef enum { FAULT_NONE = 0, FAULT_STALL = 1, FAULT_ENCODER = 2, FAULT_MANUAL 
 
 typedef struct {
     int64_t t_expiry_us;     /* scheduled (or forced) expiry instant */
-    int64_t t_stby_low_us;   /* STBY driven low */
+    int64_t t_nsleep_low_us; /* nSLEEP driven low */
     int64_t t_halt_us;       /* wheels measured stationary (set by control task) */
     bool pending;            /* an expiry is being measured */
-    bool stby_done;
+    bool nsleep_done;
     bool halt_done;
 } car_stop_trace_t;
 
@@ -23,7 +23,7 @@ void safety_expire_now(void);          /* simulate run_enable loss now */
 bool safety_run_enable_valid(void);
 /* Enable the drivers only if run_enable is valid and no fault is latched. */
 bool safety_try_enable_drivers(void);
-void safety_disable_drivers(void);     /* task context: STBY low then PWM zero */
+void safety_disable_drivers(void);     /* task context: nSLEEP low then PWM inputs low */
 void safety_fault(car_fault_t f);
 uint32_t safety_faults(void);
 void safety_clear_faults(void);

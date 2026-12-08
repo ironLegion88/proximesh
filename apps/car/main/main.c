@@ -19,14 +19,21 @@
 #include "safety.h"
 #include "speed_pi.h"
 #include "uwb.h"
+#include "wheel_enc.h"
 
-#define FW_VERSION "0.2.0"
+#define FW_VERSION "0.3.0"
 static const char *TAG = "car";
 car_ctl_t g_ctl;
 
 static speed_pi_t s_pi[2];
-static int s_stall_ms[2];
+static wheel_stall_t s_stall[WHEEL_N];
+static uint32_t s_slow_ms[SIDE_N];
 static bool s_halt_printed;
+static const wheel_stall_cfg_t k_stall = {.duty_min = CAR_STALL_DUTY_MIN, .time_ms = CAR_STALL_TIME_MS,
+                                          .min_counts = CAR_STALL_MIN_COUNTS};
+static const underspeed_cfg_t k_slow = {.frac = CAR_STALL_SPEED_FRAC, .min_target_mps = CAR_STALL_MIN_TARGET_MPS,
+                                        .time_ms = CAR_STALL_TIME_MS};
+static const char *const k_wheel_name[WHEEL_N] = {"front left", "rear left", "front right", "rear right"};
 
 static float clampf(float v, float lim) { return v > lim ? lim : (v < -lim ? -lim : v); }
 
@@ -91,40 +98,45 @@ static void control_task(void *arg) {
         }
 
         if (want) {
-            if (!motor_stby_is_high() && !safety_try_enable_drivers()) want = false;
+            if (!motor_nsleep_is_high() && !safety_try_enable_drivers()) want = false;
         }
         if (!want) {
             safety_disable_drivers();
             speed_pi_reset(&s_pi[0]); speed_pi_reset(&s_pi[1]);
-            s_stall_ms[0] = s_stall_ms[1] = 0;
+            for (int w = 0; w < WHEEL_N; w++) wheel_stall_init(&s_stall[w], n.count[w]);
+            s_slow_ms[0] = s_slow_ms[1] = 0;
         } else {
-            float v[2] = {n.v_l, n.v_r};
-            for (int i = 0; i < 2; i++) {
-                float d = open_loop ? g_ctl.bench_duty
-                                    : speed_pi_step(&s_pi[i], target, v[i], dt);
-                motor_set_duty((motor_side_t)i, clampf(d, CAR_DUTY_MAX));
-                /* stall: commanded motion, no wheel movement. The no-wheels bench image skips it. */
-                if (!CAR_NO_WHEELS && (fabsf(target) >= CAR_STALL_MIN_TARGET_MPS || (open_loop && fabsf(g_ctl.bench_duty) > 0.3f))) {
-                    float thr = open_loop ? 0.01f : CAR_STALL_SPEED_FRAC * fabsf(target);
-                    if (fabsf(v[i]) < thr) s_stall_ms[i] += CAR_CTRL_PERIOD_MS; else s_stall_ms[i] = 0;
-                    if (s_stall_ms[i] >= CAR_STALL_TIME_MS) {
+            float v[SIDE_N] = {n.v_l, n.v_r};
+            for (int i = 0; i < SIDE_N; i++) {
+                float d = clampf(open_loop ? g_ctl.bench_duty : speed_pi_step(&s_pi[i], target, v[i], dt), CAR_DUTY_MAX);
+                motor_set_duty((motor_side_t)i, d);
+                /* stall: a wheel of a driven side that does not turn, or a side far below its target.
+                 * The no-wheels bench image skips it. */
+                if (CAR_NO_WHEELS) continue;
+                for (int w = 2 * i; w < 2 * i + 2; w++) {
+                    if (wheel_stall_step(&s_stall[w], &k_stall, d, n.count[w], CAR_CTRL_PERIOD_MS)) {
                         safety_fault(FAULT_STALL);
-                        ESP_LOGE(TAG, "stall fault on %s", i ? "right" : "left");
+                        ESP_LOGE(TAG, "stall fault: %s wheel not turning at duty %.2f", k_wheel_name[w], (double)d);
                     }
+                }
+                if (!open_loop && underspeed_step(&s_slow_ms[i], &k_slow, target, v[i], CAR_CTRL_PERIOD_MS)) {
+                    safety_fault(FAULT_STALL);
+                    ESP_LOGE(TAG, "stall fault: %s side at %.3f m/s for a %.3f m/s target", i ? "right" : "left",
+                             (double)v[i], (double)target);
                 }
             }
         }
 
         /* G15 measurement: wheels stationary after an expiry */
         car_stop_trace_t tr; safety_trace_get(&tr);
-        if (tr.pending && tr.stby_done && !tr.halt_done && n.stationary) {
+        if (tr.pending && tr.nsleep_done && !tr.halt_done && n.stationary) {
             safety_trace_halt(n.last_move_us > tr.t_expiry_us ? n.last_move_us : tr.t_expiry_us);
             s_halt_printed = false;
         }
         safety_trace_get(&tr);
         if (tr.halt_done && !s_halt_printed) {
             s_halt_printed = true;
-            printf("[G15] T_stop=%lld us, T_halt=%lld us\n", (long long)(tr.t_stby_low_us - tr.t_expiry_us),
+            printf("[G15] T_stop=%lld us, T_halt=%lld us\n", (long long)(tr.t_nsleep_low_us - tr.t_expiry_us),
                    (long long)(tr.t_halt_us - tr.t_expiry_us));
         }
     }
