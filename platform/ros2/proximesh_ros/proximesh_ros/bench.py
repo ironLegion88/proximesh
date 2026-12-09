@@ -11,7 +11,7 @@ import argparse
 import json
 import time
 
-from .glyph_link import GlyphLink
+from .glyph_link import GLYPH_LINKS, RELAY_RX_PORT, RELAY_TX_PORT, open_link
 from .pmloc import VALIDITY_NAMES
 from .ugv_uwb import UgvUwbBridge, UwbConfig
 
@@ -20,6 +20,10 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--tag", required=True, help="Qorvo tag serial port (the DWM3001CDK's J20 USB)")
     ap.add_argument("--glyph", help="UGV controller Glyph USB port; omit to only solve and print")
+    ap.add_argument("--glyph-link", choices=GLYPH_LINKS, default="serial",
+                    help="serial (--glyph port), relay (UDP to jetson/teleop.py) or none")
+    ap.add_argument("--relay-tx-port", type=int, default=RELAY_TX_PORT, help="relay: UDP port teleop listens on")
+    ap.add_argument("--relay-rx-port", type=int, default=RELAY_RX_PORT, help="relay: UDP port to listen on")
     ap.add_argument("--config", required=True, help="anchor configuration (JSON)")
     ap.add_argument("--secs", type=float, default=0, help="stop after this many seconds (0 = run until Ctrl+C)")
     a = ap.parse_args(argv)
@@ -27,7 +31,7 @@ def main(argv=None):
     import serial  # pyserial
     cfg = UwbConfig.load(a.config)
     tag = serial.Serial(a.tag, 115200, timeout=0.02)
-    glyph = GlyphLink.open(a.glyph) if a.glyph else None
+    glyph = open_link(a.glyph_link, a.glyph or "", a.relay_tx_port, a.relay_rx_port)
     counts = {name: 0 for name in VALIDITY_NAMES.values()}
     bridge = UgvUwbBridge(cfg, tag, glyph,
                           on_estimate=lambda e, now: counts.__setitem__(e.fix.validity_name,
@@ -56,6 +60,7 @@ def main(argv=None):
         print(json.dumps({"tag_bytes": bridge.tag_bytes, "blocks": bridge.pipeline.blocks,
                           "validity": counts, "parser": bridge.pipeline.parser_counters,
                           "glyph_sent": glyph.sent if glyph else None,
+                          "glyph_link": glyph.stats() if glyph else None,
                           "glyph_refusals": list(glyph.refusals) if glyph else None}))
         tag.close()
         if glyph is not None:

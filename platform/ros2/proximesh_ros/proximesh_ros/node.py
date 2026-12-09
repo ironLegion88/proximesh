@@ -22,7 +22,7 @@ from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy, qos_profile_sensor_data
 from std_msgs.msg import String
 
-from .glyph_link import GlyphLink
+from .glyph_link import GLYPH_LINKS, RELAY_RX_PORT, RELAY_TX_PORT, open_link
 from .pmloc import LOST
 from .ugv_uwb import Estimate, UgvUwbBridge, UwbConfig
 
@@ -34,17 +34,22 @@ class UgvUwbNode(Node):
         super().__init__("proximesh_ugv_uwb")
         p = self.declare_parameter
         tag_port = p("tag_port", "/dev/ttyACM0").value
-        glyph_port = p("glyph_port", "").value  # empty: do not forward to the mesh
+        glyph_link = p("glyph_link", "serial").value  # serial | relay | none
+        glyph_port = p("glyph_port", "").value  # serial link: the Glyph's port; empty = do not forward to the mesh
+        relay_tx_port = int(p("relay_tx_port", RELAY_TX_PORT).value)  # relay link: UDP port teleop listens on
+        relay_rx_port = int(p("relay_rx_port", RELAY_RX_PORT).value)  # relay link: UDP port we listen on
         config_file = p("config_file", "").value
         self._frame = p("map_frame", "proximesh_map").value
         status_hz = float(p("status_hz", 2.0).value)
+        if glyph_link not in GLYPH_LINKS:
+            raise RuntimeError(f"parameter glyph_link must be one of {GLYPH_LINKS}, not {glyph_link!r}")
         if not config_file:
             raise RuntimeError("parameter config_file (anchor configuration JSON) is required")
 
         import serial  # pyserial
         self._cfg = UwbConfig.load(config_file)
         self._tag = serial.Serial(tag_port, 115200, timeout=0)
-        self._glyph = GlyphLink.open(glyph_port) if glyph_port else None
+        self._glyph = open_link(glyph_link, glyph_port, relay_tx_port, relay_rx_port)
         self._bridge = UgvUwbBridge(self._cfg, self._tag, self._glyph,
                                     status_period_s=1.0 / status_hz if status_hz > 0 else 0,
                                     on_estimate=self._on_estimate)
@@ -55,7 +60,9 @@ class UgvUwbNode(Node):
         self._pub_coord = self.create_publisher(String, "/proximesh/coordination", latched)
         self._last_status_rx = None
         self.create_timer(0.02, self._step)
-        self.get_logger().info(f"tag {tag_port}, glyph {glyph_port or '(none)'}, {len(self._cfg.anchors)} anchors, "
+        glyph_desc = {"serial": glyph_port, "relay": f"relay udp tx {relay_tx_port} rx {relay_rx_port}"}.get(glyph_link)
+        self._last_stats_log = time.monotonic()
+        self.get_logger().info(f"tag {tag_port}, glyph {glyph_desc or '(none)'}, {len(self._cfg.anchors)} anchors, "
                                f"frame_id {self._cfg.frame_id}")
 
     def _step(self):
@@ -65,7 +72,11 @@ class UgvUwbNode(Node):
             self._last_status_rx = g.status_rx
             st = dict(g.status)
             st["rx_age_s"] = round(time.monotonic() - g.status_rx, 3)
+            st["link"] = g.stats()  # sent, refused, drops (relay: dropped, rx_bad)
             self._pub_coord.publish(String(data=json.dumps(st, separators=(",", ":"))))
+        if g is not None and time.monotonic() - self._last_stats_log >= 30.0:
+            self._last_stats_log = time.monotonic()
+            self.get_logger().info(f"glyph link: {g.stats()}")
 
     def _on_estimate(self, e: Estimate, now_ms: int):
         f = e.fix

@@ -9,7 +9,10 @@ def generate_launch_description():
     args = {
         # Stable names: ls /dev/serial/by-id/ (the tag is a Nordic/SEGGER device, the Glyph an Espressif one).
         "tag_port": "/dev/ttyACM0",
-        "glyph_port": "",  # empty = solve and publish only, nothing sent to the mesh
+        "glyph_link": "serial",  # serial | relay (UDP to jetson/teleop.py, which owns the Glyph port) | none
+        "glyph_port": "",  # serial link only; empty = solve and publish only, nothing sent to the mesh
+        "relay_tx_port": "47830",  # relay link: UDP port teleop listens on
+        "relay_rx_port": "47831",  # relay link: UDP port this node listens on
         "config_file": "",
         "map_frame": "proximesh_map",
         "status_hz": "2.0",
