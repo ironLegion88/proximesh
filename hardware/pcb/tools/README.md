@@ -27,6 +27,9 @@ python hardware/pcb/tools/preview.py hardware/pcb/node-carrier/geometry.json car
 (`preview.py` needs matplotlib.)
 
 `make_footprints.py` writes `ProxiMesh.pretty`: headers with 2 mm pads, the 6 mm tactile switch, the Glyph S3
-sockets (full and shortened), wire links, and the DRV8833 and MP1584 modules. The module footprints are drawn from
-typical module sizes and are marked MEASURE in the script; check them on the 1:1 print before etching.
+sockets (full and shortened), wire links, and the DRV8833 and MP1584 modules.
+- The module footprints (16-pin DRV8833, SmartElex MP1584) are measured from photos of the modules in the lab. They
+  are marked MEASURE in the script; check them on the 1:1 print before etching.
+- A wire link's two pads are both pad 1 and the footprint marks duplicate pad numbers as jumpers, so DRC treats the
+  wire as joining them.
 `template.kicad_pro` is the rev A project file whose design rules every board copies.
