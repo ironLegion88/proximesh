@@ -148,7 +148,8 @@ prints without supports.
 | Toggle (flick) switch with a 6 mm threaded collar and nut | 2 | main power (deck front right) and motor kill (deck front left) |
 | Double-sided foam tape (optional) | | under the pack and the BMS |
 
-Heat-set inserts: hole diameter is `INSERT_OD - 0.6` (4.0 mm for 4.6 mm inserts), depth 6 mm.
+Heat-set inserts: hole diameter is `INSERT_OD - 0.6` (4.0 mm for 4.6 mm inserts), depth 7.5 mm,
+so an M3 x 8 through the deck or the board stops short of the bottom of the hole.
 Set them with the soldering iron before any other assembly.
 
 ## Assembly
