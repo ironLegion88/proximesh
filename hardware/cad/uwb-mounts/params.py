@@ -112,10 +112,10 @@ DWM = dict(
     back_clear=5.0,  # MEASURE: tallest part or pin end on the back of the PCB
     front_clear=22.0,  # MEASURE: tallest part on the front incl. Dupont housings on J10 and the wire bend
     usb_kind="micro",
-    usb_edge="right",  # MEASURE: edge with J9 (J-Link, reflashing) and J20: "right", "left" (box mirrors) or "bottom"
-    usb_pos=(20.0, 34.0),  # MEASURE: centre of each port along that edge (v for right, u for bottom)
+    usb_edge="left",  # PHOTO: J9 and J20 are on the left edge seen with the antenna up and components towards you
+    usb_pos=(31.0, 42.0),  # PHOTO (scaled): centre of each port along that edge, from the antenna edge (v)
     usb_y=1.5,  # MEASURE: port centre above the PCB component face
-    clamp_v=(10.0, 47.0),  # tab positions along the left and right edges; keep clear of the USB ports
+    clamp_v=(10.0, 51.5),  # tab positions along the left and right edges; keep clear of the USB ports
     led_window=(6.0, 36.0, 31.0, 12.0),  # MEASURE: u, v, width, height of the light window over the LEDs
 )
 BU03 = dict(
