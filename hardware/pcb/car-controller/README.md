@@ -5,7 +5,7 @@ carrier. It carries:
 - a Glyph S3 on female sockets;
 - two 16-pin DRV8833 driver modules, one per side of the car, each driving a front and a rear N20 motor;
 - three MP1584 buck modules: 5 V logic, plus a 10 V motor rail for each side;
-- the battery input with fuse and switch leads;
+- the battery input and the main and kill switch leads (no fuse);
 - battery and kill-switch sensing;
 - four encoder headers, the ARM button and a status LED;
 - a UART port for the BU03 UWB kit.
@@ -37,8 +37,7 @@ places the parts, lays the tracks and GND pour, runs DRC and writes every fabric
 | U6 | MP1584 buck, left motor rail | rear, bottom | VMOT in, VM_L out to U3. **Set to 10.0 V before fitting** |
 | JP1 | Wire link, 10.16 mm | beside U4 | Solid wire on the top side. It carries VM_R over the battery and kill sense feeds |
 | J1 | Phoenix MKDS 2-pin, 5.08 mm | rear edge | 3S battery: pin 1 BAT+ (square pad, lower), pin 2 GND. Wire entry faces the rear edge |
-| F1 | Littelfuse 372 radial fuse, 3 A | rear edge, above J1 | Between J1 and the main switch |
-| J2 | JST-XH 2P, main switch lead | rear edge, top | Pin 1 from the fuse, pin 2 to VBAT. The switch's two wires go to this plug |
+| J2 | JST-XH 2P, main switch lead | rear edge, top | Pin 1 BAT+ from J1, pin 2 to VBAT. The switch's two wires go to this plug |
 | J3 | JST-XH 2P, kill switch lead | rear edge, below J2 | Pin 1 VBAT, pin 2 VMOT. Cuts both motor bucks only; the Glyph stays powered |
 | D1 | 1N5819 Schottky | front right, beside U2 | Feeds 5 V to the Glyph's 5V pin (VB), so the Glyph's USB-C cannot back-feed the buck. Band (cathode) toward the Glyph |
 | R1, R2 | 47k, 10k | R1 behind U2, R2 under the Glyph's antenna end | VBAT divider to GPIO4: 12.6 V reads 2.21 V |
@@ -54,6 +53,24 @@ places the parts, lays the tracks and GND pour, runs DRC and writes every fabric
 Pin 1 of every motor header (square pad) is its bridge's OUT2, so the four motor cables can be made the same way.
 A motor that turns the wrong way is fixed by turning its 2-pin plug around, or in firmware. The encoder A/B pair
 then swaps too, which the firmware's per-motor direction setting covers.
+
+### Motor cables
+
+Each N20's encoder board has a 6-pin plug labelled M1, GND, C1, C2, VCC, M2. On the motors in the lab the wires
+are white, blue, green, yellow, black and red in that order (checked on one motor; read each board's labels
+before cutting). Split each cable into a 2-pin and a 4-pin Dupont housing:
+
+| Motor wire | Label | Board header |
+|---|---|---|
+| white | M1 | motor header pin 1 (square pad) |
+| red | M2 | motor header pin 2 |
+| green | C1 | encoder header pin 1 (A) |
+| yellow | C2 | encoder header pin 2 (B) |
+| blue | GND | encoder header pin 3 (GND) |
+| black | VCC | encoder header pin 4 (3V3) |
+
+Black is VCC and blue is GND on this cable, the opposite of the usual colours. Swapping them reverse-powers
+the encoder.
 
 ### Driver modules
 
@@ -98,13 +115,16 @@ boot banner still toggles GPIO43 at reset, but R4 holds both drivers asleep, so 
 
 ## Power
 
-- Logic path: Battery (J1) -> fuse F1 -> main switch (J2) -> VBAT -> 5 V buck U4 -> 5 V -> D1 -> Glyph VB. The
+- Logic path: Battery (J1) -> main switch (J2) -> VBAT -> 5 V buck U4 -> 5 V -> D1 -> Glyph VB. The
   5 V rail also feeds the BU03 port.
 - Motor path: VBAT -> kill switch (J3) -> VMOT, which feeds both motor bucks:
   - U5 -> VM_R (10 V) -> right driver;
   - U6 -> VM_L (10 V) -> left driver.
 
 Notes:
+- There is no fuse on the board (none in the lab). The only over-current cut-off is the pack's own protection
+  board (the Pro-Range pack is sold as a protected pack); the optional 3S BMS adds a second one. Keep a current
+  limit on the bench supply for every first power-up, and never short J1.
 - Each motor buck feeds one driver and two N20 motors. That is about 0.2–0.4 A when driving and under about 1 A
   when both motors start from a stop, within the module's 1.5–1.8 A rating. These are typical N20 figures, not
   measured.
@@ -135,7 +155,9 @@ metres, so this is accepted.
 
 ## Measure before etching
 
-The module footprints come from photos of the modules in the lab, not from datasheets. Print
+The module footprints come from photos of the modules in the lab, not from datasheets. The Phoenix terminal, the
+axial resistors, the DO-41 diode, the 3 mm LED and the JST-XH leads use the same KiCad footprints as the UGV
+controller boards, which are built and working with the lab's parts, so they need no check. Print
 `fab/car-controller-silkscreen-1to1.pdf` at 100 % and lay each module on it face up, pins down.
 - The changes go in [`../tools/make_footprints.py`](../tools/make_footprints.py) (`DRV_*`, `MP_*`) or in
   `build.py`. Then re-run both scripts.
@@ -148,8 +170,6 @@ The module footprints come from photos of the modules in the lab, not from datas
 | MP1584 terminals | seen from the top with IN on the left: IN- top left, IN+ bottom left, OUT- top right, OUT+ bottom right | `mp1584()` |
 | Module spacing | U3 and U6 about 0.9 mm apart; U4/U5 to J1-J3 about 0.5 mm | positions in `build.py` |
 | Phoenix terminal wire entry | faces the rear edge (x = 100) | J1 rotation in `build.py` |
-| Fuse body | 8.5 mm round, 5.08 mm pin pitch | F1 footprint |
-| N20 encoder lead order | the header is A, B, GND, 3V3; check the motor cable's colours and wire to that order | the jumper cable |
 
 The MP1584 check matters most. A module that is mirrored against the print would put the battery on its output.
 
@@ -171,7 +191,7 @@ Do not etch until the DRV8833 and MP1584 holes match the 1:1 print.
 1. **Before the sockets:** R2, R4 and R5 lie flat under the Glyph. Fit them first, flat against the board.
 2. JP1: solid 0.6 mm wire on the top side, flat against the board. Then D1 (band toward the Glyph), R1, R3, R6,
    D2 (flat side to the square pad) and SW1.
-3. Headers J4-J12 and J8, then J2, J3, F1 and J1.
+3. Headers J4-J12 and J8, then J2, J3 and J1.
 4. Female sockets: 1x10 for Glyph pins 1-10 and 1x15 for pins 14-28.
 5. Set the bucks on the bench, unloaded, with a multimeter. Feed each module 12 V from a supply with a 0.3 A
    current limit. Set U4 to 5.0 V, and U5 and U6 to 10.0 V. Recheck at 12.6 V in, then fit all three.
