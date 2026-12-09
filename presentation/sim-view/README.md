@@ -1,0 +1,53 @@
+# Simulation viewer
+
+Plain canvas and DOM viewer for the simulator's traces (`../sim/SCHEMA.md`, `proximesh.simtrace/1`). No dependencies, no
+build step; it reads the traces and draws them, it never computes anything. Every trace is labelled SIMULATED (real C
+coordination code in the loop) or ILLUSTRATIVE (model only), and the stamp, the one-line claim and the assumptions
+panel are always available. Nothing it shows is a measurement.
+
+## Run
+
+Open `index.html` directly (works from `file://`), or serve the `presentation/` folder (`python presentation/deck/serve.py`)
+and open http://localhost:8080/sim-view/. The page needs `../tokens.css` and `../assets/` and does not depend on the deck.
+
+## Data
+
+`data/index.js` (written by the simulator) sets `PM_SIM.order`; each `data/<scenario>.js` sets
+`PM_SIM.traces["<scenario>"]`. The tab labels are the traces' `title`. If `PM_SIM.order` is empty or missing, the viewer
+shows `data/_sample.js`, a small hand-made ILLUSTRATIVE trace titled "Viewer sample".
+
+## Controls
+
+| Input | Action |
+|---|---|
+| Space | play / pause |
+| 1 to 9 | pick scenario |
+| A, Assumptions button | toggle the assumptions panel |
+| Left / Right, Home / End | seek 2 s back / forward, restart, jump to end (standalone only) |
+| 1x 2x 4x 8x | playback speed |
+| Click an event in the log or the timeline | seek (log) / drag the timeline (scrub) |
+
+URL parameters: `scenario=<id>`, `t=<seconds>`, `speed=<n>`, `autoplay=1`, `embed=1`, `asm=1` (panel open).
+
+## Embedding
+
+`?embed=1` drops the page title and fills the iframe (the layout scales to the window). The deck can send
+`{type: 'proximesh-deck', cmd, value}` with `cmd` one of `play`, `pause`, `live`, `replay`, `scenario` (`value` = id),
+and also `speed` and `seek`. ArrowLeft, ArrowRight, PageUp, PageDown, Home, End, Escape, `o` and `f` are forwarded to the
+parent as `{type: 'proximesh-key', key}` so a clicker keeps working while the embed has focus.
+
+## Sprites
+
+Original SVG sprites live in `../assets/stickers/svg/` (`sim-car`, `sim-ugv`, `sim-robot`, `sim-person`, `sim-handheld`,
+`sim-anchor`, `sim-mesh-node`). Agents are drawn top-down facing +x, rotated by heading and tinted by state (WAITING
+ochre, IN_ZONE olive, STOPPED brick, FAULT ink, DONE faded). The Canva cat stickers and paper tiles are local-only and
+optional; see `../README.md`.
+
+## Trace assumptions made by the viewer
+
+- State names are read from `states.*`; the viewer recognises WAITING, STOPPED, IN_ZONE, FAULT, DONE (agents), HELD,
+  NO_COORDINATOR (zones) and DOWN, ALERT (nodes). Other names are drawn untinted.
+- `frames.zones[id].lease_ms` is scaled against its own maximum for the lease ring.
+- A message hop is drawn for 0.35 s of simulated time and fades over 1.2 s; hop endpoints are node ids from
+  `world.nodes` or agent ids, positioned at the time the hop is drawn.
+- Waiting tile counts agents in WAITING or STOPPED; nodes up counts nodes not in DOWN.
