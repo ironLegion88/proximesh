@@ -70,10 +70,11 @@ Rules: UWB-kit USB ports unplugged while on node cell unless back-feed/charger c
 **Node option B (fallback for UWB nodes)**
 ```
 USB-C (HW-465A, input only, 5 V) ─► HW-465A charger ─► 2× MJ1 in parallel (matched) ─► (protection?) ─► boost ─► diode-OR ─► UPS+ ≈ 5 V (measure)
-UPS+ ─► Schottky ─► Glyph USB/5V pin 10 ─► Glyph 3V3 ─► ESP32-S3, TFT
-UPS+ ─► DWM3001CDK J10 5 V (VRPI) or micro-USB  |  BU03-Kit 5V pin 20
+UPS+ ─► series diode ─► Glyph USB/5V pin 10 ─► Glyph 3V3 ─► ESP32-S3, TFT
+UPS+ ─► series diode ─► DWM3001CDK J10 5 V (VRPI) or micro-USB  |  BU03-Kit 5V pin 20
 Cell+ ─► divider ─► GPIO10
 Rules: Glyph JST/BAT empty; do not plug Glyph USB-C while on UPS unless back-feed test passes.
+Series diode (DECISION 2026-12-09): 1N5819 Schottky, about 0.3 V drop. None is in the lab, so the build fits a 1N4740A–1N4756A (10–47 V Zener) forward-biased, band toward the load, as a plain silicon diode: about 0.9 V drop, so the load sees about 4.1 V. Never 1N4728A–1N4734A: their 3.3–5.6 V breakdown is at or below the 5 V rail and would pass USB power backwards.
 ```
 **Car (power option CP2, provisional)**
 ```
@@ -81,7 +82,7 @@ Motor domain:  HW-465A (2× MJ1) UPS+ 5 V ─► fuse (TBD) ─► latching E-st
 Logic domain:  controller Glyph + own 18650 (option A) ─► 3V3 ─► TB6612 VCC, encoder VCC
 Ground:        joined once at the TB6612 module (star)
 Spatial node:  standard node on the car, own cell, no wired connection
-CP1 alternative: 3S pack ─► (TDT BMS if pack has none) ─► fuse ─► E-stop ─► VM (≤12.6 V); LM2596 5 V ─► Schottky ─► Glyph 5V pin; requires 3S charger.
+CP1 alternative: 3S pack ─► (TDT BMS if pack has none) ─► fuse ─► E-stop ─► VM (≤12.6 V); LM2596 5 V ─► series diode (as node option B) ─► Glyph 5V pin; requires 3S charger.
 ```
 
 ### 4.4 Per-node current budget (at 3.3 V unless noted; ranges reflect uncertainty)
