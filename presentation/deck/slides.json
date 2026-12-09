@@ -261,6 +261,8 @@
    "fb_head": "Viewer not running",
    "fb_text": "The simulation viewer is served from presentation/sim-view/ by deck/serve.py. Start it, then Retry. ",
    "start_hint": "python presentation/deck/serve.py, then reload this slide.",
+   "print_image": "../assets/print/sim-crossroads.png",
+   "print_caption": "Simulation at 50 s: coordinator unplugged, every vehicle stopped, V4 kept in the zone.",
    "qualifier": "Simulation of the coordination rules at a crossroads. Not a measurement of the hardware.",
    "tags": [
     {
@@ -426,6 +428,8 @@
    "fb_head": "Viewer not running",
    "fb_text": "The simulation viewer is served from presentation/sim-view/ by deck/serve.py. Start it, then Retry. ",
    "start_hint": "python presentation/deck/serve.py, then reload this slide.",
+   "print_image": "../assets/print/sim-warehouse.png",
+   "print_caption": "Warehouse at 45 s: Aisle 2 stays reserved around the failed robot; the other aisles keep working.",
    "qualifier": "Crossroads and warehouse run the real zone kernels; the other three are simple models. No scale or performance claim.",
    "tags": [
     {
