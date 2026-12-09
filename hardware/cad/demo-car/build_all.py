@@ -21,6 +21,7 @@ import assembly
 import body
 import cover
 import deck
+import deck_spacer
 import mast
 import motor_clamp
 import params as P
@@ -31,6 +32,7 @@ from common import OUT, export_part
 PARTS = [  # name, module, quantity
     ("body", body, 1),
     ("deck", deck, 1),
+    ("deck_spacer", deck_spacer, 1),
     ("motor_clamp", motor_clamp, 4),
     ("wheel", wheel, 4),
     ("mast", mast, 1),
@@ -91,14 +93,14 @@ def main(argv):
         render.render(no_deck, os.path.join(OUT, "preview-chassis-open.png"), azimuth=-50,
                       elevation=45, title="Body with motors, clamps, battery and BMS (deck removed)")
         sheet, x = [], 0.0
-        colours = {"body": (110, 190, 120), "deck": (225, 225, 225), "motor_clamp": (230, 140, 60),
+        colours = {"body": (110, 190, 120), "deck": (225, 225, 225), "deck_spacer": (200, 200, 200), "motor_clamp": (230, 140, 60),
                    "wheel": (55, 55, 60), "mast": (90, 140, 220), "cover": (240, 240, 235)}
         for name, pose in printed.items():
             bb = pose.bounding_box()
             sheet.append((Pos(x - bb.min.X, 0, 0) * pose, colours[name]))
             x += bb.size.X + 15
         render.render(sheet, os.path.join(OUT, "preview-print-parts.png"), azimuth=-70, elevation=40,
-                      size=(1600, 700), title="Printed parts in print orientation: body, deck, "
+                      size=(1600, 700), title="Printed parts in print orientation: body, deck, deck spacer, "
                       "motor clamp (x4), wheel (x4), mast, optional cover")
 
     if "--slice" in argv:

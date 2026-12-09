@@ -33,6 +33,7 @@ FILAMENT = "Creality Generic PETG @K1-all"
 PLATES = [
     ("body", [("body.stl", 1)], "floor on the bed"),
     ("deck", [("deck.stl", 1)], "top face up"),
+    ("deck_spacer", [("deck_spacer.stl", 1)], "flat"),
     ("wheels_and_clamps", [("wheel.stl", 4), ("motor_clamp.stl", 4)], "wheels inner face down, clamps on their side"),
     ("mast", [("mast.stl", 1)], "lying on the plate face"),
     ("cover (optional)", [("cover.stl", 1)], "roof down, posts up"),

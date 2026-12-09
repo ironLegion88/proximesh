@@ -7,6 +7,7 @@ from build123d import Compound, Color, Plane, mirror
 import body
 import cover
 import deck
+import deck_spacer
 import mast
 import motor_clamp
 import params as P
@@ -17,6 +18,7 @@ from common import cyl_y
 PRINTED = {
     "body": (110, 190, 120),
     "deck": (225, 225, 225),
+    "deck_spacer": (200, 200, 200),
     "clamp": (230, 140, 60),
     "wheel": (55, 55, 60),
     "mast": (90, 140, 220),
@@ -29,6 +31,7 @@ def build_parts():
     """Return a list of (name, shape, rgb, printed) in vehicle coordinates."""
     items = [("body", body.build(), PRINTED["body"], True),
              ("deck", deck.build(), PRINTED["deck"], True),
+             ("deck_spacer", deck_spacer.build(), PRINTED["deck_spacer"], True),
              ("mast", mast.build(), PRINTED["mast"], True),
              ("cover", cover.build(), PRINTED["cover"], True)]
     clamp_fl = motor_clamp.build(P.AXLE_X, 1, seated=False)
@@ -150,6 +153,9 @@ def clearance_checks(items):
     gap = shapes["deck"].bounding_box().min.Z - max(
         shapes[f"clamp_{t}"].bounding_box().max.Z for t in CORNERS)
     out.append(f"deck underside above the motor clamps: {gap:.1f} mm")
+    room = shapes["deck"].bounding_box().min.Z - P.AXLE_Z
+    out.append(f"deck underside above the motor axis (room for the encoder board, plug and cable above the motor): "
+               f"{room:.1f} mm, of which the deck spacer adds {P.DECK_SPACER_H:.1f}")
     engage = P.SHAFT_LEN - P.SKIN_T - P.WHEEL_GAP
     out.append(f"shaft engaged in the wheel hub: {engage:.1f} mm")
     return out

@@ -70,25 +70,28 @@ def battery_guides():
     return out
 
 
-def deck_supports():
-    """Front corner columns and rear piers carrying the deck inserts and the mast inserts."""
+def deck_supports(z0=None, z1=None):
+    """Front corner columns and rear piers carrying the deck inserts and the mast inserts, from z0 to z1
+    (default: from the floor to the body rim)."""
+    z0 = P.FLOOR_Z1 - 0.01 if z0 is None else z0
+    z1 = P.BODY_Z1 if z1 is None else z1
     out = []
     for x, y in P.DECK_SCREWS:
         if x > 0:
-            out.append(cyl_z(x, y, P.FLOOR_Z1 - 0.01, P.DECK_Z0, P.DECK_COLUMN_D))
+            out.append(cyl_z(x, y, z0, z1, P.DECK_COLUMN_D))
             ya, yb = sorted((y, (P.HALF_W - 0.5) * (1 if y > 0 else -1)))
-            out.append(box(x - 1.5, x + 1.5, ya, yb, P.FLOOR_Z1 - 0.01, P.DECK_Z0))
+            out.append(box(x - 1.5, x + 1.5, ya, yb, z0, z1))
     x_in = P.BODY_X0 + P.WALL_T - 0.01
     for sy in (-1, 1):
         ya, yb = sorted((sy * 6.0, sy * 26.0))
-        out.append(box(x_in, x_in + P.REAR_PIER_D + 0.01, ya, yb, P.FLOOR_Z1 - 0.01, P.DECK_Z0))
+        out.append(box(x_in, x_in + P.REAR_PIER_D + 0.01, ya, yb, z0, z1))
     return out
 
 
 def insert_holes():
     out = []
     for x, y in P.DECK_SCREWS:
-        out.append(cyl_z(x, y, P.DECK_Z0 - P.INSERT_DEPTH, P.DECK_Z0 + 1, P.INSERT_HOLE))
+        out.append(cyl_z(x, y, P.BODY_Z1 - P.INSERT_DEPTH, P.BODY_Z1 + 1, P.INSERT_HOLE))
     for sy in (-1, 1):
         for z in P.MAST_SCREWS_Z:
             out.append(cyl_x(sy * P.MAST_SCREWS_Y, z, P.BODY_X0 - 1,
@@ -116,7 +119,7 @@ def floor_cuts():
 
 def build():
     o = outline()
-    shell = prism(o, P.FLOOR_Z0, P.DECK_Z0) - prism(inset(o, P.WALL_T), P.FLOOR_Z1, P.DECK_Z0 + 1)
+    shell = prism(o, P.FLOOR_Z0, P.BODY_Z1) - prism(inset(o, P.WALL_T), P.FLOOR_Z1, P.BODY_Z1 + 1)
     adds = []
     for cx in (P.AXLE_X, -P.AXLE_X):
         for side in (1, -1):
@@ -124,7 +127,7 @@ def build():
     adds += battery_guides()
     adds += deck_supports()
     body = fuse_all([shell] + adds)
-    body = body & prism(o, P.FLOOR_Z0, P.DECK_Z0)
+    body = body & prism(o, P.FLOOR_Z0, P.BODY_Z1)
     cuts = []
     for cx in (P.AXLE_X, -P.AXLE_X):
         for side in (1, -1):
