@@ -160,6 +160,9 @@ Set them with the soldering iron before any other assembly.
    2 rear piers); 4 into the rear face of the body (horizontal, into the piers).
 3. Motors: from inside the body, put each gearbox into its wall pocket until the gearbox
    face meets the skin and the shaft comes through the hole, encoder towards the centre.
+   Turn each motor so its encoder plug points towards the middle of the car (forward on
+   the rear motors, rearward on the front ones): the plug stands about 6 mm proud, and the
+   rear piers are 2 mm behind the rear motors.
    Lay the clamp over the gearbox (ears on the bosses) and drive two M2 x 10 screws until
    the ears just seat; PETG threads strip if forced.
 4. Wheels: drop an M2 nut into each hub slot and start an M2 x 6 screw. Align the bore flat
