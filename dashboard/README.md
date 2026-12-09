@@ -24,6 +24,18 @@ The coloured band in the header says where the data comes from: `LIVE`, `RECORDE
 
 The style comes from `presentation/` (`tokens.css`, `fonts.css`, `assets/`), served at `/tokens.css`, `/fonts.css` and `/assets`. The cat stickers and paper tiles are local-only; see `presentation/README.md`. The page is readable without them.
 
+## Venue geometry (`--arena`)
+
+The map's anchors, zone and car route default to the placeholders in `proximesh_dashboard/config.py`. At the venue,
+copy `arena.example.json`, set it from the same numbers the nodes use, and start with `--arena venue.json`:
+- anchors: `x` and `y` from the calibrated UGV config (metres there, millimetres here);
+- zone rectangle: `x_min_mm` to `y_max_mm` from `apps/coordinator/main/zone_config.h`;
+- `s_stop_line_mm`, `s_entry_mm`, `s_exit_mm`: `DEMO_ROUTE_STOP_MM`, `DEMO_ROUTE_ENTRY_MM`, `DEMO_ROUTE_EXIT_MM` in
+  `apps/common/demo_registration.h`;
+- route `points`: the taped route in the arena frame, starting where the car's `s = 0` is.
+
+The file only changes what the map draws; nodes never read it.
+
 ## Replay
 
 `Replay` in the header (or `?mode=replay`) plays a recorded session in a loop at 1x, labelled `RECORDED <run id>`. Replay runs per browser connection: live ingest and any other client (for example the tablet) are not affected.
