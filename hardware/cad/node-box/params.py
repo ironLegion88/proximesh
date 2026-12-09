@@ -46,20 +46,20 @@ M3_WASHER_T = 0.5
 
 # ----------------------------------------------------------------------------------------------- HW-465A UPS board
 UPS_L = 88.8  # measured (caliper): PCB length (USB-C end to output end)
-UPS_W = 43.0  # measured (caliper): PCB width
-UPS_PCB_T = 1.0  # measured (caliper)
+UPS_W = 42.0  # measured (caliper): PCB width
+UPS_PCB_T = 1.6  # measured (caliper)
 UPS_UNDER = 11.0  # height of the support posts: 10.0 capacitor allowance + 1.0 margin
 UPS_UNDER_PARTS = 10.0  # tallest part under the PCB: 8.0 measured, 10.0 allowed for other boards (model only)
 UPS_HOLDER_H = 22.0  # measured top of the 18650 holder (cell fitted) above the PCB top
 UPS_HOLDER_GAP_USB = 6.3  # measured (caliper): PCB edge to holder at the USB-C end
 UPS_HOLDER_GAP_OUT = 4.0  # measured (caliper): PCB edge to holder at the other end
 UPS_HOLE_INSET = 3.45  # measured (caliper): 3.4 from the short edges, 3.5 from the long edges, one value; corner hole centres from both edges (only the support posts use this)
-UPS_HOLE_D = 3.0  # PHOTO
+UPS_HOLE_D = 4.0  # measured (caliper); model only
 UPS_USBC_W = 8.94  # USB-C receptacle (standard)
 UPS_USBC_H = 3.26
 UPS_USBC_DEPTH = 7.35
 UPS_USBC_OVERHANG = 1.0  # measured: receptacle face beyond the PCB edge
-UPS_USBC_V = UPS_W / 2  # PHOTO receptacle centre across the board width (photos: about the middle)
+UPS_USBC_V = 21.0  # measured (caliper): receptacle centre across the board width (centred)
 CELL_D = 18.5  # 18650 cell
 CELL_L = 65.5
 CELL_PITCH = 20.6  # MEASURE centre distance of the two cells in the holder
@@ -94,12 +94,12 @@ GLYPH_T = 1.6
 GLYPH_CX = 23.0  # FIXED board x of the module centre line
 GLYPH_Y0 = 15.2  # FIXED board y of the antenna end; USB-C end flush with y = 66
 GLYPH_ROWS_X = (12.84, 33.16)  # FIXED header rows
-GLYPH_SOCKET_H = 8.5  # MEASURE female socket height
-GLYPH_PIN_PLASTIC = 2.5  # MEASURE plastic on the module's male pins
-GLYPH_TOP_PARTS = 3.2  # MEASURE parts and USB-C height above the module PCB
+GLYPH_SOCKET_H = 8.5  # measured (caliper): female socket height
+GLYPH_PIN_PLASTIC = 2.5  # measured (caliper): plastic on the module's male pins
+GLYPH_TOP_PARTS = 6.5  # measured (caliper): tallest part above the module PCB
 GLYPH_ANT_L = 12.8  # FIXED antenna: board y 15.2 to 28
 GLYPH_USBC_OVERHANG = 0.5  # MEASURE receptacle face beyond the module edge
-GLYPH_USBC_ZOFF = 1.63  # MEASURE receptacle centre above the module PCB top (receptacle on the top side)
+GLYPH_USBC_ZOFF = 1.63  # measured (caliper): receptacle centre above the module PCB top (receptacle on the top side)
 ANTENNA_KEEPOUT = 10.0  # FIXED (inputs) plastic only within this distance of the antenna
 
 # ----------------------------------------------------------------------------------------------- TFT module
@@ -107,21 +107,22 @@ TFT_L = 85.5  # measured (caliper): PCB length
 TFT_W = 50.0  # measured (caliper): PCB width
 TFT_PCB_T = 1.6  # DRAWING
 TFT_HOLE_D = 3.4  # measured (caliper)
-TFT_HOLE_FAR = 3.0  # DRAWING hole centres from the far short edge (the one without the header)
+TFT_HOLE_FAR = 3.0  # measured (caliper): hole centres from the far short edge (the one without the header)
 TFT_HOLE_PITCH_L = 75.0  # measured (caliper): hole centre pitch along the length
-TFT_HOLE_SIDE = 3.2  # MEASURE hole centres from both long edges: (50 - 43.6 measured pitch) / 2, assumes centred
-TFT_GLASS_L = 68.5  # measured (caliper): touch panel outline
+TFT_HOLE_SIDE = 3.2  # hole centres from both long edges: (50 - 43.6 measured pitch) / 2 (3.0 measured, within the 3.4 hole's play)
+TFT_GLASS_L = 69.5  # envelope of the touch panel: 68.5 measured, but its edge readings (6.0 from the far edge, 10.0 from the header edge) span 69.5
 TFT_GLASS_W = 50.0  # measured (caliper)
 TFT_GLASS_T = 4.3  # measured (caliper): glass top above the PCB front face
-TFT_GLASS_FAR = 6.40  # DRAWING glass edge from the far short edge (10.40 from the header edge)
-TFT_VA_L = 58.5  # measured: lit area
-TFT_VA_W = 43.5  # measured: lit area
-TFT_VA_FAR = 8.45  # DRAWING visible area start from the far short edge (active area: 57.6 x 43.2 at 9.30)
-TFT_BACK_H = 2.5  # MEASURE parts on the back (drawing: 2.20 max SMD incl. SD socket)
-TFT_HDR_EDGE = 2.0  # DRAWING header pin row from the header short edge
-TFT_HDR_SPAN = (8.49, 41.51)  # DRAWING first and last pin across the width
+TFT_GLASS_FAR = 6.0  # measured (caliper): glass edge from the far short edge
+GLASS_CLEAR = 0.5  # DESIGN pocket clearance around the glass envelope; the TFT bosses are notched to it
+TFT_VA_L = 60.0  # viewing window: 8.5 from the far edge to 17.0 from the header edge (lit area measured 58.5)
+TFT_VA_W = 45.0  # viewing window: 2.5 in from each long edge (lit area measured 43.5)
+TFT_VA_FAR = 8.5  # viewing window start from the far short edge
+TFT_BACK_H = 3.0  # measured (caliper): tallest part on the back, header excluded
+TFT_HDR_EDGE = 1.5  # measured (caliper): header pin row from the header short edge
+TFT_HDR_SPAN = (8.2, 8.2 + 13 * 2.54)  # first and last pin across the width (pin 1 at 8.2, measured)
 TFT_HDR_PLASTIC = (0.24, 2.78)  # DRAWING header plastic below the PCB back (from the side view)
-TFT_DUPONT_DROP = TFT_HDR_PLASTIC[1] + DUPONT_L  # MEASURE housings end 16.8 below the PCB (inputs said ~14)
+TFT_DUPONT_DROP = TFT_HDR_PLASTIC[1] + DUPONT_L  # housings end 16.8 below the PCB (16.5 measured)
 
 # ----------------------------------------------------------------------------------------------- keys board
 KEYS_W = 46.0  # FIXED
@@ -134,9 +135,9 @@ KEYS = {"UP": (20.0, 11.0), "OK": (20.0, 23.0), "DOWN": (20.0, 35.0), "BACK": (3
 LED_XY = (34.0, 10.0)  # FIXED status LED centre
 J1_PADS = [(42.5, 17.62 - i * 2.54) for i in range(4)]  # FIXED soldered lead pads 1-4 (KEYS_REF, LED, GND, KEYS)
 KEYS_LEADS = 2.0  # MEASURE THT leads and solder below the keys board
-SW_BODY = 6.0  # MEASURE push-button body side (6 x 6 and 12 x 12 are both common)
+SW_BODY = 6.0  # measured (caliper): push-button body side
 SW_BODY_H = 3.5  # MEASURE body height above the PCB (12 x 12: about 3.8)
-SW_H = 5.0  # MEASURE actuator top above the PCB (12 x 12: 4.3 to 7.3 depending on type)
+SW_H = 5.0  # measured (caliper): actuator top above the PCB, seated
 SW_ACT_D = 3.5  # MEASURE actuator diameter (12 x 12: about 6.7)
 LED_D = 3.0  # 3 mm LED
 LED_FLANGE_D = 3.8
@@ -156,15 +157,15 @@ PWR_SW = "toggle"  # chosen: flick switch with a 6 mm threaded collar; build_all
 ROCKER_CUT = (13.2, 19.2)  # MEASURE panel cut-out, width (Y) x height (Z); KCD1-type snap-in rocker
 ROCKER_BEZEL = (15.0, 21.0, 2.5)  # MEASURE bezel width, height, thickness outside the wall
 ROCKER_DEPTH = 24.0  # MEASURE body + terminals + bent wires behind the wall
-TOGGLE_HOLE_D = 6.4  # MEASURE bushing hole of a mini toggle (MTS-102 type, M6 bushing)
-TOGGLE_BODY = (8.5, 13.5, 22.0)  # MEASURE body width (Y), height (Z), depth with wires behind the wall
+TOGGLE_HOLE_D = 6.4  # bushing hole for the 6.0 collar (measured)
+TOGGLE_BODY = (8.5, 14.0, 23.0)  # body width (Y), height (Z), depth with wires behind the wall: 8 x 13.5 x 22 measured, plus margin
 PWR_SW_Y = 55.0  # DESIGN switch centre on the left wall
 PWR_SW_Z = 18.0  # DESIGN
 
 # ----------------------------------------------------------------------------------------------- USB-C cable plugs
-USBC_PLUG = (12.4, 6.6)  # MEASURE overmould width x height of the cables you will use
+USBC_PLUG = (12.0, 8.0)  # measured (caliper): overmould width x height of the cables in use
 USBC_SHELL = (8.3, 2.5, 6.6)  # plug shell width, height, insertion depth (standard)
-USBC_CUT = (14.0, 8.5)  # DESIGN wall cut-out width x height (plug + 0.8 per side)
+USBC_CUT = (14.0, 10.0)  # DESIGN wall cut-out width x height (plug + 1.0 per side)
 
 # ----------------------------------------------------------------------------------------------- layout (DESIGN)
 UPS_X0 = 1.5  # HW-465A PCB left edge (receptacle face 0.5 from the left wall)
