@@ -82,7 +82,7 @@ eSUN PETG+ (white) on the Creality K1C, stock 0.4 mm nozzle:
 | Switch: flick toggle with a 6 mm threaded collar (6.3 hole; the default) or snap-in rocker (cut-out 13 x 19.2) | 1 | 1 | | | 4 |
 | HW-465A UPS + one 18650 cell | 1 | 1 | | | 4 |
 | Female Dupont jumper (cut, one end soldered), about 15 cm | 2 | 2 | | | 8 |
-| 1N5819 Schottky diode, inline in the 5 V lead, with heat-shrink over it | 1 | 1 | | | 4 |
+| 1N5819 Schottky diode (or a 1N4740A to 1N4756A Zener, see step 3), inline in the 5 V lead, with heat-shrink over it | 1 | 1 | | | 4 |
 | Ballast, e.g. 400 g of coins or nuts in a bag | | | 1 | 1 | 4 |
 
 ## Assembly
@@ -96,8 +96,10 @@ eSUN PETG+ (white) on the Creality K1C, stock 0.4 mm nozzle:
      to a 1N5819 diode, band (cathode) away from the switch, and the diode's band end to a female Dupont lead
      for 5 V. Slide heat-shrink over the diode and both joints. HW-465A OUT- (GND) to a second female Dupont
      lead.
-   - The diode stops the UWB board's USB from feeding back into the switch and the HW-465A. It drops about
-     0.3 V, so the board gets about 4.7 V on its 5 V pin.
+   - The diode stops the UWB board's USB from feeding back into the switch and the HW-465A. A 1N5819 drops
+     about 0.3 V (about 4.7 V at the board). Without a 1N5819, fit a 1N4740A to 1N4756A Zener the same way
+     round: used forward it is a plain silicon diode, about 0.9 V drop (about 4.1 V at the board). Not 1N4728A
+     to 1N4734A: they break down at 3.3 to 5.6 V and would let USB power through backwards.
    - DWM3001CDK: the boards have no header fitted. Solder the 5 V lead into J10 pin 2 and the GND lead into J10
      pin 6, or solder a 3-pin header onto pins 2, 4 and 6 and push the Dupont leads onto pins 2 and 6 (J10 follows
      pins 1 to 26 of the Raspberry Pi header: pins 2, 4 and 6 are 5 V, 5 V and GND along one row, pin 1 is the
@@ -105,8 +107,10 @@ eSUN PETG+ (white) on the Creality K1C, stock 0.4 mm nozzle:
    - BU03-Kit: the leads go onto the header pins on the back of the board, both in the left row (seen from the
      component side, antenna up): 5 V onto 5V, the last pin at the USB-C end; GND onto GND, the fifth pin from
      that end. Push them on before the board goes into the box (step 6).
-   - Before plugging the leads onto the board, switch on and check about 4.7 V with the right polarity on a
-     meter at the Dupont end.
+   - Before plugging the leads onto the board, switch on and check about 4.7 V (1N5819) or 4.1 V (1N47xx)
+     with the right polarity on a meter at the Dupont end.
+   - First run on the box's power: check that the board starts and ranges. If it resets or does not start,
+     replace the diode with a wire and switch the box off before plugging in USB.
    - Reflashing over USB: the diode keeps USB power out of the HW-465A, so the box may stay switched on.
 4. Fit the 18650 in one holder (polarity as marked on the holder); the second holder stays empty.
 5. Seat the HW-465A on its four corner pads (left column; the DWM box is mirrored, so there it is the right
