@@ -29,8 +29,8 @@ Without them everything still renders, with plain paper and without the cats. Bu
 
 | Page | Address |
 |---|---|
-| Deck | `python presentation/deck/serve.py`, then http://localhost:8080/deck/ |
-| Simulation viewer | http://localhost:8080/sim-view/ (or open `sim-view/index.html` directly) |
+| Deck | `python presentation/deck/serve.py`, then http://localhost:8080/presentation/deck/ |
+| Simulation viewer | http://localhost:8080/presentation/sim-view/ (or open `sim-view/index.html` directly) |
 | Dashboard | `python -m proximesh_dashboard ... --host 0.0.0.0` from `dashboard/`, then http://localhost:8000/ (tablet: http://\<laptop IP\>:8000/) |
 
 ## Embedding protocol

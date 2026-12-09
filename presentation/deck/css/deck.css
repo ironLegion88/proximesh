@@ -330,3 +330,10 @@ svg .a-slam{transform-box:fill-box;transform-origin:center}
 .sw span{white-space:nowrap;padding:6px 14px 3px}
 .scene.many .hdr{gap:18px}
 .react[hidden]{display:none}
+
+/* scene qualifier as a strip under the embed, so it never covers the embedded page */
+.scene .view{bottom:66px}
+.scene .scene-q{left:0;right:0;bottom:0;width:auto;height:66px;display:flex;align-items:center;gap:22px;padding:0 30px;border:0;border-top:4px solid var(--maroon);font-size:24px;line-height:1.15;z-index:20}
+.scene .scene-q .q{flex:1}
+.scene .scene-q .stamp{font-size:24px;flex:none}
+.scene .print-cap{bottom:14px}
