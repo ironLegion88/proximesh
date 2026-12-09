@@ -116,14 +116,13 @@ class MockSource:
 
     async def events(self):
         scenario = build_scenario(self.seed)
-        offset = 0
         while True:
             start = asyncio.get_running_loop().time()
             for t, draft in scenario:
-                delay = (t + offset) / 1000 / self.speed - (asyncio.get_running_loop().time() - start)
+                delay = t / 1000 / self.speed - (asyncio.get_running_loop().time() - start)
                 if delay > 0:
                     await asyncio.sleep(delay)
                 yield draft
             if not self.loop:
                 return
-            offset += DURATION_MS + 2000
+            await asyncio.sleep(2 / self.speed)   # gap before the next pass; the timeline restarts from zero
