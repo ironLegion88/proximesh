@@ -58,7 +58,7 @@ Firmware (ESP-IDF v6.1.1, target esp32s3), from the repository root:
 
 Python parts (3.10+):
 - `host/uwb` and `protocol/python` use the standard library only; their READMEs give the test commands.
-- `dashboard/`: install `dashboard/requirements.txt`, then from `dashboard/` run `python -m proximesh_dashboard --mock` (or `--serial <bridge port>`) and test with `python -m pytest tests`.
+- `dashboard/`: install `dashboard/requirements.txt`, then from `dashboard/` run `python -m proximesh_dashboard --mock` (or `--serial <bridge port>`) and test with `python -m pytest tests`. Optional Rerun recording: see `dashboard/README.md`.
 - `platform/ros2/proximesh_ros`: see its README (runs with or without ROS 2).
 
 Bench procedures: `apps/node/BENCH-CHECKLIST.md`, `apps/car/BENCH-CHECKLIST.md`, `host/uwb/BENCH-CHECKLIST.md`.
