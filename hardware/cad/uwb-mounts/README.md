@@ -19,10 +19,10 @@ masses come from slicing each STL with the OrcaSlicer command line (see [Print s
 | Part | STL | Qty | Print pose | Time (one) | Mass (one) |
 |---|---|---|---|---|---|
 | Tray, DWM3001CDK, flick (toggle) switch (default) | `tray_dwm_toggle.stl` | 3 | back wall down | 1 h 34 min | 38.4 g |
-| Tray, BU03-Kit, flick (toggle) switch (default) | `tray_bu03_toggle.stl` | 1 | back wall down | 1 h 37 min | 39.8 g |
-| Tray variants for a snap-in rocker switch | `tray_dwm_rocker.stl`, `tray_bu03_rocker.stl` | instead of the above | back wall down | 1 h 33 min, 1 h 37 min | 38.0 g, 39.4 g |
+| Tray, BU03-Kit, flick (toggle) switch (default) | `tray_bu03_toggle.stl` | 1 | back wall down | 1 h 37 min | 39.7 g |
+| Tray variants for a snap-in rocker switch | `tray_dwm_rocker.stl`, `tray_bu03_rocker.stl` | instead of the above | back wall down | 1 h 33 min, 1 h 36 min | 38.0 g, 39.4 g |
 | Lid A1 / A2 / A3 (engraved label) | `lid_dwm_A1.stl` ... `lid_dwm_A3.stl` | 1 each | outer face down | 27 min | 15.7 g |
-| Lid LANE | `lid_bu03_LANE.stl` | 1 | outer face down | 27 min | 15.0 g |
+| Lid LANE | `lid_bu03_LANE.stl` | 1 | outer face down | 27 min | 14.9 g |
 | Clamp tab (holds the DWM3001CDK PCB edge) | `clamp_tab.stl` | 4 per DWM box, 12 | flat | 1 min | 0.1 g |
 | Stand base (legs, ballast cup, socket) | `stand_base.stl` | 4 | legs down | 1 h 06 min | 31.5 g |
 | Mast segment, anchors | `mast_segment_anchor.stl` | 2 per anchor, 6 | socket down | 3 h 09 min alone | 25.3 g |
@@ -211,14 +211,14 @@ Measure with calipers; change the value in `params.py` and run `python build_all
 | `DWM["led_window"]` | LED area from the PCB's top-left corner: u, v, width, height | (27, 18, 8, 15): the LED group at (28.5, 19.5), 5 wide and 12 high (caliper), plus 1.5 per side | Light window in the lid |
 | `BU03["w"]`, `h`, `t` | BU03-Kit PCB outline (`w` is the antenna edge) and thickness | 35.56 x 64.5 x 1.6 (caliper) | Fences, standoffs, box height |
 | `BU03["ant_w"]`, `ant_len`, `ant_t` | Module overhang beyond the antenna edge (centred) | 13, 9, 3 (measured) | RF keep-out, top clearance |
-| `BU03["holes"]` | Mounting-hole centres (u, v) from the PCB's top-left corner | (5.9, 49.3), (29.66, 49.3) (caliper: 15.2 from the USB edge, 5.9 in from each long edge); holes about 3.0 | Standoffs and their screws |
-| `BU03["header_u"]`, `header_v` | Soldered 2 x 20 header (2.54 pitch): row centres, first and last pin from the antenna edge | rows at 1.27 and 34.29, pins 3.84 to 52.1 | Header and Dupont stand-ins, standoff clearance (0.61) |
+| `BU03["holes"]` | Mounting-hole centres (u, v) from the PCB's top-left corner | (5.9, 49.3), (29.66, 49.3) (caliper: 15.2 from the USB edge, 5.9 in from each long edge); M2.5 holes, M2 screws | Standoffs and their screws |
+| `BU03["header_u"]`, `header_v` | Soldered 2 x 20 header (2.54 pitch): row centres, first and last pin from the antenna edge | rows at 1.27 and 34.29 (33.02 apart), pins 3.47 to 51.73 (spec: first pin 3.47 from the antenna edge, 48.26 to the last) | Header and Dupont stand-ins, standoff clearance (0.61) |
 | `BU03["header_back"]`, `pins_back`, `pins_front`, `dupont_back` | Header plastic on the back, pins behind the back face, pin ends and solder on the front, Dupont housing (16.5 on the plastic) plus the wire bend | 2.5, 8.5, 2.5, 22 | `back_clear` (22), checks |
-| `BU03["front_clear"]` | Tallest part on the front (jumper caps, a female header: about 7); nothing plugs in on the front | 10 | Box depth (checked) |
-| `BU03["usb_pos"]`, `usb_proud`, `usb_y` | Type-C centres along the bottom edge from the left edge (TTL, USB), how far they stand proud of the edge, port centre above the PCB | (5.7, 29.6), 0.7 (photo, scaled); 1.65 | Bottom-wall slots, stand-head offset |
+| `BU03["front_clear"]` | Tallest part on the front (jumper caps on the BT0/BT1 header: about 9; not in the spec) plus 2 mm air; nothing plugs in on the front | 11 | Box depth (checked) |
+| `BU03["usb_pos"]`, `usb_pos_tol`, `usb_proud`, `usb_y` | Type-C centres along the bottom edge from the left edge (TTL, USB), scaled from the spec drawing (good to about 1 mm, so each slot is `usb_pos_tol` wider per side); how far they stand proud of the edge (0.3 in the drawing, 0.7 in photos); port centre above the PCB (top-mount receptacle) | (6.0, 29.8), 1.0, 0.7, 1.65 | Bottom-wall slots, stand-head offset |
 | `BU03["usb_tabs"]` | USB-C shell tabs on the back: reach from the USB edge, height | 4, 1 | Checks (no corner pads there) |
 | `BU03["support_pad"]` | Free strip on the back at the antenna end, between the header rows: u, v, width, height | (6, 0, 23.5, 2.5) | Pad behind the antenna end |
-| `BU03["led_window"]` | Both groups of three LEDs beside the module: u, v, width, height | (3.5, 0.5, 28.5, 3) (photo, scaled) | Light window in the lid |
+| `BU03["led_window"]` | Both groups of three LEDs beside the module: u, v, width, height. Spec drawing, scaled: u 4.4 to 8.6 and 26.9 to 31.2, v 0.7 to 3.3, plus 1.5 per side | (2.9, -0.8, 29.8, 5.6) | Light window in the lid |
 | `SWITCH["rocker_cut"]`, `rocker_depth` | Rocker panel cut-out (along the box depth, along the height) and body depth behind the panel incl. soldered lugs | 13 x 19.2, 24 | Side-wall cut-out |
 | `SWITCH["toggle_hole_d"]`, `toggle_body` | Toggle bushing diameter; body size behind the panel | 6.3 (6.0 collar measured); 8 x 13.5 x 22 (measured) | Side-wall hole (default switch) |
 | `M3_INSERT_HOLE_D`, `M4_INSERT_HOLE_D` | The insert's knurl diameter minus 0.5 (knurl measured: M3 4.3, M4 5.1) | 3.8, 4.6 | Insert holes |
@@ -233,9 +233,10 @@ tuned K1C; if the first joint is tight, sand the spigot rather than reprinting.
   they decide whether the UPS seats and whether the lid closes. Test-fit the first tray before printing the rest.
 - The DWM3001CDK antenna overhang starts 4.5 mm from the USB edge (measured). The corner fence on that side of
   the antenna edge is cut short to clear it.
-- BU03-Kit: the outline and the mounting holes are measured by caliper; the header and Dupont sizes are
-  approximate; the USB-C port positions and the LED window are scaled from a photo, and the port height above
-  the PCB (`usb_y`) is unmeasured, so check that the plugs pass the bottom-wall slots. The standoffs clear the
+- BU03-Kit: the outline and the mounting holes are measured by caliper and the header rows follow the Ai-Thinker
+  spec. The USB-C port positions and the LED window are scaled from the spec's outline drawing, whose holes land
+  within 0.7 mm of the caliper values, so the slots and the window carry 1.0 and 1.5 mm extra per side. The port
+  height above the PCB (`usb_y`) is the usual top-mount receptacle; check that the plugs pass the bottom-wall slots. The standoffs clear the
   header rows by only 0.61 mm: a hole further out than measured puts a standoff against the header plastic. The
   screw heads (3.8 mm) leave about 0.8 mm to the regulator pad nearest one of the holes (about 2.7 mm from its
   centre, photo estimate).
