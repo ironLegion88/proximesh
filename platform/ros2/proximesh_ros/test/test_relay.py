@@ -243,6 +243,31 @@ class DropInTests(unittest.TestCase):
         self.assertTrue(wait_for(lambda: relay.stats()["send_errors"] == 2))
         self.assertTrue(relay.stats()["listening"])
 
+    def test_slow_send_is_counted(self):
+        def slow(obj):
+            time.sleep(0.05)
+            return True
+
+        relay, _ = self.make(slow)
+        udp_to(relay.listen_port, POS)
+        self.assertTrue(wait_for(lambda: relay.stats()["sent"] == 1))
+        st = relay.stats()
+        self.assertEqual(st["slow_sends"], 1)
+        self.assertGreaterEqual(st["send_max_ms"], 40)
+
+    def test_fast_send_is_not_counted_slow(self):
+        relay, _ = self.make()
+        udp_to(relay.listen_port, POS)
+        self.assertTrue(wait_for(lambda: relay.stats()["sent"] == 1))
+        self.assertEqual(relay.stats()["slow_sends"], 0)
+
+    def test_nothing_reaches_send_after_stop(self):
+        relay, send = self.make()
+        relay.stop()
+        relay._handle(json.dumps(POS).encode(), ("127.0.0.1", 40000))  # a datagram already read when stop() ran
+        self.assertEqual(send.got, [])
+        self.assertEqual(relay.stats()["sent"], 0)
+
     def test_feed_forwards_only_mesh_messages(self):
         relay, _ = self.make()
         relay.feed({"t": "tel", "m": {}})

@@ -20,7 +20,11 @@ What it returns: `feed(msg)` is called by teleop for every JSON message the boar
 messages (the mesh status reply and refused positions) are forwarded, as one datagram each, to 127.0.0.1:47831.
 
 Fail-safe: no method raises into teleop. Errors are counted in `stats()` and the relay carries on or goes quiet; a
-port that is already in use only disables the relay. `feed` does one non-blocking UDP send and never waits.
+port that is already in use only disables the relay. `feed` does one non-blocking UDP send and never waits. Nothing
+here runs on teleop's drive thread: the module's own thread calls `send`, which at most waits for the write lock
+that teleop's Rover holds during one serial write. `stats()` reports how many `send` calls took longer than
+SLOW_SEND_S and the longest one (`send_max_ms`), so a stall that could reach the drive commands is visible.
+After `stop()` nothing more is passed to `send`.
 """
 import errno
 import json
@@ -34,6 +38,7 @@ HOST = "127.0.0.1"
 MAX_DATAGRAM = 512  # a pos line is about 120 bytes
 MAX_RATE_HZ = 30.0  # sustained messages per second passed to the board (pos is capped at 25/s by the firmware)
 BURST = 5
+SLOW_SEND_S = 0.02  # a `send` call that takes longer than this is counted: it held teleop's serial write lock
 OPS = ("pos", "status")
 
 # `pos` fields and whether they are required; all must be integers (a JSON number without fraction).
@@ -87,7 +92,8 @@ class TeleopMeshRelay:
         self._lock = threading.Lock()
         self._stop = threading.Event()
         self._counts = {"rx": 0, "sent": 0, "bad": 0, "rate_dropped": 0, "disconnected": 0, "send_errors": 0,
-                        "fed": 0, "reply_sent": 0, "reply_dropped": 0}
+                        "fed": 0, "reply_sent": 0, "reply_dropped": 0, "slow_sends": 0}
+        self._send_max = 0.0
         self._rx = None
         self._tx = None
         self._thread = None
@@ -138,6 +144,7 @@ class TeleopMeshRelay:
     def stats(self):
         with self._lock:
             d = dict(self._counts)
+            d["send_max_ms"] = round(self._send_max * 1000, 1)
         d["listening"] = self._thread is not None and self._thread.is_alive()
         d["error"] = self.error
         return d
@@ -174,6 +181,8 @@ class TeleopMeshRelay:
 
     def _handle(self, data, addr):
         self._bump("rx")
+        if self._stop.is_set():
+            return
         if addr[0] != HOST or len(data) > MAX_DATAGRAM:
             self._bump("bad")
             return
@@ -187,11 +196,18 @@ class TeleopMeshRelay:
         if not self._take_token():
             self._bump("rate_dropped")
             return
+        t0 = time.monotonic()
         try:
             ok = self._send(obj)
         except Exception:
             self._bump("send_errors")
             return
+        finally:
+            took = time.monotonic() - t0
+            with self._lock:
+                self._send_max = max(self._send_max, took)
+                if took > SLOW_SEND_S:
+                    self._counts["slow_sends"] += 1
         self._bump("sent" if ok else "disconnected")
 
     def _run(self):
