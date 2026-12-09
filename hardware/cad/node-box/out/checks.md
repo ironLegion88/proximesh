@@ -22,7 +22,7 @@ Distance from the Glyph PCB antenna (board y 15.2 to 28) to metal, copper or bat
 
 | item | distance mm | meets 10 mm | placed by |
 |---|---|---|---|
-| ups | 22.7 | yes | enclosure layout |
+| ups | 23.0 | yes | enclosure layout |
 | tft.pcb | 23.7 | yes | enclosure layout |
 | keys.pcb | 12.7 | yes | enclosure layout |
 | keys.leads | 10.7 | yes | enclosure layout |

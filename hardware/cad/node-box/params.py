@@ -48,9 +48,9 @@ M3_WASHER_T = 0.5
 UPS_L = 88.8  # measured (caliper): PCB length (USB-C end to output end)
 UPS_W = 43.0  # measured (caliper): PCB width
 UPS_PCB_T = 1.6  # MEASURE
-UPS_UNDER = 10.0  # MEASURE height of the support posts = tallest part under the PCB (capacitors) + margin
-UPS_UNDER_PARTS = 9.5  # MEASURE tallest part under the PCB (model only)
-UPS_HOLDER_H = 21.0  # MEASURE top of the 18650 holder above the PCB top
+UPS_UNDER = 9.0  # height of the support posts: measured 8.0 capacitor + 1.0 margin (keeps the keys board clear of the jumpers)
+UPS_UNDER_PARTS = 8.0  # measured tallest part under the PCB (model only)
+UPS_HOLDER_H = 22.0  # measured top of the 18650 holder (cell fitted) above the PCB top
 UPS_HOLDER_GAP_USB = 7.0  # PHOTO PCB edge to holder at the USB-C end
 UPS_HOLDER_GAP_OUT = 4.8  # PHOTO PCB edge to holder at the other end
 UPS_HOLE_INSET = 3.45  # measured (caliper): 3.4 from the short edges, 3.5 from the long edges, one value; corner hole centres from both edges (only the support posts use this)
