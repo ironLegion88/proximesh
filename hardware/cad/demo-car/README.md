@@ -104,11 +104,11 @@ PETG minimum layer time makes small parts slow when printed one at a time.
 
 | Plate (suggested order) | Parts | Print orientation | Time | Filament |
 |---|---|---|---|---|
-| 1 | `body.stl` x1 (58.1 cm3) | floor on the bed | 2 h 27 min | 61 g |
+| 1 | `body.stl` x1 (59.2 cm3) | floor on the bed | 2 h 29 min | 62 g |
 | 2 | `wheel.stl` x4 (8.5 cm3 each), `motor_clamp.stl` x4 (0.8 cm3 each) | wheels inner face down, clamps on their side | 1 h 42 min | 42 g |
-| 3 | `deck.stl` x1 (19.4 cm3) | top face up, standoffs up | 43 min | 18 g |
+| 3 | `deck.stl` x1 (19.3 cm3) | top face up, standoffs up | 43 min | 18 g |
 | 4 | `mast.stl` x1 (35.0 cm3) | lying on the face that bears on the rear wall | 1 h 13 min | 37 g |
-| | **car total** | | **6 h 4 min** | **159 g** |
+| | **car total** | | **6 h 6 min** | **160 g** |
 | optional | `cover.stl` x1 (12.9 cm3) | roof down, posts up | 45 min | 14 g |
 
 Every part fits the K1C bed (largest: mast 146 x 41 x 27 mm, body 130 x 92 x 35 mm) and
@@ -128,7 +128,7 @@ prints without supports.
   then deck, then mast; the cover last if wanted.
 - The K1C is limited more by acceleration than by flow on these parts: the body sliced
   with the `0.24mm Draft @Creality K1C` process and 12 mm3/s takes about 15 % less time
-  than with the standard process (2 h 27 min). The standard process is recommended for the inserts and the skin.
+  than with the standard process (2 h 29 min). The standard process is recommended for the inserts and the skin.
 
 ## Hardware
 
