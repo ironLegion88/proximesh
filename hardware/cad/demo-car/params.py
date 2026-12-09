@@ -40,9 +40,9 @@ GB_FACE_HOLE = 6.5        # hole in the wall skin for the gearbox bearing boss a
 MOTOR_LEN = GB_LEN + CAN_LEN + ENC_LEN   # 32 by default (MEASURE the total)
 
 # --------------------------------------------------------------------------- battery, BMS
-BAT_ALONG_Y = 70.0        # MEASURE 3S pack length (lies across the car)
-BAT_ALONG_X = 57.0        # MEASURE 3S pack width (along the car)
-BAT_H = 19.0              # MEASURE 3S pack thickness
+BAT_ALONG_Y = 70.0        # measured 3S pack length (lies across the car), leads out of one 70 x 25 face
+BAT_ALONG_X = 50.0        # measured 3S pack width (along the car)
+BAT_H = 25.0              # measured 3S pack thickness
 BAT_CLEAR = 0.75          # clearance per side in the battery bay
 BMS_X, BMS_Y, BMS_H = 45.0, 45.0, 5.0   # MEASURE optional TDT 3S BMS, rests on the pack
 STRAP_W = 22.0            # strap slot length (20 mm hook-and-loop strap or two zip ties)
