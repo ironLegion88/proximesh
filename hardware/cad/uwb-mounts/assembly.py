@@ -41,7 +41,7 @@ COMPONENT_KIND = {
 }
 
 
-def box_items(variant: str, label: str, switch: str = "rocker", with_envelopes: bool = False) -> list[tuple[str, Part, str]]:
+def box_items(variant: str, label: str, switch: str = "toggle", with_envelopes: bool = False) -> list[tuple[str, Part, str]]:
     """(name, shape, colour key) in the box frame."""
     lay = BoxLayout(variant)
     items = [("tray", build_tray(variant, switch), "printed"), ("lid", build_lid(variant, label), "printed")]
@@ -72,7 +72,7 @@ def box_to_world(variant: str, st: dict):
     return Pos(-lay.mount_x_out, -lay.mount_y, st["box_bottom"] + P.WALL)
 
 
-def full_items(variant: str, label: str, target: float, switch: str = "rocker"):
+def full_items(variant: str, label: str, target: float, switch: str = "toggle"):
     stand, st = stand_items(variant, target)
     move = box_to_world(variant, st)
     return stand + [(n, move * s, c) for n, s, c in box_items(variant, label, switch)], st

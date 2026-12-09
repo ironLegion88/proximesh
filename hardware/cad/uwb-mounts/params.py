@@ -79,7 +79,7 @@ UPS = dict(
     holder_l=77.0,  # MEASURE: holder length (two holders side by side, 18650 dia 18.5 x 65.5)
     holder_w=42.0,  # MEASURE: width of both holders together
     holder_gap_at_usb_end=7.0,  # photo estimate: PCB length left free by the holders at the USB-C end
-    back_h=8.0,  # measured: tallest part under the PCB (capacitors)
+    back_h=10.0,  # tallest part under the PCB (capacitors): 8.0 measured, 10.0 allowed for other boards
     back_inset=4.0,  # assumed free strip at the PCB edges under the board (unused by the model; holes are 3.4 / 3.5 mm in, inside the 5 mm corner pads)
     usbc_u=21.5,  # photo estimate: USB-C centre from the PCB left edge, holders facing you, USB-C end up
     usbc_side="front",  # MEASURE: "front" = same side as the holders, "back" = capacitor side
