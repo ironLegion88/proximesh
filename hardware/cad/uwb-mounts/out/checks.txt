@@ -4,9 +4,9 @@ Result: all checks pass
 Interference pairs checked: 586; overlap tolerance 0.01 mm3.
 
 ## Box layout
-- dwm: interior 101.0 x 35.6 x 94.8 (W x D x H); outside 116.2 x 38.0 x 97.3 incl. lid and screw ears; antenna centre 88.6 above the box bottom; mount axis x = 60.2 (estimated centre of mass x = 60.2); layout mirrored (USB on the left edge)
+- dwm: interior 101.0 x 35.0 x 94.8 (W x D x H); outside 116.2 x 37.4 x 97.3 incl. lid and screw ears; antenna centre 88.6 above the box bottom; mount axis x = 60.2 (estimated centre of mass x = 60.2); layout mirrored (USB on the left edge)
   antenna tip to top wall 3.0 mm air + 1.26 mm PETG
-- bu03: interior 93.6 x 35.6 x 97.2 (W x D x H); outside 108.8 x 38.0 x 99.7 incl. lid and screw ears; antenna centre 91.0 above the box bottom; mount axis x = 28.5 (estimated centre of mass x = 37.7)
+- bu03: interior 93.6 x 35.0 x 97.2 (W x D x H); outside 108.8 x 37.4 x 99.7 incl. lid and screw ears; antenna centre 91.0 above the box bottom; mount axis x = 28.5 (estimated centre of mass x = 37.7)
   antenna tip to top wall 3.0 mm air + 1.26 mm PETG
   board on 2 standoffs at (u, v) (5.9, 49.3), (29.66, 49.3): 5.5 mm dia x 22 mm, M2 x 8 socket head each; 0.61 mm from the header rows; screws 49.3 mm from the antenna edge
 
@@ -30,10 +30,10 @@ Interference pairs checked: 586; overlap tolerance 0.01 mm3.
 - PASS stand_base.stl: 207.9 x 207.9 x 32.2
 - PASS stand_head_anchor.stl: 41.0 x 30.0 x 35.0
 - PASS stand_head_lane.stl: 41.0 x 30.0 x 66.8
-- PASS tray_bu03_rocker.stl: 108.7 x 100.0 x 36.8
-- PASS tray_bu03_toggle.stl: 108.7 x 100.0 x 36.8
-- PASS tray_dwm_rocker.stl: 116.2 x 97.6 x 36.8
-- PASS tray_dwm_toggle.stl: 116.2 x 97.6 x 36.8
+- PASS tray_bu03_rocker.stl: 108.7 x 100.0 x 36.2
+- PASS tray_bu03_toggle.stl: 108.7 x 100.0 x 36.2
+- PASS tray_dwm_rocker.stl: 116.2 x 97.6 x 36.2
+- PASS tray_dwm_toggle.stl: 116.2 x 97.6 x 36.2
 
 ## Interference and keep-out (overlap volume in mm3)
 - PASS [box dwm/rocker] tray vs ups_pcb: 0.000
