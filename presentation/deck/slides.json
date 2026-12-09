@@ -102,8 +102,8 @@
     {
      "type": "fallback",
      "text": "Qorvo and BU03 do not range to each other",
-     "x": 930,
-     "y": 548,
+     "x": 900,
+     "y": 520,
      "rot": -3,
      "size": 22
     }
