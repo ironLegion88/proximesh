@@ -1,4 +1,4 @@
-"""WCAG contrast audit for the FleetMesh scrapbook tokens, the deck stylesheet and the dashboard stylesheet.
+"""WCAG contrast audit for the ProxiMesh scrapbook tokens, the deck stylesheet and the dashboard stylesheet.
 Run: python contrast_check.py   (reads ../tokens.css; paper tile sampled from ../assets/paper if present)
 Text pairs must be >= 4.5:1, graphics (chart lines, bars, icons, borders) >= 3:1. Exit 1 on any failure."""
 import re, sys, os
@@ -67,8 +67,8 @@ text.append(("sim-view: maroon text on white (polaroid frame)", C("maroon"), rgb
 sv = os.path.join(root, "sim-view")
 if os.path.isdir(sv):
     LIGHT = {"paper-hi", "#fff", "#ffffff", "sticker", "sticker-hi", "polaroid"}
-    DARKOK = re.compile(r"(\.band|\.btn|\.bn-btn|\.tile\.alert|\.pick button\.on|#speeds button\.on|#err|\.stamp\.missed|table\.scrap th|\.p-chart \.t-label.*dark|\.evcat \.stamp\.missed)")
-    sync = {k: v for k, v in re.findall(r"--([\w-]+):\s*(#[0-9A-Fa-f]{6})", open(os.path.join(sv, "tokens.css"), encoding="utf-8").read())}
+    DARKOK = re.compile(r"(.band|.tile.dark|\.btn|\.bn-btn|\.tile\.alert|\.pick button\.on|#speeds button\.on|#err|\.stamp\.missed|table\.scrap th|\.p-chart \.t-label.*dark|\.evcat \.stamp\.missed)")
+    sync = {k: v for k, v in re.findall(r"--([\w-]+):\s*(#[0-9A-Fa-f]{6})", open(os.path.join(sv, "tokens.css"), encoding="utf-8").read() if os.path.exists(os.path.join(sv, "tokens.css")) else "")}
     bad_sync = [k for k, v in sync.items() if k in V and V[k].lower() != v.lower()]
     css_sv = re.sub(r"/\*.*?\*/", "", open(os.path.join(sv, "view.css"), encoding="utf-8").read(), flags=re.S)
     def tok(v):
@@ -132,7 +132,7 @@ def audit_css(label, text):
         if kind == "light-no-fill": fails += 1; print(f"  FAIL  light text with no dark fill context: {sel}"); continue
         r = ratio(fg, bg); ok = r >= 4.5; fails += not ok
         if not ok or "-v" in sys.argv: print(f"  {'ok  ' if ok else 'FAIL'} {r:5.2f}  {sel}")
-for lab, path in (("deck/css/deck.css", os.path.join(root, "deck", "css", "deck.css")), ("dashboard demo/static/index.html", os.path.join(root, "demo", "static", "index.html"))):
+for lab, path in (("deck/css/deck.css", os.path.join(root, "deck", "css", "deck.css")), ("dashboard/static/dashboard.css", os.path.join(os.path.dirname(root), "dashboard", "proximesh_dashboard", "static", "dashboard.css"))):
     if os.path.exists(path): audit_css(lab, open(path, encoding="utf-8").read())
 print("\nSTAMP INKS and inverted fills")
 for n_ in ("maroon", "ink"):

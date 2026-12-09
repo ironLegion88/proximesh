@@ -30,7 +30,6 @@ from proximesh_ros import calibrate as pcal  # noqa: E402
 from proximesh_ros.qorvo import QorvoStream  # noqa: E402,F401  (parser used by TagReader)
 
 PAGE = Path(__file__).resolve().parent / "page.html"
-PRESENTATION = Path(__file__).resolve().parents[3] / "presentation"
 EXAMPLE_CFG = _ROS / "config" / "ugv_uwb.example.json"
 LIVE_WINDOW_S = 2.0
 MIN_SECS, MAX_SECS = 0.2, 30.0
@@ -330,15 +329,7 @@ class Calibrator:
         def page():
             return FileResponse(PAGE)
 
-        # tokens, fonts and art for the page; the main page's own mounts may add the same routes
-        if PRESENTATION.is_dir():
-            @r.get("/tokens.css")
-            def tokens():
-                return FileResponse(PRESENTATION / "tokens.css", media_type="text/css")
-
-            @r.get("/fonts.css")
-            def fonts():
-                return FileResponse(PRESENTATION / "fonts.css", media_type="text/css")
+        # tokens.css, fonts.css and /assets are served by the app (app.py), shared with the main page
 
         @r.get("/api/cal/state")
         def state():
@@ -482,12 +473,4 @@ class Calibrator:
                 raise HTTPException(503, f"write failed: {e}") from None
             return {"ok": True, "sent": line}
 
-        if PRESENTATION.is_dir():
-            @r.get("/assets/{rel:path}")
-            def assets(rel: str):
-                root = (PRESENTATION / "assets").resolve()
-                f = (root / rel).resolve()
-                if root not in f.parents or not f.is_file():
-                    raise HTTPException(404)
-                return FileResponse(f)
         return r

@@ -36,7 +36,7 @@ def main(argv=None):
     ap.add_argument("--tag-port", help="Qorvo tag serial port for the anchor calibrator (opened only when the page connects)")
     ap.add_argument("--car-port", help="car USB serial port for the lane-reference calibrator (opened only when the page connects)")
     ap.add_argument("--cal-config", help="node config JSON the anchor calibrator starts from (default: the example config)")
-    ap.add_argument("--host", default="127.0.0.1")
+    ap.add_argument("--host", default="127.0.0.1", help="listen address; 0.0.0.0 lets a tablet on the same network connect")
     ap.add_argument("--port", type=int, default=8000)
     a = ap.parse_args(argv)
 
@@ -57,7 +57,7 @@ def main(argv=None):
         except RuntimeError as exc:
             ap.error(str(exc))
     app = create_app(source, factory, Recorder(a.record_dir, session), banner=banner, rerun=sink,
-                     commands=commands,
+                     commands=commands, record_dir=a.record_dir,
                      calibrator=Calibrator(pin, a.tag_port, a.car_port, exclude=[a.serial], config_path=a.cal_config,
                                            enabled=not a.mock))
     uvicorn.run(app, host=a.host, port=a.port, log_level="warning")

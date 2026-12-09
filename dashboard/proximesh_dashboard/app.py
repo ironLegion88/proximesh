@@ -18,15 +18,19 @@ from .commands import CommandService
 from .config import ARENA
 from .events import EventFactory
 from .model import DashboardState
+from .replay import Catalog, ReplaySession, serve_replay
 
 STATIC = Path(__file__).parent / "static"
+PRESENTATION = Path(__file__).resolve().parents[2] / "presentation"   # shared scrapbook style (tokens, fonts, art)
 PUSH_PERIOD_S = 0.2
 
 
 def create_app(source, factory: EventFactory, recorder=None, state: DashboardState | None = None,
                clock_ns=time.monotonic_ns, banner: str = "", rerun=None, commands: CommandService | None = None,
-               calibrator=None) -> FastAPI:
+               calibrator=None, record_dir=None, presentation_dir: Path = PRESENTATION) -> FastAPI:
     state = state or DashboardState()
+    catalog = Catalog(record_dir or (recorder.path.parent if recorder else None),
+                      recorder.path if recorder else None)
     commands = commands or CommandService()   # no bridge: listed as disabled, /api/cmd answers 503
 
     def emit(draft):
@@ -83,10 +87,35 @@ def create_app(source, factory: EventFactory, recorder=None, state: DashboardSta
     def snapshot():
         return snap()
 
+    @app.get("/api/recordings")
+    def recordings():
+        d = catalog.default()
+        return {"default": d.name if d else None, "files": catalog.list()}
+
+    @app.get("/tokens.css")
+    def tokens():
+        return FileResponse(presentation_dir / "tokens.css", media_type="text/css")
+
+    @app.get("/fonts.css")
+    def fonts():
+        return FileResponse(presentation_dir / "fonts.css", media_type="text/css")
+
     @app.websocket("/ws")
     async def ws(sock: WebSocket):
         await sock.accept()
         try:
+            if sock.query_params.get("mode") == "replay":   # this client only; live ingest is untouched
+                path = catalog.resolve(sock.query_params.get("rec")) if sock.query_params.get("rec") else catalog.default()
+                try:
+                    if path is None:
+                        raise ValueError("no such recording")
+                    speed = float(sock.query_params.get("speed") or 1)
+                    session = ReplaySession(path, speed=min(max(speed, 0.1), 8.0))
+                except ValueError as exc:
+                    await sock.send_json({"replay_error": str(exc)})
+                else:
+                    await serve_replay(sock, session, PUSH_PERIOD_S)
+                    return
             while True:   # receive-only server push; client messages are ignored
                 await sock.send_json(snap())
                 await asyncio.sleep(PUSH_PERIOD_S)
@@ -94,4 +123,6 @@ def create_app(source, factory: EventFactory, recorder=None, state: DashboardSta
             pass
 
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
+    if (presentation_dir / "assets").is_dir():
+        app.mount("/assets", StaticFiles(directory=presentation_dir / "assets"), name="assets")
     return app
