@@ -24,11 +24,11 @@ including the wheels, the mast and the BU03-Kit; mast top 159 mm, BU03 antenna t
 | 12.0 | body underside (ground clearance 12 mm) |
 | 13.6 | floor top, battery underside |
 | 25.0 to 35.0 | motors, axle at 30.0 (60 mm wheels) |
-| 32.6 / 37.6 | top of the pack / top of the optional BMS on the pack |
 | 37.2 | top of the motor clamps |
-| 40.6 to 42.6 | deck |
-| 48.6 to 50.2 | car controller board on 6 mm standoffs, components to 70.2 |
-| 70.7 to 72.7 | optional cover roof |
+| 38.6 / 43.6 | top of the pack / top of the optional BMS on the pack |
+| 46.6 to 48.6 | deck |
+| 54.6 to 56.2 | car controller board on 6 mm standoffs, components to 76.2 |
+| 76.7 to 78.7 | optional cover roof |
 | 100.75 to 155.75 | BU03-Kit PCB in the mast; antenna centre at 160.0 |
 
 - The **body** is an open tub. Each motor's gearbox sits in a pocket in the side wall
@@ -37,9 +37,10 @@ including the wheels, the mast and the BU03-Kit; mast top 159 mm, BU03 antenna t
   motor at axle height and an M2 saddle clamp over the gearbox presses it down. The two
   motors of an axle sit back to back with their encoders towards the centreline and a
   12.4 mm gap between the encoder plugs.
-- The **battery bay** between the axles holds the pack across the car (70 mm along Y) on
-  the floor, located by four corner guides and held by a strap through two floor slots.
-  A 5 mm BMS fits on top of the pack with 3 mm left under the deck for the strap.
+- The **battery bay** between the axles holds the measured 70 x 50 x 25 mm pack across the
+  car (70 mm along Y, 50 mm along X) on the floor, located by four corner guides and held
+  by a strap through two floor slots. The leads leave one 70 x 25 mm face. A 5 mm BMS fits
+  on top of the pack with 3 mm left under the deck for the strap.
 - The **front bay** (ahead of the front motors) takes the switch bodies hanging from the
   deck. The **rear bay** has two piers that carry the rear deck screws and the four
   horizontal mast inserts.
@@ -95,14 +96,14 @@ PETG minimum layer time makes small parts slow when printed one at a time.
 
 | Plate (suggested order) | Parts | Print orientation | Time | Filament |
 |---|---|---|---|---|
-| 1 | `body.stl` x1 (51.2 cm3) | floor on the bed | 2 h 14 min | 54 g |
+| 1 | `body.stl` x1 (58.1 cm3) | floor on the bed | 2 h 27 min | 61 g |
 | 2 | `wheel.stl` x4 (8.5 cm3 each), `motor_clamp.stl` x4 (0.8 cm3 each) | wheels inner face down, clamps on their side | 1 h 42 min | 42 g |
 | 3 | `deck.stl` x1 (18.9 cm3) | top face up, standoffs up | 43 min | 18 g |
-| 4 | `mast.stl` x1 (20.8 cm3) | lying on the face that bears on the rear wall | 44 min | 22 g |
-| | **car total** | | **5 h 22 min** | **137 g** |
+| 4 | `mast.stl` x1 (20.9 cm3) | lying on the face that bears on the rear wall | 44 min | 22 g |
+| | **car total** | | **5 h 34 min** | **143 g** |
 | optional | `cover.stl` x1 (12.9 cm3) | roof down, posts up | 45 min | 14 g |
 
-Every part fits the K1C bed (largest: mast 146 x 39 x 18 mm, body 130 x 92 x 29 mm) and
+Every part fits the K1C bed (largest: mast 146 x 39 x 18 mm, body 130 x 92 x 35 mm) and
 prints without supports.
 
 ## Print settings (eSUN PETG+ on the Creality K1C)
@@ -118,8 +119,8 @@ prints without supports.
 - Print order for the fastest path to a rolling chassis: body, then wheels and clamps,
   then deck, then mast; the cover last if wanted.
 - The K1C is limited more by acceleration than by flow on these parts: the body sliced
-  with the `0.24mm Draft @Creality K1C` process and 12 mm3/s takes 1 h 52 min instead of
-  2 h 13 min. The standard process is recommended for the inserts and the skin.
+  with the `0.24mm Draft @Creality K1C` process and 12 mm3/s takes about 15 % less time
+  than with the standard process (2 h 27 min). The standard process is recommended for the inserts and the skin.
 
 ## Hardware
 
@@ -185,7 +186,7 @@ that `out/checks.txt` still reports no interference.
 | `SHAFT_D`, `SHAFT_FLAT` | shaft diameter and the size across the D flat | 3.0, 2.5 | wheel bore |
 | `SHAFT_LEN` | shaft length from the gearbox face (including the bearing boss) | 10 | hub engagement (8 mm at defaults) |
 | `GB_FACE_HOLE` | bearing boss diameter on the gearbox face, plus 1 mm or more | 6.5 | skin hole; the boss must protrude less than `SKIN_T + WHEEL_GAP` (2.0 mm) |
-| `BAT_ALONG_Y`, `BAT_ALONG_X`, `BAT_H` | 3S pack length, width, thickness including shrink wrap and lead exits | 70, 57, 19 | battery bay guides, strap slots, wheelbase check, deck height |
+| `BAT_ALONG_Y`, `BAT_ALONG_X`, `BAT_H` | 3S pack length, width, thickness including shrink wrap and lead exits | 70, 50, 25 (measured) | battery bay guides, strap slots, wheelbase check, deck height |
 | `BMS_X`, `BMS_Y`, `BMS_H` | TDT 3S BMS outline and thickness with wires | 45, 45, 5 | deck height (BMS rests on the pack) |
 | `MAIN_SW_RECT`, `MAIN_SW_BODY`, `MAIN_SW_PANEL_T` | rocker cut-out from its datasheet or by fitting, body size below the bezel, panel thickness its clips need | 19.2 x 13.0, 12.6 x 18.6 x 18, 1.6 | deck cut-out and local thinning, front bay clearance |
 | `KILL_SW_HOLE`, `KILL_SW_BODY` | toggle bushing diameter, body size below the panel | 6.2, 8.5 x 13 x 16 | deck hole, front bay clearance |
@@ -217,7 +218,7 @@ and both switches, as solids):
 - Wheel to body gap: 1.2 mm on all four wheels; nothing but its own wheel and motor inside
   any wheel's spin envelope.
 - Ground clearance 12.0 mm (brief: at least 10). Shaft engaged in the hub 8.0 mm.
-- Deck underside 3.0 mm above a 5 mm BMS on the pack and 3.1 mm above the motor clamps.
+- Deck underside 3.0 mm above a 5 mm BMS on the pack and 9.1 mm above the motor clamps.
 - BU03 antenna centre 160.0 mm above the floor; nearest metal 123 mm below the antenna.
 - Turn in place: the car sweeps a circle of about 197 mm diameter about its centre.
 

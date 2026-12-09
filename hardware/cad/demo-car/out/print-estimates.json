@@ -9,10 +9,10 @@
     "body.stl x1"
    ],
    "orientation": "floor on the bed",
-   "time_s": 8013,
-   "time": "2h 13m 33s",
-   "grams": 54.31,
-   "metres": 17.78
+   "time_s": 8825,
+   "time": "2h 27m 5s",
+   "grams": 61.16,
+   "metres": 20.02
   },
   {
    "plate": "deck",
@@ -43,9 +43,9 @@
     "mast.stl x1"
    ],
    "orientation": "lying on the plate face",
-   "time_s": 2633,
-   "time": "43m 53s",
-   "grams": 22.28,
+   "time_s": 2610,
+   "time": "43m 30s",
+   "grams": 22.26,
    "metres": 7.29
   },
   {
@@ -54,10 +54,10 @@
     "cover.stl x1"
    ],
    "orientation": "roof down, posts up",
-   "time_s": 2726,
-   "time": "45m 26s",
-   "grams": 13.91,
-   "metres": 4.55
+   "time_s": 2721,
+   "time": "45m 21s",
+   "grams": 13.76,
+   "metres": 4.5
   }
  ]
 }
