@@ -5,6 +5,7 @@
 #include "cal.h"
 #include "car_config.h"
 #include "car_ctl.h"
+#include "car_pins.h"
 #include "car_link.h"
 #include "esp_console.h"
 #include "esp_timer.h"
@@ -22,7 +23,7 @@ static int cmd_status(int argc, char **argv) {
     printf("mode=%s armed=%d stop=%d faults=0x%x%s%s run_enable=%d nsleep=%d nfault=%s (latched %" PRIu32 ")\n",
            g_ctl.bench ? "BENCH" : "AUTO", g_ctl.armed, g_ctl.stop_cmd, (unsigned)f, (f & FAULT_STALL) ? " stall" : "",
            (f & FAULT_DRIVER) ? " driver" : "", safety_run_enable_valid(), (int)motor_nsleep_is_high(),
-           safety_nfault_low() ? "LOW" : "high", safety_nfault_events());
+           CAR_PIN_NFAULT < 0 ? "none" : (safety_nfault_low() ? "LOW" : "high"), safety_nfault_events());
     printf("v_l=%.3f v_r=%.3f m/s  s=%.3f m (odo %.3f) known=%d fusion=%d sigma=%.3f\n", (double)n.v_l, (double)n.v_r,
            (double)n.s_m, (double)n.s_odo_m, n.progress_known, n.fusion, (double)n.sigma_s_m);
     printf("wheels m/s: fl=%.3f rl=%.3f fr=%.3f rr=%.3f  counts: fl=%" PRId64 " rl=%" PRId64 " fr=%" PRId64

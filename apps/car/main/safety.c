@@ -107,6 +107,7 @@ void safety_clear_faults(void) {
 
 /* nFAULT falling edge: over-current or over-temperature in either DRV8833. Only meaningful while the drivers
  * are awake; asleep, nFAULT is released and an edge can only be noise or the motor rail going down. */
+#if CAR_PIN_NFAULT >= 0
 static void IRAM_ATTR nfault_isr(void *arg) {
     (void)arg;
     portENTER_CRITICAL_ISR(&s_lock);
@@ -117,8 +118,12 @@ static void IRAM_ATTR nfault_isr(void *arg) {
     }
     portEXIT_CRITICAL_ISR(&s_lock);
 }
+#endif
 
 void safety_nfault_init(void) {
+#if CAR_PIN_NFAULT < 0
+    ESP_LOGI("safety", "no nFAULT pin: driver faults are not reported");
+#else
     gpio_config_t c = {.pin_bit_mask = 1ULL << CAR_PIN_NFAULT, .mode = GPIO_MODE_INPUT,
                        .pull_up_en = GPIO_PULLUP_ENABLE, .intr_type = GPIO_INTR_NEGEDGE};
     ESP_ERROR_CHECK(gpio_config(&c));
@@ -130,9 +135,16 @@ void safety_nfault_init(void) {
     esp_err_t e = gpio_install_isr_service(ESP_INTR_FLAG_IRAM);
     if (e != ESP_OK && e != ESP_ERR_INVALID_STATE) ESP_ERROR_CHECK(e); /* INVALID_STATE: already installed */
     ESP_ERROR_CHECK(gpio_isr_handler_add(CAR_PIN_NFAULT, nfault_isr, NULL));
+#endif
 }
 
-bool safety_nfault_low(void) { return gpio_get_level(CAR_PIN_NFAULT) == 0; }
+bool safety_nfault_low(void) {
+#if CAR_PIN_NFAULT < 0
+    return false;
+#else
+    return gpio_get_level(CAR_PIN_NFAULT) == 0;
+#endif
+}
 uint32_t safety_nfault_events(void) { return s_nfault_events; }
 
 void safety_trace_get(car_stop_trace_t *out) {
