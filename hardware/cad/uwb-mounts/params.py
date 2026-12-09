@@ -72,16 +72,16 @@ CLAMP_SCREW = "M2 x 8 socket head"
 
 # --- HW-465A UPS (one 18650 fitted, second holder empty) ----------------------------------------------------
 UPS = dict(
-    l=82.0,  # MEASURE: PCB length (along the cells)
-    w=44.0,  # MEASURE: PCB width
+    l=88.8,  # measured (caliper): PCB length (along the cells)
+    w=43.0,  # measured (caliper): PCB width
     t=1.6,
     front_h=21.0,  # MEASURE: holder/cell top above the PCB component face
     holder_l=77.0,  # MEASURE: holder length (two holders side by side, 18650 dia 18.5 x 65.5)
     holder_w=42.0,  # MEASURE: width of both holders together
-    holder_gap_at_usb_end=5.0,  # MEASURE: PCB length left free by the holders at the USB-C end
+    holder_gap_at_usb_end=7.0,  # photo estimate: PCB length left free by the holders at the USB-C end
     back_h=10.0,  # MEASURE: tallest part under the PCB (capacitors)
-    back_inset=4.0,  # assumed free strip at the PCB edges under the board (corner pads sit there)
-    usbc_u=22.0,  # MEASURE: USB-C centre from the PCB left edge, holders facing you, USB-C end up
+    back_inset=4.0,  # assumed free strip at the PCB edges under the board (unused by the model; holes are 3.4 / 3.5 mm in, inside the 5 mm corner pads)
+    usbc_u=21.5,  # photo estimate: USB-C centre from the PCB left edge, holders facing you, USB-C end up
     usbc_side="front",  # MEASURE: "front" = same side as the holders, "back" = capacitor side
 )
 UPS_WALL_GAP = 2.0  # UPS PCB edge to the left wall (room for the lid lip beside the holders)
