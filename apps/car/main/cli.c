@@ -2,45 +2,67 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "cal.h"
 #include "car_config.h"
 #include "car_ctl.h"
+#include "car_pins.h"
 #include "car_link.h"
 #include "esp_console.h"
 #include "esp_timer.h"
 #include "motor.h"
 #include "nav.h"
+#include "power.h"
 #include "safety.h"
+#include "uwb.h"
 
 static int cmd_status(int argc, char **argv) {
     (void)argc; (void)argv;
     nav_state_t n; nav_get(&n);
-    printf("mode=%s armed=%d stop=%d faults=0x%x run_enable=%d stby=%d\n", g_ctl.bench ? "BENCH" : "AUTO",
-           g_ctl.armed, g_ctl.stop_cmd, (unsigned)safety_faults(), safety_run_enable_valid(),
-           (int)motor_stby_is_high());
+    if (CAR_NO_WHEELS) printf("NO-WHEELS bench image: stall check OFF\n");
+    uint32_t f = safety_faults();
+    printf("mode=%s armed=%d stop=%d faults=0x%x%s%s run_enable=%d nsleep=%d nfault=%s (latched %" PRIu32 ")\n",
+           g_ctl.bench ? "BENCH" : "AUTO", g_ctl.armed, g_ctl.stop_cmd, (unsigned)f, (f & FAULT_STALL) ? " stall" : "",
+           (f & FAULT_DRIVER) ? " driver" : "", safety_run_enable_valid(), (int)motor_nsleep_is_high(),
+           CAR_PIN_NFAULT < 0 ? "none" : (safety_nfault_low() ? "LOW" : "high"), safety_nfault_events());
     printf("v_l=%.3f v_r=%.3f m/s  s=%.3f m (odo %.3f) known=%d fusion=%d sigma=%.3f\n", (double)n.v_l, (double)n.v_r,
            (double)n.s_m, (double)n.s_odo_m, n.progress_known, n.fusion, (double)n.sigma_s_m);
+    printf("wheels m/s: fl=%.3f rl=%.3f fr=%.3f rr=%.3f  counts: fl=%" PRId64 " rl=%" PRId64 " fr=%" PRId64
+           " rr=%" PRId64 "  disagree: l=%d (%" PRIu32 ") r=%d (%" PRIu32 ")\n",
+           (double)n.v_w[WHEEL_FL], (double)n.v_w[WHEEL_RL], (double)n.v_w[WHEEL_FR], (double)n.v_w[WHEEL_RR],
+           n.count[WHEEL_FL], n.count[WHEEL_RL], n.count[WHEEL_FR], n.count[WHEEL_RR], n.disagree[SIDE_L],
+           n.disagree_events[SIDE_L], n.disagree[SIDE_R], n.disagree_events[SIDE_R]);
+    power_state_t p; power_get(&p);
+    if (!p.checked) printf("power: rail and battery not checked (no-wheels image)\n");
+    else if (!p.sense_ok) printf("power: sense not running, arming refused\n");
+    else
+        printf("power: vbat=%.2f V%s rail=%.2f V %s%s\n", (double)p.vbat_mv / 1000.0, p.vbat_low ? " LOW" : "",
+               (double)p.rail_mv / 1000.0, p.rail_on ? "on" : "OFF (kill switch)",
+               p.calibrated ? "" : " (uncalibrated ADC)");
     car_link_print();
+    uwb_print();
     return 0;
 }
 
 static int cmd_arm(int argc, char **argv) {
     (void)argc; (void)argv;
-    safety_clear_faults();
-    g_ctl.stop_cmd = false;
-    g_ctl.armed = true;
+    arm_block_t b = car_arm();
+    if (b != ARM_OK) {
+        printf("refused: %s\n", arm_block_text(b));
+        return 1;
+    }
     printf("armed (drivers still need run_enable)\n");
     return 0;
 }
 static int cmd_disarm(int argc, char **argv) {
     (void)argc; (void)argv;
-    g_ctl.armed = false; g_ctl.bench_run = false; safety_disable_drivers();
+    car_disarm();
     printf("disarmed, drivers off\n");
     return 0;
 }
 static int cmd_stop(int argc, char **argv) {
     (void)argc; (void)argv;
     g_ctl.bench_run = false; g_ctl.stop_cmd = true; safety_expire_now(); safety_disable_drivers();
-    printf("stopped: run_enable cleared, STBY low (use 'arm' to clear STOP)\n");
+    printf("stopped: run_enable cleared, nSLEEP low (use 'arm' to clear STOP)\n");
     return 0;
 }
 static int cmd_bench(int argc, char **argv) {
@@ -98,9 +120,9 @@ static int cmd_report(int argc, char **argv) {
     car_stop_trace_t t; safety_trace_get(&t);
     if (!t.pending) { printf("no expiry measured yet\n"); return 0; }
     printf("t_expiry_us=%" PRId64 "\n", t.t_expiry_us);
-    if (t.stby_done) printf("t_stby_low_us=%" PRId64 "  T_stop=%" PRId64 " us (budget %d)\n", t.t_stby_low_us,
-                            t.t_stby_low_us - t.t_expiry_us, CAR_T_STOP_BUDGET_US);
-    else printf("STBY not yet low (expiry pending)\n");
+    if (t.nsleep_done) printf("t_nsleep_low_us=%" PRId64 "  T_stop=%" PRId64 " us (budget %d)\n", t.t_nsleep_low_us,
+                              t.t_nsleep_low_us - t.t_expiry_us, CAR_T_STOP_BUDGET_US);
+    else printf("nSLEEP not yet low (expiry pending)\n");
     if (t.halt_done) printf("t_halt_us=%" PRId64 "  T_halt=%" PRId64 " us (budget %d)\n", t.t_halt_us,
                             t.t_halt_us - t.t_expiry_us, CAR_T_HALT_BUDGET_US);
     else printf("wheels not yet measured stationary\n");
@@ -128,6 +150,23 @@ static int cmd_set(int argc, char **argv) {
 /* start <s_m>: declare the route progress at the start mark */
 static int cmd_start(int argc, char **argv) { nav_set_start(argc > 1 ? (float)atof(argv[1]) : 0.0f); printf("progress set\n"); return 0; }
 static int cmd_range(int argc, char **argv) { if (argc > 1) nav_on_range_mm((uint32_t)atoi(argv[1])); return 0; }
+/* uwb | uwb raw [n] | uwb on|off */
+static int cmd_uwb(int argc, char **argv) {
+    if (argc == 1) {
+        uwb_print();
+        return 0;
+    }
+    if (!strcmp(argv[1], "raw")) {
+        uwb_dump(argc > 2 ? (unsigned)atoi(argv[2]) : 10u);
+        return 0;
+    }
+    if ((!strcmp(argv[1], "on") || !strcmp(argv[1], "off")) && uwb_cfg_set(!strcmp(argv[1], "on")) == 0) {
+        printf("ok uwb=%s (reset to apply)\n", argv[1]);
+        return 0;
+    }
+    printf("error: uwb | uwb raw [n] | uwb on|off\n");
+    return 1;
+}
 
 void cli_start(void) {
     esp_console_repl_t *repl = NULL;
@@ -138,7 +177,7 @@ void cli_start(void) {
     esp_console_register_help_command();
     static const esp_console_cmd_t cmds[] = {
         {.command = "status", .help = "print state", .func = cmd_status},
-        {.command = "arm", .help = "operator arm, clear faults and STOP", .func = cmd_arm},
+        {.command = "arm", .help = "operator arm if rail, battery and driver are ok; clears faults and STOP", .func = cmd_arm},
         {.command = "disarm", .help = "disarm and disable drivers", .func = cmd_disarm},
         {.command = "stop", .help = "stop now, drivers off", .func = cmd_stop},
         {.command = "bench", .help = "bench on|off (wheels off the ground)", .func = cmd_bench},
@@ -156,6 +195,10 @@ void cli_start(void) {
 #endif
         {.command = "start", .help = "set route progress s0 [m] at the start mark", .func = cmd_start},
         {.command = "range", .help = "inject a BU03 range <mm>", .func = cmd_range},
+        {.command = "uwb", .help = "BU03 reader: uwb | uwb raw [n] (hex dump) | uwb on|off (NVS, after reset)",
+         .func = cmd_uwb},
+        {.command = "cal", .help = "lane reference calibration: cal | cal start | cal mark <s_m> | cal solve | cal save | "
+                                   "cal clear", .func = cal_cli},
     };
     for (size_t i = 0; i < sizeof cmds / sizeof cmds[0]; i++) ESP_ERROR_CHECK(esp_console_cmd_register(&cmds[i]));
     ESP_ERROR_CHECK(esp_console_start_repl(repl));

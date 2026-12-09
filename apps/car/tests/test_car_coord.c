@@ -184,9 +184,52 @@ static void test_entry_and_release(void) {
     CHECK(pm_client_phase(&k.cl) == PM_CL_IDLE && st.release_acked);
 }
 
+/* The car as its own estimator (BU03 on the car): received records about it are dropped, its own
+ * estimates count for the entry rule, and the record it publishes reads back as sent. */
+static void test_self_position(void) {
+    pm_zone_timing_t t;
+    pm_zone_timing_default(&t);
+    car_coord_cfg_t cfg = {CAR, COORD, 1, 1, true};
+    car_coord_init(&k, &t, &cfg, 1000, 0);
+    pose(1000, CAR, 1, PM_MODE_ROUTE_1D, PM_STATE_VALID, 2500, 0);
+    CHECK(!a.pos && !k.have_pos && k.n_pos_drop == 1);
+    car_coord_own_pose(&k, PM_STATE_VALID, 2900, 1000);
+    CHECK(k.have_pos && k.pos_s_mm == 2900 && k.cl.have_pose && k.cl.pose.x_mm == 2900 &&
+          k.cl.pose.mode == PM_MODE_ROUTE_1D && k.cl.pose_acq_ms == 1000);
+    CHECK(car_coord_pos_fresh(&k, 1000 + t.t_occ_ms - 1) && !car_coord_pos_fresh(&k, 1000 + t.t_occ_ms));
+    car_coord_own_pose(&k, PM_STATE_VALID, 2800, 1000); /* not newer */
+    CHECK(k.pos_s_mm == 2900 && k.n_pos_drop == 2);
+    car_coord_own_pose(&k, PM_STATE_DEGRADED, 2950, 1050);
+    CHECK(k.pos_s_mm == 2950 && !car_coord_pos_fresh(&k, 1050));
+    car_coord_own_pose(&k, PM_STATE_LOST, 3100, 1100);
+    CHECK(!car_coord_pos_fresh(&k, 1100) && k.pos_s_mm == 0 && k.cl.pose.state == PM_STATE_LOST);
+
+    pm_pose_rec r;
+    car_coord_pose_rec(&cfg, PM_STATE_VALID, 3456, 120, 4000, 7, &r);
+    CHECK(r.target == CAR && r.estimator_id == CAR && r.frame_id == 1 && r.mode == PM_MODE_ROUTE_1D &&
+          r.state == PM_STATE_VALID && r.n_refs == 1 && r.ref_bitmap == 1 && r.x_mm == 3456 && r.y_mm == 0 &&
+          r.cov_xx == 14400 && r.est_seq == 7 && r.age_us == 4000);
+    pm_position_est m, d;
+    memset(&m, 0, sizeof m);
+    m.count = 1;
+    m.rec[0] = r;
+    uint8_t p[PM_MAX_PAYLOAD];
+    int n = pm_position_est_encode(&m, p, sizeof p);
+    CHECK(n > 0 && pm_position_est_decode(p, (size_t)n, &d) == PM_OK && d.rec[0].x_mm == 3456);
+    pm_rx_t rx = {CAR, 0, 10};
+    pm_est_t e;
+    pm_est_from_pose_rec(&e, &d.rec[0], &rx);
+    CHECK(e.sigma_mm == 120 && e.x_mm == 3456 && e.reg_version == 1 && e.age_ms == 4u + 1u + pm_rx_age_ms(&rx));
+    car_coord_pose_rec(&cfg, PM_STATE_LOST, 3456, 120, 0, 8, &r);
+    CHECK(r.state == PM_STATE_LOST && r.x_mm == 0 && r.cov_xx == 0 && r.n_refs == 0 && r.target == CAR);
+    car_coord_pose_rec(&cfg, PM_STATE_DEGRADED, -20, 70000, 0, 9, &r);
+    CHECK(r.x_mm == -20 && r.cov_xx == 0xFFFFFFFFu);
+}
+
 int main(void) {
     test_run_enable();
     test_position();
+    test_self_position();
     test_entry_and_release();
     printf("%d checks, %d failed\n", g_run, g_fail);
     return g_fail ? 1 : 0;

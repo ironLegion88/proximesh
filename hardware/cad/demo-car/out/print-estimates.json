@@ -1,0 +1,63 @@
+{
+ "printer": "Creality K1C 0.4 nozzle",
+ "process": "0.20mm Standard @Creality K1C",
+ "filament": "Creality Generic PETG @K1-all",
+ "plates": [
+  {
+   "plate": "body",
+   "parts": [
+    "body.stl x1"
+   ],
+   "orientation": "floor on the bed",
+   "time_s": 8953,
+   "time": "2h 29m 13s",
+   "grams": 61.88,
+   "metres": 20.26
+  },
+  {
+   "plate": "deck",
+   "parts": [
+    "deck.stl x1"
+   ],
+   "orientation": "top face up",
+   "time_s": 2592,
+   "time": "43m 12s",
+   "grams": 18.17,
+   "metres": 5.95
+  },
+  {
+   "plate": "wheels_and_clamps",
+   "parts": [
+    "wheel.stl x4",
+    "motor_clamp.stl x4"
+   ],
+   "orientation": "wheels inner face down, clamps on their side",
+   "time_s": 6093,
+   "time": "1h 41m 33s",
+   "grams": 42.3,
+   "metres": 13.85
+  },
+  {
+   "plate": "mast",
+   "parts": [
+    "mast.stl x1"
+   ],
+   "orientation": "lying on the plate face",
+   "time_s": 4357,
+   "time": "1h 12m 37s",
+   "grams": 37.23,
+   "metres": 12.19
+  },
+  {
+   "plate": "cover (optional)",
+   "parts": [
+    "cover.stl x1"
+   ],
+   "orientation": "roof down, posts up",
+   "time_s": 2721,
+   "time": "45m 21s",
+   "grams": 13.76,
+   "metres": 4.5
+  }
+ ]
+}

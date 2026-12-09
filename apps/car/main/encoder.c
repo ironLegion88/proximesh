@@ -7,8 +7,9 @@
 
 #define LIM 30000
 
-static pcnt_unit_handle_t s_unit[2];
-static volatile int64_t s_acc[2];
+static pcnt_unit_handle_t s_unit[WHEEL_N];
+static volatile int64_t s_acc[WHEEL_N];
+static const bool k_inv[WHEEL_N] = {CAR_ENC_FL_INVERT, CAR_ENC_RL_INVERT, CAR_ENC_FR_INVERT, CAR_ENC_RR_INVERT};
 
 static bool IRAM_ATTR on_reach(pcnt_unit_handle_t u, const pcnt_watch_event_data_t *e, void *ctx) {
     (void)u;
@@ -42,20 +43,21 @@ static void make(int idx, int a, int b) {
 }
 
 void encoder_init(void) {
-    make(ENC_L, CAR_PIN_ENC_L_A, CAR_PIN_ENC_L_B);
-    make(ENC_R, CAR_PIN_ENC_R_A, CAR_PIN_ENC_R_B);
+    make(WHEEL_FL, CAR_PIN_ENC_FL_A, CAR_PIN_ENC_FL_B);
+    make(WHEEL_RL, CAR_PIN_ENC_RL_A, CAR_PIN_ENC_RL_B);
+    make(WHEEL_FR, CAR_PIN_ENC_FR_A, CAR_PIN_ENC_FR_B);
+    make(WHEEL_RR, CAR_PIN_ENC_RR_A, CAR_PIN_ENC_RR_B);
 }
 
-int64_t encoder_count(enc_side_t side) {
+int64_t encoder_count(wheel_t w) {
     int cnt = 0;
     int64_t acc;
     int64_t v;
     /* read acc and count consistently across a possible limit event */
     do {
-        acc = s_acc[side];
-        pcnt_unit_get_count(s_unit[side], &cnt);
-    } while (acc != s_acc[side]);
+        acc = s_acc[w];
+        pcnt_unit_get_count(s_unit[w], &cnt);
+    } while (acc != s_acc[w]);
     v = acc + cnt;
-    bool inv = (side == ENC_L) ? CAR_ENC_L_INVERT : CAR_ENC_R_INVERT;
-    return inv ? -v : v;
+    return k_inv[w] ? -v : v;
 }

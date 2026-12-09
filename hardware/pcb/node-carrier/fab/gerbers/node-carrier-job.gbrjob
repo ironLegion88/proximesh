@@ -5,17 +5,17 @@
       "Application": "Pcbnew",
       "Version": "10.0.8"
     },
-    "CreationDate": "2026-12-07T23:33:04+05:30"
+    "CreationDate": "2026-12-09T02:13:34+05:30"
   },
   "GeneralSpecs": {
     "ProjectId": {
       "Name": "node-carrier",
       "GUID": "6e6f6465-2d63-4617-9272-6965722e6b69",
-      "Revision": "A"
+      "Revision": "B"
     },
     "Size": {
-      "X": 100.05,
-      "Y": 70.05
+      "X": 46.1,
+      "Y": 66.1
     },
     "LayerNumber": 2,
     "BoardThickness": 1.6,
@@ -34,22 +34,22 @@
   ],
   "FilesAttributes": [
     {
-      "Path": "node-carrier-B_Cu.gbl",
+      "Path": "node-carrier-B_Cu.gbr",
       "FileFunction": "Copper,L2,Bot",
       "FilePolarity": "Positive"
     },
     {
-      "Path": "node-carrier-F_Silkscreen.gto",
+      "Path": "node-carrier-F_Silkscreen.gbr",
       "FileFunction": "Legend,Top",
       "FilePolarity": "Positive"
     },
     {
-      "Path": "node-carrier-B_Mask.gbs",
+      "Path": "node-carrier-B_Mask.gbr",
       "FileFunction": "SolderMask,Bot",
       "FilePolarity": "Negative"
     },
     {
-      "Path": "node-carrier-Edge_Cuts.gm1",
+      "Path": "node-carrier-Edge_Cuts.gbr",
       "FileFunction": "Profile",
       "FilePolarity": "Positive"
     }

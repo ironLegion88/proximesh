@@ -6,11 +6,14 @@
  * coordinator. Decoded frames feed the run_enable watchdog (safety.c) and the route
  * progress (nav.c) from that task. The control task reads the link state and reports
  * state machine events; a mutex serialises access to the client.
+ * When the car is its own position estimator (uwb.h), the task also hands nav's ROUTE_1D
+ * estimate to the client every CAR_POS_PERIOD_MS and broadcasts it as POSITION_EST.
  *
  * NVS namespace "proximesh" (shared with pm_espnow and the node app): node_id (default
  * DEMO_CAR_ID), channel (default 1), net_id (default 1), epoch (incremented at boot).
  */
 #include <inttypes.h>
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -31,8 +34,11 @@
 #include "pm_espnow.h"
 #include "pm_net.h"
 #include "safety.h"
+#include "uwb.h"
 
 #define ZONE_HOP_LIMIT 6 /* IF-WIRE 4.2: zone messages */
+#define POS_HOP_LIMIT 4    /* POSITION_EST: STATE class, as the other position publishers */
+#define POS_LIFETIME_MS 500
 #define CAR_NET_FW_VERSION 0x0002u /* 0.2, reported in HELLO */
 
 static const char *TAG = "car_link";
@@ -43,6 +49,8 @@ static bool s_up;
 static uint8_t s_node_id, s_net_id, s_epoch;
 static uint32_t s_rx_delay_ms;
 static volatile uint32_t s_feeds, s_feed_late, s_withdrawn, s_send_fail, s_nbrs;
+static volatile uint32_t s_pos_tx, s_pos_fail;
+static uint8_t s_pos_seq;
 
 static uint32_t now_ms(void) { return (uint32_t)(esp_timer_get_time() / 1000); }
 static void lock(void) { xSemaphoreTake(s_mx, portMAX_DELAY); }
@@ -121,10 +129,37 @@ static void flush(uint32_t now) {
     }
 }
 
+/* Own ROUTE_1D estimate from nav: into the zone client (entry rule, REQUEST pose), then out as
+ * POSITION_EST for the coordinator. Before the start mark nav has no estimate: LOST. */
+static void publish_own(uint32_t now) {
+    nav_state_t n;
+    nav_get(&n);
+    uint8_t st = n.est_ms ? (uint8_t)n.fusion : PM_STATE_LOST;
+    if (st > PM_STATE_VALID) st = PM_STATE_LOST;
+    uint32_t acq = n.est_ms && !pm_time_ge(n.est_ms, now + 1u) ? n.est_ms : now; /* never in the future */
+    int32_t s_mm = (int32_t)lroundf(n.s_est_m * 1000.0f);
+    float sig = n.sigma_s_m * 1000.0f;
+    uint32_t sig_mm = (sig >= 0.0f && sig < 4.0e9f) ? (uint32_t)lroundf(sig) : 0xFFFFFFFFu;
+    lock();
+    car_coord_own_pose(&s_k, st, s_mm, acq);
+    unlock();
+    pm_position_est m;
+    memset(&m, 0, sizeof m);
+    m.count = 1;
+    car_coord_pose_rec(&s_k.cfg, st, s_mm, sig_mm, (now - acq) * 1000u, s_pos_seq++, &m.rec[0]);
+    uint8_t p[PM_MAX_PAYLOAD];
+    int len = pm_position_est_encode(&m, p, sizeof p);
+    pm_net_opts o = {1u << PM_F_CLASS_SHIFT /* STATE */, POS_HOP_LIMIT, POS_LIFETIME_MS};
+    if (len < 0 || pm_net_send(&s_net, now, PM_T_POSITION_EST, PM_NODE_BROADCAST, p, (size_t)len, &o) < 0)
+        s_pos_fail++;
+    else
+        s_pos_tx++;
+}
+
 static void mesh_task(void *arg) {
     (void)arg;
-    bool wdt = esp_task_wdt_add(NULL) == ESP_OK; /* a hung link resets the chip; STBY stays low */
-    uint32_t next_nbrs = 0;
+    bool wdt = esp_task_wdt_add(NULL) == ESP_OK; /* a hung link resets the chip; nSLEEP stays low */
+    uint32_t next_nbrs = 0, next_pos = 0;
     pm_espnow_rx rx;
     for (;;) {
         int got = pm_espnow_recv(&rx, pdMS_TO_TICKS(2));
@@ -140,6 +175,10 @@ static void mesh_task(void *arg) {
         if (pm_time_ge(t, next_nbrs)) {
             next_nbrs = t + 500u;
             s_nbrs = (uint32_t)pm_net_neighbor_count(&s_net, t);
+        }
+        if (s_k.cfg.self_pos && pm_time_ge(t, next_pos)) {
+            next_pos = t + CAR_POS_PERIOD_MS;
+            publish_own(t);
         }
         if (wdt) esp_task_wdt_reset();
     }
@@ -159,7 +198,7 @@ void car_link_init(void) {
     configASSERT(s_mx);
     pm_zone_timing_t t;
     pm_zone_timing_default(&t);
-    car_coord_cfg_t cc = {s_node_id, DEMO_COORD_NODE_ID, DEMO_ZONE_ID, DEMO_REG_VERSION};
+    car_coord_cfg_t cc = {s_node_id, DEMO_COORD_NODE_ID, DEMO_ZONE_ID, DEMO_REG_VERSION, uwb_self_estimating()};
     car_coord_init(&s_k, &t, &cc, esp_random(), now_ms());
 
     /* Without the mesh the car never receives run_enable and stays stopped; the CLI stays usable. */
@@ -248,12 +287,16 @@ void car_link_print(void) {
         printf("  zone: no ZONE_STATUS from the coordinator yet\n");
     printf("  client: phase=%s lease=%08" PRIx32 " remaining=%" PRIu32 " ms lease_valid=%d release_acked=%d\n",
            pm_client_phase_name(c->phase), c->lease_id, cs.lease_remaining_ms, cs.lease_valid, cs.release_acked);
+    const char *src = k.cfg.self_pos ? "own BU03 estimate" : "received";
     if (k.have_pos)
-        printf("  position: s=%.3f m state=%u age=%" PRIu32 " ms fresh=%d (accepted %" PRIu32 ", dropped %" PRIu32 ")\n",
-               (double)k.pos_s_mm / 1000.0, (unsigned)k.pos_state, now - k.pos_acq_ms, cs.pos_fresh, k.n_pos,
-               k.n_pos_drop);
+        printf("  position (%s): s=%.3f m state=%u age=%" PRIu32 " ms fresh=%d (accepted %" PRIu32 ", dropped %" PRIu32
+               ")\n", src, (double)k.pos_s_mm / 1000.0, (unsigned)k.pos_state, now - k.pos_acq_ms, cs.pos_fresh,
+               k.n_pos, k.n_pos_drop);
     else
-        printf("  position: none (dropped %" PRIu32 ")\n", k.n_pos_drop);
+        printf("  position (%s): none (dropped %" PRIu32 ")\n", src, k.n_pos_drop);
+    if (k.cfg.self_pos)
+        printf("  published POSITION_EST: sent=%" PRIu32 " failed=%" PRIu32 " every %u ms\n", s_pos_tx, s_pos_fail,
+               (unsigned)CAR_POS_PERIOD_MS);
     printf("  run_enable: fed=%" PRIu32 " late=%" PRIu32 " withdrawn=%" PRIu32 "; foreign=%" PRIu32 " sendfail=%" PRIu32
            " rx=%" PRIu32 " txfail=%" PRIu32 " radiodrop=%" PRIu32 "\n", s_feeds, s_feed_late, s_withdrawn,
            k.n_foreign, s_send_fail, ns->rx_frames, ns->tx_fail, pm_espnow_rx_dropped());

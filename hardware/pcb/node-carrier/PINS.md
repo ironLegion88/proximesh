@@ -1,76 +1,60 @@
-# Node carrier pin map
+# Node carrier rev B pin map
 
-Source: the standalone-node pin budget in
-[`IF-HARDWARE.md` section 4.1](../../../docs/engineering/plan/interfaces/IF-HARDWARE.md) (IF-12, status PROPOSED).
-The carrier wires exactly the GPIOs that table assigns to the carrier's peripherals. Nothing here is a new
-proposal except where a row says so. The firmware lanes must adopt this map before the board is built; if the
-interface table changes, this file and the schematic change with it.
-
-Strapping pins GPIO0, 3, 45 and 46 and the USB pins GPIO19 and 20 are not used. GPIO0, 3, 45 and 46 are not
-exposed on the Glyph S3 header at all.
+Glyph pins are the vendor header positions used in IF-HARDWARE: pins 1-12 are the left row (antenna end first),
+pins 13-28 the right row (pin 13 at the USB end). Pad labels are as printed on the Glyph.
 
 ## Glyph S3 pins used
 
-"Glyph pin" is the vendor header position (IF-HARDWARE numbering): pins 1 to 12 are the 1x12 row, pins 13 to 28 are
-the 1x16 row. The carrier footprint uses the same pad names.
+| GPIO | Glyph pin | Pad label | Signal | Goes to |
+|---|---|---|---|---|
+| 5 | 1 | SCL | KEYS_REF | J4 pin 1. Driven high by firmware; supplies the keys ladder's 10 k pull-up |
+| 4 | 2 | SDA | STATUS_LED | J4 pin 2, the keys board LED (active high, 330 R on the keys board) |
+| 2 | 4 | A2 | T_CLK | J5 pin 1, TFT pin 10 |
+| 6 | 5 | A6 | T_CS | J5 pin 2, TFT pin 11 |
+| 7 | 6 | A7 | T_DIN | J5 pin 3, TFT pin 12 |
+| 8 | 7 | A8 | T_DO | J5 pin 4, TFT pin 13 |
+| 9 | 8 | A9 | T_IRQ | J5 pin 5, TFT pin 14 (active low) |
+| 10 | 9 | A10 | KEYS | J4 pin 4, the keys ladder (ADC1 channel 9) |
+| 13 | 17 | D13 | TFT_CS | J2 pin 3 |
+| 14 | 18 | D14 | TFT_RST | J2 pin 4 |
+| 15 | 19 | D15 | TFT_DC | J2 pin 5 |
+| 16 | 20 | D16 | TFT_MOSI | J2 pin 6 (TFT SDI) |
+| 17 | 21 | D17 | TFT_SCK | J2 pin 7 |
+| 18 | 22 | D18 | TFT_BL | J2 pin 8 (TFT LED, backlight) |
+| 35 | 23 | SCK | TFT_MISO | J2 pin 9 (TFT SDO) |
+| 37 | 25 | MI | UWB_RST | J1 pin 6 |
+| 44 | 26 | RX | UWB_RX | J1 pin 5 (from the UWB kit's TX) |
+| 43 | 27 | TX | UWB_TX | J1 pin 4 (to the UWB kit's RX) |
 
-| GPIO | Glyph pin | Carrier signal | Dir | Goes to | Notes |
-|---|---|---|---|---|---|
-| 2 | 4 | BTN_A | in | SW1 to GND | Active low, internal pull-up. RTC-capable, so it can wake from deep sleep |
-| 6 | 5 | BTN_B | in | SW2 to GND | Active low, internal pull-up. RTC-capable |
-| 7 | 6 | TFT_BL | out | TFT header pin 8 (LED) | LEDC PWM into the module's backlight transistor. Confirm the base drive in ELEC-06 |
-| 8 | 7 | UWB_RST | out | UWB port pin 6 | Open drain, active low. Optional: leave unwired on the kit side if its reset pin is not reachable |
-| 9 | 8 | STATUS_LED | out | R1 (330 R) then D1 to GND | The one status LED. Active high |
-| 13 | 17 | TFT_CS | out | TFT header pin 3 | |
-| 14 | 18 | TFT_DC | out | TFT header pin 5 | |
-| 15 | 19 | TFT_RST | out | TFT header pin 4 | |
-| 17 | 21 | UART1 TX | out | UWB port pin 4 (to the UWB RX) | No ROM boot output on this pin |
-| 18 | 22 | UART1 RX | in | UWB port pin 5 (from the UWB TX) | Confirm the UWB TX direction on the bench (UWB-04, ELEC-04) |
-| 35 | 23 | SPI MOSI | out | TFT header pin 6 | Changed from the interface table's labels, see "Decisions for the firmware lanes" |
-| 36 | 24 | SPI SCK | out | TFT header pin 7 | Changed from the interface table's labels, see "Decisions for the firmware lanes" |
-| 37 | 25 | SPI MISO | in | TFT header pin 9 | TFT SDO. The SD socket on the TFT module is not wired |
+Power: VB (pin 10) is the 5 V rail, fed from the UPS through D2 or from USB-C. 3V3 (pins 14, 15) feeds J2 pin 1 and
+J1 pin 3. GND (pins 16, 28) is the pour.
 
-Power and ground pins used: 3V3 (pins 14 and 15, same net), GND (pins 16 and 28), 5V (pin 10). Not used: RST
-(13), EN (11), BAT (12). Pin 12 (BAT) stays free because the Glyph's own charger owns the cell; the UPS board
-feeds the 5V pin instead (see below).
+Free: GPIO36 (pin 24, "MO"). Never connected: GPIO1 (pin 3, A1, the Glyph's own battery sense). No pad: EN, BAT,
+RST (pins 11-13).
 
-## Glyph pins left free
+## Firmware notes
 
-| GPIO | Glyph pin | Why free |
+- The display SPI runs through the GPIO matrix: SCK 17, MOSI 16, MISO 35, CS 13, DC 15, RST 14, backlight 18. The
+  ILI9341 ran at 40 MHz this way on the bench (on other pins).
+- The touch controller (XPT2046) is on its own pins and is read by bit-banged SPI, as in `apps/display-check`.
+- Drive KEYS_REF (GPIO5) high before reading KEYS. With it low, every read looks like OK pressed.
+- KEYS volts with KEYS_REF at 3.3 V: OK 0, UP 0.60, DOWN 1.06, BACK 1.65, none 3.3.
+- The UWB port uses GPIO43/44, which are UART0's default pins. A node that uses J1 must keep its console on
+  USB-Serial-JTAG and use UART1 on 43/44. The ROM bootloader still prints its banner on GPIO43 at every reset.
+
+## Differences from the jumper bench test
+
+The jumper test (Glyph AD:F0, `apps/display-check`) wired the TFT for easy jumpering. Rev B moves four lines so each
+header pin faces the Glyph pin that drives it:
+
+| Signal | Jumper test | Rev B |
 |---|---|---|
-| 1 | 3 | VBAT_SENSE through the Glyph's own divider (MSR). Nothing on the carrier may drive it |
-| 4, 5 | 2, 1 | Reserved for GLINK I2C (IF-HARDWARE) |
-| 10 | 9 | Spare ADC (UWB rail or external battery sense) |
-| 16 | 20 | SD_CS. The TFT module's SD socket is not wired in this revision |
-| 43, 44 | 27, 26 | UART0 debug. Left free on the Glyph header; no carrier header in this revision |
-| 19, 20 | (USB-C) | Native USB, not on the header |
+| TFT SCK | GPIO35 (SCK) | GPIO17 (D17) |
+| TFT MOSI | GPIO36 (MO) | GPIO16 (D16) |
+| TFT MISO | GPIO37 (MI) | GPIO35 (SCK) |
+| TFT backlight | GPIO16 (D16) | GPIO18 (D18) |
+| Status LED | GPIO17 (D17) | GPIO4 (SDA) |
+| UWB reset | GPIO18 (D18) | GPIO37 (MI) |
+| Keys ladder supply | 3V3 | GPIO5 (SCL) |
 
-## Connectors
-
-| Ref | Connector | Pin | Signal |
-|---|---|---|---|
-| J1 | UWB port, JST-XH 6P (IF-HARDWARE 4.5) | 1 | GND |
-| | | 2 | VUWB: the +5V rail after D2 (UPS or USB). The BU03-Kit 5V pin and the DWM3001CDK J10 5V can use it; 3V3 kits ignore it |
-| | | 3 | 3V3 |
-| | | 4 | UART1 TX (ESP32 to UWB RX), 3.3 V |
-| | | 5 | UART1 RX (UWB TX to ESP32), 3.3 V |
-| | | 6 | UWB_RST |
-| J2 | TFT header, 1x14 female 2.54 mm | 1 VCC (3V3), 2 GND, 3 CS, 4 RESET, 5 DC, 6 MOSI, 7 SCK, 8 LED, 9 MISO, 10 to 14 not connected | module silkscreen order of the 2.4 in 240x320 SPI TFT V1.3; the touch pins are not wired |
-| J3 | UPS input, JST-XH 2P | 1 | UPS+ (about 5 V) |
-| | | 2 | GND |
-
-D2 (1N5819 Schottky) joins UPS+ to the Glyph 5V pin, so the Glyph's USB-C cannot back-feed the UPS board and either
-source can power the node. The UWB kit uses the same UART header for the BU03-Kit (3.3 V logic, VCC from pin 2 or
-3, GND) and, through the B02 harness, for the DWM3001CDK's J10 UART; the DWM3001CDK has its own USB, so the
-carrier gives it a harness connection only, not a mounting position.
-
-## Decisions for the firmware lanes
-
-- GPIO35 is MOSI and GPIO36 is SCK. IF-HARDWARE lists them the other way round (the Glyph's silkscreen labels) and
-  notes that the ESP32-S3 IOMUX-native assignment is swapped ("decide before PCB freeze"). The carrier takes the
-  IOMUX-direct assignment, which also lets the TFT header's MOSI, SCK order match the Glyph's pad order on a
-  single copper layer. Firmware sets SPI MOSI = 35, SCK = 36, MISO = 37. Update the interface table to match.
-- UWB_RST (GPIO8) and the TFT backlight (GPIO7) are optional; the carrier wires them so no board change is
-  needed if they are used.
-- TFT_DC (GPIO14) and TFT_RST (GPIO15) cross on the TFT header. On one copper layer that crossing is a wire link
-  (W1), which is why the interface pin numbers are kept as they are.
+CS, RESET, DC, the five touch lines and KEYS are unchanged.

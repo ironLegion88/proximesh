@@ -1,0 +1,3 @@
+DRC for car-controller.kicad_pcb (KiCad 10.0.8), zones refilled
+violations (excluding silkscreen, courtyard, text size and library checks): 0
+unconnected items: 0

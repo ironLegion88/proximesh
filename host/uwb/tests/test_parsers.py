@@ -1,9 +1,10 @@
 """Contract tests for host/uwb parsers.
 
-The BU03 samples below are SYNTHETIC: constructed from the format notes in the
-repository, not captured from hardware. They pin the parsers' behaviour; they do
-not confirm the real vendor formats (see README.md, UNCONFIRMED list). The Qorvo
-samples marked CAPTURED are verbatim stock CLI output from the bench.
+Most BU03 samples below are SYNTHETIC: constructed from the format notes in the
+repository, not captured from hardware. They pin the parsers' behaviour. The BU03
+samples marked CAPTURED are verbatim UART2 frames and an AT+DISTANCE reply from a
+stock pair on the bench (see README.md). The Qorvo samples marked CAPTURED are
+verbatim stock CLI output from the bench.
 """
 import os
 import random
@@ -75,6 +76,37 @@ class Bu03Uart2(unittest.TestCase):
         self.assertEqual(bu03.parse_at_distance(iter(["OK", "distance: 1.234"])), 1.234)
         self.assertEqual(bu03.parse_at_distance(iter(["Distance=-3"])), -3.0)
         self.assertIsNone(bu03.parse_at_distance(iter(["OK", "IIC Error 3"])))
+
+
+class Bu03Captured(unittest.TestCase):
+    # CAPTURED: five consecutive UART2 frames from a stock anchor (firmware V1.0.0, Rate 1)
+    # ranging one tag about 0.9 m away, read by the car Glyph on GPIO44.
+    FRAMES = [
+        "aa 25 01 7a 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 4d 55",
+        "aa 25 01 8e 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 61 55",
+        "aa 25 01 84 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 57 55",
+        "aa 25 01 c0 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 93 55",
+        "aa 25 01 ac 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 7f 55",
+    ]
+    RANGES_MM = [890, 910, 900, 960, 940]
+
+    def test_frames(self):
+        for hexs, mm in zip(self.FRAMES, self.RANGES_MM):
+            f = bu03.parse_frame(bytes.fromhex(hexs))
+            self.assertIsNotNone(f)
+            self.assertTrue(f.checksum_ok)  # the documented rule holds on real frames
+            self.assertEqual(f.length_byte, 0x25)
+            self.assertEqual(f.range_mm, mm)
+            self.assertEqual(f.slots[1:], (0,) * 7)  # one tag: the other slots stay zero
+
+    def test_strict_stream(self):
+        s = bu03.Uart2Stream(strict_checksum=True)
+        out = s.feed(b"".join(bytes.fromhex(h) for h in self.FRAMES))
+        self.assertEqual([f.range_mm for f in out], self.RANGES_MM)
+
+    def test_at_distance_reply(self):
+        # CAPTURED: AT+DISTANCE on the anchor of the same pair, in metres
+        self.assertEqual(bu03.parse_at_distance(iter(["distance: 0.909929", "OK"])), 0.909929)
 
 
 class QorvoCli(unittest.TestCase):

@@ -1,0 +1,2 @@
+# Optional: Rerun recording (python -m proximesh_dashboard --rerun-save FILE.rrd)
+rerun-sdk>=0.24

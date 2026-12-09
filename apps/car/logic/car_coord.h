@@ -9,6 +9,8 @@
  *  - Zone replies (GRANT, WAIT, CLEARANCE, ACK) count only from the coordinator node.
  *  - Position: POSITION_EST records with target = this car, frame_id = the registration
  *    version and mode ROUTE_1D, younger than t_occ at receipt and newer than the last one.
+ *    With self_pos the car is its own estimator: received records about it are dropped and
+ *    car_coord_own_pose() supplies the position; car_coord_pose_rec() builds what it publishes.
  *  - Entry (X-01): before entry the lease is reported valid only while pm_client_may_enter()
  *    holds (the latest ZONE_STATUS names this car as holder of its own lease_id) and the
  *    latest own position is VALID and younger than t_occ. Stale or missing positions keep
@@ -28,6 +30,7 @@ typedef struct {
     uint8_t coord_id;    /* coordinator node ID */
     uint8_t zone_id;
     uint8_t reg_version; /* POSITION_EST frame_id that counts */
+    bool self_pos;       /* the car estimates its own position (BU03 on the car) */
 } car_coord_cfg_t;
 
 typedef struct {
@@ -65,6 +68,15 @@ void car_coord_init(car_coord_t *k, const pm_zone_timing_t *t, const car_coord_c
 /* A frame pm_net delivered to this node. queue_delay_ms: radio receipt to this call. */
 void car_coord_on_frame(car_coord_t *k, uint32_t now_ms, const pm_header *h, uint32_t queue_delay_ms,
                         const uint8_t *payload, size_t len, car_coord_act_t *act);
+/* Own estimate (self_pos): state PM_STATE_*, along-route s in mm, local time it was computed.
+ * Ignored unless newer than the last one; it then counts for the entry rule and rides in
+ * REQUEST, RENEW and RELEASE like a received one. */
+void car_coord_own_pose(car_coord_t *k, uint8_t state, int32_t s_mm, uint32_t acq_ms);
+/* The ROUTE_1D POSITION_EST record for an own estimate: target and estimator = car_id, frame
+ * = reg_version, one reference (the lane BU03); LOST carries no position or covariance.
+ * age_us: estimate to send. */
+void car_coord_pose_rec(const car_coord_cfg_t *cfg, uint8_t state, int32_t s_mm, uint32_t sigma_mm,
+                        uint32_t age_us, uint8_t seq, pm_pose_rec *out);
 bool car_coord_pos_fresh(const car_coord_t *k, uint32_t now_ms);
 void car_coord_status(const car_coord_t *k, uint32_t now_ms, car_coord_status_t *st);
 

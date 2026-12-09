@@ -13,3 +13,7 @@ Reference XIAO ESP32-C3, four 5 V 300 RPM N20, DRV8833 board, MT3608, single 186
 
 ## Validation and ownership
 Record component datasheet and revision, electrical pinouts, actual dimensions, mechanical variant, PCB design version, fabrication lot, assembly and as-built deviations, calibration and firmware SHA. Independent electrical, mechanical, system reviewers inspect actual candidate; physical bring-up/fit and load tests separate from design-rule checks. Manufacturing and consequential battery wiring require human approval. The archive records design context only; active engineering artifacts remain in `proximesh`.
+
+## Since the baseline (2026-12-08)
+- Node carrier PCB rev A is designed in KiCad: single-sided, 100 x 70 mm, four M3 holes 4.5 mm from the corners, the UGV controller board's process rules, ERC and DRC clean. Outline drawing and STEP model are in `hardware/pcb/node-carrier/docs/`. No coupon or board has been etched (G20).
+- No enclosure, car chassis or derived rover CAD is in this repository yet.
