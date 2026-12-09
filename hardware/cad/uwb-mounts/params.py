@@ -81,15 +81,15 @@ M2_HEAD_H = 2.0
 UPS = dict(
     l=88.8,  # measured (caliper): PCB length (along the cells)
     w=43.0,  # measured (caliper): PCB width
-    t=1.6,
+    t=1.0,  # measured (caliper)
     front_h=22.0,  # measured: holder/cell top above the PCB component face
-    holder_l=77.0,  # MEASURE: holder length (two holders side by side, 18650 dia 18.5 x 65.5)
+    holder_l=78.5,  # from the measured bare PCB at each end (6.3 + 78.5 + 4.0 = 88.8)
     holder_w=42.0,  # MEASURE: width of both holders together
-    holder_gap_at_usb_end=7.0,  # photo estimate: PCB length left free by the holders at the USB-C end
+    holder_gap_at_usb_end=6.3,  # measured (caliper): PCB length left free by the holders at the USB-C end (4.0 at the other end)
     back_h=10.0,  # tallest part under the PCB (capacitors): 8.0 measured, 10.0 allowed for other boards
     back_inset=4.0,  # assumed free strip at the PCB edges under the board (unused by the model; holes are 3.4 / 3.5 mm in, inside the 5 mm corner pads)
     usbc_u=21.5,  # photo estimate: USB-C centre from the PCB left edge, holders facing you, USB-C end up
-    usbc_side="front",  # MEASURE: "front" = same side as the holders, "back" = capacitor side
+    usbc_side="back",  # measured: on the capacitor side ("front" = same side as the holders)
 )
 UPS_WALL_GAP = 2.0  # UPS PCB edge to the left wall (room for the lid lip beside the holders)
 UPS_LID_GAP = 1.0  # holder top to the lid: the lid captures the UPS

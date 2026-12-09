@@ -196,12 +196,12 @@ Measure with calipers; change the value in `params.py` and run `python build_all
 
 | Parameter | What to measure and how | Default | What it affects |
 |---|---|---|---|
-| `UPS["l"]`, `UPS["w"]` | HW-465A PCB length (along the cells) and width, across the board edges | 88.8, 43.0 (caliper) | UPS fences and pads, box width and height |
+| `UPS["l"]`, `UPS["w"]`, `UPS["t"]` | HW-465A PCB length (along the cells), width and thickness | 88.8, 43.0, 1.0 (caliper) | UPS fences and pads, box width and height |
 | `UPS["front_h"]` | Top of the holders (cell fitted) above the PCB's component face | 22.0 (measured) | Box depth; the lid sits 1 mm above it |
 | `UPS["back_h"]` | Tallest part under the PCB (capacitors, pin ends) | 10.0 (8.0 measured, 10.0 allowed for other boards) | Corner pad height (11), box depth |
-| `UPS["holder_l"]`, `holder_w`, `holder_gap_at_usb_end` | Holder footprint and the PCB length left free at the USB-C end | 77, 42, 7 (photo) | Component model only |
+| `UPS["holder_l"]`, `holder_w`, `holder_gap_at_usb_end` | Holder footprint and the PCB length left free at the USB-C end | 78.5 (from the measured ends), 42 (photo), 6.3 (caliper; 4.0 at the other end) | Component model only |
 | `UPS["usbc_u"]` | USB-C centre from the PCB's left edge, holders facing you, USB-C end up | 21.5 (photo) | Charging cut-out in the top wall |
-| `UPS["usbc_side"]` | Is the USB-C on the holder side ("front") or the capacitor side ("back")? | front | Cut-out depth position |
+| `UPS["usbc_side"]` | Is the USB-C on the holder side ("front") or the capacitor side ("back")? | back (measured) | Cut-out depth position |
 | `DWM["w"]`, `DWM["h"]` | PCB outline; `w` is the edge the antenna overhangs (swap if the overhang is on the 55 mm edge) | 43, 55 | Fences, clamp posts, box width |
 | `DWM["ant_w"]`, `ant_u`, `ant_len`, `ant_t` | Width and left offset of the module part beyond the PCB edge, overhang length, thickness | 20, 4 from the USB edge, 9, 3 (width, length and thickness measured; the offset is scaled from a photo) | RF keep-out, top clearance |
 | `DWM["back_clear"]` | Tallest thing on the back of the PCB (solder joints; no header is fitted) | 5 | Corner pad height |
