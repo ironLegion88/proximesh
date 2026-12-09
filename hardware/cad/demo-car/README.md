@@ -54,7 +54,7 @@ including the wheels, the mast and the BU03-Kit; mast top 159 mm, BU03 antenna t
   from the top (antenna up, component side facing rearward) until its lower edge seats on
   the groove ends; two pieces of 1.75 mm filament through the ribs above its top corners
   stop it rising. Only plastic is near the antenna; the nearest metal (the mast screws) is
-  123 mm below the antenna edge. The 3-wire lead runs down the channel behind snap lips and
+  122 mm below the antenna edge. The 3-wire lead runs down the channel behind snap lips and
   leaves through a slot just above the deck.
 - The **wheels** have the web on the inner face and an open outer face. The D bore is a
   press fit; an M2 x 6 socket screw through a captive M2 nut presses on the shaft flat and
@@ -194,7 +194,7 @@ that `out/checks.txt` still reports no interference.
 | `KILL_SW_HOLE`, `KILL_SW_BODY` | threaded collar of the toggle switches (measured 6 mm; the hole is used for both switches), body size below the panel | 6.4 (measured collar), 8.5 x 13 x 16 | deck holes, front bay clearance |
 | `MAIN_SW_TYPE`, `MAIN_SW_RECT`, `MAIN_SW_BODY`, `MAIN_SW_PANEL_T` | `"toggle"` by default; set `"rocker"` for a snap-in rocker, then measure its cut-out, body size below the bezel and the panel thickness its clips need | toggle; rocker 19.2 x 13.0, 12.6 x 18.6 x 18, 1.6 | main-switch deck cut-out and local thinning, front bay clearance |
 | `BU03_W`, `BU03_L` | BU03-Kit PCB width and length without the antenna overhang | 35.56, 55 | mast grooves, PCB seat height |
-| `BU03_ANT_OVER`, `BU03_ANT_W`, `BU03_MOD_T` | how far the module's antenna part overhangs the top edge, its width, module thickness | 8.5, 20, 3 | antenna centre height (`BU03_ANTENNA_Z` is the centre of the overhang) |
+| `BU03_ANT_OVER`, `BU03_ANT_W`, `BU03_MOD_T` | how far the module's antenna part overhangs the top edge, its width, module thickness | 9, 13, 3 (measured) | antenna centre height (`BU03_ANTENNA_Z` is the centre of the overhang) |
 | `BU03_GRIP` | free PCB margin along both long edges (no parts or pins within it) | 0.8 | groove depth |
 | `BU03_BACK_GAP`, `BU03_FRONT_H` | room needed behind the PCB (pins and Dupont housings if the header points backwards) and the tallest part on the component side | 12, 5 | mast depth |
 | `INSERT_OD` | outside diameter of the M3 x 4 inserts over the knurl | 4.6 | all insert holes (`INSERT_OD - 0.6`) |
@@ -222,7 +222,7 @@ and both switches, as solids):
   any wheel's spin envelope.
 - Ground clearance 12.0 mm (brief: at least 10). Shaft engaged in the hub 8.0 mm.
 - Deck underside 3.0 mm above a 5 mm BMS on the pack and 9.1 mm above the motor clamps.
-- BU03 antenna centre 160.0 mm above the floor; nearest metal 123 mm below the antenna.
+- BU03 antenna centre 160.0 mm above the floor; nearest metal 122 mm below the antenna.
 - Turn in place: the car sweeps a circle of about 197 mm diameter about its centre.
 
 With skid steering the wheels are fixed to the body, so their clearance to the body does not
