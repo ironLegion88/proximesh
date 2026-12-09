@@ -24,7 +24,7 @@ parts.
 
 There is also a 1:1 line drawing (top, front and left views): [`out/preview/drawing.svg`](out/preview/drawing.svg).
 Main dimensions and part volumes are in [`out/dimensions.md`](out/dimensions.md). The outer size is
-150.9 x 71.6 x 44.3 mm.
+150.9 x 71.6 x 46.3 mm.
 
 ## Files
 
@@ -54,17 +54,17 @@ python build_all.py --orca "D:/Program Files/OrcaSlicer/orca-slicer.exe"   # plu
 
 | Part | File | Per node | For 5 nodes | Orientation | Time (each) | Filament (each) |
 |---|---|---|---|---|---|---|
-| Base, rocker switch | `out/base_rocker.stl` | 1 | 5 | floor on the bed, as exported | 1 h 44 min | 50.5 g |
-| Base, mini toggle switch | `out/base_toggle.stl` | (instead of the rocker base) | | floor on the bed, as exported | about the same | about the same |
-| Lid with role label | `out/lid_coordinator.stl`, `lid_gateway.stl`, `lid_relay1.stl`, `lid_relay2.stl`, `lid_farnode.stl` | 1 | 1 of each | face down, as exported | 1 h 22 min | 30.1 g |
+| Base, mini toggle (flick) switch (default) | `out/base_toggle.stl` | 1 | 5 | floor on the bed, as exported | about the same as the rocker base | about the same |
+| Base, rocker switch (alternative) | `out/base_rocker.stl` | (instead of the toggle base) | | floor on the bed, as exported | 1 h 45 min | 50.8 g |
+| Lid with role label | `out/lid_coordinator.stl`, `lid_gateway.stl`, `lid_relay1.stl`, `lid_relay2.stl`, `lid_farnode.stl` | 1 | 1 of each | face down, as exported | 1 h 26 min | 32.3 g |
 | Key caps, one set (UP, OK, DOWN, BACK) | `out/keycaps_set.stl` | 1 set | | flange down, as exported | 5 min | 0.9 g |
 | Key caps, five sets on one plate | `out/keycaps_x5.stl` | | 1 plate | flange down, as exported | 18 min | 4.6 g |
 
 The times are OrcaSlicer estimates from the command line, not timed prints. The method and settings are in
 [`out/print_estimates.md`](out/print_estimates.md). Totals:
 
-- One node (base + lid + caps): about 3 h 11 min and 82 g.
-- Five nodes, with all the caps on one plate: about 15 h 44 min and 408 g, plus heating and bed levelling for
+- One node (base + lid + caps): about 3 h 17 min and 84 g.
+- Five nodes, with all the caps on one plate: about 16 h 17 min and 420 g, plus heating and bed levelling for
   each plate.
 
 A base and a lid fit side by side on the 220 x 220 bed (2 x 71.6 mm plus a gap), so one plate per node works.
@@ -109,7 +109,7 @@ Notes:
 | M3 x 4 brass heat-set insert | 2 | Base: the two left carrier posts |
 | M2 x 5 socket screw + M2 washer (x 6 at most) | 4 | TFT corner holes into the lid bosses; the screw cuts its own thread in the 1.8 mm pilot |
 | M2 x 6 socket screw + M2 washer (x 8 at most) | 4 | Keys board holes into the lid bosses, same way |
-| Power switch | 1 | Snap-in rocker (KCD1 type, cut-out 13.2 x 19.2) or mini toggle (MTS-102 type, 6.4 mm hole). Build the matching base |
+| Power switch | 1 | Mini toggle (flick) switch with a 6 mm threaded collar and nut (MTS-102 type, 6.4 mm hole; the default) or snap-in rocker (KCD1 type, cut-out 13.2 x 19.2). Build the matching base |
 | Female-female Dupont jumpers, 10 cm | 14 | TFT header: pins 1 to 9 to carrier J2, pins 10 to 14 (touch) to J5. The longest needs about 76 mm of wire between the housings |
 | Keys lead: 4 wires with a female Dupont housing on one end | 1 | Soldered to the keys board pads J1, plugged onto carrier J4. About 50 mm between pad and housing |
 | 18650 cell | 1 | In the HW-465A holder nearer the front (the second holder stays empty but still fits a cell) |
@@ -132,8 +132,8 @@ Calipers are enough for all of them.
 | `UPS_L` | measured (caliper) | HW-465A PCB length, USB-C end to output end | 88.8 | Position of the bay and carrier, box length, hook position |
 | `UPS_W` | measured (caliper) | HW-465A PCB width | 43.0 | Side fences and hooks. Too large leaves the board loose front to back |
 | `UPS_PCB_T` | MEASURE | HW-465A PCB thickness | 1.6 | Lip and hook heights, box height |
-| `UPS_UNDER_PARTS` | measured (caliper) | Height of the tallest part under the HW-465A (capacitors) | 8.0 | Model only (the stand-in capacitors) |
-| `UPS_UNDER` | measured (caliper) | Support post height: `UPS_UNDER_PARTS` plus 1 mm, which also keeps the box height so the keys board clears the jumpers | 9.0 | Support post height, so the whole Z stack and the box height |
+| `UPS_UNDER_PARTS` | measured (caliper) | Height of the tallest part under the HW-465A (capacitors): 8.0 measured, 10.0 allowed for other boards | 10.0 | Model only (the stand-in capacitors) |
+| `UPS_UNDER` | measured (caliper) | Support post height: `UPS_UNDER_PARTS` (10 mm allowance) plus 1 mm, which also keeps the box height so the keys board clears the jumpers | 11.0 | Support post height, so the whole Z stack and the box height |
 | `UPS_HOLDER_H` | measured (caliper) | Top of the 18650 holder (with a cell) above the PCB top | 22.0 | TFT height, so the box height |
 | `CELL_PITCH` | MEASURE | Centre distance of the two cells in the holder | 20.6 | Model only (cell positions) |
 | `UPS_HOLDER_GAP_USB`, `UPS_HOLDER_GAP_OUT` | PHOTO | PCB edge to holder at the USB-C end and at the output end | 7.0, 4.8 | Photo estimates scaled to the measured length (7.0 + 77 + 4.8 = 88.8). Room for the wedge lips and hooks over the PCB edge (need at least 1.4 and 1.1 of bare PCB) |
@@ -158,7 +158,7 @@ Calipers are enough for all of them.
 | `SW_ACT_D` | MEASURE | Actuator diameter | 3.5 | Model only (cap must cover it) |
 | `LED_H` | MEASURE | LED dome top above the keys board as soldered (keep it at most 6.5) | 6.0 | LED pocket under the light window |
 | `KEYS_LEADS` | MEASURE | THT leads and solder below the keys board | 2.0 | Clearance to the carrier connectors |
-| `PWR_SW` | MEASURE | Which switch you fit: `"rocker"` or `"toggle"` | rocker | Which base goes into `assembly.step` (both bases are built) |
+| `PWR_SW` | MEASURE | Which switch you fit: `"rocker"` or `"toggle"` | toggle | Which base goes into `assembly.step` (both bases are built) |
 | `ROCKER_CUT` | MEASURE | Rocker panel cut-out width (along the wall) x height | 13.2 x 19.2 | Left-wall opening |
 | `ROCKER_BEZEL`, `ROCKER_DEPTH` | MEASURE | Bezel width, height, thickness; body + terminals + bent wires behind the wall | 15 x 21 x 2.5, 24 | Fit checks around the switch |
 | `TOGGLE_HOLE_D`, `TOGGLE_BODY` | MEASURE | Bushing hole; body width x height x depth with wires | 6.4; 8.5 x 13.5 x 22 | Toggle base opening and fit checks |
@@ -200,7 +200,7 @@ Fixed by the board layouts (`FIXED` in `params.py`):
    - Slide the board's USB-C end under the two wedge lips on the left wall, USB-C into its opening.
    - Press the other end down past the two snap hooks. The side fences stop it sliding.
    - No screws are used here: the board's holes are not measured and sit about 1 mm from the holder.
-6. **Power switch.** Snap the rocker into its cut-out from outside, or fit the toggle with its nut.
+6. **Power switch.** Fit the toggle (default) through its hole and tighten its nut, or snap the rocker into its cut-out from outside.
 7. **Carrier.**
    - Fit the Glyph on its sockets.
    - Set the carrier on its four posts, Glyph USB-C to the front opening.
@@ -245,8 +245,8 @@ by the snap tabs.
     carrier's 22.5 mm envelope (header, housings, wires turning over) is checked against the keys board in
     `params.check()`.
   - The TFT hangs from the lid over the HW-465A. The keys board hangs from the lid over the carrier.
-- **Z stack.** The HW-465A sets the height: floor 1.6, supports 9, PCB 1.6, holder 22. Then 1 mm clearance, the
-  TFT back parts, PCB and glass, and a 1 mm skin over the glass border. Face at Z = 44.3, seam at Z = 31.
+- **Z stack.** The HW-465A sets the height: floor 1.6, supports 11, PCB 1.6, holder 22. Then 1 mm clearance, the
+  TFT back parts, PCB and glass, and a 1 mm skin over the glass border. Face at Z = 46.3, seam at Z = 31.
 - **Joint.** A 2 mm tongue on the base walls fits a rabbet in the lid skirt with 0.15 mm clearance. Four M3 screws
   from below go into heat-set inserts in the lid. Two snap tabs hold the screwless left end.
 - **Fit check** (`assembly.py`, report in [`out/checks.md`](out/checks.md)):
@@ -257,9 +257,9 @@ by the snap tabs.
     checked for overlap.
   - The jumpers are three bundles. Each has a fan of wires at each connector and a bunched route of
     axis-aligned segments. They are checked against each other and against everything else.
-  - Both switch variants are checked (413 and 431 pairs): 0 failures at the default parameters.
-- **Antenna keep-out.** Every metal, copper or battery item placed by the enclosure is at least 10.7 mm from the
-  Glyph's PCB antenna (board y 15.2 to 28): keys board 12.7, its leads 10.7, screws 11.9 or more, HW-465A 22.7.
+  - Both switch variants are checked (411 and 429 pairs): 0 failures at the default parameters.
+- **Antenna keep-out.** Every metal, copper or battery item placed by the enclosure is at least 12.5 mm from the
+  Glyph's PCB antenna (board y 15.2 to 28): keys board 14.7, its leads 12.7, screws 12.5 or more, HW-465A 22.4.
   The connectors of carrier rev B are closer, and so are the jumpers where they meet them (see below).
 
 ### Open points with carrier rev B
