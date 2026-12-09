@@ -27,9 +27,11 @@ including the wheels, the mast and the BU03-Kit; mast top 159 mm, BU03 antenna t
 | 25.0 to 35.0 | motors, axle at 30.0 (60 mm wheels) |
 | 37.2 | top of the motor clamps |
 | 38.6 / 43.6 | top of the pack / top of the optional BMS on the pack |
-| 46.6 to 48.6 | deck |
-| 54.6 to 56.2 | car controller board on 6 mm standoffs, components to 76.2 |
-| 76.7 to 78.7 | optional cover roof |
+| 46.6 | top of the body rim |
+| 46.6 to 51.6 | deck spacer (room above the motors for the encoder boards and plugs) |
+| 51.6 to 53.6 | deck |
+| 59.6 to 61.2 | car controller board on 6 mm standoffs, components to 81.2 |
+| 81.7 to 83.7 | optional cover roof |
 | 91.0 to 155.5 | BU03-Kit PCB on the mast standoffs; antenna centre at 160.0 |
 
 - The **body** is an open tub. Each motor's gearbox sits in a pocket in the side wall
@@ -42,11 +44,15 @@ including the wheels, the mast and the BU03-Kit; mast top 159 mm, BU03 antenna t
   car (70 mm along Y, 50 mm along X) on the floor, located by four corner guides and held
   by a strap through two floor slots. The leads leave one 70 x 25 mm face at a corner, so
   the front and rear faces have only a 16 mm stop in the middle and their corners stay open
-  for the leads. A 5 mm BMS fits on top of the pack with 3 mm left under the deck for the
-  strap.
+  for the leads. A 5 mm BMS fits on top of the pack with 3 mm left under the body rim (8 mm under the
+  deck) for the strap.
 - The **front bay** (ahead of the front motors) takes the switch bodies hanging from the
   deck. The **rear bay** has two piers that carry the rear deck screws and the four
   horizontal mast inserts.
+- The **deck spacer** is a 5 mm frame on the body rim that repeats the rim, the front screw
+  columns and the rear piers. It lifts the deck so the encoder boards, their plugs and cables
+  have 21.6 mm above the motor axis; the deck screws pass through it. `DECK_SPACER_H` sets its
+  height (0 puts the deck straight on the body).
 - The **deck** closes the tub with four M3 screws. It carries the board on four standoffs
   with inserts (board left edge, the Glyph USB-C side, faces forward), the two toggle
   switches in the front margin (main power front right, motor kill front left), four corner slots for the motor leads
@@ -75,7 +81,7 @@ including the wheels, the mast and the BU03-Kit; mast top 159 mm, BU03 antenna t
 | File | Purpose |
 |---|---|
 | `params.py` | every dimension; MEASURE values first, derived values at the end; `python params.py` prints the key heights and runs consistency checks |
-| `body.py`, `deck.py`, `motor_clamp.py`, `wheel.py`, `mast.py`, `cover.py` | one script per printed part; each runs on its own and writes its STEP and STL |
+| `body.py`, `deck.py`, `deck_spacer.py`, `motor_clamp.py`, `wheel.py`, `mast.py`, `cover.py` | one script per printed part; each runs on its own and writes its STEP and STL |
 | `refs.py` | bought parts as simple solids (motors, pack, BMS, board with a 20 mm component envelope, BU03-Kit with a keep-out for its header pins and Dupont plugs, switches, USB-C plug) |
 | `assembly.py` | places everything and runs the interference and clearance checks |
 | `build_all.py` | builds all parts, writes `out/`, the assembly STEP, previews and `out/checks.txt` |
@@ -107,8 +113,9 @@ PETG minimum layer time makes small parts slow when printed one at a time.
 | 1 | `body.stl` x1 (59.2 cm3) | floor on the bed | 2 h 29 min | 62 g |
 | 2 | `wheel.stl` x4 (8.5 cm3 each), `motor_clamp.stl` x4 (0.8 cm3 each) | wheels inner face down, clamps on their side | 1 h 42 min | 42 g |
 | 3 | `deck.stl` x1 (19.3 cm3) | top face up, standoffs up | 43 min | 18 g |
-| 4 | `mast.stl` x1 (35.0 cm3) | lying on the face that bears on the rear wall | 1 h 13 min | 37 g |
-| | **car total** | | **6 h 6 min** | **160 g** |
+| 3a | `deck_spacer.stl` x1 (5.8 cm3) | flat | 15 min | 6 g |
+| 4 | `mast.stl` x1 (35.3 cm3) | lying on the face that bears on the rear wall | 1 h 13 min | 37 g |
+| | **car total** | | **6 h 21 min** | **166 g** |
 | optional | `cover.stl` x1 (12.9 cm3) | roof down, posts up | 45 min | 14 g |
 
 Every part fits the K1C bed (largest: mast 146 x 41 x 27 mm, body 130 x 92 x 35 mm) and
@@ -135,7 +142,8 @@ prints without supports.
 | Item | Qty | Where |
 |---|---|---|
 | M3 x 4 brass heat-set insert | 12 | 4 deck standoffs (board), 4 body deck supports (2 front columns, 2 rear piers, from above), 4 rear face of the body (mast, horizontal) |
-| M3 x 8 socket screw | 12 | 4 board to standoffs, 4 deck to body, 4 mast to body |
+| M3 x 8 socket screw | 8 | 4 board to standoffs, 4 mast to body |
+| M3 x 12 socket screw | 4 | deck through the deck spacer to the body |
 | M3 x 25 socket screw | 4 | only with the optional cover, instead of the 4 board screws |
 | M2 x 10 socket screw | 8 | motor clamps, tapped straight into the 1.7 mm pilots in the cradle bosses |
 | M2 x 6 socket screw | 4 | wheel set screws |
@@ -149,7 +157,7 @@ prints without supports.
 | Double-sided foam tape (optional) | | under the pack and the BMS |
 
 Heat-set inserts: hole diameter is `INSERT_OD - 0.5` (3.8 mm for the 4.3 mm inserts), depth 7.5 mm,
-so an M3 x 8 through the deck or the board stops short of the bottom of the hole.
+so an M3 x 12 through the deck and its spacer, or an M3 x 8 through the board, stops short of the bottom of the hole.
 Set them with the soldering iron before any other assembly.
 
 ## Assembly
@@ -177,7 +185,8 @@ Set them with the soldering iron before any other assembly.
 6. Switches: fit both toggle switches from below with their nuts on top (main power front
    right, motor kill front left). Wire both before closing the body.
 7. Deck: feed each motor lead up through the nearest corner slot and the balance lead up
-   through a side port (it stays there for charging), then fit the deck with 4 M3 x 8.
+   through a side port (it stays there for charging), lay the deck spacer on the body rim and
+   fit the deck over it with 4 M3 x 12 through both.
 8. Board: 4 M3 x 8 into the standoffs (M3 x 25 if the cover goes on now), plug the motor
    leads into the corner connectors.
 9. Mast: solder a 1N5819 into the 5V lead, band (cathode) toward the BU03-Kit's end, and cover
@@ -242,7 +251,8 @@ with a keep-out for its header pins and Dupont plugs, and both switches, as soli
 - Wheel to body gap: 1.2 mm on all four wheels; nothing but its own wheel and motor inside
   any wheel's spin envelope.
 - Ground clearance 12.0 mm (brief: at least 10). Shaft engaged in the hub 8.0 mm.
-- Deck underside 3.0 mm above a 5 mm BMS on the pack and 9.1 mm above the motor clamps.
+- Deck underside 8.0 mm above a 5 mm BMS on the pack, 14.1 mm above the motor clamps and
+  21.6 mm above the motor axis (5.0 of it from the deck spacer).
 - BU03 antenna centre 160.0 mm above the floor. Nearest metal: the two M2 screws holding
   the BU03-Kit, 47.7 mm from the antenna block (at least 15 required); the 5V and PA2 Dupont
   plugs are 51.6 and 29.3 mm from it, and the M3 mast screws 122 mm below the antenna edge.
