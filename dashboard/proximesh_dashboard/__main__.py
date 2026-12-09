@@ -9,6 +9,7 @@ import uvicorn
 from .app import create_app
 from .calibrate import Calibrator
 from .commands import CommandService, SharedSerial, pin_from
+from .config import load_arena
 from .events import EventFactory
 from .ingest.base import load_decoder
 from .ingest.mock import MockSource
@@ -18,11 +19,13 @@ from .rerun_sink import RerunSink, load_rerun
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Observer-only ProxiMesh dashboard")
+    ap = argparse.ArgumentParser(description="ProxiMesh dashboard: observer, PIN-gated bridge commands and calibrators")
     src = ap.add_mutually_exclusive_group(required=True)
     src.add_argument("--mock", action="store_true", help="seeded demonstration scenario")
-    src.add_argument("--serial", metavar="PORT", help="bridge node serial port (receive-only)")
+    src.add_argument("--serial", metavar="PORT", help="bridge node serial port (records in; PIN-gated commands out)")
     ap.add_argument("--baud", type=int, default=115200)
+    ap.add_argument("--arena", metavar="FILE",
+                    help="arena geometry JSON for the map (anchors, zone, route); see arena.example.json")
     ap.add_argument("--decoder", default="pm-wire", help="pm-wire or none (keeps raw bytes)")
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--speed", type=float, default=1.0, help="mock playback speed")
@@ -39,6 +42,8 @@ def main(argv=None):
     ap.add_argument("--host", default="127.0.0.1", help="listen address; 0.0.0.0 lets a tablet on the same network connect")
     ap.add_argument("--port", type=int, default=8000)
     a = ap.parse_args(argv)
+    if a.arena:
+        load_arena(a.arena)
 
     pin, commands = pin_from(a.pin), None
     session = "L-" + dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
