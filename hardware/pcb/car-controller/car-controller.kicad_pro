@@ -173,10 +173,6 @@
       {
         "netclass": "W1.5",
         "pattern": "BAT+"
-      },
-      {
-        "netclass": "W1.5",
-        "pattern": "BAT_F"
       }
     ]
   },

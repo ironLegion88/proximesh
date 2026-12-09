@@ -15,8 +15,8 @@ Layout, single-sided like every in-house board:
   runs one side of the car: both bridges get the same inputs (AIN1 = BIN1, AIN2 = BIN2, joined under the
   module), bridge A drives the front motor and bridge B the rear one. The module has no nFAULT pin.
 - Three MP1584 bucks are stacked along the rear: 5 V (U4), 10 V for the right driver (U5) and 10 V for the left
-  driver (U6), so each motor rail carries two motors. The battery terminal, fuse and the two switch leads sit
-  in a column along the rear edge.
+  driver (U6), so each motor rail carries two motors. The battery terminal and the two switch leads sit
+  in a column along the rear edge. There is no fuse: the pack's protection board is the over-current cut-off.
 - The 5 V rail runs along the top edge to the Glyph's VB pin and the BU03 port. The right motor rail (VM_R)
   runs inside it to the right driver, crossing the battery and kill sense feeds on a wire link (JP1).
 - The four encoder headers sit under the bottom socket row, each fed by two Glyph pins and a 3V3 bus.
@@ -101,7 +101,7 @@ def mp_top(cy):                # top hole pair (outer, inner)
 
 
 TRUNK_X = 89.6                 # VMOT down the rear column to the motor bucks
-J2Y, J3Y, F1Y, J1Y = 12.3, 18.5, 24.5, 42.5   # rear column: main and kill switch leads, fuse, battery
+J2Y, J3Y, J1Y = 12.3, 18.5, 42.5   # rear column: main and kill switch leads, battery
 J1X = 94.4
 R1_X, R3_X = 48.5, 52.0        # battery and kill sense dividers, high side
 JP_X = 63.5                    # wire link carrying VM_R over the sense feeds
@@ -146,8 +146,7 @@ FIXED = {
               (MPR, mp_top(U6Y)[1]), (MPR, mp_top(U6Y)[0])],               # R3 <- through U4 -> U6 IN+
              [(91.5, J3Y), (TRUNK_X, J3Y)],                                 # J3 (kill switch out)
              [(TRUNK_X, mp_top(U5Y)[1]), (MPR, mp_top(U5Y)[1]), (MPR, mp_top(U5Y)[0])]],  # -> U5 IN+
-    "BAT_F": [[(95.0, F1Y), (97.4, F1Y - 2.4), (97.4, J2Y + 3.4), (94.0, J2Y)]],  # F1 -> J2 (main switch in)
-    "BAT+": [[(J1X, J1Y), (97.3, J1Y - 2.9), (97.3, F1Y + 7.38), (95.0, F1Y + 5.08)]],  # J1 -> F1
+    "BAT+": [[(J1X, J1Y), (97.3, J1Y - 2.9), (97.3, J2Y + 3.4), (94.0, J2Y)]],  # J1 -> J2 (main switch in)
     # --- ARM button and BU03 port in front of the right driver, reached under the Glyph
     "UWB_RX": [[(tp(7), TY), (tp(7), 26.75), (15.5, 26.75), (15.5, 11.08)]],
     "ARM": [[(tp(6), TY), (tp(6), 28.25), (12.0, 28.25), (12.0, 16.5)]],
@@ -189,11 +188,10 @@ def spec():
         Part("U6", MP, "MP1584 VM left 10V", MPX, U6Y, 180,
              {"IN+": "VMOT", "IN-": "GND", "OUT+": "VM_L", "OUT-": "GND"}),
         Part("JP1", "ProxiMesh:WireLink_P10.16mm", "Link", JP_X, 6.84, 270, {"1": "VM_R"}),
-        # power entry: battery -> fuse -> main switch -> VBAT -> kill switch -> VMOT
+        # power entry: battery -> main switch -> VBAT -> kill switch -> VMOT
         Part("J1", "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",
              "Battery 3S", J1X, J1Y, 90, {"1": "BAT+", "2": "GND"}),   # wire entry faces the rear edge
-        Part("F1", "Fuse:Fuse_Littelfuse_372_D8.50mm", "3 A", 95.0, F1Y, 270, {"1": "BAT_F", "2": "BAT+"}),
-        Part("J2", XH2, "Main switch", 94.0, J2Y, 180, {"1": "BAT_F", "2": "VBAT"}),
+        Part("J2", XH2, "Main switch", 94.0, J2Y, 180, {"1": "BAT+", "2": "VBAT"}),
         Part("J3", XH2, "Kill switch", 94.0, J3Y, 180, {"1": "VBAT", "2": "VMOT"}),
         Part("D1", "Diode_THT:D_DO-41_SOD81_P7.62mm_Horizontal", "1N5819", 19.5, 21.4, 90,
              {"1": "VB", "2": "5V"}),
@@ -221,7 +219,7 @@ def spec():
 
     silk = [("PROXIMESH CAR rev A", 77.0, 68.6, 1.0), ("ANTENNA: NO COPPER", 51.3, 35.0, 0.8),
             ("BAT+", 97.6, J1Y + 1.7, 0.7), ("GND", 97.6, J1Y - 9.0, 0.7), ("MAIN", 98.3, J2Y, 0.7),
-            ("KILL", 98.3, J3Y, 0.7), ("FUSE", 95.0, F1Y + 2.54, 0.8), ("5V BUCK", MPX, U4Y, 1.0),
+            ("KILL", 98.3, J3Y, 0.7), ("5V BUCK", MPX, U4Y, 1.0),
             ("10V R BUCK", MPX, U5Y, 1.0), ("10V L BUCK", MPX, U6Y, 1.0), ("LINK", 61.6, 11.9, 0.6),
             ("BU03", 15.5, 13.6, 0.7), ("ARM", 8.75, 19.6, 0.8),
             ("FR", 47.6, 8.5, 0.7), ("RR", 47.6, 15.2, 0.7), ("FL", 59.2, 37.7, 0.8), ("RL", 64.25, 37.7, 0.8),
@@ -233,7 +231,7 @@ def spec():
         holes=[(4.5, 4.5), (95.5, 4.5), (4.5, 65.5), (95.5, 65.5)], parts=parts,
         # No copper under or past the Glyph's PCB antenna (its last ~5 mm, x 45.8 to 50.8).
         keepouts=[Keepout(45.6, 22.0, 57.0, 48.0, "antenna")],
-        widths={"BAT+": 1.5, "BAT_F": 1.5},
+        widths={"BAT+": 1.5},
         fixed=FIXED,
         silk=silk,
         comments=["Single-sided in-house car controller, 100 x 70 mm",
