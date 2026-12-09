@@ -261,6 +261,15 @@ class DropInTests(unittest.TestCase):
         self.assertTrue(wait_for(lambda: relay.stats()["sent"] == 1))
         self.assertEqual(relay.stats()["slow_sends"], 0)
 
+    def test_stop_returns_at_once(self):
+        for _ in range(5):  # without the wake, each stop waits up to the 0.2 s receive timeout
+            relay, _ = self.make()
+            time.sleep(0.02)  # the receive thread is waiting in recvfrom
+            t0 = time.monotonic()
+            relay.stop()
+            self.assertLess(time.monotonic() - t0, 0.05)
+            self.assertEqual(relay.stats()["rx"], 0)  # the wake datagram is not counted
+
     def test_nothing_reaches_send_after_stop(self):
         relay, send = self.make()
         relay.stop()
