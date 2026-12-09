@@ -268,7 +268,7 @@
      "text": "SIMULATED"
     }
    ],
-   "notes": "[1:30, 5:00-6:30, max 243 words] This is the idea in motion. [start the viewer] Two vehicles approach a crossing and ask the coordinator for the zone. [click] The car stops at the stop line unless it holds a lease. Only one holder at a time. A lease is not permission to keep moving: the permission to move lapses by itself if the coordinator goes quiet. [click] And a lease running out does not free the zone. Only a confirmed clearance does. So silence stops vehicles; it never lets two of them in. This view is a simulation of the rules, not hardware."
+   "notes": "[1:30, 5:00-6:30, max 243 words] This is the idea in motion. The vehicles and radio are modelled; every zone decision comes from the same C kernels the nodes run. [start the viewer] Eight vehicles share one crossing. Each asks the coordinator for the zone and waits at its stop line until it holds a lease. Only one holder at a time. [at 41 s] The coordinator is unplugged while V4 is inside. Within half a second every vehicle stops: permission to move lapses by itself when the coordinator goes quiet. V4's lease then runs out inside the zone, and the zone stays reserved. A lease running out never frees a zone. [at 56 s] The coordinator comes back, waits out its restart grace, and gives V4 an evacuation lease. Only when V4 is confirmed out do normal grants resume. So silence stops vehicles; it never lets two of them in."
   },
   {
    "id": "lab",
@@ -426,7 +426,7 @@
    "fb_head": "Viewer not running",
    "fb_text": "The simulation viewer is served from presentation/sim-view/ by deck/serve.py. Start it, then Retry. ",
    "start_hint": "python presentation/deck/serve.py, then reload this slide.",
-   "qualifier": "Illustrative scenarios from the simulator. No scale or performance claim.",
+   "qualifier": "Crossroads and warehouse run the real zone kernels; the other three are simple models. No scale or performance claim.",
    "tags": [
     {
      "type": "simulated",
@@ -437,7 +437,7 @@
      "text": "ILLUSTRATIVE"
     }
    ],
-   "notes": "[1:10, 11:20-12:30, max 189 words] The same rules can be tried in other settings. [click] The viewer has five scenarios: crossroads, warehouse, mesh failure, emergency and proximity share. I will open two of them. These are simulations. They illustrate how the rules behave. They make no claim about scale or performance."
+   "notes": "[1:10, 11:20-12:30, max 189 words] The same rules carry to other settings. [Warehouse, 4x] Ten robots, four aisles, one coordinator per aisle, again with the real zone kernels. At 30 seconds robot R8 fails inside Aisle 2. Its lease runs out, but the aisle stays reserved and raises STUCK IN ZONE. The other robots route around it and the other aisles keep working, until an operator pushes R8 out and logs a clear. [Emergency] The other three are simple models with no ProxiMesh code: here a gas alert floods the mesh and reaches every node in about a second. Mesh failure shows routes healing around dead relays; proximity share sends a file only within two metres on a fresh range. None of this is a scale or performance claim."
   },
   {
    "id": "checked",
