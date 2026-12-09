@@ -12,6 +12,7 @@ runs in one browser tab. Simulated and illustrative content is labelled as such.
 | `sim/` | Scenario simulator; trace format in `sim/SCHEMA.md` |
 | `sim-view/` | Canvas viewer for the simulator's traces |
 | `tools/` | Contrast audit, deck screenshots, SVG sticker generator, local asset fetch |
+| `RUNBOOK.md` | Demo-day start order, tablet access, rehearsal recording and fallbacks |
 
 ## Local-only assets
 
