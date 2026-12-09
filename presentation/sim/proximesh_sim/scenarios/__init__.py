@@ -1,0 +1,21 @@
+"""Scenario registry: id -> (module, one-line description). Order is the viewer's tab order."""
+from __future__ import annotations
+
+import importlib
+
+SCENARIOS = {
+    "crossroads": ("crossroads", "SIMULATED: 8 vehicles share one crossing zone; the coordinator is unplugged and restarted"),
+    "warehouse": ("warehouse", "SIMULATED: 10 robots, 4 single-lane aisles with a coordinator each; a robot fails in an aisle"),
+    "mesh-failure": ("mesh_failure", "ILLUSTRATIVE: 20 fixed nodes send telemetry to a bridge; two relays fail, routes recover"),
+    "emergency": ("emergency", "ILLUSTRATIVE: a hazard alert floods the mesh; nearby vehicles stop or avoid the area"),
+    "proximity-share": ("proximity_share", "ILLUSTRATIVE: handhelds share files only within 2 m on fresh UWB ranges"),
+}
+
+
+def module(sid):
+    return importlib.import_module("." + SCENARIOS[sid][0], __name__)
+
+
+def run(sid, seed):
+    """Run one scenario and return its trace object."""
+    return module(sid).run(seed).trace()

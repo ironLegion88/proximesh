@@ -7,3 +7,4 @@ assets/photos/
 # Generated captures
 deck-shots/
 sim/out/
+sim/build/
