@@ -1,0 +1,593 @@
+{
+ "meta": {
+  "title": "ProxiMesh",
+  "talk_seconds": 900,
+  "qa_seconds": 300,
+  "total_seconds": 1200
+ },
+ "slides": [
+  {
+   "id": "title",
+   "budget": 30,
+   "layout": "cover",
+   "title": "Proxi|Mesh",
+   "sub": "Can a handful of ESP32-S3 boards, with no laptop, router or server in the loop, let two very different vehicles share one stretch of floor?",
+   "band": "Embedded Systems / Sarthak Rathi",
+   "bullets": [
+    "Glyph S3 (ESP32-S3) boards form a multi-hop ESP-NOW mesh",
+    "UWB ranging gives each vehicle its own position",
+    "A zone coordinator grants leases: no lease, the car stops at the line",
+    "A laptop dashboard only watches"
+   ],
+   "tags": [
+    {
+     "type": "host-tested",
+     "text": "HOST TESTED"
+    },
+    {
+     "type": "designed",
+     "text": "DESIGNED"
+    }
+   ],
+   "notes": "[0:30, 0:00-0:30, max 81 words] Hello, I'm Sarthak. [click] Picture one stretch of floor and two vehicles that were built by different people: a small four-wheel-drive car and a separate UGV. They have to take turns through one zone. There is no laptop, router or server in the loop. ProxiMesh is the answer I built this term: a mesh of small boards, ranging for positions, and a coordinator that hands out leases. I will say what is checked, designed, and still to run."
+  },
+  {
+   "id": "problem",
+   "budget": 50,
+   "layout": "split",
+   "title": "The|Problem",
+   "art": "floor",
+   "cat": "cat-2",
+   "cat_x": 1700,
+   "cat_y": 890,
+   "paras": [
+    "Two vehicles from different builders share one stretch of floor, and neither was built to know about the other.",
+    "A central server is one point of failure, and GPS does not work indoors."
+   ],
+   "bullets": [
+    "SHARED FLOOR: a 4WD car and an independent UGV take turns through one zone",
+    "NO SERVER: nothing in the loop but the boards themselves",
+    "NO GPS: each vehicle ranges to UWB references for its own position"
+   ],
+   "tags": [
+    {
+     "type": "illustrative",
+     "text": "ILLUSTRATIVE"
+    }
+   ],
+   "notes": "[0:50, 0:30-1:20, max 135 words] Here is the situation. [click] Two vehicles, two builders, one zone. If a central server decides who goes, the server is the single point of failure: it goes quiet and everything stops, or worse, everything thinks it may go. And indoors there is no GPS, so each vehicle needs its own way to know where it is. [click] So the system has to work without a server, work without GPS, and fail toward stopping."
+  },
+  {
+   "id": "growth",
+   "budget": 45,
+   "layout": "split",
+   "title": "From v0.4|to Now",
+   "art": "growth",
+   "cat": "cat-6",
+   "cat_x": 290,
+   "cat_y": 880,
+   "paras": [
+    "The midterm prototype was two ESP32 nodes and a firmware-enforced 2 m UWB gate on file transfer: no fresh range, no transfer.",
+    "That gate is the seed of the idea. Here the same rule, no fresh evidence means no permission, is applied to vehicles."
+   ],
+   "bullets": [
+    "KEPT: the v0.4 code, tests and history are preserved",
+    "GREW: a multi-hop mesh, vehicle positions, zone leases, an observer"
+   ],
+   "tags": [
+    {
+     "type": "illustrative",
+     "text": "ILLUSTRATIVE"
+    }
+   ],
+   "ev": [
+    {
+     "k": "v0.4",
+     "id": "firmware/ProxiMesh/README.md: 2.00-metre firmware-enforced UWB proximity gate; no fresh measurement or peer unavailable = deny"
+    }
+   ],
+   "limit": "The midterm gate is kept as it was; nothing here re-measures it.",
+   "notes": "[0:45, 1:20-2:05, max 122 words] At the midterm there were two nodes and one rule enforced in firmware: if there is no fresh range inside two metres, the file does not move. [click] That rule is the seed. No fresh evidence means no permission. This term the same idea is applied to vehicles, on a mesh instead of a pair, with positions and a coordinator. The v0.4 code and history are still in the repository, unchanged."
+  },
+  {
+   "id": "architecture",
+   "budget": 60,
+   "layout": "art",
+   "title": "System|Architecture",
+   "art": "architecture",
+   "tsize": 122,
+   "caption": "Five planes. UWB boards range. The mesh carries frames. Each vehicle computes its own position. A coordinator grants leases. The dashboard observes.",
+   "fig": "Fig. 1: five planes, no server",
+   "stamps": [
+    {
+     "type": "fallback",
+     "text": "Qorvo and BU03 do not range to each other",
+     "x": 900,
+     "y": 520,
+     "rot": -3,
+     "size": 22
+    }
+   ],
+   "tags": [
+    {
+     "type": "designed",
+     "text": "DESIGNED"
+    },
+    {
+     "type": "host-tested",
+     "text": "HOST TESTED"
+    }
+   ],
+   "ev": [
+    {
+     "k": "README",
+     "id": "README.md Architecture; the Qorvo and BU03 boards do not range to each other"
+    }
+   ],
+   "limit": "Positions, mesh and coordination logic are host-tested; the whole chain has not run on the floor.",
+   "notes": "[1:00, 2:05-3:05, max 162 words] This is the whole system in one picture. [click] Plane one, UWB ranging: stock Qorvo and Ai-Thinker boards. Plane two, the ESP-NOW mesh on one fixed channel. Plane three: each vehicle computes its own position, the UGV on its Jetson, the car on its own board. Plane four: the zone coordinator. Plane five: the dashboard, which watches. [click] One honest detail: the two UWB families do not range to each other, so each vehicle has its own set of references."
+  },
+  {
+   "id": "mesh",
+   "budget": 55,
+   "layout": "cards",
+   "title": "The|Mesh",
+   "cat": "cat-5",
+   "cards": [
+    {
+     "h": "Duplicate suppression",
+     "t": "Per origin: epoch, highest sequence and a 64-bit window. 64 behind is stale; entries expire after 30 s.",
+     "stamp": {
+      "type": "host-tested",
+      "text": "HOST TESTED"
+     }
+    },
+    {
+     "h": "Flooding",
+     "t": "A broadcast is re-sent once per node after 0 to 6 ms of jitter, within a hop limit and the frame's lifetime.",
+     "stamp": {
+      "type": "host-tested",
+      "text": "HOST TESTED"
+     }
+    },
+    {
+     "h": "Unicast routing",
+     "t": "The first copy from an origin teaches the reverse path. Unknown or dead routes fall back to flooding.",
+     "stamp": {
+      "type": "host-tested",
+      "text": "HOST TESTED"
+     }
+    },
+    {
+     "h": "Acknowledged commands",
+     "t": "Retransmit at 150, 300, 600 ms until acked or expired; the receiver delivers once and re-acks repeats.",
+     "stamp": {
+      "type": "host-tested",
+      "text": "HOST TESTED"
+     }
+    },
+    {
+     "h": "One fixed channel",
+     "t": "Every node stays on one Wi-Fi channel, so the UGV's own Wi-Fi and the mesh can share its radio.",
+     "stamp": {
+      "type": "designed",
+      "text": "DESIGNED"
+     }
+    },
+    {
+     "h": "Checked",
+     "t": "pm_net: 141 checks, 0 failed, on a seeded discrete-event simulator: line, diamond, loss, expiry, node dropout.",
+     "hot": true,
+     "stamp": {
+      "type": "host-tested",
+      "text": "HOST TESTED"
+     }
+    }
+   ],
+   "tags": [
+    {
+     "type": "host-tested",
+     "text": "HOST TESTED"
+    },
+    {
+     "type": "designed",
+     "text": "DESIGNED"
+    }
+   ],
+   "ev": [
+    {
+     "k": "core/net",
+     "id": "core/net/README.md; ctest --preset host at a510a56: pm_net 141 checks, 0 failed"
+    }
+   ],
+   "limit": "Tested on a simulated network; hop counts and loss on real boards are not measured.",
+   "notes": "[0:55, 3:05-4:00, max 148 words] The mesh is a small C library, portable and host-tested. [click] It drops duplicates with a per-origin window. It floods broadcasts once per node with a few milliseconds of jitter. It learns reverse paths for unicast and falls back to flooding. Commands are acknowledged end to end and delivered once. [click] Every node sits on one fixed channel, which is how the UGV's own Wi-Fi and the mesh can share a radio. The test count is 141 checks, none failed, on a simulated network, not on boards."
+  },
+  {
+   "id": "positions",
+   "budget": 60,
+   "layout": "art",
+   "title": "Positions|on the Vehicles",
+   "art": "positions",
+   "tsize": 105,
+   "caption": "The UGV ranges a Qorvo tag to three anchors and solves 2-D on its Jetson. The car fuses one BU03 range with wheel encoders along a taped route. Anchors are calibrated in place, not surveyed. Both end up as the same range records.",
+   "fig": "Fig. 2: each vehicle computes its own position",
+   "stamps": [
+    {
+     "type": "recorded",
+     "text": "Recorded bench check: 174 BU03 frames",
+     "x": 960,
+     "y": 470,
+     "rot": -3,
+     "size": 24
+    }
+   ],
+   "tags": [
+    {
+     "type": "designed",
+     "text": "DESIGNED"
+    },
+    {
+     "type": "host-tested",
+     "text": "HOST TESTED"
+    }
+   ],
+   "ev": [
+    {
+     "k": "bench",
+     "id": "apps/car/README.md: BU03 pair bench check, 174 frames in about 17 s, none dropped; host/uwb/README.md: 174 frames passed the strict checksum"
+    }
+   ],
+   "limit": "Bench checks show the data path. Accuracy is not claimed: no tape-measure comparison was made.",
+   "notes": "[1:00, 4:00-5:00, max 162 words] Positions are computed on the vehicles, not on a server. [click] The UGV carries a Qorvo tag and ranges to three anchors; its Jetson solves the 2-D position. The car has one BU03 and one lane reference, and fuses that range with its wheel encoders along a taped route, so the problem is one-dimensional. [click] Anchors are calibrated where they stand, not surveyed. The parsers turn each vendor's output into the same range record. On the bench the BU03 pair gave 174 frames in about 17 seconds, all used. That shows the data path. It is not an accuracy claim."
+  },
+  {
+   "id": "leases",
+   "budget": 90,
+   "layout": "scene",
+   "title": "Leases, Not Locks",
+   "scene": "sim",
+   "url": "../sim-view/?embed=1&scenario=crossroads&autoplay=1",
+   "switch": [
+    {
+     "label": "Play",
+     "cmd": "play"
+    },
+    {
+     "label": "Pause",
+     "cmd": "pause"
+    }
+   ],
+   "fb_head": "Viewer not running",
+   "fb_text": "The simulation viewer is served from presentation/sim-view/ by deck/serve.py. Start it, then Retry. ",
+   "start_hint": "python presentation/deck/serve.py, then reload this slide.",
+   "qualifier": "Simulation of the coordination rules at a crossroads. Not a measurement of the hardware.",
+   "tags": [
+    {
+     "type": "simulated",
+     "text": "SIMULATED"
+    }
+   ],
+   "notes": "[1:30, 5:00-6:30, max 243 words] This is the idea in motion. [start the viewer] Two vehicles approach a crossing and ask the coordinator for the zone. [click] The car stops at the stop line unless it holds a lease. Only one holder at a time. A lease is not permission to keep moving: the permission to move lapses by itself if the coordinator goes quiet. [click] And a lease running out does not free the zone. Only a confirmed clearance does. So silence stops vehicles; it never lets two of them in. This view is a simulation of the rules, not hardware."
+  },
+  {
+   "id": "lab",
+   "budget": 50,
+   "layout": "lab",
+   "title": "Made in|the Lab",
+   "paras": [
+    "Three single-sided boards, generated from Python into KiCad and laser-etched here. DRC reports 0 violations on all three.",
+    "The car, the anchor stands and the node box are parametric build123d parts, with interference checks."
+   ],
+   "items": [
+    {
+     "cap": "Car controller",
+     "photo": "../assets/photos/car-controller.jpg",
+     "render": "../../hardware/pcb/car-controller/docs/car-controller-top.png"
+    },
+    {
+     "cap": "Node carrier",
+     "photo": "../assets/photos/node-carrier.jpg",
+     "render": "../../hardware/pcb/node-carrier/docs/node-carrier-top.png"
+    },
+    {
+     "cap": "Keys board",
+     "photo": "../assets/photos/node-keys.jpg",
+     "render": "../../hardware/pcb/node-keys/docs/node-keys-top.png"
+    },
+    {
+     "cap": "Demo car",
+     "photo": "../assets/photos/demo-car.jpg",
+     "render": "../../hardware/cad/demo-car/out/preview-assembly-front-left.png"
+    },
+    {
+     "cap": "Anchor on its stand",
+     "photo": "../assets/photos/anchor.jpg",
+     "render": "../../hardware/cad/uwb-mounts/out/preview/anchor_A1_assembly.png"
+    },
+    {
+     "cap": "Node box",
+     "photo": "../assets/photos/node-box.jpg",
+     "render": "../../hardware/cad/node-box/out/preview/assembly.png"
+    }
+   ],
+   "tags": [
+    {
+     "type": "designed",
+     "text": "DESIGNED"
+    }
+   ],
+   "ev": [
+    {
+     "k": "DRC",
+     "id": "hardware/pcb/*/drc.txt: violations 0, unconnected 0, KiCad 10.0.8"
+    },
+    {
+     "k": "CAD",
+     "id": "hardware/cad/*/out/checks*: 586 pairs (uwb-mounts), 411 and 429 (node-box), demo car: none"
+    }
+   ],
+   "limit": "Renders and CAD checks, not measurements of printed parts. Photos replace renders as they are taken.",
+   "notes": "[0:50, 6:30-7:20, max 135 words] Everything physical was made in the lab. [click] Three boards, single-sided, generated from Python into KiCad and laser-etched. The design rule check reports zero violations on all three. [click] The car, the anchor stands and the node box are printed from parametric models, and the interference checks pass: 586 pairs on the UWB boxes and stands, and 411 and 429 on the node box. These are renders and checks in CAD. Where there is a build photo, it replaces the render."
+  },
+  {
+   "id": "live",
+   "budget": 170,
+   "layout": "scene",
+   "title": "Live Demo",
+   "scene": "dashboard",
+   "url": "http://localhost:8000/?embed=1",
+   "replay_param": "mode=replay",
+   "switch": [
+    {
+     "label": "Live",
+     "m": "live"
+    },
+    {
+     "label": "Replay",
+     "m": "replay"
+    }
+   ],
+   "print_image": "../assets/print/live-replay.png",
+   "print_caption": "Captured dashboard view. Live shows the running system; Replay shows a recording.",
+   "fb_head": "Dashboard offline",
+   "fb_text": "Could not reach localhost:8000. Start the dashboard, then Retry. ",
+   "start_hint": "cd dashboard, then python -m proximesh_dashboard --mock (or --serial <bridge port>).",
+   "qualifier": "The dashboard watches. It never moves a vehicle: zone grants and motion are not on its command list.",
+   "tags": [
+    {
+     "type": "live",
+     "text": "LIVE"
+    },
+    {
+     "type": "recorded",
+     "text": "RECORDED"
+    }
+   ],
+   "notes": "[2:50, 7:20-10:10, max 459 words] Now the system itself. [switch to the dashboard] Nodes, positions and zone state arrive from a bridge node. By design the laptop is an observer: the mesh and the coordination do not depend on it. [click] Watch the zone state: a car without a lease waits at the stop line, and moves when the coordinator grants. [click] If something is not running, the Replay button plays a recording, and I will say so out loud. Everything on this screen carries its stamp: live, recorded or mock. The dashboard can send a few PIN-gated commands to a node, but nothing that moves a vehicle."
+  },
+  {
+   "id": "calibrate",
+   "budget": 70,
+   "layout": "scene",
+   "title": "Calibrate in Place",
+   "scene": "dashboard",
+   "url": "http://localhost:8000/calibrate?embed=1",
+   "fb_head": "Calibrator not running",
+   "fb_text": "Procedure: hold the tag still at 4 or more marked floor points, not on one line. The fit solves each anchor's position and range bias. An anchor with RMS above 0.15 m is rejected. ",
+   "start_hint": "Start the dashboard, then Retry. The UGV tool is python -m proximesh_ros.calibrate; the car has cal start, cal solve, cal save.",
+   "qualifier": "Anchors are fitted where they stand, not surveyed. The fit is tested on synthetic captures and on a bench pass; a full calibration at marked points has not been run yet.",
+   "tags": [
+    {
+     "type": "live",
+     "text": "LIVE"
+    },
+    {
+     "type": "planned",
+     "text": "Full run planned"
+    }
+   ],
+   "notes": "[1:10, 10:10-11:20, max 189 words] Anchors are not surveyed. They are calibrated where they stand. [click] For the UGV: mark a few points on the floor, at least four and not on one line. Hold the tag still at each one. The fit solves each anchor's position and a range bias, and rejects an anchor whose fit is poor. [click] The car does the same along its route: push it slowly along the taped line, solve, save. On the bench the car calibrator recovered a synthetic reference to within a few millimetres with 2 centimetres of noise. A full run with the tag carried to marked points has not been done yet."
+  },
+  {
+   "id": "applications",
+   "budget": 70,
+   "layout": "scene",
+   "title": "Applications",
+   "scene": "sim",
+   "url": "../sim-view/?embed=1",
+   "switch": [
+    {
+     "label": "Crossroads",
+     "cmd": "scenario",
+     "value": "crossroads"
+    },
+    {
+     "label": "Warehouse",
+     "cmd": "scenario",
+     "value": "warehouse"
+    },
+    {
+     "label": "Mesh failure",
+     "cmd": "scenario",
+     "value": "mesh-failure"
+    },
+    {
+     "label": "Emergency",
+     "cmd": "scenario",
+     "value": "emergency"
+    },
+    {
+     "label": "Proximity share",
+     "cmd": "scenario",
+     "value": "proximity-share"
+    }
+   ],
+   "fb_head": "Viewer not running",
+   "fb_text": "The simulation viewer is served from presentation/sim-view/ by deck/serve.py. Start it, then Retry. ",
+   "start_hint": "python presentation/deck/serve.py, then reload this slide.",
+   "qualifier": "Illustrative scenarios from the simulator. No scale or performance claim.",
+   "tags": [
+    {
+     "type": "simulated",
+     "text": "SIMULATED"
+    },
+    {
+     "type": "illustrative",
+     "text": "ILLUSTRATIVE"
+    }
+   ],
+   "notes": "[1:10, 11:20-12:30, max 189 words] The same rules can be tried in other settings. [click] The viewer has five scenarios: crossroads, warehouse, mesh failure, emergency and proximity share. I will open two of them. These are simulations. They illustrate how the rules behave. They make no claim about scale or performance."
+  },
+  {
+   "id": "checked",
+   "budget": 70,
+   "layout": "cards",
+   "title": "What We|Checked",
+   "cards": [
+    {
+     "h": "Host tests",
+     "t": "7,101 checks, 0 failures in the host preset: wire vectors 605, mesh 141, coordination 6,355. The coordination explorer: no invariant violated.",
+     "stamp": {
+      "type": "host-tested",
+      "text": "HOST TESTED"
+     }
+    },
+    {
+     "h": "Positioning and car logic",
+     "t": "core/loc: 328 checks. Car logic: 1,356 checks. 0 failures. All simulated inputs.",
+     "stamp": {
+      "type": "host-tested",
+      "text": "HOST TESTED"
+     }
+    },
+    {
+     "h": "Boards",
+     "t": "DRC: 0 violations and 0 unconnected items on the car controller, node carrier and keys board.",
+     "stamp": {
+      "type": "designed",
+      "text": "DESIGNED"
+     }
+    },
+    {
+     "h": "CAD",
+     "t": "No interference: 586 pairs on UWB boxes and stands, 411 and 429 on the node box, none on the car. Checked in CAD only.",
+     "stamp": {
+      "type": "designed",
+      "text": "DESIGNED"
+     }
+    },
+    {
+     "h": "Bench",
+     "t": "BU03 pair: 174 frames in about 17 s. Car calibrator on a synthetic pass: 0.020 m RMS. UGV tag path: 107 blocks in 25 s.",
+     "stamp": {
+      "type": "recorded",
+      "text": "Recorded bench check"
+     }
+    },
+    {
+     "h": "Not yet run",
+     "t": "Motor drive and encoders, floor motion, the relay path against the real teleop, the ROS layer, the whole demo together.",
+     "hot": true,
+     "stamp": {
+      "type": "planned",
+      "text": "PLANNED"
+     }
+    }
+   ],
+   "tags": [
+    {
+     "type": "host-tested",
+     "text": "HOST TESTED"
+    },
+    {
+     "type": "designed",
+     "text": "DESIGNED"
+    },
+    {
+     "type": "planned",
+     "text": "PLANNED"
+    }
+   ],
+   "ev": [
+    {
+     "k": "a510a56",
+     "id": "ctest --preset host at commit a510a56: 605 + 141 + 6355 checks; core/loc 294+28+3+3; apps/car/tests 59+49+340+819+24+44+21; all passed"
+    }
+   ],
+   "limit": "Nothing here is a performance claim; none of it is measured on a moving vehicle.",
+   "notes": "[1:10, 12:30-13:40, max 189 words] What did I actually check? [click] The portable code is host-tested: 7,101 checks in the main suite and none failed, at commit a510a56, plus the positioning library and the car logic. The coordination explorer found no violated invariant. [click] The boards pass design rules with zero violations and the printed parts pass interference checks in CAD. [click] On the bench: the BU03 pair, a synthetic pass through the car calibrator, and the UGV tag path reaching the coordinator. And what has not run: motor drive and encoders, floor motion, the full demo. Those are planned, not measured."
+  },
+  {
+   "id": "limits",
+   "budget": 40,
+   "layout": "limits",
+   "title": "Limits and|What's Next",
+   "limits": [
+    "Cross-vendor UWB ranging is deferred: the Qorvo and BU03 boards do not range to each other.",
+    "The car runs with its wheels off the ground until floor motion is authorised.",
+    "Logic is host-tested and simulated; nothing is measured on a moving vehicle.",
+    "The UGV relay path against the real teleop is not yet run."
+   ],
+   "next": [
+    "Cross-vendor UWB ranging firmware",
+    "An evaluation campaign with recorded runs",
+    "A gateway Glyph serving the dashboard",
+    "Mesh commands to vehicles"
+   ],
+   "tags": [
+    {
+     "type": "planned",
+     "text": "PLANNED"
+    }
+   ],
+   "notes": "[0:40, 13:40-14:20, max 108 words] Limits first. Cross-vendor ranging is deferred: the two UWB families do not range to each other. The car stays wheels-up until floor motion is authorised. The logic is host-tested and simulated, not measured on a moving vehicle, and the UGV relay has not run against the real teleop. [click] Next: cross-vendor ranging firmware, an evaluation campaign with recorded runs, a gateway board that serves the dashboard, and mesh commands to vehicles."
+  },
+  {
+   "id": "questions",
+   "budget": 25,
+   "layout": "closing",
+   "title": "Questions?",
+   "tsize": 270,
+   "recap": [
+    {
+     "big": "7,101",
+     "t": "host-test checks passed, none failed (commit a510a56)"
+    },
+    {
+     "big": "0",
+     "t": "DRC violations on all three boards"
+    },
+    {
+     "big": "2",
+     "t": "vehicles, one zone, one lease at a time"
+    }
+   ],
+   "tags": [
+    {
+     "type": "host-tested",
+     "text": "HOST TESTED"
+    },
+    {
+     "type": "designed",
+     "text": "DESIGNED"
+    }
+   ],
+   "notes": "[0:25, 14:20-14:45, max 68 words] To sum up: a mesh of small boards, vehicles that know their own position, and a coordinator whose silence stops motion instead of allowing it. Checked in software and CAD, with bench checks, and the floor run still ahead. I'm happy to take questions."
+  },
+  {
+   "id": "thanks",
+   "budget": 15,
+   "layout": "thanks",
+   "title": "THANK|YOU",
+   "script": "for your attention",
+   "tags": [
+    {
+     "type": "illustrative",
+     "text": "ILLUSTRATIVE"
+    }
+   ],
+   "notes": "[0:15, 14:45-15:00, max 40 words] Thank you."
+  }
+ ]
+}
