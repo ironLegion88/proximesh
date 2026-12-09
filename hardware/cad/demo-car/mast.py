@@ -55,6 +55,12 @@ def build():
             m += lip(zc, s)
     for so in standoffs():
         m += so
+    # ribs cut back below the USB edge so the USB-C cable plugs (with their position allowance) pass them
+    x_in = P.BU03_X_BACK - P.BU03_T - P.BU03_USB_Y + P.BU03_USB_PLUG[1] / 2 + P.BU03_USB_CLEAR
+    z_low = P.BU03_PCB_BOT - P.BU03_USB_PROUD - P.BU03_USB_PLUG[2] - P.BU03_USB_CLEAR
+    for s in (-1, 1):
+        ya, yb = sorted((s * RIB_IN, s * (HALF + 1.0)))
+        m -= box(RIB_X0 - 1.0, x_in, ya, yb, z_low, P.BU03_PCB_BOT)
     # support pad behind the antenna end, at the standoff height, continued up into the top fence
     u0, u1, v0, v1 = P.BU03_PAD
     ya, _ = P.bu03_to_car(u0, v0)

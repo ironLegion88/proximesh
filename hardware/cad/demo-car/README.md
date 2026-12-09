@@ -63,7 +63,8 @@ including the wheels, the mast and the BU03-Kit; mast top 159 mm, BU03 antenna t
   outside into a 1.7 mm pilot in the standoff. A pad at the standoff height supports the
   antenna end of the PCB between the header rows. The side ribs and a fence over the top
   edge (notched around the antenna overhang) locate the PCB from outside its outline, clear
-  of the header rows; the USB-C edge at the bottom is left open. The 22 mm gap between the
+  of the header rows; the USB-C edge at the bottom is left open, and below it the ribs are cut
+  back so a USB-C cable plug passes them. The 22 mm gap between the
   plate and the PCB takes the soldered header pins and the Dupont plugs on them (5V, GND
   and PA2). The three leads bend at the plate, run down the channel behind snap lips (all
   below the PCB) and leave through a slot just above the deck. Only plastic is near the
@@ -114,8 +115,8 @@ PETG minimum layer time makes small parts slow when printed one at a time.
 | 2 | `wheel.stl` x4 (8.5 cm3 each), `motor_clamp.stl` x4 (0.8 cm3 each) | wheels inner face down, clamps on their side | 1 h 42 min | 42 g |
 | 3 | `deck.stl` x1 (19.3 cm3) | top face up, standoffs up | 43 min | 18 g |
 | 3a | `deck_spacer.stl` x1 (5.8 cm3) | flat | 15 min | 6 g |
-| 4 | `mast.stl` x1 (35.3 cm3) | lying on the face that bears on the rear wall | 1 h 13 min | 37 g |
-| | **car total** | | **6 h 21 min** | **166 g** |
+| 4 | `mast.stl` x1 (34.6 cm3) | lying on the face that bears on the rear wall | 1 h 12 min | 37 g |
+| | **car total** | | **6 h 20 min** | **165 g** |
 | optional | `cover.stl` x1 (12.9 cm3) | roof down, posts up | 45 min | 14 g |
 
 Every part fits the K1C bed (largest: mast 146 x 41 x 27 mm, body 130 x 92 x 35 mm) and
@@ -221,12 +222,14 @@ that `out/checks.txt` still reports no interference.
 | `MAIN_SW_TYPE`, `MAIN_SW_RECT`, `MAIN_SW_BODY`, `MAIN_SW_PANEL_T` | `"toggle"` by default; set `"rocker"` for a snap-in rocker, then measure its cut-out, body size below the bezel and the panel thickness its clips need | toggle; rocker 19.2 x 13.0, 12.6 x 18.6 x 18, 1.6 | main-switch deck cut-out and local thinning, front bay clearance |
 | `BU03_W`, `BU03_L`, `BU03_T` | BU03-Kit PCB width (the antenna edge), length without the antenna overhang, thickness | 35.56, 64.5, 1.6 (measured) | rib spacing, PCB height on the mast |
 | `BU03_ANT_OVER`, `BU03_ANT_W`, `BU03_MOD_T` | how far the module's antenna part overhangs the top edge, its width, module thickness | 9, 13, 3 (measured) | antenna centre height (`BU03_ANTENNA_Z` is the centre of the overhang), top fence notch |
-| `BU03_HOLES`, `BU03_HOLE_D` | mounting hole centres (u, v) and diameter; board frame seen from the component side, antenna edge up, u from the left long edge, v down from the antenna edge | (5.9, 49.3), (29.66, 49.3) (measured: 15.2 from the USB-C edge, 5.9 in from each long edge); 3.0 (estimate) | standoff positions |
-| `BU03_ROWS_U`, `BU03_ROW_V`, `BU03_HEADER_W` | soldered header rows (2 x 20 pins, 2.54 mm pitch, pin centres v = 3.84 to 52.1) and the header plastic along and across each row | 1.27, 34.29; 2.57 to 53.4; 2.54 | header and Dupont keep-out the standoffs, pad and fences must clear |
+| `BU03_HOLES`, `BU03_HOLE_D` | mounting hole centres (u, v) and diameter; board frame seen from the component side, antenna edge up, u from the left long edge, v down from the antenna edge | (5.9, 49.3), (29.66, 49.3) (measured: 15.2 from the USB-C edge, 5.9 in from each long edge); 2.7 (M2.5 holes, M2 screws) | standoff positions |
+| `BU03_ROWS_U`, `BU03_PIN_V`, `BU03_ROW_V`, `BU03_HEADER_W` | soldered header rows (2 x 20 pins, 2.54 mm pitch, 33.02 apart; spec), first and last pin centres, and the header plastic along (plus 0.3) and across each row | 1.27, 34.29; 3.47, 51.73; 1.9 to 53.3; 2.54 | header and Dupont keep-out the standoffs, pad and fences must clear |
 | `BU03_PLUG_DEPTH`, `BU03_BACK_GAP` | Dupont plug depth behind the PCB back (2.5 mm header plastic, 16.5 mm housing, wire bend; pins reach about 8.5) and the plate to PCB gap | 22, 22 | standoff length, mast depth |
-| `BU03_LEADS` | back pins carrying the 5V and PA2 leads (GND is the third lead) | 5V (1.27, 52.1), PA2 (34.29, 29.24) | antenna distance check |
-| `BU03_FRONT_H`, `BU03_PIN_FRONT` | tallest part on the component side; pin ends and solder joints on the component side | about 7; about 2.5 | clearance check, overall length |
-| `BU03_USB_U`, `BU03_USB_PROUD`, `BU03_TAB_H`, `BU03_TAB_V` | USB-C port centres and how far they stand beyond the USB edge; USB-C shell tabs on the back near that edge | 5.7, 29.6, about 0.7; about 1 within about 4 | clearance checks only |
+| `BU03_LEADS` | back pins carrying the 5V and PA2 leads (GND is the third lead) | 5V (1.27, 51.73), PA2 (34.29, 28.87) | antenna distance check |
+| `BU03_FRONT_H`, `BU03_PIN_FRONT` | tallest part on the component side (jumper caps on the BT0/BT1 header; nothing sits in front of it on the car); pin ends and solder joints on the component side | about 9; about 2.5 | clearance check, overall length |
+| `BU03_USB_U`, `BU03_USB_TOL`, `BU03_USB_PROUD`, `BU03_USB_Y` | USB-C port centres (scaled from the spec drawing) and their allowance either way; how far they stand beyond the USB edge; port centre above the component face | 6.0, 29.8; 1.0; 0.7; 1.65 | USB-C plug stand-ins, rib cut-back |
+| `BU03_USB_PLUG`, `BU03_USB_CLEAR` | cable overmould width, thickness, length (measured); rib cut-back beyond it | 12 x 8 x 28; 1.0 | rib cut-back below the USB edge |
+| `BU03_TAB_H`, `BU03_TAB_V` | USB-C shell tabs on the back near the USB edge | about 1 within about 4 | clearance checks only |
 | `INSERT_OD` | outside diameter of the M3 x 4 inserts over the knurl | 4.3 (measured) | all insert holes (`INSERT_OD - 0.5`) |
 | `M2_PILOT` | try an M2 screw in a test print; 1.6-1.8 mm usually taps PETG | 1.7 | clamp boss and BU03 standoff pilots |
 | `SHAFT_FIT` | print one wheel first; if the press fit is too tight or loose, change by 0.05 | 0.10 | wheel bore |
@@ -255,9 +258,10 @@ with a keep-out for its header pins and Dupont plugs, and both switches, as soli
   21.6 mm above the motor axis (5.0 of it from the deck spacer).
 - BU03 antenna centre 160.0 mm above the floor. Nearest metal: the two M2 screws holding
   the BU03-Kit, 47.7 mm from the antenna block (at least 15 required); the 5V and PA2 Dupont
-  plugs are 51.6 and 29.3 mm from it, and the M3 mast screws 122 mm below the antenna edge.
+  plugs are 51.2 and 29.0 mm from it, and the M3 mast screws 122 mm below the antenna edge.
 - BU03 standoffs 0.61 mm clear of the header and Dupont keep-out (at least 0.5 required). The
-  USB-C edge is open: each port centre is at least 5.95 mm from a rib.
+  USB-C cable plugs (12 x 8 overmould, each port allowed 1 mm either way) clear the mast by 0.70 mm;
+  the ribs are cut back below the USB edge for them.
 - Turn in place: the car sweeps a circle of about 197 mm diameter about its centre.
 
 With skid steering the wheels are fixed to the body, so their clearance to the body does not
@@ -274,12 +278,13 @@ than the tread (allowance for rubber bands) over the wheel width.
 - The clamps rely on M2 screws tapped into PETG; over-tightening strips the pilots. If one
   strips, drill the boss through to 2.4 mm and use an M2 x 25 with a nut under the floor.
 - The wheel press fit depends on the printer; print one wheel first and adjust `SHAFT_FIT`.
-- The BU03-Kit's PCB outline and mounting holes are measured, but the hole diameter and
-  the heights of its parts, pin ends, USB-C ports and shell tabs are estimates; the
+- The BU03-Kit's PCB outline and mounting holes are measured and its header rows follow the
+  spec, but the heights of its parts, pin ends and shell tabs are estimates and the USB-C
+  ports are scaled from the spec drawing; the
   standoffs clear the header plastic by only 0.61 mm, so offer the board up to the printed
   mast before driving the screws.
-- The M2 screw head (3.8 mm) bears on a ring only about 0.4 mm wide around the hole of
-  about 3.0 mm; put an M2 washer under each head if a head starts to pull into the hole.
+- The M2 screw head (3.8 mm) bears on a ring only about 0.55 mm wide around the M2.5
+  hole (about 2.7 mm); put an M2 washer under each head if a head starts to pull into the hole.
 - The Dupont plug on any of the first four header pins from the antenna end comes within
   15 mm of the antenna block; take GND from the fifth pin or lower.
 - The toggle switch hole is 6.4 mm for the measured 6 mm collar; the switch body sizes

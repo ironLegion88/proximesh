@@ -9,8 +9,8 @@
     "body.stl x1"
    ],
    "orientation": "floor on the bed",
-   "time_s": 8946,
-   "time": "2h 29m 6s",
+   "time_s": 8945,
+   "time": "2h 29m 5s",
    "grams": 61.86,
    "metres": 20.25
   },
@@ -54,10 +54,10 @@
     "mast.stl x1"
    ],
    "orientation": "lying on the plate face",
-   "time_s": 4368,
-   "time": "1h 12m 48s",
-   "grams": 37.41,
-   "metres": 12.25
+   "time_s": 4322,
+   "time": "1h 12m 2s",
+   "grams": 36.6,
+   "metres": 11.98
   },
   {
    "plate": "cover (optional)",

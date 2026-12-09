@@ -210,7 +210,7 @@ class BoxLayout:
         plate_half = P.HEAD_PLATE[0] / 2
         for port in self.uwb_ports:
             if port.direction == "-z":
-                width = self._overmold(port)[0]
+                width = self._overmold(port)[0] + 2 * self.b.get("usb_pos_tol", 0.0)
                 limit = min(limit, port.x - width / 2 - 1.0 - plate_half)
                 slot_x0 = min(s["x0"] for s in self.uwb_slots())
                 limit = min(limit, slot_x0 - 1.0 - P.MOUNT_SCREW_DX - P.MOUNT_PAD_W / 2)
@@ -230,15 +230,16 @@ class BoxLayout:
         """Wall cut-outs that pass the UWB USB plugs: one slot over all ports in a side wall; in the bottom wall one
         per port, joined when less than a wall's thickness would be left between them."""
         m = P.USB_CUTOUT_MARGIN
+        t = self.b.get("usb_pos_tol", 0.0)  # extra along the edge where the port positions are scaled, not measured
         ports = self.uwb_ports
         width, thick, _ = self._overmold(ports[0])
         if ports[0].direction == "+x":
             zs = [p.z for p in ports]
             return [dict(wall="right", y0=ports[0].y - thick / 2 - m, y1=ports[0].y + thick / 2 + m,
-                         z0=min(zs) - width / 2 - m, z1=max(zs) + width / 2 + m)]
+                         z0=min(zs) - width / 2 - m - t, z1=max(zs) + width / 2 + m + t)]
         spans = []
         for x in sorted(p.x for p in ports):
-            x0, x1 = x - width / 2 - m, x + width / 2 + m
+            x0, x1 = x - width / 2 - m - t, x + width / 2 + m + t
             if spans and x0 - spans[-1][1] < P.WALL:
                 spans[-1][1] = x1
             else:

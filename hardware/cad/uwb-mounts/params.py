@@ -136,26 +136,27 @@ BU03 = dict(
     ant_u=None,  # centred
     ant_t=3.0,  # measured
     back_clear=22.0,  # = dupont_back: Dupont housings on the back header pins plus the wire bend
-    front_clear=10.0,  # tallest front parts about 7 (jumper caps, a female header); nothing plugs in on the front
+    front_clear=11.0,  # tallest front part about 9 (jumper caps on the BT0/BT1 header; not in the spec) plus 2 air; nothing plugs in on the front
     usb_kind="c",
     usb_edge="bottom",  # USB edge opposite the antenna
-    usb_pos=(5.7, 29.6),  # PHOTO (scaled): TTL and USB Type-C centres along the bottom edge (u)
-    usb_proud=0.7,  # PHOTO (scaled): receptacle mouths beyond the PCB edge
-    usb_y=1.65,  # MEASURE
+    usb_pos=(6.0, 29.8),  # spec drawing (Figure 4), scaled: TTL and USB Type-C centres along the bottom edge (u); good to about 1 mm
+    usb_pos_tol=1.0,  # slots widened by this much per side along the edge for the scaled port centres
+    usb_proud=0.7,  # receptacle mouths beyond the PCB edge: 0.3 in the spec drawing, 0.7 in photos; the larger kept
+    usb_y=1.65,  # top-mount USB-C receptacle (3.26 shell): centre above the component face
     # Held by two M2 screws from the front through its mounting holes into standoffs, plus a pad at the antenna end
     hold="standoffs",
-    holes=((5.9, 49.3), (29.66, 49.3)),  # measured (caliper): 15.2 from the USB edge, 5.9 in from each long edge; holes about 3.0 (estimate)
+    holes=((5.9, 49.3), (29.66, 49.3)),  # measured (caliper): 15.2 from the USB edge, 5.9 in from each long edge; M2.5 holes, M2 screws
     support_pad=(6.0, 0.0, 23.5, 2.5),  # u, v, width, height: rest behind the antenna end, between the header rows
-    # Soldered 2 x 20 header (2.54 pitch): pin centres from v 3.84 to 52.1 in the rows at u 1.27 and 34.29
+    # Soldered 2 x 20 header (2.54 pitch), per the spec: first pin 3.47 from the antenna edge, 48.26 to the last, rows 33.02 apart
     header_u=(1.27, 34.29),
-    header_v=(3.84, 52.1),
+    header_v=(3.47, 3.47 + 19 * 2.54),
     header_pitch=2.54,
     header_back=2.5,  # header plastic on the back
     pins_back=8.5,  # pins beyond the PCB back face
     pins_front=2.5,  # pin ends and solder joints on the front
     dupont_back=22.0,  # keep-out on both full rows: 16.5 housing on the header plastic plus the wire bend
     usb_tabs=(4.0, 1.0),  # USB-C shell tabs on the back: within 4 of the USB edge (taken over the full width), 1 proud
-    led_window=(3.5, 0.5, 28.5, 3.0),  # PHOTO (scaled): both groups of three LEDs beside the module
+    led_window=(2.9, -0.8, 29.8, 5.6),  # spec drawing, scaled: LED groups at u 4.4-8.6 and 26.9-31.2, v 0.7-3.3, plus 1.5 per side
 )
 UWB_TOP_AIR = 3.0  # air between the antenna tip and the top wall
 UWB_SIDE_MARGIN = 5.5  # PCB side edge to the column edge: room for the clamp posts
