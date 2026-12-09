@@ -18,16 +18,16 @@ masses come from slicing each STL with the OrcaSlicer command line (see [Print s
 
 | Part | STL | Qty | Print pose | Time (one) | Mass (one) |
 |---|---|---|---|---|---|
-| Tray, DWM3001CDK, rocker switch | `tray_dwm_rocker.stl` | 3 | back wall down | 1 h 30 min | 36.4 g |
-| Tray, BU03-Kit, rocker switch | `tray_bu03_rocker.stl` | 1 | back wall down | 1 h 27 min | 35.0 g |
-| Tray variants for a flick (toggle) switch | `tray_dwm_toggle.stl`, `tray_bu03_toggle.stl` | instead of the above | back wall down | 1 h 30 min, 1 h 28 min | 36.7 g, 35.3 g |
-| Lid A1 / A2 / A3 (engraved label) | `lid_dwm_A1.stl` ... `lid_dwm_A3.stl` | 1 each | outer face down | 26 min | 14.8 g |
-| Lid LANE | `lid_bu03_LANE.stl` | 1 | outer face down | 25 min | 13.8 g |
+| Tray, DWM3001CDK, rocker switch | `tray_dwm_rocker.stl` | 3 | back wall down | 1 h 32 min | 37.6 g |
+| Tray, BU03-Kit, rocker switch | `tray_bu03_rocker.stl` | 1 | back wall down | 1 h 30 min | 36.1 g |
+| Tray variants for a flick (toggle) switch | `tray_dwm_toggle.stl`, `tray_bu03_toggle.stl` | instead of the above | back wall down | 1 h 33 min, 1 h 30 min | 37.9 g, 36.4 g |
+| Lid A1 / A2 / A3 (engraved label) | `lid_dwm_A1.stl` ... `lid_dwm_A3.stl` | 1 each | outer face down | 27 min | 15.7 g |
+| Lid LANE | `lid_bu03_LANE.stl` | 1 | outer face down | 26 min | 14.6 g |
 | Clamp tab (holds the UWB PCB edge) | `clamp_tab.stl` | 4 per box, 16 | flat | 1 min | 0.1 g |
 | Stand base (legs, ballast cup, socket) | `stand_base.stl` | 4 | legs down | 1 h 06 min | 31.5 g |
-| Mast segment, anchors | `mast_segment_anchor.stl` | 2 per anchor, 6 | socket down | 3 h 13 min alone | 25.7 g |
+| Mast segment, anchors | `mast_segment_anchor.stl` | 2 per anchor, 6 | socket down | 3 h 09 min alone | 25.3 g |
 | Stand head, anchors (plate, spigot) | `stand_head_anchor.stl` | 3 | plate down | 33 min | 7.1 g |
-| Stand head, lane (plate, 40.8 mm neck, spigot) | `stand_head_lane.stl` | 1 | plate down | 1 h 09 min | 12.6 g |
+| Stand head, lane (plate, 34.0 mm neck, spigot) | `stand_head_lane.stl` | 1 | plate down | 1 h 03 min | 11.9 g |
 
 ### Print plan
 
@@ -36,19 +36,19 @@ print them together. Suggested plates in the order that gets the boxes running f
 
 | # | Plate | Contents | Time | Mass |
 |---|---|---|---|---|
-| 1 | `plate_trays_dwm_x2` | 2 DWM trays | 3 h 00 min | 72.7 g |
-| 2 | `plate_trays_dwm_bu03` | 1 DWM tray, 1 BU03 tray | 2 h 58 min | 71.3 g |
-| 3 | `plate_lids_A1_A2` | lids A1, A2 | 52 min | 29.5 g |
-| 4 | `plate_lids_A3_LANE` | lids A3, LANE | 51 min | 28.5 g |
-| 5 | `plate_heads_and_tabs` | 3 anchor heads, lane head, 16 clamp tabs | 1 h 43 min | 36.0 g |
+| 1 | `plate_trays_dwm_x2` | 2 DWM trays | 3 h 05 min | 75.2 g |
+| 2 | `plate_trays_dwm_bu03` | 1 DWM tray, 1 BU03 tray | 3 h 03 min | 73.7 g |
+| 3 | `plate_lids_A1_A2` | lids A1, A2 | 55 min | 31.4 g |
+| 4 | `plate_lids_A3_LANE` | lids A3, LANE | 54 min | 30.3 g |
+| 5 | `plate_heads_and_tabs` | 3 anchor heads, lane head, 16 clamp tabs | 1 h 38 min | 35.2 g |
 | 6 | single parts | lane stand base (lane station complete after this) | 1 h 06 min | 31.5 g |
-| 7 | `plate_mast_segments_x6` | 6 mast segments with brim (overnight) | 6 h 36 min | 154.0 g |
+| 7 | `plate_mast_segments_x6` | 6 mast segments with brim (overnight) | 6 h 31 min | 151.8 g |
 | 8 | single parts | 3 anchor stand bases, one at a time | 3 x 1 h 06 min | 3 x 31.5 g |
 
 The plates were sliced as laid out by `slice_estimate.py` (OrcaSlicer arranges them); place the parts the same
 way in the slicer, with the print-pose orientation from the STL.
 
-Total for the full set (3 anchors + lane): about 20.4 h and 518 g of PETG. Most of the time is spent at the
+Total for the full set (3 anchors + lane): about 20.5 h and 524 g of PETG. Most of the time is spent at the
 stock profile's 9 mm3/s flow limit; with a filament profile validated at 15 mm3/s the same plates slice to
 about 17.1 h (`out/print_estimates_flow15.csv`). If a stand is not ready in time, the box has a flat bottom and
 can stand on a table or shelf with the head plate removed.
@@ -119,6 +119,9 @@ eSUN PETG+ (white) on the Creality K1C, stock 0.4 mm nozzle:
 
 - Box frame: x right and z up seen from the front (lid), y towards the back. HW-465A on the left with its
   USB-C end up; UWB board on the right, antenna up, 3 mm of air and the 1.26 mm top wall above it.
+- Box size (outside, incl. lid and screw ears, W x D x H): DWM 116.2 x 37.0 x 97.3 mm, BU03 108.8 x 37.0 x 97.3 mm.
+  The height follows the HW-465A length (88.8 mm) with its USB-C end up. Every print-plan plate fits the 220 x 220 mm bed
+  (widest plate: two trays stacked, about 116 x 198 mm).
 - RF: nothing metallic, no battery and no PCB copper within 15 mm of the antenna block sideways, forwards or
   above it (`RF_KEEPOUT`; checked against the UPS, the cell, the switch, every insert and screw).
 - Boards are held by their edges, not by their mounting holes (whose positions are unmeasured): corner pads,
@@ -135,9 +138,9 @@ eSUN PETG+ (white) on the Creality K1C, stock 0.4 mm nozzle:
   90 mm ballast cup; 20 mm square mast segments (1.26 mm walls); a head with the box plate. Every joint is a
   square spigot pointing down into the socket below, locked by two M4 screws into inserts on the +x and -y
   faces at different heights, which pulls the spigot into one corner: no play, no rotation.
-- Heights (`layout.stand_stack`): the antenna centre is the reference. Anchors: two segments of 190.3 mm body
-  (220.3 mm printed with the spigot) put it at 500.0 mm (box bottom 417.7 mm). Lane: no segment, a 40.8 mm
-  head neck puts it at 160.0 mm (box bottom 78.0 mm). Changing
+- Heights (`layout.stand_stack`): the antenna centre is the reference. Anchors: two segments of 186.9 mm body
+  (216.9 mm printed with the spigot) put it at 500.0 mm (box bottom 410.9 mm). Lane: no segment, a 34.0 mm
+  head neck puts it at 160.0 mm (box bottom 71.2 mm). Changing
   `ANCHOR_ANTENNA_HEIGHT` or `LANE_ANTENNA_HEIGHT` recomputes segment count and length (max 245 mm printed).
 
 ### Stability (rough, static)
@@ -147,10 +150,10 @@ rigid stand):
 
 | Station | Ballast | Total mass | Centre of mass height | Tips at a tilt of | Sideways push at the antenna to tip |
 |---|---|---|---|---|---|
-| Anchor, antenna at 500 mm | none | 251 g | 345 mm | 16 deg | 0.50 N (51 gf) |
-| Anchor, antenna at 500 mm | 400 g in the cup | 651 g | 139 mm | 36 deg | 1.30 N (132 gf) |
-| Lane, antenna at 160 mm | none | 197 g | 97 mm | 46 deg | 1.20 N (123 gf) |
-| Lane, antenna at 160 mm | 400 g in the cup | 597 g | 39 mm | 69 deg | 3.70 N (377 gf) |
+| Anchor, antenna at 500 mm | none | 252 g | 344 mm | 16 deg | 0.50 N (51 gf) |
+| Anchor, antenna at 500 mm | 400 g in the cup | 652 g | 139 mm | 36 deg | 1.30 N (132 gf) |
+| Lane, antenna at 160 mm | none | 198 g | 95 mm | 46 deg | 1.20 N (123 gf) |
+| Lane, antenna at 160 mm | 400 g in the cup | 598 g | 39 mm | 69 deg | 3.70 N (377 gf) |
 
 The tipping edges are the lines between neighbouring leg tips, 102 mm from the mast axis. An unballasted anchor
 falls over from a light brush of a cable or a sleeve.
@@ -163,11 +166,11 @@ Measure with calipers; change the value in `params.py` and run `python build_all
 
 | Parameter | What to measure and how | Default | What it affects |
 |---|---|---|---|
-| `UPS["l"]`, `UPS["w"]` | HW-465A PCB length (along the cells) and width, across the board edges | 82, 44 | UPS fences and pads, box width and height |
+| `UPS["l"]`, `UPS["w"]` | HW-465A PCB length (along the cells) and width, across the board edges | 88.8, 43.0 (caliper) | UPS fences and pads, box width and height |
 | `UPS["front_h"]` | Top of the holders (cell fitted) above the PCB's component face | 21 | Box depth; the lid sits 1 mm above it |
 | `UPS["back_h"]` | Tallest part under the PCB (capacitors, pin ends) | 10 | Corner pad height (11), box depth |
-| `UPS["holder_l"]`, `holder_w`, `holder_gap_at_usb_end` | Holder footprint and the PCB length left free at the USB-C end | 77, 42, 5 | Component model only |
-| `UPS["usbc_u"]` | USB-C centre from the PCB's left edge, holders facing you, USB-C end up | 22 | Charging cut-out in the top wall |
+| `UPS["holder_l"]`, `holder_w`, `holder_gap_at_usb_end` | Holder footprint and the PCB length left free at the USB-C end | 77, 42, 7 (photo) | Component model only |
+| `UPS["usbc_u"]` | USB-C centre from the PCB's left edge, holders facing you, USB-C end up | 21.5 (photo) | Charging cut-out in the top wall |
 | `UPS["usbc_side"]` | Is the USB-C on the holder side ("front") or the capacitor side ("back")? | front | Cut-out depth position |
 | `DWM["w"]`, `DWM["h"]` | PCB outline; `w` is the edge the antenna overhangs (swap if the overhang is on the 55 mm edge) | 43, 55 | Fences, clamp posts, box width |
 | `DWM["ant_w"]`, `ant_u`, `ant_len`, `ant_t` | Width and left offset of the module part beyond the PCB edge, overhang length, thickness | 14, centred, 8, 3 | RF keep-out, top clearance |
@@ -187,7 +190,7 @@ tuned K1C; if the first joint is tight, sand the spigot rather than reprinting.
 
 ## Risks before printing
 
-- The defaults for the HW-465A outline (82 x 44) and its component heights decide whether the UPS seats and
+- The defaults for the HW-465A outline (88.8 x 43.0, caliper) and its component heights decide whether the UPS seats and
   whether the lid closes. Measuring `UPS[...]` before printing the trays is the most valuable check.
 - J9/J20 edge and positions on the DWM3001CDK are assumed (right edge, 20 and 34 mm from the antenna edge). If
   wrong, the USB slot misses the ports; the board still fits and powers from the UPS.
