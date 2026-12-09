@@ -151,3 +151,6 @@ body.disc #map,body.disc #topo{filter:grayscale(.8)}
 #mapTile .tape-img.corner{left:38%;right:auto;top:-18px;--rot:-3deg}
 a.pb{display:inline-flex;align-items:center;text-decoration:none}
 #drawer a{color:var(--maroon);min-height:44px;display:inline-flex;align-items:center}
+
+/* embedded in the deck: the deck's own Live/Replay switch drives the source */
+.embed #modeSeg,.embed #recSel{display:none}
