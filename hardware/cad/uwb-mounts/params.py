@@ -27,17 +27,17 @@ M2_PILOT_D = 1.7  # M2 screw self-taps into PETG
 M2_CLEAR_D = 2.4
 M3_CLEAR_D = 3.4
 M3_HEAD_D = 5.5  # socket head
-M3_INSERT_HOLE_D = 4.0  # MEASURE: hole for the M3 x 4 brass insert on hand (supplier value, often 4.0-4.2)
+M3_INSERT_HOLE_D = 3.8  # hole for the M3 brass inserts on hand: 4.3 mm knurl diameter (measured) minus 0.5
 M3_INSERT_L = 4.0
 M3_INSERT_HOLE_DEPTH = 5.5  # mount pads: M3 x 10 through the 5 mm head plate ends 5.0 into the box
 EAR_HOLE_DEPTH = 10.0  # lid ears: M3 x 8 (or x 10) through the 1.2 mm lid
 M4_CLEAR_D = 4.5
 M4_HEAD_D = 7.0
-M4_INSERT_HOLE_D = 5.6  # MEASURE: hole for the M4 x 6 brass insert on hand (supplier value, often 5.6-5.8)
+M4_INSERT_HOLE_D = 4.6  # hole for the M4 brass inserts on hand: 5.1 mm knurl diameter (measured) minus 0.5
 M4_INSERT_L = 6.0
 M4_INSERT_HOLE_DEPTH = 11.0  # takes M4 x 10 or x 12 through the 1.26 mm socket wall
-INSERT_OD_M3 = 4.6  # brass insert outer diameter, used only for the RF metal check
-INSERT_OD_M4 = 6.0
+INSERT_OD_M3 = 4.3  # brass insert outer diameter (measured), used only for the RF metal check
+INSERT_OD_M4 = 5.1  # measured
 
 # --- Box walls -----------------------------------------------------------------------------------------------
 WALL = 1.26  # side walls: 3 extrusion lines, prints solid

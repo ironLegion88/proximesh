@@ -217,7 +217,7 @@ Measure with calipers; change the value in `params.py` and run `python build_all
 | `BU03["led_window"]` | Both groups of three LEDs beside the module: u, v, width, height | (3.5, 0.5, 28.5, 3) (photo, scaled) | Light window in the lid |
 | `SWITCH["rocker_cut"]`, `rocker_depth` | Rocker panel cut-out (along the box depth, along the height) and body depth behind the panel incl. soldered lugs | 13 x 19.2, 24 | Side-wall cut-out |
 | `SWITCH["toggle_hole_d"]`, `toggle_body` | Toggle bushing diameter; body size behind the panel | 6.3; 8 x 13 x 22 | Side-wall hole (default switch) |
-| `M3_INSERT_HOLE_D`, `M4_INSERT_HOLE_D` | Hole size the insert supplier gives (or the insert's knurl diameter minus about 0.2) | 4.0, 5.6 | Insert holes |
+| `M3_INSERT_HOLE_D`, `M4_INSERT_HOLE_D` | The insert's knurl diameter minus 0.5 (knurl measured: M3 4.3, M4 5.1) | 3.8, 4.6 | Insert holes |
 | `MASS[...]` | Weigh the boards, the UPS and the cell | see file | Stability estimate only |
 
 Unmeasured but not in the table: `FIT` (0.25 per side) and `PCB_CLEAR` (0.5) are usual PETG values on a
