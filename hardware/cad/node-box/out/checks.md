@@ -22,14 +22,14 @@ Distance from the Glyph PCB antenna (board y 15.2 to 28) to metal, copper or bat
 
 | item | distance mm | meets 10 mm | placed by |
 |---|---|---|---|
-| ups | 22.4 | yes | enclosure layout |
-| tft.pcb | 25.1 | yes | enclosure layout |
-| keys.pcb | 14.7 | yes | enclosure layout |
-| keys.leads | 12.7 | yes | enclosure layout |
+| ups | 22.5 | yes | enclosure layout |
+| tft.pcb | 24.6 | yes | enclosure layout |
+| keys.pcb | 14.4 | yes | enclosure layout |
+| keys.leads | 12.4 | yes | enclosure layout |
 | screws_lid | 12.5 | yes | enclosure layout |
 | screws_carrier | 13.1 | yes | enclosure layout |
-| screws_keys | 13.7 | yes | enclosure layout |
-| screws_tft | 27.7 | yes | enclosure layout |
+| screws_keys | 13.4 | yes | enclosure layout |
+| screws_tft | 27.9 | yes | enclosure layout |
 | switch | 89.6 | yes | enclosure layout |
 | jumpers_tft | 7.3 | no | route (enclosure), ends at J2 (carrier layout) |
 | jumpers_touch | 4.3 | no | route (enclosure), ends at J5 (carrier layout) |

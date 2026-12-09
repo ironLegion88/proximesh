@@ -131,14 +131,14 @@ Calipers are enough for all of them.
 |---|---|---|---|---|
 | `UPS_L` | measured (caliper) | HW-465A PCB length, USB-C end to output end | 88.8 | Position of the bay and carrier, box length, hook position |
 | `UPS_W` | measured (caliper) | HW-465A PCB width | 43.0 | Side fences and hooks. Too large leaves the board loose front to back |
-| `UPS_PCB_T` | MEASURE | HW-465A PCB thickness | 1.6 | Lip and hook heights, box height |
+| `UPS_PCB_T` | measured (caliper) | HW-465A PCB thickness | 1.0 | Lip and hook heights, box height |
 | `UPS_UNDER_PARTS` | measured (caliper) | Height of the tallest part under the HW-465A (capacitors): 8.0 measured, 10.0 allowed for other boards | 10.0 | Model only (the stand-in capacitors) |
 | `UPS_UNDER` | measured (caliper) | Support post height: `UPS_UNDER_PARTS` (10 mm allowance) plus 1 mm, which also keeps the box height so the keys board clears the jumpers | 11.0 | Support post height, so the whole Z stack and the box height |
 | `UPS_HOLDER_H` | measured (caliper) | Top of the 18650 holder (with a cell) above the PCB top | 22.0 | TFT height, so the box height |
 | `CELL_PITCH` | MEASURE | Centre distance of the two cells in the holder | 20.6 | Model only (cell positions) |
-| `UPS_HOLDER_GAP_USB`, `UPS_HOLDER_GAP_OUT` | PHOTO | PCB edge to holder at the USB-C end and at the output end | 7.0, 4.8 | Photo estimates scaled to the measured length (7.0 + 77 + 4.8 = 88.8). Room for the wedge lips and hooks over the PCB edge (need at least 1.4 and 1.1 of bare PCB) |
+| `UPS_HOLDER_GAP_USB`, `UPS_HOLDER_GAP_OUT` | measured (caliper) | PCB edge to holder at the USB-C end and at the output end | 6.3, 4.0 | Room for the wedge lips and hooks over the PCB edge (need at least 1.4 and 1.1 of bare PCB) |
 | `UPS_USBC_V` | PHOTO | HW-465A USB-C centre from the front PCB edge (across the width) | 22.0 (half the width) | Left-wall USB-C opening |
-| `UPS_USBC_OVERHANG` | PHOTO | How far the USB-C receptacle face sticks out past the PCB edge | 1.0 | Board-to-wall gap at the left end |
+| `UPS_USBC_OVERHANG` | measured | How far the USB-C receptacle face sticks out past the PCB edge | 1.0 | Board-to-wall gap at the left end |
 | `UPS_HOLE_INSET`, `UPS_HOLE_D` | measured (caliper) for the inset, PHOTO for the diameter | Corner hole centres from the edges (82.0 x 36.0 mm apart: 3.4 from the short edges, 3.5 from the long edges; the model takes one value, so 3.45), hole diameter | 3.45, 3.0 | Support posts only (the board is held by its outline, not screws) |
 | `GLYPH_SOCKET_H` | MEASURE | Height of the female sockets soldered on the carrier | 8.5 | Glyph height and the front USB-C opening |
 | `GLYPH_PIN_PLASTIC` | MEASURE | Plastic spacer on the Glyph's male pins | 2.5 | Same |
@@ -146,10 +146,10 @@ Calipers are enough for all of them.
 | `GLYPH_USBC_ZOFF` | MEASURE | Glyph USB-C centre above the Glyph PCB top | 1.63 | Front USB-C opening height |
 | `GLYPH_USBC_OVERHANG` | MEASURE | Glyph USB-C face past the module edge | 0.5 | Model only |
 | `USBC_PLUG` | MEASURE | Width x height of the overmould of the USB-C cables you will use | 12.4 x 6.6 | Both USB-C openings are cut 0.8 per side larger (`USBC_CUT` 14.0 x 8.5) |
-| `TFT_L`, `TFT_W` | DRAWING | TFT PCB outline | 86.0 x 50.0 | TFT position, glass pocket |
-| `TFT_HOLE_FAR`, `TFT_HOLE_PITCH_L`, `TFT_HOLE_SIDE` | DRAWING | Hole centres: from the far short edge, pitch along the length, from the long edges | 3.0, 76.08, 3.0 | Lid TFT bosses |
-| `TFT_GLASS_L`, `TFT_GLASS_FAR`, `TFT_GLASS_T` | DRAWING | Glass length, its edge from the far short edge, and its thickness (touch panel + LCD + tape) | 69.2, 6.40, 4.0 | Glass pocket (0.25 clearance), box height |
-| `TFT_VA_L`, `TFT_VA_W`, `TFT_VA_FAR` | DRAWING | Visible area size and its start from the far short edge | 59.45 x 45.2, 8.45 | Window in the lid |
+| `TFT_L`, `TFT_W` | measured (caliper) | TFT PCB outline | 85.5 x 50.0 | TFT position, glass pocket |
+| `TFT_HOLE_FAR`, `TFT_HOLE_PITCH_L`, `TFT_HOLE_SIDE` | DRAWING, measured, MEASURE | Hole centres: from the far short edge, pitch along the length (75.0 x 43.6 measured centre to centre, holes 3.4), from the long edges (assumed centred) | 3.0, 75.0, 3.2 | Lid TFT bosses |
+| `TFT_GLASS_L`, `TFT_GLASS_FAR`, `TFT_GLASS_T` | measured, DRAWING, measured | Glass length, its edge from the far short edge, and the glass top above the PCB | 68.5, 6.40, 4.3 | Glass pocket (0.25 clearance), box height |
+| `TFT_VA_L`, `TFT_VA_W`, `TFT_VA_FAR` | measured, measured, DRAWING | Lit area size and its start from the far short edge | 58.5 x 43.5, 8.45 | Window in the lid |
 | `TFT_BACK_H` | MEASURE | Tallest part on the TFT back (SD socket) | 2.5 | Gap between TFT and cell holder, box height |
 | `TFT_DUPONT_DROP` | MEASURE | How far the jumper housings on the TFT header reach below the TFT PCB | 16.8 | Jumper route (the inputs said about 14) |
 | `SW_BODY` | MEASURE | Push-button body side (6 x 6 or 12 x 12) | 6.0 | Key cap diameter (`CAP_D`), keep-outs around the lid bosses |
