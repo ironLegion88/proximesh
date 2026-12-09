@@ -88,6 +88,7 @@ class Spec:
     silk: list = field(default_factory=list)       # (text, x, y, size) on F.Silkscreen
     comments: list = field(default_factory=list)
     route_gnd: bool = False                         # GND normally joins through the pour only
+    fixed: dict = field(default_factory=dict)       # net -> list of polylines [(x, y), ...] laid before routing
 
 
 # ----------------------------------------------------------------------------------------------- board build
@@ -281,6 +282,11 @@ class Router:
         self.X, self.Y = np.meshgrid(xs, ys)
         self.pads = [_Pad(p) for p in board.GetPads()]
         self.tracks: dict[str, list] = {}          # net -> [(ax, ay, bx, by, w)]
+        # hand-placed tracks: laid first on every attempt, the router only completes what they leave open
+        self.fixed: dict[str, list] = {}
+        for net, lines in spec.fixed.items():
+            w = self.width(net)
+            self.fixed[net] = [(a[0], a[1], b[0], b[1], w) for line in lines for a, b in zip(line, line[1:])]
 
     def width(self, net):
         return self.spec.widths.get(net, TRACK)
@@ -436,15 +442,26 @@ class Router:
 
     def route_net(self, net):
         pads = [p for p in self.pads if p.net == net]
-        if len(pads) < 2:
+        fixed = self.fixed.get(net)
+        if len(pads) < 2 and not fixed:
             return True
         bl = self.blocked(net)
         w = self.width(net)
         # connect pads one by one to the growing tree, nearest first
         remaining = pads[:]
-        start = min(remaining, key=lambda p: (p.x, p.y))
-        remaining.remove(start)
-        tree = self._pad_cells(start, bl)
+        if fixed:
+            tree = self._track_cells(net)          # the hand-placed tracks and every pad they reach
+            for p in pads:
+                cells = self._pad_cells(p, bl)
+                if cells & tree:
+                    tree |= cells
+                    remaining.remove(p)
+            if not remaining:
+                return True
+        else:
+            start = min(remaining, key=lambda p: (p.x, p.y))
+            remaining.remove(start)
+            tree = self._pad_cells(start, bl)
         if not tree:
             return False
         segs = []
@@ -472,7 +489,7 @@ class Router:
         best = None
         order = list(nets)
         for attempt in range(tries):
-            self.tracks = {}
+            self.tracks = {n: list(segs) for n, segs in self.fixed.items()}
             failed = [n for n in order if not self.route_net(n)]
             score = len(failed)
             if best is None or score < best[0]:

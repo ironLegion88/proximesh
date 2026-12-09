@@ -11,16 +11,23 @@ PAD = 2.0      # header pad diameter for the in-house process
 DRILL = 1.0
 
 # ----------------------------------------------------------------------------- module assumptions (MEASURE)
-# DRV8833 2-channel module: two rows of 6 pins, 2.54 mm pitch, rows DRV_ROW apart. Pin names in row order,
-# top to bottom, as seen from the component side with the module's chip facing up.
-DRV_ROW = 15.24
-DRV_LEFT = ["IN1", "IN2", "IN3", "IN4", "EEP", "ULT"]       # inputs side (MEASURE)
-DRV_RIGHT = ["VCC", "GND", "OUT1", "OUT2", "OUT3", "OUT4"]  # power and outputs side (MEASURE)
-DRV_BODY = (18.5, 16.5)                                      # outline for the silkscreen (MEASURE)
+# DRV8833 two-channel module in the 16-pin TB6612-style layout (red board, 21 x 18 mm): two rows of 8 pins,
+# 2.54 mm pitch, rows DRV_ROW apart. Pin names top to bottom as seen from the component side, the input row on
+# the left. Read from the module's back silkscreen, which lists them left to right as
+# GND NC BIN2 BIN1 STBY AIN1 AIN2 NC / GND BO1 BO2 AO2 AO1 GND NC VM.
+# None leaves that position without a pad: the module's last input-row pin (NC) is not fitted, so a board track
+# can pass under it.
+DRV_ROW = 15.24                                                          # (MEASURE)
+DRV_LEFT = ["GND", "NC1", "BIN2", "BIN1", "STBY", "AIN1", "AIN2", None]   # input row
+DRV_RIGHT = ["GND", "BO1", "BO2", "AO2", "AO1", "GND", "NC2", "VM"]       # output row
+DRV_BODY = (18.0, 21.0)                                                   # across x along the rows (MEASURE)
 
-# MP1584 buck module, corner pads: IN+ / IN- on one short side, OUT+ / OUT- on the other.
-MP_W, MP_H = 22.0, 17.0          # outline (MEASURE)
-MP_PX, MP_PY = 19.5, 13.5        # pad centre spacing across the long and short sides (MEASURE)
+# SmartElex MP1584 buck module, 22 x 17.5 mm. Each terminal is a pair of holes 2.54 mm apart in a corner. Seen
+# from the component side with the input on the left: IN- top left, IN+ bottom left, OUT- top right, OUT+ bottom
+# right (the back silkscreen shows the mirror image).
+MP_W, MP_H = 22.0, 17.5          # outline (MEASURE)
+MP_PX = 19.4                     # hole column spacing across the long side (MEASURE)
+MP_PY = (4.66, 7.2)              # inner and outer hole rows above and below the centre (MEASURE)
 
 
 def _hdr(name, descr, tags):
@@ -77,17 +84,20 @@ def tactile():
 
 
 def drv8833():
-    name = "DRV8833_Module_2x6"
-    lines = _hdr(name, "DRV8833 two-channel motor driver module on two 1x6 rows, 2.54 mm pitch, rows "
-                       f"{DRV_ROW} mm apart. Pin order is an assumption: check against the module before etching",
-                 "DRV8833 module")
+    name = "DRV8833_Module_2x8"
+    lines = _hdr(name, "DRV8833 two-channel motor driver module, 16-pin TB6612-style layout: two rows of 8, "
+                       f"2.54 mm pitch, rows {DRV_ROW} mm apart, no pad for the input row's last pin (NC). "
+                       "Check against the module on the 1:1 print before etching", "DRV8833 module")
     w, h = DRV_BODY
-    cx, cy = DRV_ROW / 2, 2.5 * 2.54
+    cx, cy = DRV_ROW / 2, 3.5 * 2.54
     lines.append(_rect(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2, "F.SilkS"))
     lines.append(_rect(cx - w / 2 - 0.5, cy - h / 2 - 0.5, cx + w / 2 + 0.5, cy + h / 2 + 0.5, "F.CrtYd", 0.05))
     for i, n in enumerate(DRV_LEFT):
+        if n is None:
+            lines.append(_text("x", 0, i * 2.54, size=0.7))
+            continue
         lines.append(_pad(n, 0, i * 2.54, shape="rect" if i == 0 else "circle"))
-        lines.append(_text(n, 2.6, i * 2.54, size=0.7))
+        lines.append(_text(n, 2.8, i * 2.54, size=0.7))
     for i, n in enumerate(DRV_RIGHT):
         lines.append(_pad(n, DRV_ROW, i * 2.54, shape="circle"))
         lines.append(_text(n, DRV_ROW - 2.8, i * 2.54, size=0.7))
@@ -96,15 +106,16 @@ def drv8833():
 
 def mp1584():
     name = "MP1584_Module"
-    lines = _hdr(name, "MP1584 buck module on four corner pins. Pad spacing is an assumption: check against the "
-                       "module before etching", "MP1584 buck module")
+    lines = _hdr(name, "SmartElex MP1584 buck module, a pair of holes per terminal in each corner. Hole positions "
+                       "are measured from photos: check against the module before etching", "MP1584 buck module")
     lines.append(_rect(-MP_W / 2, -MP_H / 2, MP_W / 2, MP_H / 2, "F.SilkS"))
     lines.append(_rect(-MP_W / 2 - 0.5, -MP_H / 2 - 0.5, MP_W / 2 + 0.5, MP_H / 2 + 0.5, "F.CrtYd", 0.05))
-    pads = {"IN+": (-MP_PX / 2, -MP_PY / 2), "IN-": (-MP_PX / 2, MP_PY / 2),
-            "OUT+": (MP_PX / 2, -MP_PY / 2), "OUT-": (MP_PX / 2, MP_PY / 2)}
-    for n, (x, y) in pads.items():
-        lines.append(_pad(n, x, y, 2.2, 1.1, "circle"))
-        lines.append(_text(n, x + (3.2 if x < 0 else -3.6), y, size=0.7))
+    x = MP_PX / 2
+    corners = {"IN-": (-x, -1), "IN+": (-x, 1), "OUT-": (x, -1), "OUT+": (x, 1)}
+    for n, (px, sy) in corners.items():
+        for dy in MP_PY:
+            lines.append(_pad(n, px, sy * dy, 2.2, 1.1, "circle"))
+        lines.append(_text(n, px + (3.4 if px < 0 else -3.8), sy * (MP_PY[0] + MP_PY[1]) / 2, size=0.7))
     _save(name, lines)
 
 
@@ -134,10 +145,12 @@ def glyph_short():
 
 def wire_link(pitch):
     name = f"WireLink_P{pitch:.2f}mm"
-    lines = _hdr(name, f"Solid wire link on the top side, {pitch} mm pitch", "wire link jumper")
+    lines = _hdr(name, f"Solid wire link on the top side, {pitch} mm pitch. Both pads are pad 1, joined by the "
+                       "wire", "wire link jumper")
+    lines.insert(-1, "  (duplicate_pad_numbers_are_jumpers yes)")
     lines.append(f'  (fp_line (start 0 0) (end {pitch} 0) (stroke (width 0.3) (type solid)) (layer "F.SilkS"))')
     lines.append(_pad("1", 0, 0, 2.0, 1.0, "circle"))
-    lines.append(_pad("2", pitch, 0, 2.0, 1.0, "circle"))
+    lines.append(_pad("1", pitch, 0, 2.0, 1.0, "circle"))
     _save(name, lines)
 
 
