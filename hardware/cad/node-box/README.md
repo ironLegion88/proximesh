@@ -47,7 +47,7 @@ STEP files are in the assembly frame, face up. STL files are already in print or
 ```
 # Python 3.13 with build123d 0.14 and matplotlib
 python build_all.py                                              # about 2 minutes
-python build_all.py --orca "D:/Program Files/OrcaSlicer/orca-slicer.exe"   # plus print estimates
+python build_all.py --orca <path to orca-slicer>                 # plus print estimates
 ```
 
 ## Parts to print
