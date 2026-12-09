@@ -4,7 +4,7 @@ OrcaSlicer command-line estimates (`slice_estimate.py`), K1C 0.4 mm nozzle, stoc
 
 | file | time | filament g | filament m | layers |
 |---|---|---|---|---|
-| base_rocker.stl | 1h 41m 42s | 48.9 | 16.00 | 165 |
-| lid_coordinator.stl | 1h 19m 56s | 28.8 | 9.43 | 175 |
+| base_rocker.stl | 1h 44m 24s | 50.7 | 16.59 | 165 |
+| lid_coordinator.stl | 1h 21m 37s | 30.1 | 9.86 | 175 |
 | keycaps_set.stl | 5m 17s | 0.9 | 0.30 | 23 |
-| keycaps_x5.stl | 18m 21s | 4.6 | 1.49 | 23 |
+| keycaps_x5.stl | 18m 19s | 4.6 | 1.49 | 23 |

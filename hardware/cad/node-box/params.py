@@ -45,15 +45,15 @@ M3_WASHER_D = 7.0
 M3_WASHER_T = 0.5
 
 # ----------------------------------------------------------------------------------------------- HW-465A UPS board
-UPS_L = 82.0  # MEASURE PCB length (USB-C end to output end)
-UPS_W = 44.0  # MEASURE PCB width
+UPS_L = 88.8  # measured (caliper): PCB length (USB-C end to output end)
+UPS_W = 43.0  # measured (caliper): PCB width
 UPS_PCB_T = 1.6  # MEASURE
 UPS_UNDER = 10.0  # MEASURE height of the support posts = tallest part under the PCB (capacitors) + margin
 UPS_UNDER_PARTS = 9.5  # MEASURE tallest part under the PCB (model only)
 UPS_HOLDER_H = 21.0  # MEASURE top of the 18650 holder above the PCB top
-UPS_HOLDER_GAP_USB = 4.4  # PHOTO PCB edge to holder at the USB-C end
-UPS_HOLDER_GAP_OUT = 3.5  # PHOTO PCB edge to holder at the other end
-UPS_HOLE_INSET = 2.5  # PHOTO corner hole centres from both edges (only the support posts use this)
+UPS_HOLDER_GAP_USB = 7.0  # PHOTO PCB edge to holder at the USB-C end
+UPS_HOLDER_GAP_OUT = 4.8  # PHOTO PCB edge to holder at the other end
+UPS_HOLE_INSET = 3.45  # measured (caliper): 3.4 from the short edges, 3.5 from the long edges, one value; corner hole centres from both edges (only the support posts use this)
 UPS_HOLE_D = 3.0  # PHOTO
 UPS_USBC_W = 8.94  # USB-C receptacle (standard)
 UPS_USBC_H = 3.26
