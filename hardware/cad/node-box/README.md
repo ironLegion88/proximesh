@@ -24,7 +24,7 @@ parts.
 
 There is also a 1:1 line drawing (top, front and left views): [`out/preview/drawing.svg`](out/preview/drawing.svg).
 Main dimensions and part volumes are in [`out/dimensions.md`](out/dimensions.md). The outer size is
-150.9 x 71.6 x 46.3 mm.
+150.9 x 71.6 x 47.1 mm.
 
 ## Files
 
@@ -54,17 +54,17 @@ python build_all.py --orca <path to orca-slicer>                 # plus print es
 
 | Part | File | Per node | For 5 nodes | Orientation | Time (each) | Filament (each) |
 |---|---|---|---|---|---|---|
-| Base, mini toggle (flick) switch (default) | `out/base_toggle.stl` | 1 | 5 | floor on the bed, as exported | about the same as the rocker base | about the same |
-| Base, rocker switch (alternative) | `out/base_rocker.stl` | (instead of the toggle base) | | floor on the bed, as exported | 1 h 45 min | 50.8 g |
-| Lid with role label | `out/lid_coordinator.stl`, `lid_gateway.stl`, `lid_relay1.stl`, `lid_relay2.stl`, `lid_farnode.stl` | 1 | 1 of each | face down, as exported | 1 h 26 min | 32.3 g |
+| Base, mini toggle (flick) switch (default) | `out/base_toggle.stl` | 1 | 5 | floor on the bed, as exported | 1 h 45 min | 51.2 g |
+| Base, rocker switch (alternative) | `out/base_rocker.stl` | (instead of the toggle base) | | floor on the bed, as exported | 1 h 45 min | 50.7 g |
+| Lid with role label | `out/lid_coordinator.stl`, `lid_gateway.stl`, `lid_relay1.stl`, `lid_relay2.stl`, `lid_farnode.stl` | 1 | 1 of each | face down, as exported | 1 h 28 min | 33.2 g |
 | Key caps, one set (UP, OK, DOWN, BACK) | `out/keycaps_set.stl` | 1 set | | flange down, as exported | 5 min | 0.9 g |
 | Key caps, five sets on one plate | `out/keycaps_x5.stl` | | 1 plate | flange down, as exported | 18 min | 4.6 g |
 
 The times are OrcaSlicer estimates from the command line, not timed prints. The method and settings are in
 [`out/print_estimates.md`](out/print_estimates.md). Totals:
 
-- One node (base + lid + caps): about 3 h 17 min and 84 g.
-- Five nodes, with all the caps on one plate: about 16 h 17 min and 420 g, plus heating and bed levelling for
+- One node (toggle base + lid + caps): about 3 h 19 min and 85 g.
+- Five nodes, with all the caps on one plate: about 16 h 25 min and 427 g, plus heating and bed levelling for
   each plate.
 
 A base and a lid fit side by side on the 220 x 220 bed (2 x 71.6 mm plus a gap), so one plate per node works.
@@ -130,38 +130,38 @@ Calipers are enough for all of them.
 | Parameter | Source | What and how to measure | Default | What it affects |
 |---|---|---|---|---|
 | `UPS_L` | measured (caliper) | HW-465A PCB length, USB-C end to output end | 88.8 | Position of the bay and carrier, box length, hook position |
-| `UPS_W` | measured (caliper) | HW-465A PCB width | 43.0 | Side fences and hooks. Too large leaves the board loose front to back |
-| `UPS_PCB_T` | measured (caliper) | HW-465A PCB thickness | 1.0 | Lip and hook heights, box height |
+| `UPS_W` | measured (caliper) | HW-465A PCB width | 42.0 | Side fences and hooks. Too large leaves the board loose front to back |
+| `UPS_PCB_T` | measured (caliper) | HW-465A PCB thickness | 1.6 | Lip and hook heights, box height |
 | `UPS_UNDER_PARTS` | measured (caliper) | Height of the tallest part under the HW-465A (capacitors): 8.0 measured, 10.0 allowed for other boards | 10.0 | Model only (the stand-in capacitors) |
 | `UPS_UNDER` | measured (caliper) | Support post height: `UPS_UNDER_PARTS` (10 mm allowance) plus 1 mm, which also keeps the box height so the keys board clears the jumpers | 11.0 | Support post height, so the whole Z stack and the box height |
 | `UPS_HOLDER_H` | measured (caliper) | Top of the 18650 holder (with a cell) above the PCB top | 22.0 | TFT height, so the box height |
 | `CELL_PITCH` | MEASURE | Centre distance of the two cells in the holder | 20.6 | Model only (cell positions) |
 | `UPS_HOLDER_GAP_USB`, `UPS_HOLDER_GAP_OUT` | measured (caliper) | PCB edge to holder at the USB-C end and at the output end | 6.3, 4.0 | Room for the wedge lips and hooks over the PCB edge (need at least 1.4 and 1.1 of bare PCB) |
-| `UPS_USBC_V` | PHOTO | HW-465A USB-C centre from the front PCB edge (across the width) | 22.0 (half the width) | Left-wall USB-C opening |
+| `UPS_USBC_V` | measured (caliper) | HW-465A USB-C centre from the front PCB edge (across the width) | 21.0 (centred) | Left-wall USB-C opening |
 | `UPS_USBC_OVERHANG` | measured | How far the USB-C receptacle face sticks out past the PCB edge | 1.0 | Board-to-wall gap at the left end |
-| `UPS_HOLE_INSET`, `UPS_HOLE_D` | measured (caliper) for the inset, PHOTO for the diameter | Corner hole centres from the edges (82.0 x 36.0 mm apart: 3.4 from the short edges, 3.5 from the long edges; the model takes one value, so 3.45), hole diameter | 3.45, 3.0 | Support posts only (the board is held by its outline, not screws) |
-| `GLYPH_SOCKET_H` | MEASURE | Height of the female sockets soldered on the carrier | 8.5 | Glyph height and the front USB-C opening |
-| `GLYPH_PIN_PLASTIC` | MEASURE | Plastic spacer on the Glyph's male pins | 2.5 | Same |
-| `GLYPH_TOP_PARTS` | MEASURE | Tallest part on the Glyph above its PCB | 3.2 | Clearance to the keys board |
-| `GLYPH_USBC_ZOFF` | MEASURE | Glyph USB-C centre above the Glyph PCB top | 1.63 | Front USB-C opening height |
+| `UPS_HOLE_INSET`, `UPS_HOLE_D` | measured (caliper) | Corner hole centres from the edges (82.0 x 36.0 mm apart: 3.4 from the short edges, 3.5 from the long edges; the model takes one value, so 3.45), hole diameter | 3.45, 4.0 | Support posts only (the board is held by its outline, not screws) |
+| `GLYPH_SOCKET_H` | measured (caliper) | Height of the female sockets soldered on the carrier | 8.5 | Glyph height and the front USB-C opening |
+| `GLYPH_PIN_PLASTIC` | measured (caliper) | Plastic spacer on the Glyph's male pins | 2.5 | Same |
+| `GLYPH_TOP_PARTS` | measured (caliper) | Tallest part on the Glyph above its PCB | 6.5 | Clearance to the keys board |
+| `GLYPH_USBC_ZOFF` | measured (caliper) | Glyph USB-C centre above the Glyph PCB top | 1.63 | Front USB-C opening height |
 | `GLYPH_USBC_OVERHANG` | MEASURE | Glyph USB-C face past the module edge | 0.5 | Model only |
-| `USBC_PLUG` | MEASURE | Width x height of the overmould of the USB-C cables you will use | 12.4 x 6.6 | Both USB-C openings are cut 0.8 per side larger (`USBC_CUT` 14.0 x 8.5) |
+| `USBC_PLUG` | measured (caliper) | Width x height of the overmould of the USB-C cables in use | 12.0 x 8.0 | Both USB-C openings are cut 1.0 per side larger (`USBC_CUT` 14.0 x 10.0) |
 | `TFT_L`, `TFT_W` | measured (caliper) | TFT PCB outline | 85.5 x 50.0 | TFT position, glass pocket |
-| `TFT_HOLE_FAR`, `TFT_HOLE_PITCH_L`, `TFT_HOLE_SIDE` | DRAWING, measured, MEASURE | Hole centres: from the far short edge, pitch along the length (75.0 x 43.6 measured centre to centre, holes 3.4), from the long edges (assumed centred) | 3.0, 75.0, 3.2 | Lid TFT bosses |
-| `TFT_GLASS_L`, `TFT_GLASS_FAR`, `TFT_GLASS_T` | measured, DRAWING, measured | Glass length, its edge from the far short edge, and the glass top above the PCB | 68.5, 6.40, 4.3 | Glass pocket (0.25 clearance), box height |
-| `TFT_VA_L`, `TFT_VA_W`, `TFT_VA_FAR` | measured, measured, DRAWING | Lit area size and its start from the far short edge | 58.5 x 43.5, 8.45 | Window in the lid |
-| `TFT_BACK_H` | MEASURE | Tallest part on the TFT back (SD socket) | 2.5 | Gap between TFT and cell holder, box height |
-| `TFT_DUPONT_DROP` | MEASURE | How far the jumper housings on the TFT header reach below the TFT PCB | 16.8 | Jumper route (the inputs said about 14) |
-| `SW_BODY` | MEASURE | Push-button body side (6 x 6 or 12 x 12) | 6.0 | Key cap diameter (`CAP_D`), keep-outs around the lid bosses |
+| `TFT_HOLE_FAR`, `TFT_HOLE_PITCH_L`, `TFT_HOLE_SIDE` | measured (caliper) | Hole centres: from the far short edge, pitch along the length (75.0 x 43.6 centre to centre, holes 3.4), from the long edges (3.0 measured; the model centres the 43.6 pitch, inside the holes' play) | 3.0, 75.0, 3.2 | Lid TFT bosses |
+| `TFT_GLASS_L`, `TFT_GLASS_FAR`, `TFT_GLASS_T` | measured (caliper) | Glass length, its edge from the far short edge, and the glass top above the PCB. The length is 69.5, the span of the edge readings (6.0 from the far edge, 10.0 from the header edge), not the 68.5 measured outline | 69.5, 6.0, 4.3 | Glass pocket (`GLASS_CLEAR` 0.5 all round; the TFT bosses are trimmed back to it), box height |
+| `TFT_VA_L`, `TFT_VA_W`, `TFT_VA_FAR` | measured (caliper) | Viewing window: 8.5 from the far short edge, 17.0 from the header edge, 2.5 from each long edge (the lit area measures 58.5 x 43.5) | 60.0 x 45.0, 8.5 | Window in the lid |
+| `TFT_BACK_H` | measured (caliper) | Tallest part on the TFT back, header excluded | 3.0 | Gap between TFT and cell holder, box height |
+| `TFT_DUPONT_DROP` | measured (caliper) | How far the jumper housings on the TFT header reach below the TFT PCB (16.5 measured) | 16.8 | Jumper route |
+| `SW_BODY` | measured (caliper) | Push-button body side | 6.0 | Key cap diameter (`CAP_D`), keep-outs around the lid bosses |
 | `SW_BODY_H` | MEASURE | Push-button body height above the PCB | 3.5 | Keep-outs |
-| `SW_H` | MEASURE | Actuator top above the keys board | 5.0 | Keys board height under the lid (the cap flange rests 0.2 above the actuator) |
+| `SW_H` | measured (caliper) | Actuator top above the keys board | 5.0 | Keys board height under the lid (the cap flange rests 0.2 above the actuator) |
 | `SW_ACT_D` | MEASURE | Actuator diameter | 3.5 | Model only (cap must cover it) |
-| `LED_H` | MEASURE | LED dome top above the keys board as soldered (keep it at most 6.5) | 6.0 | LED pocket under the light window |
+| `LED_H` | MEASURE | LED dome top above the keys board as soldered. The pocket takes up to 7.6; seat the LED flat on the board (about 5.5) | 6.0 | LED pocket under the light window |
 | `KEYS_LEADS` | MEASURE | THT leads and solder below the keys board | 2.0 | Clearance to the carrier connectors |
 | `PWR_SW` | MEASURE | Which switch you fit: `"rocker"` or `"toggle"` | toggle | Which base goes into `assembly.step` (both bases are built) |
 | `ROCKER_CUT` | MEASURE | Rocker panel cut-out width (along the wall) x height | 13.2 x 19.2 | Left-wall opening |
 | `ROCKER_BEZEL`, `ROCKER_DEPTH` | MEASURE | Bezel width, height, thickness; body + terminals + bent wires behind the wall | 15 x 21 x 2.5, 24 | Fit checks around the switch |
-| `TOGGLE_HOLE_D`, `TOGGLE_BODY` | MEASURE | Bushing hole; body width x height x depth with wires | 6.4; 8.5 x 13.5 x 22 | Toggle base opening and fit checks |
+| `TOGGLE_HOLE_D`, `TOGGLE_BODY` | measured (caliper) | Bushing hole for the 6.0 collar; body width x height x depth with wires (8 x 13.5 x 22 measured, plus margin) | 6.4; 8.5 x 14.0 x 23.0 | Toggle base opening and fit checks |
 | `INSERT_M3_D` | measured | Hole for the M3 heat-set inserts: knurl diameter (4.3 measured) minus 0.5 | 3.8 | All insert holes |
 | `M2_PILOT_D` | MEASURE | Pilot for M2 self-tapping into PETG. Try a test hole if unsure (1.6 to 1.9) | 1.8 | TFT and keys bosses |
 
