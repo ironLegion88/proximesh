@@ -5,7 +5,7 @@ body x1: 58.1 cm3 each, print envelope 130.0 x 92.0 x 34.6 mm, fits the K1C bed
 deck x1: 19.4 cm3 each, print envelope 130.0 x 92.0 x 8.0 mm, fits the K1C bed
 motor_clamp x4: 0.8 cm3 each, print envelope 24.5 x 6.7 x 11.0 mm, fits the K1C bed
 wheel x4: 8.5 cm3 each, print envelope 60.0 x 60.0 x 16.0 mm, fits the K1C bed
-mast x1: 20.9 cm3 each, print envelope 145.8 x 39.3 x 18.2 mm, fits the K1C bed
+mast x1: 20.9 cm3 each, print envelope 145.5 x 39.3 x 18.2 mm, fits the K1C bed
 cover x1: 12.9 cm3 each, print envelope 100.0 x 70.0 x 22.5 mm, fits the K1C bed
 
 ## Interference (common volume above 0.01 mm3 between any two solids)
@@ -21,7 +21,7 @@ turn in place: wheel outer corner radius 98.5 mm, bounding radius of all parts 9
 ## Clearances
 ground clearance (lowest non-wheel part): 12.0 mm (ok, brief asks for at least 10)
 BU03 antenna centre height: 160.0 mm above the floor
-nearest metal to the BU03 antenna: mast screws at z = 33, 123 mm below the antenna edge
+nearest metal to the BU03 antenna: mast screws at z = 33, 122 mm below the antenna edge
 deck underside above the BMS on the pack: 3.0 mm
 deck underside above the motor clamps: 9.1 mm
 shaft engaged in the wheel hub: 8.0 mm
