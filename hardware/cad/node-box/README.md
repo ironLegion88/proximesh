@@ -162,7 +162,7 @@ Calipers are enough for all of them.
 | `ROCKER_CUT` | MEASURE | Rocker panel cut-out width (along the wall) x height | 13.2 x 19.2 | Left-wall opening |
 | `ROCKER_BEZEL`, `ROCKER_DEPTH` | MEASURE | Bezel width, height, thickness; body + terminals + bent wires behind the wall | 15 x 21 x 2.5, 24 | Fit checks around the switch |
 | `TOGGLE_HOLE_D`, `TOGGLE_BODY` | MEASURE | Bushing hole; body width x height x depth with wires | 6.4; 8.5 x 13.5 x 22 | Toggle base opening and fit checks |
-| `INSERT_M3_D` | MEASURE | Hole for your M3 heat-set inserts (4.0 suits inserts with 4.5 to 5.0 OD) | 4.0 | All insert holes |
+| `INSERT_M3_D` | measured | Hole for the M3 heat-set inserts: knurl diameter (4.3 measured) minus 0.5 | 3.8 | All insert holes |
 | `M2_PILOT_D` | MEASURE | Pilot for M2 self-tapping into PETG. Try a test hole if unsure (1.6 to 1.9) | 1.8 | TFT and keys bosses |
 
 Fixed by the board layouts (`FIXED` in `params.py`):
