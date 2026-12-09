@@ -1,0 +1,330 @@
+"use strict";
+/* ProxiMesh live dashboard. Observer view of /ws snapshots; the commands drawer is the only thing that writes (POST /api/cmd).
+   Extension points for other panels: window.PM.onSnapshot(fn), window.PM.config, window.PM.snapshot(), #drawer-extra. */
+(function () {
+  const $ = id => document.getElementById(id);
+  const qs = new URLSearchParams(location.search);
+  const EMBED = qs.get("embed") === "1";
+  if (EMBED) document.documentElement.classList.add("embed"), document.body.classList.add("embed");
+
+  let cfg = null, snap = null, ws = null, gen = 0, connected = false, lastMsg = 0;
+  let mode = qs.get("mode") === "replay" ? "replay" : "live";
+  let rec = qs.get("rec") || "";
+  let cmds = null;                       // command list from /api/commands, null = drawer unavailable
+  const leaseMax = {};                   // lease id -> largest remaining ms seen (for the countdown bar)
+  const listeners = [];
+
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+  const fmtAge = ms => ms == null ? "?" : ms < 10000 ? Math.round(ms) + " ms" : (ms / 1000).toFixed(1) + " s";
+  const m2 = mm => (mm / 1000).toFixed(2);
+  const COL = {ink: "#13110E", maroon: "#662121", brick: "#8E2D1F", ochre: "#7A5410", olive: "#4B5A28", slate: "#3E4A56",
+               paper: "#F6E0B4", sticker: "#FBE4C8"};
+  const ZCOL = {FREE: COL.olive, GRANTED: COL.ochre, CLEARING: COL.slate, UNCERTAIN: COL.brick, BOOT_GRACE: COL.slate, UNKNOWN: COL.brick};
+  const quality = p => p.status === "CURRENT" ? "VALID" : p.status;   // VALID / DEGRADED / STALE (LOST, INVALID shown as is)
+
+  /* ---------- connection ---------- */
+  function wsUrl() {
+    let u = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws";
+    if (mode === "replay") {
+      u += "?mode=replay" + (rec ? "&rec=" + encodeURIComponent(rec) : "");
+      if (qs.get("speed")) u += "&speed=" + encodeURIComponent(qs.get("speed"));
+    }
+    return u;
+  }
+  function connect() {
+    const my = ++gen;
+    ws = new WebSocket(wsUrl());
+    ws.onmessage = e => {
+      if (my !== gen) return;
+      const msg = JSON.parse(e.data);
+      if (msg.replay_error) { toast("Replay unavailable: " + msg.replay_error + ". Showing live."); setMode("live"); return; }
+      snap = msg; connected = true; lastMsg = performance.now();
+      if (msg.mode === "replay" && !rec) rec = "";              // keep "newest" selection until the user picks
+      render();
+    };
+    ws.onclose = () => { if (my !== gen) return; connected = false; render(); setTimeout(() => { if (my === gen) connect(); }, 1000); };
+  }
+  function setMode(next, file) {
+    mode = next; if (file !== undefined) rec = file;
+    gen++; if (ws) ws.close();
+    snap = null; connected = false; render(); connect();
+  }
+  setInterval(() => { if (connected && performance.now() - lastMsg > 2500) { connected = false; render(); } }, 500);
+
+  /* ---------- provenance band (IF-EVENT-EVIDENCE 4.2 wording) ---------- */
+  function provenance() {
+    const band = $("prov"), note = $("provnote"), conn = $("conn");
+    document.body.classList.toggle("disc", !connected && !!snap);
+    if (!snap && !connected) {
+      band.className = "band wait"; band.textContent = ws && ws.readyState === 3 ? "DISCONNECTED" : "CONNECTING";
+      if (ws && ws.readyState === 3) band.className = "band disc";
+      conn.className = "wait"; conn.lastElementChild.textContent = "connecting"; note.textContent = ""; return;
+    }
+    if (!connected) {
+      band.className = "band disc"; band.textContent = "DISCONNECTED";
+      conn.className = "off"; conn.lastElementChild.textContent = "no data"; note.textContent = "values below are not live"; return;
+    }
+    conn.className = ""; conn.lastElementChild.textContent = "link ok";
+    const p = snap.provenance || {}, origin = p.origin;
+    if (snap.mode === "replay" || p.replay) {
+      const r = snap.replay || p.replay || {}, mock = origin === "MOCK";
+      band.className = "band " + (mock ? "mock" : "replay");
+      band.textContent = "RECORDED " + (r.run_id || r.file || "") + (mock ? " - MOCK" : "");
+      note.textContent = snap.replay ? `loop ${snap.replay.cycle + 1} - ${(snap.replay.position_ms / 1000).toFixed(1)} / ${(snap.replay.duration_ms / 1000).toFixed(1)} s` : "";
+    } else if (origin === "MOCK") {
+      band.className = "band mock"; band.textContent = "MOCK - interface test only"; note.textContent = "";
+    } else if (origin === "LIVE_HARDWARE") {
+      band.className = "band live"; band.textContent = "LIVE"; note.textContent = "";
+    } else {
+      band.className = "band live";
+      band.textContent = {SIMULATED: "SIMULATED", INSTRUMENT: "GROUND TRUTH"}[origin] || (snap.banner || "WAITING FOR DATA");
+      note.textContent = "";
+    }
+  }
+
+  /* ---------- map ---------- */
+  const K = .2, M = 64;                  // px per mm, margin
+  let mapDyn = null;
+  function routeLen(pts) { let l = 0; for (let i = 1; i < pts.length; i++) l += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); return l; }
+  function routeAt(s) {
+    const pts = cfg.route.points; let rest = Math.max(0, s);
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], l = Math.hypot(x1 - x0, y1 - y0);
+      if (rest <= l || i === pts.length - 1) { const f = Math.min(rest, l) / (l || 1); return {x: x0 + (x1 - x0) * f, y: y0 + (y1 - y0) * f, ang: Math.atan2(y1 - y0, x1 - x0)}; }
+      rest -= l;
+    }
+  }
+  function buildMap() {
+    const svg = $("map"), W = cfg.width_mm, H = cfg.height_mm, z = cfg.zone;
+    const X = x => M + x * K, Y = y => M + (H - y) * K;
+    svg.setAttribute("viewBox", `0 0 ${W * K + 2 * M} ${H * K + 2 * M}`);
+    svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+    let h = `<defs>` + Object.entries(ZCOL).map(([k, c]) => `<pattern id="hz-${k}" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" stroke="${c}" stroke-width="3.5"/></pattern>`).join("") + `</defs>`;
+    h += `<rect x="${X(0)}" y="${Y(H)}" width="${W * K}" height="${H * K}" fill="${COL.paper}" stroke="${COL.maroon}" stroke-width="4"/>`;
+    for (let mm = 1000; mm < W; mm += 1000) h += `<line class="chart-grid" x1="${X(mm)}" y1="${Y(0)}" x2="${X(mm)}" y2="${Y(H)}"/>`;
+    for (let mm = 1000; mm < H; mm += 1000) h += `<line class="chart-grid" x1="${X(0)}" y1="${Y(mm)}" x2="${X(W)}" y2="${Y(mm)}"/>`;
+    for (let mm = 0; mm <= W; mm += 1000) h += `<text class="axis" x="${X(mm)}" y="${Y(0) + 20}" text-anchor="middle">${mm / 1000} m</text>`;
+    for (let mm = 1000; mm <= H; mm += 1000) h += `<text class="axis" x="${X(0) - 8}" y="${Y(mm) + 5}" text-anchor="end">${mm / 1000}</text>`;
+    // the car's taped route: tape under a dashed maroon line
+    const pts = cfg.route.points.map(p => `${X(p[0])},${Y(p[1])}`).join(" ");
+    h += `<polyline points="${pts}" fill="none" stroke="#DAD4C8" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>`;
+    h += `<polyline points="${pts}" fill="none" stroke="${COL.maroon}" stroke-width="4" stroke-dasharray="12 8" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const re = cfg.route.points[cfg.route.points.length - 1];
+    h += `<text class="axis" x="${X(re[0])}" y="${Y(re[1]) + 46}" text-anchor="end" style="font-size:22px">car route ${esc(cfg.route.id || "")}</text>`;
+    const tick = (s, col, w, label) => {
+      if (s == null) return ""; const r = routeAt(s), nx = -Math.sin(r.ang), ny = Math.cos(r.ang), a = 30;
+      return `<line x1="${X(r.x) - nx * a}" y1="${Y(r.y) + ny * a}" x2="${X(r.x) + nx * a}" y2="${Y(r.y) - ny * a}" stroke="${col}" stroke-width="${w * 1.4}" stroke-linecap="round"/>` +
+        (label ? `<text class="mlab" x="${X(r.x) - nx * a - 4}" y="${Y(r.y) + ny * a + 24}" text-anchor="end" style="fill:${col}">${label}</text>` : "");
+    };
+    h += tick(z.s_entry_mm, COL.maroon, 2.5, "") + tick(z.s_exit_mm, COL.maroon, 2.5, "") + tick(z.s_stop_line_mm, COL.brick, 6, "STOP");
+    for (const a of cfg.anchors) {
+      const x = X(a.x_mm), y = Y(a.y_mm);
+      h += `<path d="M${x + 3} ${y - 19}L${x + 21} ${y + 15}L${x - 15} ${y + 15}z" fill="${COL.ink}"/><path d="M${x} ${y - 22}L${x + 18} ${y + 12}L${x - 18} ${y + 12}z" fill="${COL.maroon}" stroke="${COL.sticker}" stroke-width="3" stroke-linejoin="round"/>`;
+      h += `<text class="mlab" x="${x}" y="${y + (a.y_mm > H / 2 ? 44 : -32)}" text-anchor="middle">${esc(a.id)}</text>`;
+    }
+    h += `<g id="mapdyn"></g>`;
+    svg.innerHTML = h; mapDyn = $("mapdyn");
+  }
+  function drawMap() {
+    if (!cfg) return;
+    if (!mapDyn) buildMap();
+    const H = cfg.height_mm, z = cfg.zone, X = x => M + x * K, Y = y => M + (H - y) * K;
+    const zs = snap ? snap.zone.state : "UNKNOWN", zc = ZCOL[zs] || COL.brick, zx = X(z.x_min_mm), zy = Y(z.y_max_mm);
+    const zw = (z.x_max_mm - z.x_min_mm) * K, zh = (z.y_max_mm - z.y_min_mm) * K;
+    let h = `<rect x="${zx}" y="${zy}" width="${zw}" height="${zh}" fill="url(#hz-${ZCOL[zs] ? zs : "UNKNOWN"})" opacity=".55"/>`;
+    h += `<rect x="${zx}" y="${zy}" width="${zw}" height="${zh}" fill="none" stroke="${zc}" stroke-width="4" stroke-dasharray="14 7"/>`;
+    const zl = `${z.id} ${zs}${snap && snap.zone.holder ? " - " + snap.zone.holder : ""}`;
+    h += `<rect x="${zx + 6}" y="${zy + 6}" width="${zl.length * 14 + 18}" height="36" fill="${zc}" stroke="${COL.ink}" stroke-width="2"/><text x="${zx + 15}" y="${zy + 30}" style="fill:#fff;font-size:24px">${esc(zl)}</text>`;
+    if (snap) for (const p of Object.values(snap.poses)) h += pose(p, X, Y);
+    mapDyn.innerHTML = h;
+  }
+  function pose(p, X, Y) {
+    const q = quality(p), cur = q === "VALID", car = p.mobile === "car", col = car ? COL.slate : COL.maroon;
+    let x, y, ang = 0, unc = "";
+    if (p.y_mm == null) {
+      const r = routeAt(p.x_mm); x = r.x; y = r.y; ang = r.ang;
+      if (p.sigma_mm) { const a = routeAt(p.x_mm - p.sigma_mm), b = routeAt(p.x_mm + p.sigma_mm);
+        unc = `<line x1="${X(a.x)}" y1="${Y(a.y)}" x2="${X(b.x)}" y2="${Y(b.y)}" stroke="${col}" stroke-opacity=".3" stroke-width="30" stroke-linecap="butt"/>`; }
+    } else {
+      x = p.x_mm; y = p.y_mm;
+      if (p.sigma_mm) unc = `<circle cx="${X(x)}" cy="${Y(y)}" r="${p.sigma_mm * K}" fill="${col}" fill-opacity=".18" stroke="${col}" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+    }
+    const px = X(x), py = Y(y), fill = cur ? col : COL.paper, line = cur ? COL.sticker : (q === "STALE" || q === "DEGRADED" ? COL.ochre : COL.brick);
+    const dash = cur ? "" : `stroke-dasharray="6 4"`;
+    let body;
+    if (car) body = `<g transform="translate(${px} ${py}) rotate(${-ang * 180 / Math.PI})"><rect x="-22" y="-14" width="52" height="34" rx="5" fill="${COL.ink}"/><rect x="-26" y="-18" width="52" height="34" rx="5" fill="${fill}" stroke="${line}" stroke-width="3.5" ${dash}/></g>`;
+    else body = `<circle cx="${px + 3}" cy="${py + 3}" r="20" fill="${COL.ink}"/><circle cx="${px}" cy="${py}" r="20" fill="${fill}" stroke="${line}" stroke-width="3.5" ${dash}/>`;
+    const cls = cur ? "" : (q === "STALE" || q === "DEGRADED" ? "warn" : "bad");
+    const lab = `${p.mobile.toUpperCase()} ${q} ${fmtAge(p.age_ms)}`;
+    const right = px < (cfg.width_mm * K) / 2 + M;
+    return unc + body + `<text class="mlab ${cls}" x="${px + (right ? 30 : -30)}" y="${car || y > cfg.height_mm * .75 ? py + 46 : py - 30}" text-anchor="${right ? "start" : "end"}">${esc(lab)}</text>`;
+  }
+
+  /* ---------- panels ---------- */
+  function renderZone() {
+    const z = snap.zone, hb = z.heartbeat_age_ms;
+    $("zoneId").textContent = z.zone_id || "Z1";
+    let lease = "none";
+    if (z.lease_remaining_ms != null) {
+      const id = z.lease_id || "-"; leaseMax[id] = Math.max(leaseMax[id] || 0, z.lease_remaining_ms);
+      const f = Math.min(1, z.lease_remaining_ms / (leaseMax[id] || 1));
+      lease = `<b>${(z.lease_remaining_ms / 1000).toFixed(1)} s</b><div class="lease"><i style="width:${(f * 100).toFixed(0)}%"></i></div>`;
+    }
+    let rows = `<b>Holder</b><span>${z.holder ? esc(z.holder.toUpperCase()) : "none"}</span><b>Lease</b><span>${lease}</span>` +
+      `<b>Coordinator</b><span><span class="st ${z.coordinator === "OK" ? "ok" : "bad"}">${esc(z.coordinator)}</span> heartbeat ${hb == null ? "never" : fmtAge(hb) + " ago"} <span class="dim">epoch ${z.epoch ?? "?"}</span></span>`;
+    if (z.queue.length) rows += `<b>Queue</b><span>${esc(z.queue.join(", "))}</span>`;
+    for (const [mob, why] of Object.entries(z.waiting)) rows += `<b>${esc(mob.toUpperCase())}</b><span><span class="tag warn">WAIT</span>${esc(why)}</span>`;
+    if (z.intrusion) rows += `<b>Alert</b><span><span class="tag crit">INTRUSION</span></span>`;
+    if (z.last_clearance) rows += `<b>Clearance</b><span>${esc(z.last_clearance.basis)} <span class="dim">${fmtAge(snap.now_ms - z.last_clearance.rx_ms)} ago</span></span>`;
+    const hist = snap.log.filter(l => l.type.startsWith("zone.")).slice(0, 6);
+    const HL = {"zone.deny": ["WAIT", "warn"], "zone.grant": ["GRANT", "ok"], "zone.clearance": ["CLEARANCE", "cleared"], "zone.release": ["RELEASE", ""], "zone.request": ["REQUEST", ""]};
+    const hh = hist.map(l => { const [n, c] = HL[l.type] || [l.type, ""]; const mob = (/mobile=(\w+)/.exec(l.text) || [])[1];
+      return `<span><span class="tag ${c}">${n}</span>${esc(mob || "")} <span class="dim">${fmtAge(l.age_ms)}</span></span>`; }).join("");
+    $("zonebody").innerHTML = `<div class="zstate ${esc(z.state)}">${esc(z.state)}</div><div class="zrows">${rows}</div><div id="zhist">${hh || '<span class="dim">no zone events yet</span>'}</div>`;
+  }
+  function renderPoses() {
+    let t = "<tr><th>Mobile</th><th>Position (m)</th><th>Quality</th><th>Age</th></tr>";
+    const ps = Object.values(snap.poses);
+    for (const p of ps) {
+      const pos = p.y_mm == null ? `s = ${m2(p.x_mm)} (route)` : `${m2(p.x_mm)}, ${m2(p.y_mm)}`;
+      const sg = p.sigma_mm ? ` <span class="dim">&plusmn;${m2(p.sigma_mm)}</span>` : "";
+      t += `<tr><td><b>${esc(p.mobile.toUpperCase())}</b></td><td>${pos}${sg}</td><td><span class="st ${esc(quality(p))}">${esc(quality(p))}</span></td><td>${fmtAge(p.age_ms)}</td></tr>`;
+    }
+    $("poses").innerHTML = t + (ps.length ? "" : `<tr><td colspan="4" class="dim">no positions yet</td></tr>`);
+  }
+  const nodeState = n => n.status === "OFFLINE" ? "OFFLINE" : n.age_ms > 2000 ? "STALE" : "UP";
+  function renderMesh() {
+    let t = "<table class='scrap'><tr><th>Node</th><th>Role</th><th>State</th><th>Last seen</th></tr>";
+    for (const n of snap.nodes) { const s = nodeState(n); t += `<tr><td><b>${esc(n.name)}</b></td><td>${esc(n.role || "?")}</td><td><span class="st ${s === "UP" ? "ok" : s === "STALE" ? "warn" : "bad"}">${s}</span></td><td>${fmtAge(n.age_ms)}</td></tr>`; }
+    $("nodesWrap").innerHTML = t + (snap.nodes.length ? "" : "<tr><td colspan='4' class='dim'>no node status yet</td></tr>") + "</table>";
+    // topology: nodes on a circle, neighbour links between them
+    const names = [...new Set([...snap.nodes.map(n => n.name), ...snap.links.flatMap(l => [l.a, l.b])])];
+    const byName = Object.fromEntries(snap.nodes.map(n => [n.name, n]));
+    const cx = 150, cy = 120, r = 88, pos = {};
+    names.forEach((n, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / Math.max(1, names.length); pos[n] = [cx + r * Math.cos(a) * 1.25, cy + r * Math.sin(a)]; });
+    let h = "";
+    for (const l of snap.links) {
+      const a = pos[l.a], b = pos[l.b], stale = l.status === "STALE", w = l.rssi_dbm == null ? 2 : Math.max(2, Math.min(7, (l.rssi_dbm + 95) / 8));
+      h += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${stale ? COL.brick : COL.maroon}" stroke-opacity="${stale ? .8 : .7}" stroke-width="${w.toFixed(1)}" ${stale ? 'stroke-dasharray="6 5"' : ""}/>`;
+    }
+    for (const n of names) {
+      const [x, y] = pos[n], nd = byName[n], c = !nd ? COL.slate : ({UP: COL.olive, STALE: COL.ochre, OFFLINE: COL.brick})[nodeState(nd)];
+      h += `<circle cx="${x + 2}" cy="${y + 2}" r="13" fill="${COL.ink}"/><circle cx="${x}" cy="${y}" r="13" fill="${c}" stroke="${COL.sticker}" stroke-width="3"/>` +
+        `<text class="mlab" x="${x}" y="${y + (y > cy ? 32 : -20)}" text-anchor="middle" style="font-size:15px">${esc(n)}</text>`;
+    }
+    const lq = snap.links.length ? "" : `<text class="axis" x="150" y="125" text-anchor="middle">no links reported</text>`;
+    $("topo").setAttribute("viewBox", "0 0 300 250"); $("topo").innerHTML = h + lq;
+  }
+  function renderLists() {
+    $("alerts").innerHTML = snap.alerts.length ? snap.alerts.map(a =>
+      `<li><span class="tag ${a.active ? esc(a.severity) : "cleared"}">${a.active ? "ACTIVE" : "cleared"}</span>${esc(a.code)} ${esc(a.text)}</li>`).join("") : `<li class="dim">none</li>`;
+    $("log").innerHTML = snap.log.slice(0, 14).map(l => `<li><span class="dim">${fmtAge(l.age_ms)}</span> <b>${esc(l.type)}</b> ${esc(l.text)}</li>`).join("") || `<li class="dim">no events yet</li>`;
+    $("foot").textContent = `${snap.mode === "replay" ? "replay of " + snap.replay.file : "session " + snap.session_id} | events ${snap.events} | ` +
+      (snap.mode === "replay" ? "playing at " + snap.replay.speed + "x in a loop" : "recording " + (snap.recording ?? "off")) + " | observer view: nothing is sent into the mesh except PIN-gated commands";
+  }
+  function render() {
+    provenance();
+    document.querySelectorAll("#modeSeg .pb").forEach(b => b.classList.toggle("on", b.dataset.mode === mode));
+    $("recSel").hidden = mode !== "replay";
+    $("cmdBtn").disabled = mode === "replay";
+    if (snap) { renderZone(); renderPoses(); renderMesh(); renderLists(); renderCmdLog(); }
+    drawMap();
+    if (snap) listeners.forEach(f => { try { f(snap); } catch (e) { console.error(e); } });
+  }
+
+  /* ---------- replay selector ---------- */
+  async function loadRecordings() {
+    try {
+      const j = await (await fetch("/api/recordings")).json(), sel = $("recSel");
+      const cur = rec;
+      sel.innerHTML = `<option value="">Newest (${esc(j.default || "none")})</option>` + j.files.map(f =>
+        `<option value="${esc(f.file)}">${esc(f.file)}${f.sample ? " [MOCK sample]" : ""}${f.live ? " [recording now]" : ""}</option>`).join("");
+      sel.value = cur;
+    } catch (e) { /* offline: keep the old list */ }
+  }
+  $("recSel").addEventListener("change", e => setMode("replay", e.target.value));
+  document.querySelectorAll("#modeSeg .pb").forEach(b => b.addEventListener("click", () => {
+    if (b.dataset.mode !== mode) { setMode(b.dataset.mode, ""); if (b.dataset.mode === "replay") loadRecordings(); }
+  }));
+
+  /* ---------- commands drawer ---------- */
+  async function probeCommands() {
+    try {
+      const r = await fetch("/api/commands");
+      const j = r.ok ? await r.json() : null;
+      const next = j && j.enabled ? j.commands : null;
+      if (JSON.stringify(next) !== JSON.stringify(cmds)) { cmds = next; buildCmdForm(); }
+    } catch (e) { if (cmds) { cmds = null; buildCmdForm(); } }
+    $("cmdBtn").hidden = !cmds;
+    if (!cmds) $("drawer").hidden = true;
+    else if (qs.get("drawer") === "1" && !probeCommands.opened) { probeCommands.opened = true; $("drawer").hidden = false; }
+  }
+  function buildCmdForm() {
+    const sel = $("cmdSel"), keep = sel.value;
+    sel.innerHTML = (cmds || []).map(c => `<option value="${esc(c.id)}">${esc(c.label || c.id)} (${esc(c.class || "")})</option>`).join("");
+    if (keep) sel.value = keep;
+    buildArgs();
+  }
+  function buildArgs() {
+    const c = (cmds || []).find(x => x.id === $("cmdSel").value);
+    $("cmdArgs").innerHTML = ((c && c.args) || []).map(a => `<div class="field"><label for="arg-${esc(a.name)}">${esc(a.name)}</label>` +
+      `<input id="arg-${esc(a.name)}" data-arg="${esc(a.name)}" data-type="${esc(a.type)}" ${a.type === "int" ? `type="number" inputmode="numeric" ${a.min != null ? `min="${a.min}"` : ""} ${a.max != null ? `max="${a.max}"` : ""}` : 'type="text"'}></div>`).join("");
+  }
+  async function sendCmd() {
+    const msg = $("cmdMsg"), c = $("cmdSel").value, pin = $("pin").value || sessionStorage.getItem("pm-pin") || "";
+    if (mode === "replay") { msg.textContent = "Commands are off while replaying."; return; }
+    if (!pin) { msg.textContent = "Enter the PIN."; $("pin").focus(); return; }
+    const args = {};
+    document.querySelectorAll("#cmdArgs [data-arg]").forEach(i => { if (i.value !== "") args[i.dataset.arg] = i.dataset.type === "int" ? parseInt(i.value, 10) : i.value; });
+    try {
+      const r = await fetch("/api/cmd", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({cmd: c, args, pin})});
+      let j = {}; try { j = await r.json(); } catch (e) { /* no body */ }
+      if (r.ok) { sessionStorage.setItem("pm-pin", pin); $("pin").value = ""; $("pin").placeholder = "stored for this session"; msg.textContent = `Sent ${j.sent || c} (${j.id || ""})`; }
+      else if (r.status === 403) { sessionStorage.removeItem("pm-pin"); msg.textContent = "Wrong PIN."; }
+      else if (r.status === 400) msg.textContent = "Not allowed: " + (j.detail || "bad command or arguments");
+      else if (r.status === 503) msg.textContent = "No bridge connected.";
+      else msg.textContent = "Error " + r.status;
+    } catch (e) { msg.textContent = "Server unreachable."; }
+  }
+  function renderCmdLog() {
+    const list = (snap && snap.commands) || [];
+    $("cmdLog").innerHTML = list.slice().reverse().slice(0, 12).map(c =>
+      `<li><span class="tag ${/ok|done|reply/i.test(c.status || "") ? "ok" : /fail|err|timeout/i.test(c.status || "") ? "bad" : "warn"}">${esc(c.status || "?")}</span><b>${esc(c.cmd)}</b> ${esc(c.reply || "")} <span class="dim">${esc(c.id || "")}</span></li>`).join("") || `<li class="dim">no commands yet</li>`;
+  }
+  $("cmdBtn").addEventListener("click", () => { $("drawer").hidden = !$("drawer").hidden; });
+  $("drawerClose").addEventListener("click", () => { $("drawer").hidden = true; });
+  $("cmdSel").addEventListener("change", buildArgs);
+  $("cmdSend").addEventListener("click", sendCmd);
+  $("pinForget").addEventListener("click", () => { sessionStorage.removeItem("pm-pin"); $("pin").value = ""; $("pin").placeholder = ""; $("cmdMsg").textContent = "PIN forgotten."; });
+  if (sessionStorage.getItem("pm-pin")) $("pin").placeholder = "stored for this session";
+
+  /* ---------- toast ---------- */
+  function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 4000); }
+
+  /* ---------- deck integration: live/replay switching and clicker keys ---------- */
+  addEventListener("message", e => {
+    const d = e.data;
+    if (!d || d.type !== "proximesh-deck") return;
+    if (d.cmd === "replay" && mode !== "replay") setMode("replay", qs.get("rec") || "");
+    else if (d.cmd === "live" && mode !== "live") setMode("live", "");
+  });
+  if (EMBED && parent !== window) {
+    const FWD = ["ArrowLeft", "ArrowRight", "PageUp", "PageDown", "Home", "End", "Escape", "o", "f"];
+    addEventListener("keydown", e => {
+      if (e.ctrlKey || e.metaKey || e.altKey || FWD.indexOf(e.key) < 0) return;
+      const t = e.target; if (t && /^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)) return;
+      if (e.key === "Escape" && !$("drawer").hidden) { $("drawer").hidden = true; return; }
+      e.preventDefault(); parent.postMessage({type: "proximesh-key", key: e.key}, "*");
+    });
+  }
+  addEventListener("keydown", e => { if (e.key === "Escape" && !EMBED) $("drawer").hidden = true; });
+
+  /* ---------- start ---------- */
+  window.PM = {onSnapshot: f => listeners.push(f), snapshot: () => snap, get config() { return cfg; }, get mode() { return mode; }, toast};
+  const cat = new Image(); cat.onload = () => { $("cat").hidden = false; }; cat.src = "/assets/stickers/cat-3.webp";
+  fetch("/api/config").then(r => r.json()).then(c => { cfg = c; mapDyn = null; drawMap(); });
+  addEventListener("resize", () => {});
+  if (mode === "replay") loadRecordings();
+  probeCommands(); setInterval(probeCommands, 15000);
+  render(); connect();
+})();

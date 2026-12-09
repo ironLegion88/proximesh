@@ -1,23 +1,72 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>ProxiMesh observer dashboard</title>
+<html lang="en"><head><meta charset="utf-8"><title>ProxiMesh live dashboard</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="/static/style.css"></head>
-<body>
-<header>
-  <h1>ProxiMesh observer</h1>
-  <div id="banner" class="banner"></div>
-  <div id="conn" class="pill">CONNECTING</div>
-</header>
-<main>
-  <section id="mapwrap"><canvas id="map"></canvas></section>
-  <aside>
-    <section id="zone"><h2>Shared zone</h2><div id="zonebody"></div></section>
-    <section><h2>Positions</h2><table id="poses"></table></section>
-    <section><h2>Alerts</h2><ul id="alerts"></ul></section>
-    <section><h2>Nodes and links</h2><div id="nodes"></div></section>
-    <section><h2>Events</h2><ul id="log"></ul></section>
-  </aside>
-</main>
-<footer id="foot"></footer>
-<script src="/static/app.js"></script>
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/static/dashboard.css">
+</head>
+<body class="paper">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough"><feTurbulence baseFrequency=".04" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.5"/></filter></svg>
+<div id="app">
+ <header id="hdr">
+  <h1 id="title" class="display rough">ProxiMesh</h1>
+  <i id="cat" class="stk stk-cat-3 cutout" hidden></i>
+  <div id="provwrap">
+   <div id="prov" class="band">CONNECTING</div>
+   <span id="provnote" class="nt"></span>
+  </div>
+  <div id="ctl">
+   <div class="seg" id="modeSeg" role="group" aria-label="Data source">
+    <button class="pb on" data-mode="live" type="button">Live</button>
+    <button class="pb" data-mode="replay" type="button">Replay</button>
+   </div>
+   <select id="recSel" class="pb-sel" aria-label="Recording" hidden></select>
+   <button id="cmdBtn" class="pb" type="button" hidden>Commands</button>
+   <div id="conn" class="wait"><i></i><span>connecting</span></div>
+  </div>
+ </header>
+
+ <main id="grid">
+  <div id="colL">
+   <section class="tile" id="mapTile" aria-label="Arena map">
+    <i class="tape-img corner"></i>
+    <div class="th"><span class="label">Arena</span>
+     <span class="legend"><span><svg width="16" height="14"><path d="M8 1L15 13H1z" fill="#13110E"/></svg>anchor</span><span><i class="hatch"></i>zone</span><span><i class="dash"></i>car route</span><span><i class="dot"></i>UGV</span><span><i class="box"></i>car</span></span></div>
+    <svg id="map" role="img" aria-label="Arena map with anchors, zone, route and positions"></svg>
+   </section>
+   <section class="tile" id="poseTile">
+    <div class="th"><span class="label">Positions</span></div>
+    <table class="scrap" id="poses"></table>
+   </section>
+  </div>
+  <div id="colR">
+   <section class="tile" id="zoneTile">
+    <div class="th"><span class="label">Shared zone</span><span id="zoneId" class="chip"></span></div>
+    <div id="zonebody"></div>
+   </section>
+   <section class="tile" id="meshTile">
+    <div class="th"><span class="label">Mesh</span></div>
+    <div id="meshbody"><div id="nodesWrap"></div><svg id="topo" role="img" aria-label="Neighbour links"></svg></div>
+   </section>
+   <div id="lower">
+    <section class="tile" id="alertTile"><div class="th"><span class="label">Alerts</span></div><ul id="alerts" class="list"></ul></section>
+    <section class="tile" id="logTile"><div class="th"><span class="label">Events</span></div><ul id="log" class="list"></ul></section>
+   </div>
+  </div>
+  <footer id="foot"></footer>
+ </main>
+</div>
+
+<aside id="drawer" hidden aria-label="Commands">
+ <div class="th"><span class="label">Commands</span><button class="pb" id="drawerClose" type="button">Close</button></div>
+ <p class="nt">Bridge-local, PIN-gated, allow-listed and logged.</p>
+ <div class="field"><label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="off"><button class="pb" id="pinForget" type="button">Forget</button></div>
+ <div class="field"><label for="cmdSel">Command</label><select id="cmdSel" class="pb-sel"></select></div>
+ <div id="cmdArgs"></div>
+ <div class="field"><button class="pb on" id="cmdSend" type="button">Send</button><span id="cmdMsg" class="nt" role="status"></span></div>
+ <div class="label sublabel">Replies</div>
+ <ul id="cmdLog" class="list"></ul>
+ <div id="drawer-extra"></div>
+</aside>
+<div id="toast" role="status"></div>
+<script src="/static/dashboard.js"></script>
 </body></html>
