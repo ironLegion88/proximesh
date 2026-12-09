@@ -54,7 +54,7 @@ python build_all.py --orca "D:/Program Files/OrcaSlicer/orca-slicer.exe"   # plu
 
 | Part | File | Per node | For 5 nodes | Orientation | Time (each) | Filament (each) |
 |---|---|---|---|---|---|---|
-| Base, rocker switch | `out/base_rocker.stl` | 1 | 5 | floor on the bed, as exported | 1 h 44 min | 50.7 g |
+| Base, rocker switch | `out/base_rocker.stl` | 1 | 5 | floor on the bed, as exported | 1 h 44 min | 50.5 g |
 | Base, mini toggle switch | `out/base_toggle.stl` | (instead of the rocker base) | | floor on the bed, as exported | about the same | about the same |
 | Lid with role label | `out/lid_coordinator.stl`, `lid_gateway.stl`, `lid_relay1.stl`, `lid_relay2.stl`, `lid_farnode.stl` | 1 | 1 of each | face down, as exported | 1 h 22 min | 30.1 g |
 | Key caps, one set (UP, OK, DOWN, BACK) | `out/keycaps_set.stl` | 1 set | | flange down, as exported | 5 min | 0.9 g |
@@ -64,7 +64,7 @@ The times are OrcaSlicer estimates from the command line, not timed prints. The 
 [`out/print_estimates.md`](out/print_estimates.md). Totals:
 
 - One node (base + lid + caps): about 3 h 11 min and 82 g.
-- Five nodes, with all the caps on one plate: about 15 h 48 min and 409 g, plus heating and bed levelling for
+- Five nodes, with all the caps on one plate: about 15 h 44 min and 408 g, plus heating and bed levelling for
   each plate.
 
 A base and a lid fit side by side on the 220 x 220 bed (2 x 71.6 mm plus a gap), so one plate per node works.
@@ -132,8 +132,9 @@ Calipers are enough for all of them.
 | `UPS_L` | measured (caliper) | HW-465A PCB length, USB-C end to output end | 88.8 | Position of the bay and carrier, box length, hook position |
 | `UPS_W` | measured (caliper) | HW-465A PCB width | 43.0 | Side fences and hooks. Too large leaves the board loose front to back |
 | `UPS_PCB_T` | MEASURE | HW-465A PCB thickness | 1.6 | Lip and hook heights, box height |
-| `UPS_UNDER` | MEASURE | Height of the tallest part under the HW-465A (capacitors) plus about 0.5 margin | 10.0 | Support post height, so the whole Z stack and the box height |
-| `UPS_HOLDER_H` | MEASURE | Top of the 18650 holder (with a cell) above the PCB top | 21.0 | TFT height, so the box height |
+| `UPS_UNDER_PARTS` | measured (caliper) | Height of the tallest part under the HW-465A (capacitors) | 8.0 | Model only (the stand-in capacitors) |
+| `UPS_UNDER` | measured (caliper) | Support post height: `UPS_UNDER_PARTS` plus 1 mm, which also keeps the box height so the keys board clears the jumpers | 9.0 | Support post height, so the whole Z stack and the box height |
+| `UPS_HOLDER_H` | measured (caliper) | Top of the 18650 holder (with a cell) above the PCB top | 22.0 | TFT height, so the box height |
 | `CELL_PITCH` | MEASURE | Centre distance of the two cells in the holder | 20.6 | Model only (cell positions) |
 | `UPS_HOLDER_GAP_USB`, `UPS_HOLDER_GAP_OUT` | PHOTO | PCB edge to holder at the USB-C end and at the output end | 7.0, 4.8 | Photo estimates scaled to the measured length (7.0 + 77 + 4.8 = 88.8). Room for the wedge lips and hooks over the PCB edge (need at least 1.4 and 1.1 of bare PCB) |
 | `UPS_USBC_V` | PHOTO | HW-465A USB-C centre from the front PCB edge (across the width) | 22.0 (half the width) | Left-wall USB-C opening |
@@ -244,7 +245,7 @@ by the snap tabs.
     carrier's 22.5 mm envelope (header, housings, wires turning over) is checked against the keys board in
     `params.check()`.
   - The TFT hangs from the lid over the HW-465A. The keys board hangs from the lid over the carrier.
-- **Z stack.** The HW-465A sets the height: floor 1.6, supports 10, PCB 1.6, holder 21. Then 1 mm clearance, the
+- **Z stack.** The HW-465A sets the height: floor 1.6, supports 9, PCB 1.6, holder 22. Then 1 mm clearance, the
   TFT back parts, PCB and glass, and a 1 mm skin over the glass border. Face at Z = 44.3, seam at Z = 31.
 - **Joint.** A 2 mm tongue on the base walls fits a rabbet in the lid skirt with 0.15 mm clearance. Four M3 screws
   from below go into heat-set inserts in the lid. Two snap tabs hold the screwless left end.
