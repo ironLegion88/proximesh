@@ -7,6 +7,7 @@ SCENARIOS = {
     "crossroads": ("crossroads", "SIMULATED: 8 vehicles share one crossing zone; the coordinator is unplugged and restarted"),
     "warehouse": ("warehouse", "SIMULATED: 10 robots, 4 single-lane aisles with a coordinator each; a robot fails in an aisle"),
     "mesh-failure": ("mesh_failure", "ILLUSTRATIVE: 20 fixed nodes send telemetry to a bridge; two relays fail, routes recover"),
+    "emergency": ("emergency", "ILLUSTRATIVE: a hazard alert floods the mesh; nearby vehicles stop or avoid the area"),
 }
 
 
