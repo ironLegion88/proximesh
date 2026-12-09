@@ -30,7 +30,7 @@ def main(argv=None):
     rr.add_argument("--rerun-save", metavar="FILE.rrd", help="also record to a Rerun file (needs rerun-sdk)")
     rr.add_argument("--rerun-spawn", action="store_true", help="also stream to a spawned Rerun viewer")
     rr.add_argument("--rerun-connect", metavar="URL", help="also stream to a running Rerun viewer, e.g. rerun+http://127.0.0.1:9876/proxy")
-    ap.add_argument("--host", default="127.0.0.1")
+    ap.add_argument("--host", default="127.0.0.1", help="listen address; 0.0.0.0 lets a tablet on the same network connect")
     ap.add_argument("--port", type=int, default=8000)
     a = ap.parse_args(argv)
 
@@ -47,7 +47,8 @@ def main(argv=None):
             sink = RerunSink(load_rerun(), save=a.rerun_save, spawn=a.rerun_spawn, connect=a.rerun_connect)
         except RuntimeError as exc:
             ap.error(str(exc))
-    app = create_app(source, factory, Recorder(a.record_dir, session), banner=banner, rerun=sink)
+    app = create_app(source, factory, Recorder(a.record_dir, session), banner=banner, rerun=sink,
+                     record_dir=a.record_dir)
     uvicorn.run(app, host=a.host, port=a.port, log_level="warning")
 
 
