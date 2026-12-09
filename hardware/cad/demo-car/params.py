@@ -18,7 +18,7 @@ M3_HEAD_D = 5.5           # M3 socket head diameter
 INSERT_OD = 4.3           # measured: knurl (largest) diameter of the M3 x 4 brass heat-set inserts on hand
 INSERT_HOLE = INSERT_OD - 0.5   # hole for the insert (3.8 for the 4.3 mm inserts)
 INSERT_LEN = 4.0          # M3 x 4 inserts everywhere
-INSERT_DEPTH = INSERT_LEN + 3.5  # hole depth: an M3 x 8 through the 2 mm deck (1.6 mm board) stops 1.5 (1.1) short of the bottom
+INSERT_DEPTH = INSERT_LEN + 3.5  # hole depth: an M3 x 12 through the deck and its spacer stops 2.5 short of the bottom, an M3 x 8 through the 1.6 mm board 1.1
 M2_PILOT = 1.7            # pilot for an M2 machine screw tapped directly into PETG
 M2_CLEAR = 2.4            # M2 clearance hole
 M2_HEAD_D = 3.8           # M2 socket head diameter
@@ -90,6 +90,7 @@ CLAMP_CORNER = 5.0        # plan-view chamfer on the ear corners (clears the bod
 
 # --------------------------------------------------------------------------- deck and board
 DECK_T = 2.0
+DECK_SPACER_H = 5.0       # frame between the body rim and the deck: room above the motors for the encoder boards, plugs and cables (0 = deck on the body)
 DECK_CLEAR = 3.0          # gap under the deck over the BMS on the pack (room for the strap)
 STANDOFF_D = 8.0          # board standoffs (M3 x 4 inserts)
 DECK_COLUMN_D = 8.0       # body columns under the front deck screws (M3 x 4 inserts)
@@ -184,7 +185,8 @@ CLAMP_POCKET_TOP = MOTOR_Z1 - CLAMP_SQUEEZE      # with the ears seated on the b
 CLAMP_TOP = CLAMP_POCKET_TOP + CLAMP_ROOF_T
 BAT_Z0 = FLOOR_Z1
 BAT_Z1 = FLOOR_Z1 + BAT_H
-DECK_Z0 = max(CLAMP_TOP + 2.0, BAT_Z1 + BMS_H + DECK_CLEAR)
+BODY_Z1 = max(CLAMP_TOP + 2.0, BAT_Z1 + BMS_H + DECK_CLEAR)   # body rim top
+DECK_Z0 = BODY_Z1 + DECK_SPACER_H
 DECK_Z1 = DECK_Z0 + DECK_T
 BOARD_Z0 = DECK_Z1 + STANDOFF_H
 BOARD_Z1 = BOARD_Z0 + BOARD_T
@@ -247,7 +249,7 @@ def check():
 
 
 if __name__ == "__main__":
-    for name in ("BODY_L", "BODY_W", "BODY_X0", "BODY_X1", "TRACK", "DECK_Z0", "DECK_Z1",
+    for name in ("BODY_L", "BODY_W", "BODY_X0", "BODY_X1", "TRACK", "BODY_Z1", "DECK_Z0", "DECK_Z1",
                  "BOARD_Z0", "BOARD_Z1", "CLAMP_TOP", "BU03_PCB_BOT", "BU03_PCB_TOP", "MAST_Z1",
                  "MAST_DEPTH", "HALF_W"):
         print(f"{name:14s} {globals()[name]:8.2f}")
