@@ -93,8 +93,10 @@ eSUN PETG+ (white) on the Creality K1C, stock 0.4 mm nozzle:
 3. Power wiring (HW-465A 5 V output through the switch):
    - HW-465A OUT+ to one switch terminal (toggle: the middle lug and one outer lug); the other switch terminal
      to a female Dupont lead for 5 V. HW-465A OUT- (GND) to a second female Dupont lead.
-   - DWM3001CDK: 5 V lead onto J10 pin 2 and GND onto J10 pin 6 (J10 follows pins 1 to 26 of the Raspberry Pi
-     header: pins 2, 4 and 6 are 5 V, 5 V and GND along one row, pin 1 is the square pad next to pin 2).
+   - DWM3001CDK: the boards have no header fitted. Solder the 5 V lead into J10 pin 2 and the GND lead into J10
+     pin 6, or solder a 3-pin header onto pins 2, 4 and 6 and push the Dupont leads onto pins 2 and 6 (J10 follows
+     pins 1 to 26 of the Raspberry Pi header: pins 2, 4 and 6 are 5 V, 5 V and GND along one row, pin 1 is the
+     square pad next to pin 2). The box has room for either.
    - BU03-Kit: 5 V lead onto the kit's 5V pin, GND onto GND.
    - Before plugging the leads onto the board, switch on and check 5 V with the right polarity on a meter.
    - Reflashing over USB: switch the box off first. Whether the board's header 5 V and USB VBUS are joined has
@@ -140,9 +142,9 @@ eSUN PETG+ (white) on the Creality K1C, stock 0.4 mm nozzle:
   90 mm ballast cup; 20 mm square mast segments (1.26 mm walls); a head with the box plate. Every joint is a
   square spigot pointing down into the socket below, locked by two M4 screws into inserts on the +x and -y
   faces at different heights, which pulls the spigot into one corner: no play, no rotation.
-- Heights (`layout.stand_stack`): the antenna centre is the reference. Anchors: two segments of 186.9 mm body
-  (216.9 mm printed with the spigot) put it at 500.0 mm (box bottom 410.9 mm). Lane: no segment, a 34.0 mm
-  head neck puts it at 160.0 mm (box bottom 71.2 mm). Changing
+- Heights (`layout.stand_stack`): the antenna centre is the reference. Anchors: two segments of 187.1 mm body
+  (217.1 mm printed with the spigot) put it at 500.0 mm (box bottom 411.4 mm). Lane: no segment, a 34.2 mm
+  head neck puts it at 160.0 mm (box bottom 71.4 mm). Changing
   `ANCHOR_ANTENNA_HEIGHT` or `LANE_ANTENNA_HEIGHT` recomputes segment count and length (max 245 mm printed).
 
 ### Stability (rough, static)
@@ -152,10 +154,10 @@ rigid stand):
 
 | Station | Ballast | Total mass | Centre of mass height | Tips at a tilt of | Sideways push at the antenna to tip |
 |---|---|---|---|---|---|
-| Anchor, antenna at 500 mm | none | 251 g | 344 mm | 16 deg | 0.50 N (51 gf) |
-| Anchor, antenna at 500 mm | 400 g in the cup | 651 g | 139 mm | 36 deg | 1.30 N (132 gf) |
-| Lane, antenna at 160 mm | none | 198 g | 95 mm | 46 deg | 1.20 N (122 gf) |
-| Lane, antenna at 160 mm | 400 g in the cup | 598 g | 39 mm | 69 deg | 3.69 N (377 gf) |
+| Anchor, antenna at 500 mm | none | 252 g | 344 mm | 16 deg | 0.50 N (51 gf) |
+| Anchor, antenna at 500 mm | 400 g in the cup | 652 g | 140 mm | 36 deg | 1.30 N (133 gf) |
+| Lane, antenna at 160 mm | none | 199 g | 95 mm | 46 deg | 1.21 N (123 gf) |
+| Lane, antenna at 160 mm | 400 g in the cup | 599 g | 39 mm | 69 deg | 3.70 N (378 gf) |
 
 The tipping edges are the lines between neighbouring leg tips, 102 mm from the mast axis. An unballasted anchor
 falls over from a light brush of a cable or a sleeve.
@@ -175,9 +177,9 @@ Measure with calipers; change the value in `params.py` and run `python build_all
 | `UPS["usbc_u"]` | USB-C centre from the PCB's left edge, holders facing you, USB-C end up | 21.5 (photo) | Charging cut-out in the top wall |
 | `UPS["usbc_side"]` | Is the USB-C on the holder side ("front") or the capacitor side ("back")? | front | Cut-out depth position |
 | `DWM["w"]`, `DWM["h"]` | PCB outline; `w` is the edge the antenna overhangs (swap if the overhang is on the 55 mm edge) | 43, 55 | Fences, clamp posts, box width |
-| `DWM["ant_w"]`, `ant_u`, `ant_len`, `ant_t` | Width and left offset of the module part beyond the PCB edge, overhang length, thickness | 14, centred, 8, 3 (MEASURE: a photo suggests an overhang about 20 mm wide starting near the USB edge; check with calipers) | RF keep-out, top clearance |
-| `DWM["back_clear"]` | Tallest thing on the back of the PCB (J10 pin ends, solder joints) | 5 | Corner pad height |
-| `DWM["front_clear"]` | Tallest thing on the front incl. the Dupont housings on J10 pins 2 and 6 and the bent leads | 22 | Box depth (checked) |
+| `DWM["ant_w"]`, `ant_u`, `ant_len`, `ant_t` | Width and left offset of the module part beyond the PCB edge, overhang length, thickness | 20, 4 from the USB edge, 9, 3 (width, length and thickness measured; the offset is scaled from a photo) | RF keep-out, top clearance |
+| `DWM["back_clear"]` | Tallest thing on the back of the PCB (solder joints; no header is fitted) | 5 | Corner pad height |
+| `DWM["front_clear"]` | Room on the front for the power leads on J10 pins 2 and 6 (soldered in, or Dupont housings on a 3-pin header) and their bend | 22 | Box depth (checked) |
 | `DWM["usb_edge"]`, `usb_pos`, `usb_y` | Edge carrying J9 and J20 (seen from the component side, antenna up), each port's centre from the antenna edge, port centre above the PCB | left, (31, 42), 1.5 (photo, scaled; confirm with calipers) | Side-wall slot (the box is mirrored for `left`) |
 | `DWM["clamp_v"]` | Two spots on each side edge (distance from the antenna edge) with no parts within 2.5 mm of the edge | (10, 51.5) | Clamp posts and tabs |
 | `DWM["led_window"]` | LED area from the PCB's top-left corner: u, v, width, height | (6, 36, 31, 12) | Light window in the lid |
@@ -197,8 +199,10 @@ tuned K1C; if the first joint is tight, sand the spigot rather than reprinting.
 - J9/J20 edge and positions on the DWM3001CDK are scaled from a photo (left edge, 31 and 42 mm from the
   antenna edge) and still to be confirmed with calipers. If wrong, the USB slot misses the ports; the board
   still fits and powers from the UPS.
-- The antenna overhang is still set to 14 mm wide, centred, and marked MEASURE; a photo suggests about 20 mm
-  starting near the USB edge, which needs a caliper check (it affects the RF keep-out and the lid clearance).
+- The DWM3001CDK antenna overhang starts about 4 mm from the USB edge (scaled from a photo). The corner fence on
+  that side of the antenna edge is cut short to clear it; if the offset is smaller, the fence touches the overhang.
+- The BU03-Kit has its header pins soldered and two mounting holes in the middle of the board, neither measured
+  yet. Its box assumes a free back and free corners; don't print it before they are measured.
 - The clamp tabs assume no parts within 2.5 mm of the PCB side edges at `clamp_v`, and the corner pads assume
   free corners on the back of each board.
 - Stability without ballast is low on the anchors (see above).
