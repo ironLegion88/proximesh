@@ -66,7 +66,9 @@ function prepare(tr) {
   P.dur = tr.duration_s || tr.frames.t[P.n - 1] || 1;
   return P;
 }
-function sample(arr, fi) { var n = arr.length, i0 = clamp(Math.floor(fi), 0, n - 1), i1 = Math.min(i0 + 1, n - 1), a = arr[i0], b = arr[i1]; if (a == null) return null; if (b == null) return a; return a + (b - a) * (fi - i0); }
+// positions in metres; a step larger than JUMP_M between frames is a teleport (e.g. a vehicle re-entering its lane), not motion
+var JUMP_M = 1.5;
+function sample(arr, fi) { var n = arr.length, i0 = clamp(Math.floor(fi), 0, n - 1), i1 = Math.min(i0 + 1, n - 1), a = arr[i0], b = arr[i1]; if (a == null) return null; if (b == null) return a; if (Math.abs(b - a) > JUMP_M) return fi - i0 < .5 ? a : b; return a + (b - a) * (fi - i0); }
 function sampleAng(arr, fi) { var n = arr.length, i0 = clamp(Math.floor(fi), 0, n - 1), i1 = Math.min(i0 + 1, n - 1), a = arr[i0], b = arr[i1]; if (a == null) return 0; if (b == null) return a; var d = Math.atan2(Math.sin(b - a), Math.cos(b - a)); return a + d * (fi - i0); }
 function at(arr, fi) { return arr[clamp(Math.floor(fi + 1e-6), 0, arr.length - 1)]; }
 function agentPos(id, t) {
