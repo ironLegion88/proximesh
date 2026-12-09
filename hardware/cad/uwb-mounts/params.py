@@ -80,15 +80,15 @@ M2_HEAD_H = 2.0
 # --- HW-465A UPS (one 18650 fitted, second holder empty) ----------------------------------------------------
 UPS = dict(
     l=88.8,  # measured (caliper): PCB length (along the cells)
-    w=43.0,  # measured (caliper): PCB width
-    t=1.0,  # measured (caliper)
+    w=42.0,  # measured (caliper): PCB width
+    t=1.6,  # measured (caliper)
     front_h=22.0,  # measured: holder/cell top above the PCB component face
     holder_l=78.5,  # from the measured bare PCB at each end (6.3 + 78.5 + 4.0 = 88.8)
     holder_w=42.0,  # MEASURE: width of both holders together
     holder_gap_at_usb_end=6.3,  # measured (caliper): PCB length left free by the holders at the USB-C end (4.0 at the other end)
     back_h=10.0,  # tallest part under the PCB (capacitors): 8.0 measured, 10.0 allowed for other boards
     back_inset=4.0,  # assumed free strip at the PCB edges under the board (unused by the model; holes are 3.4 / 3.5 mm in, inside the 5 mm corner pads)
-    usbc_u=21.5,  # photo estimate: USB-C centre from the PCB left edge, holders facing you, USB-C end up
+    usbc_u=21.0,  # measured (caliper): USB-C centre from the PCB left edge (centred on the 42 mm width)
     usbc_side="back",  # measured: on the capacitor side ("front" = same side as the holders)
 )
 UPS_WALL_GAP = 2.0  # UPS PCB edge to the left wall (room for the lid lip beside the holders)
@@ -98,7 +98,7 @@ CELL = dict(d=18.5, l=65.5)
 
 # USB-C plug (charging cable) envelope, used for the cut-out and the access check
 USBC_RECEPTACLE = (9.0, 3.3, 7.4)  # width, height, depth
-USBC_OVERMOLD = (12.5, 7.0, 28.0)  # width, thickness, length of a typical cable's moulded body
+USBC_OVERMOLD = (12.0, 8.0, 28.0)  # width, thickness (measured on the cables in use), length of the moulded body
 USB_CUTOUT_MARGIN = 1.0  # cut-out bigger than the overmold by this much per side
 
 # Micro-USB plug envelope (DWM3001CDK J9/J20)
@@ -109,22 +109,22 @@ MICROUSB_OVERMOLD = (11.0, 7.5, 25.0)
 # u/v positions are in board coordinates (top-left origin, antenna edge up, component side towards you).
 DWM = dict(
     name="DWM3001CDK",
-    w=43.0,  # PCB edge that carries the antenna (maintainer measured 55 x 43; MEASURE which edge)
+    w=43.0,  # measured (caliper): the PCB edge that carries the antenna
     h=55.0,
     t=1.6,
     ant_w=20.0,  # measured: width of the module part that overhangs the PCB
     ant_len=9.0,  # measured: antenna overhang beyond the PCB edge
-    ant_u=4.0,  # PHOTO (scaled): left end of the overhang from the PCB left edge (the USB edge); None = centred
+    ant_u=4.5,  # measured (caliper): left end of the overhang from the PCB left edge (the USB edge); None = centred
     ant_t=3.0,  # measured: module thickness at the overhang
-    back_clear=5.0,  # MEASURE: tallest part or solder joint on the back of the PCB (no header is fitted)
+    back_clear=5.0,  # measured (caliper): tallest part or solder joint on the back of the PCB (no header is fitted)
     front_clear=22.0,  # room for power leads on J10 pins 2 and 6: soldered in (no header fitted) or Dupont on a 3-pin header
     usb_kind="micro",
-    usb_edge="left",  # PHOTO: J9 and J20 are on the left edge seen with the antenna up and components towards you
-    usb_pos=(31.0, 42.0),  # PHOTO (scaled): centre of each port along that edge, from the antenna edge (v)
-    usb_y=1.5,  # MEASURE: port centre above the PCB component face
+    usb_edge="left",  # measured: J9 and J20 are on the left edge seen with the antenna up and components towards you
+    usb_pos=(30.0, 41.0),  # measured (caliper): centre of each port along that edge, from the antenna edge (v)
+    usb_y=1.5,  # measured (caliper): port centre above the PCB component face
     hold="clamps",  # corner pads, L fences and four clamp tabs on posts beside the side edges
-    clamp_v=(10.0, 51.5),  # tab positions along the left and right edges; keep clear of the USB ports
-    led_window=(6.0, 36.0, 31.0, 12.0),  # MEASURE: u, v, width, height of the light window over the LEDs
+    clamp_v=(10.0, 51.5),  # tab positions along the left and right edges; keep clear of the USB ports (edges checked clear)
+    led_window=(23.7, 13.0, 18.0, 10.0),  # ESTIMATE: u, v, width, height of the light window; LED group 12 x 5 (measured) centred near (32.7, 18), with 3 / 2.5 mm margin
 )
 BU03 = dict(
     name="BU03-Kit",
@@ -167,8 +167,8 @@ SWITCH = dict(
     rocker_cut=(13.0, 19.2),  # MEASURE: panel cut-out (along y, along z) of the snap-in rocker
     rocker_bezel=(15.0, 21.0),
     rocker_depth=24.0,  # MEASURE: body depth behind the panel incl. soldered lugs
-    toggle_hole_d=6.3,  # MEASURE: bushing hole of the flick switch (MTS-102 style, M6 bushing)
-    toggle_body=(8.0, 13.0, 22.0),  # MEASURE: body (along y, along z, depth behind the panel incl. lugs)
+    toggle_hole_d=6.3,  # bushing hole of the flick switch: 6.0 collar (measured) plus 0.3
+    toggle_body=(8.0, 13.5, 22.0),  # measured (caliper): body (along y, along z, depth behind the panel incl. lugs)
 )
 
 # --- Box-to-stand mount ----------------------------------------------------------------------------------------
