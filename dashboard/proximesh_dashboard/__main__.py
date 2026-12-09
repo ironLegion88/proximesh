@@ -12,6 +12,7 @@ from .ingest.base import load_decoder
 from .ingest.mock import MockSource
 from .ingest.serial_source import SerialSource, open_serial
 from .recorder import Recorder
+from .rerun_sink import RerunSink, load_rerun
 
 
 def main(argv=None):
@@ -25,6 +26,10 @@ def main(argv=None):
     ap.add_argument("--speed", type=float, default=1.0, help="mock playback speed")
     ap.add_argument("--no-loop", action="store_true", help="play the mock scenario once")
     ap.add_argument("--record-dir", default="recordings")
+    rr = ap.add_mutually_exclusive_group()
+    rr.add_argument("--rerun-save", metavar="FILE.rrd", help="also record to a Rerun file (needs rerun-sdk)")
+    rr.add_argument("--rerun-spawn", action="store_true", help="also stream to a spawned Rerun viewer")
+    rr.add_argument("--rerun-connect", metavar="URL", help="also stream to a running Rerun viewer, e.g. rerun+http://127.0.0.1:9876/proxy")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8000)
     a = ap.parse_args(argv)
@@ -36,7 +41,13 @@ def main(argv=None):
     else:
         source = SerialSource(lambda: open_serial(a.serial, a.baud), load_decoder(a.decoder), stop_on_eof=False)
         factory, banner = EventFactory(session, "LIVE_HARDWARE", a.decoder), ""
-    app = create_app(source, factory, Recorder(a.record_dir, session), banner=banner)
+    sink = None
+    if a.rerun_save or a.rerun_spawn or a.rerun_connect:
+        try:
+            sink = RerunSink(load_rerun(), save=a.rerun_save, spawn=a.rerun_spawn, connect=a.rerun_connect)
+        except RuntimeError as exc:
+            ap.error(str(exc))
+    app = create_app(source, factory, Recorder(a.record_dir, session), banner=banner, rerun=sink)
     uvicorn.run(app, host=a.host, port=a.port, log_level="warning")
 
 

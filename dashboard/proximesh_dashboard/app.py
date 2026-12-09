@@ -22,7 +22,7 @@ PUSH_PERIOD_S = 0.2
 
 
 def create_app(source, factory: EventFactory, recorder=None, state: DashboardState | None = None,
-               clock_ns=time.monotonic_ns, banner: str = "") -> FastAPI:
+               clock_ns=time.monotonic_ns, banner: str = "", rerun=None) -> FastAPI:
     state = state or DashboardState()
 
     async def pump():
@@ -31,6 +31,8 @@ def create_app(source, factory: EventFactory, recorder=None, state: DashboardSta
             if recorder:
                 recorder.write(ev)
             state.ingest(ev)
+            if rerun:
+                rerun.write(ev)   # non-blocking; the sink disables itself on failure
 
     @contextlib.asynccontextmanager
     async def lifespan(app):
@@ -41,6 +43,8 @@ def create_app(source, factory: EventFactory, recorder=None, state: DashboardSta
             await task
         if recorder:
             recorder.close()
+        if rerun:
+            rerun.close()
 
     app = FastAPI(title="ProxiMesh observer dashboard", lifespan=lifespan)
     app.state.model = state
