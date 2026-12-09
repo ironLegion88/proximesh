@@ -273,15 +273,17 @@ function liveHud() {
   var P = S.P, tr = S.tr, fi = S.t / P.dt, box = $('#live'), wait = 0, nup = 0, ndown = 0;
   P.agentList.forEach(function (a) { var F = tr.frames.agents[a.id]; if (!F || !F.s) return; var nm = tr.states.agent[at(F.s, fi)]; if (nm === 'WAITING' || nm === 'STOPPED') wait++; });
   P.nodeList.forEach(function (n) { var F = tr.frames.nodes && tr.frames.nodes[n.id]; var nm = F ? tr.states.node[at(F.s, fi)] : 'UP'; if (nm === 'DOWN') ndown++; else nup++; });
-  var parts = [], nocoord = false;
+  var parts = [], nocoord = false, held = 0;
   P.zones.forEach(function (z) {
     var F = tr.frames.zones && tr.frames.zones[z.id]; if (!F) return; var nm = tr.states.zone[at(F.s, fi)];
-    if (nm === 'NO_COORDINATOR') nocoord = true;
+    if (nm === 'NO_COORDINATOR') nocoord = true; if (nm !== 'FREE') held++;
     var h = F.holder ? F.holder[clamp(Math.floor(fi + 1e-6), 0, F.holder.length - 1)] : null; var hl = h ? ((P.agents[h] && P.agents[h].label) || h) : null;
-    parts.push((P.zones.length > 1 ? 'Z' + z.id + ' ' : '') + (hl || (nm === 'NO_COORDINATOR' ? 'no coord' : 'free')));
+    parts.push(hl || (nm === 'NO_COORDINATOR' ? 'no coord' : 'free'));
   });
   setTile(box, 'wait', 'Waiting', String(wait), false);
-  setTile(box, 'zone', P.zones.length > 1 ? 'Zone holders' : 'Zone holder', parts.length ? parts.join(' / ') : 'n/a', nocoord);
+  // one zone: who holds it; several: how many are taken (the map labels each holder)
+  if (parts.length > 1) setTile(box, 'zone', 'Zones taken', held + '/' + parts.length, nocoord);
+  else setTile(box, 'zone', 'Zone holder', parts.length ? parts[0] : 'n/a', nocoord);
   setTile(box, 'nodes', 'Nodes up', nup + '/' + (nup + ndown), ndown > 0);
 }
 function renderLog(force) {
