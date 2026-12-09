@@ -47,5 +47,6 @@ z1 0). RDID4 reads 0 on this module, so the check does not rely on it.
 
 Touch, on a second Glyph and panel: presses at the corners and the centre all registered, and the edge values in
 `main.c` come from that log. With the earlier fixed mapping the dot showed at the bottom for a press at the top and
-not at all for a press at the bottom; the edge mapping that replaced it has not been checked on the screen yet. The
-carrier wiring and the keys board have not been tested.
+not at all for a press at the bottom. With the edge mapping, dots land under the finger at all four corners and the
+centre, with a slight offset that a finer calibration can remove. The carrier wiring and the keys board have not
+been tested.
