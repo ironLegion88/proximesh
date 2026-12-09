@@ -17,8 +17,8 @@ Interference pairs checked: 586; overlap tolerance 0.01 mm3.
 ## Tipping estimate (static, rigid, on a level floor)
 - dwm at 500 mm, ballast 0 g: total 252 g, centre of mass 344 mm high and 0 mm off the mast axis, support inradius 102 mm -> tips at 16 deg tilt or a 0.50 N (51 gf) sideways push at the antenna
 - dwm at 500 mm, ballast 400 g: total 652 g, centre of mass 140 mm high and 0 mm off the mast axis, support inradius 102 mm -> tips at 36 deg tilt or a 1.30 N (133 gf) sideways push at the antenna
-- bu03 at 160 mm, ballast 0 g: total 202 g, centre of mass 95 mm high and 8 mm off the mast axis, support inradius 102 mm -> tips at 45 deg tilt or a 1.17 N (119 gf) sideways push at the antenna
-- bu03 at 160 mm, ballast 400 g: total 602 g, centre of mass 39 mm high and 3 mm off the mast axis, support inradius 102 mm -> tips at 69 deg tilt or a 3.66 N (374 gf) sideways push at the antenna
+- bu03 at 160 mm, ballast 0 g: total 202 g, centre of mass 95 mm high and 8 mm off the mast axis, support inradius 102 mm -> tips at 45 deg tilt or a 1.16 N (119 gf) sideways push at the antenna
+- bu03 at 160 mm, ballast 400 g: total 602 g, centre of mass 39 mm high and 3 mm off the mast axis, support inradius 102 mm -> tips at 69 deg tilt or a 3.66 N (373 gf) sideways push at the antenna
 
 ## Build volume (print pose, K1C 220 x 220 x 250 with margin)
 - PASS clamp_tab.stl: 9.0 x 7.0 x 2.0
