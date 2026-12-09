@@ -8,6 +8,42 @@ python -m proximesh_dashboard --mock            # or --serial <bridge port>
 python -m pytest tests
 ```
 
+## Run modes
+
+```
+python -m proximesh_dashboard --mock                         # seeded demonstration feed, always labelled MOCK
+python -m proximesh_dashboard --serial <bridge port>         # live bridge, labelled LIVE
+python -m proximesh_dashboard --mock --host 0.0.0.0 --port 8000   # reachable from a tablet
+```
+
+The server listens on `--host` (default `127.0.0.1`, so only this machine) and `--port` (default 8000). To open the dashboard on a tablet, start it with `--host 0.0.0.0` and browse to `http://<laptop IP>:8000/` on the same network (allow Python through the firewall on first start). Every event is also recorded as JSONL in `--record-dir` (default `recordings/`).
+
+The page is laid out for a 1920x1080 projector, a 1600x900 iframe and a tablet in either orientation (touch targets are at least 44 px; portrait stacks the panels and scrolls). It shows the arena map (anchors, the hatched zone and its stop line, the car's taped route, the UGV with its uncertainty circle, the car on its route, each with quality VALID, DEGRADED or STALE and its age), the zone card (state, holder, lease countdown, coordinator heartbeat, epoch and recent WAIT, GRANT and CLEARANCE), the mesh (node role, up/stale/offline, last seen, neighbour links), alerts and the event log. Map geometry comes from `/api/config`.
+
+The coloured band in the header says where the data comes from: `LIVE`, `RECORDED <run id>`, `MOCK` (also shown for a recorded mock run), and a separate striped `DISCONNECTED` when the browser has no data (the panels dim). Mock data is always labelled.
+
+The style comes from `presentation/` (`tokens.css`, `fonts.css`, `assets/`), served at `/tokens.css`, `/fonts.css` and `/assets`. The cat stickers and paper tiles are local-only; see `presentation/README.md`. The page is readable without them.
+
+## Replay
+
+`Replay` in the header (or `?mode=replay`) plays a recorded session in a loop at 1x, labelled `RECORDED <run id>`. Replay runs per browser connection: live ingest and any other client (for example the tablet) are not affected.
+
+- `?mode=replay&rec=<file>` selects a file from the record directory; without `rec` the newest recording in `--record-dir` is used (not the file currently being written). The drop-down in the header lists the same files; `GET /api/recordings` returns them.
+- With no recording in the record directory, the bundled `proximesh_dashboard/samples/sample-mock.jsonl` plays. It is made from the mock source and labelled MOCK. Rebuild it with `python tools/make_mock_recording.py`.
+- `?speed=<x>` changes the playback speed (default 1).
+
+## Embedding in the deck
+
+`?embed=1` drops the page title and fills the frame. The deck switches the source with `postMessage({type: 'proximesh-deck', cmd: 'live'})` or `cmd: 'replay'` (`?rec=` picks the file). ArrowLeft, ArrowRight, PageUp, PageDown, Home, End, Escape, `o` and `f` are forwarded to the parent as `{type: 'proximesh-key', key}` so a clicker keeps working while the frame has focus. See `presentation/README.md`.
+
+## Commands drawer
+
+If `GET /api/commands` reports `enabled: true`, a `Commands` button opens a drawer to send allow-listed commands with `POST /api/cmd` (contract in `presentation/README.md`). The PIN is typed once and kept in `sessionStorage` for the browser session; replies come from the snapshot's `commands` list. Without the endpoint, or with commands disabled, the drawer is hidden. Commands are off while replaying. Other panels can hook in with `window.PM.onSnapshot(fn)` and the `#drawer-extra` container.
+
+## Style audit
+
+`python presentation/tools/contrast_check.py` checks the scrapbook tokens and `static/dashboard.css` against WCAG contrast (text 4.5:1, graphics 3:1).
+
 ## Optional Rerun recording
 
 Off by default. `rerun-sdk` is an optional dependency; the dashboard and its tests run without it.
