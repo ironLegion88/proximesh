@@ -115,12 +115,12 @@ Runtime (option A, single MJ1): usable ≈ 2400–2900 mAh (70–85 % of 3400 mA
 ### 4.6 UWB kit physical interface summary
 | Item | DWM3001CDK | BU03-Kit |
 |---|---|---|
-| Size | not published; measure (module 27.1 × 19.13 mm; 3 mm holes REPORTED) | 35.56 × 55.0 mm PCB; 64.5 mm with antenna overhang (VERIFIED) |
+| Size | 55 × 43 mm PCB (VERIFIED by caliper; not published); module 27.1 × 19.13 mm; 3 mm holes REPORTED | 64.5 × 35.56 mm PCB without the antenna overhang; two mounting holes, centres 15.2 mm from the USB-C edge and 5.9 mm in from each long edge (VERIFIED by caliper; hole diameter about 3 mm, ASSUMPTION from a photo) |
 | USB | 2× micro-USB (J-Link OB, nRF USB) | 2× USB-C; roles reported both ways: the vendor tutorial, FAQ and legacy README put AT commands and the bootloader on "TTL" (CH340) and CmdM ranging records on "USB" (STM32 VCP), the kit specification (p. 9) the reverse. UWB-04 identifies each port by USB identity before use |
 | Host header | J10, 26-pin RPi-compatible; UART pins 8/10 (REPORTED, direction to verify); UART enable via CLI `UART 1` (REPORTED) | 2×20 DIP; UART1 TX1/RX1 pins 6/7; USART2 PA2/PA3 pins 30/31 (v0.4 used PA2 output) |
 | Power in | USB, J10 5 V (VRPI), battery connector (VBAT) → DCDC; charger presence conflicting (Qorvo kit product page vs Zephyr board page) | USB-C, 5V pin 20, 3V3 pins 19/21; ≥500 mA supply |
 | Logic | 3.3 V (ASSUMPTION; nRF52833 at 3V3) | 3.3 V (VIH 0.7·VDD) |
-| Antenna | UWB + BLE antennas on module end; keep metal/components out from under antenna (REPORTED) | Ceramic UWB antenna overhangs top edge by 8.5 mm |
+| Antenna | UWB + BLE antennas on module end; keep metal/components out from under antenna (REPORTED). The module overhangs a 43 mm edge by 9 mm, 20 mm wide and 3 mm thick (VERIFIED by caliper), starting about 4 mm from the micro-USB edge (ASSUMPTION from a scaled photo) | Ceramic UWB antenna overhangs the short edge opposite the USB-C ports by 9 mm, 13 mm wide and 3 mm thick (VERIFIED by caliper), centred (ASSUMPTION from a photo) |
 | Debug | J-Link OB on board | STM32 SWDIO/SWCLK pins 17/18 (ST-Link usable) |
 Universal carrier: one carrier with a common UWB port + per-kit harness/bracket (B02) is feasible; one PCB footprint accepting both kits is not recommended.
 
