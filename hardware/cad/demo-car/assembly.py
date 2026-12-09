@@ -57,6 +57,8 @@ def build_parts():
     items += [("bu03_pcb", b_pcb, (40, 110, 50), False),
               ("bu03_parts", b_parts, (200, 190, 70), False),
               ("bu03_leads_keepout", b_leads, (240, 220, 120), False)]
+    items += [(f"bu03_usb_plug_{n}", s, (240, 220, 120), False)
+              for n, s in zip(("ttl", "usb"), refs.bu03_usb_plugs())]
     for name, s in refs.switches():
         items.append((name, s, (40, 40, 40), False))
     return items
@@ -144,10 +146,10 @@ def clearance_checks(items):
     d = min(s.distance_to(shapes["bu03_leads_keepout"]) for s in mast.standoffs())
     out.append(f"BU03 standoffs to the header and Dupont keep-out: {d:.2f} mm "
                f"({'ok' if d >= 0.5 else 'FAIL'}, at least 0.5)")
-    rib = P.BU03_W / 2 + P.BU03_FIT
-    d = min(rib - abs(P.bu03_to_car(u, 0)[0]) for u in P.BU03_USB_U)
-    out.append(f"BU03 USB-C ports: open below the USB edge between the ribs, port centre {d:.2f} mm "
-               f"from the nearest rib (room for a plug body up to {2 * d:.1f} mm wide)")
+    w, t, _ = P.BU03_USB_PLUG
+    d = min(shapes["mast"].distance_to(s) for s in refs.bu03_usb_plugs())
+    out.append(f"BU03 USB-C plugs ({w:g} x {t:g} overmould, ports {P.BU03_USB_TOL:g} mm either way) to the mast: "
+               f"{d:.2f} mm ({'ok' if d >= 0.5 else 'FAIL'}, at least 0.5; the ribs are cut back below the USB edge)")
     gap = shapes["deck"].bounding_box().min.Z - shapes["bms"].bounding_box().max.Z
     out.append(f"deck underside above the BMS on the pack: {gap:.1f} mm")
     gap = shapes["deck"].bounding_box().min.Z - max(

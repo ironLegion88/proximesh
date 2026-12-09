@@ -108,6 +108,19 @@ def bu03():
     return pcb, parts, keepout
 
 
+def bu03_usb_plugs():
+    """USB-C cable plugs in both BU03-Kit ports, widened by the position allowance either way."""
+    x_c = P.BU03_X_BACK - P.BU03_T - P.BU03_USB_Y
+    w, t, length = P.BU03_USB_PLUG
+    half = w / 2 + P.BU03_USB_TOL
+    z1 = P.BU03_PCB_BOT - P.BU03_USB_PROUD
+    out = []
+    for u in P.BU03_USB_U:
+        y, _ = P.bu03_to_car(u, 0.0)
+        out.append(box(x_c - t / 2, x_c + t / 2, y - half, y + half, z1 - length, z1))
+    return out
+
+
 def bu03_antenna():
     """The BU03-Kit's antenna block: the module part that overhangs the top edge."""
     x_front = P.BU03_X_BACK - P.BU03_T
