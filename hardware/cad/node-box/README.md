@@ -24,7 +24,7 @@ parts.
 
 There is also a 1:1 line drawing (top, front and left views): [`out/preview/drawing.svg`](out/preview/drawing.svg).
 Main dimensions and part volumes are in [`out/dimensions.md`](out/dimensions.md). The outer size is
-144.1 x 71.6 x 44.3 mm.
+150.9 x 71.6 x 44.3 mm.
 
 ## Files
 
@@ -54,17 +54,17 @@ python build_all.py --orca "D:/Program Files/OrcaSlicer/orca-slicer.exe"   # plu
 
 | Part | File | Per node | For 5 nodes | Orientation | Time (each) | Filament (each) |
 |---|---|---|---|---|---|---|
-| Base, rocker switch | `out/base_rocker.stl` | 1 | 5 | floor on the bed, as exported | 1 h 42 min | 48.9 g |
+| Base, rocker switch | `out/base_rocker.stl` | 1 | 5 | floor on the bed, as exported | 1 h 44 min | 50.7 g |
 | Base, mini toggle switch | `out/base_toggle.stl` | (instead of the rocker base) | | floor on the bed, as exported | about the same | about the same |
-| Lid with role label | `out/lid_coordinator.stl`, `lid_gateway.stl`, `lid_relay1.stl`, `lid_relay2.stl`, `lid_farnode.stl` | 1 | 1 of each | face down, as exported | 1 h 20 min | 28.8 g |
+| Lid with role label | `out/lid_coordinator.stl`, `lid_gateway.stl`, `lid_relay1.stl`, `lid_relay2.stl`, `lid_farnode.stl` | 1 | 1 of each | face down, as exported | 1 h 22 min | 30.1 g |
 | Key caps, one set (UP, OK, DOWN, BACK) | `out/keycaps_set.stl` | 1 set | | flange down, as exported | 5 min | 0.9 g |
 | Key caps, five sets on one plate | `out/keycaps_x5.stl` | | 1 plate | flange down, as exported | 18 min | 4.6 g |
 
 The times are OrcaSlicer estimates from the command line, not timed prints. The method and settings are in
 [`out/print_estimates.md`](out/print_estimates.md). Totals:
 
-- One node (base + lid + caps): about 3 h 07 min and 79 g.
-- Five nodes, with all the caps on one plate: about 15 h 26 min and 393 g, plus heating and bed levelling for
+- One node (base + lid + caps): about 3 h 11 min and 82 g.
+- Five nodes, with all the caps on one plate: about 15 h 48 min and 409 g, plus heating and bed levelling for
   each plate.
 
 A base and a lid fit side by side on the 220 x 220 bed (2 x 71.6 mm plus a gap), so one plate per node works.
@@ -129,16 +129,16 @@ Calipers are enough for all of them.
 
 | Parameter | Source | What and how to measure | Default | What it affects |
 |---|---|---|---|---|
-| `UPS_L` | MEASURE | HW-465A PCB length, USB-C end to output end | 82.0 | Position of the bay and carrier, box length, hook position |
-| `UPS_W` | MEASURE | HW-465A PCB width (photos suggest 40 to 42, the inputs say about 44) | 44.0 | Side fences and hooks. Too large leaves the board loose front to back |
+| `UPS_L` | measured (caliper) | HW-465A PCB length, USB-C end to output end | 88.8 | Position of the bay and carrier, box length, hook position |
+| `UPS_W` | measured (caliper) | HW-465A PCB width | 43.0 | Side fences and hooks. Too large leaves the board loose front to back |
 | `UPS_PCB_T` | MEASURE | HW-465A PCB thickness | 1.6 | Lip and hook heights, box height |
 | `UPS_UNDER` | MEASURE | Height of the tallest part under the HW-465A (capacitors) plus about 0.5 margin | 10.0 | Support post height, so the whole Z stack and the box height |
 | `UPS_HOLDER_H` | MEASURE | Top of the 18650 holder (with a cell) above the PCB top | 21.0 | TFT height, so the box height |
 | `CELL_PITCH` | MEASURE | Centre distance of the two cells in the holder | 20.6 | Model only (cell positions) |
-| `UPS_HOLDER_GAP_USB`, `UPS_HOLDER_GAP_OUT` | PHOTO | PCB edge to holder at the USB-C end and at the output end | 4.4, 3.5 | Room for the wedge lips and hooks over the PCB edge (need at least 1.4 and 1.1 of bare PCB) |
+| `UPS_HOLDER_GAP_USB`, `UPS_HOLDER_GAP_OUT` | PHOTO | PCB edge to holder at the USB-C end and at the output end | 7.0, 4.8 | Photo estimates scaled to the measured length (7.0 + 77 + 4.8 = 88.8). Room for the wedge lips and hooks over the PCB edge (need at least 1.4 and 1.1 of bare PCB) |
 | `UPS_USBC_V` | PHOTO | HW-465A USB-C centre from the front PCB edge (across the width) | 22.0 (half the width) | Left-wall USB-C opening |
 | `UPS_USBC_OVERHANG` | PHOTO | How far the USB-C receptacle face sticks out past the PCB edge | 1.0 | Board-to-wall gap at the left end |
-| `UPS_HOLE_INSET`, `UPS_HOLE_D` | PHOTO | Corner hole centres from the edges, hole diameter | 2.5, 3.0 | Support posts only (the board is held by its outline, not screws) |
+| `UPS_HOLE_INSET`, `UPS_HOLE_D` | measured (caliper) for the inset, PHOTO for the diameter | Corner hole centres from the edges (82.0 x 36.0 mm apart: 3.4 from the short edges, 3.5 from the long edges; the model takes one value, so 3.45), hole diameter | 3.45, 3.0 | Support posts only (the board is held by its outline, not screws) |
 | `GLYPH_SOCKET_H` | MEASURE | Height of the female sockets soldered on the carrier | 8.5 | Glyph height and the front USB-C opening |
 | `GLYPH_PIN_PLASTIC` | MEASURE | Plastic spacer on the Glyph's male pins | 2.5 | Same |
 | `GLYPH_TOP_PARTS` | MEASURE | Tallest part on the Glyph above its PCB | 3.2 | Clearance to the keys board |
