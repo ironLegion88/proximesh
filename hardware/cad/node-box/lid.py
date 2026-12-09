@@ -53,14 +53,18 @@ def _screen(part):
     )
     part = part - bevel
     gx0, gy0 = P.tft_xy(P.TFT_GLASS_FAR, 0.0)
-    k = 0.25
+    k = P.GLASS_CLEAR
     part = part - box(gx0 - k, gx0 + P.TFT_GLASS_L + k, gy0 - k, gy0 + P.TFT_GLASS_W + k, P.LID_UNDER_Z - 1.0, P.GLASS_FRONT_Z)
     return part
 
 
 def _tft_bosses(part):
+    # bosses stop short of the glass envelope (plus its clearance) so a long glass cannot land on them
+    gx0, gy0 = P.tft_xy(P.TFT_GLASS_FAR, 0.0)
+    k = P.GLASS_CLEAR
+    glass = box(gx0 - k, gx0 + P.TFT_GLASS_L + k, gy0 - k, gy0 + P.TFT_GLASS_W + k, P.TFT_PCB_FRONT_Z - 1.0, P.LID_UNDER_Z + 1.0)
     for x, y in tft_hole_xy():
-        part = part + cyl(x, y, P.TFT_PCB_FRONT_Z, P.LID_UNDER_Z + 0.01, P.TFT_BOSS_D)
+        part = part + (cyl(x, y, P.TFT_PCB_FRONT_Z, P.LID_UNDER_Z + 0.01, P.TFT_BOSS_D) - glass)
         part = part - cyl(x, y, P.TFT_PCB_FRONT_Z - 1.0, P.FACE_Z - 0.6, P.M2_PILOT_D)
     return part
 
@@ -115,7 +119,7 @@ def label_sketch(label):
 def _label(part, label):
     x0, _ = P.tft_xy(P.TFT_VA_FAR, 0)
     cx = x0 + P.TFT_VA_L / 2
-    cy = ((P.TFT_Y0 - 0.25) + (-P.WALL + P.FACE_CHAMFER)) / 2
+    cy = ((P.TFT_Y0 - P.GLASS_CLEAR) + (-P.WALL + P.FACE_CHAMFER)) / 2
     txt = label_sketch(label)
     w = txt.bounding_box().size.X
     if w > P.TFT_VA_L - 4.0:
