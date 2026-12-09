@@ -71,14 +71,14 @@
     <div class="hdr"><div class="stitle display a-left" data-jitter style="filter:none">${esc(s.title)}</div>
       <div class="react" ${(s.switch || []).length > 3 ? 'hidden' : ''}>${sim ? stk('cat-laptop', 150, 0, 0, -6, 700, 'wig r', R) + stk('plane', 90, 0, 0, 8, 900, 'wig r', R) + stk('sparkle', 70, 0, 0, 0, 1100, 'wig r', R)
         : stk('cat-headset', 150, 0, 0, -6, 700, 'wig r', R) + stk('lightning', 80, 0, 0, 8, 900, 'wig r', R) + stk('wifi', 80, 0, 0, -4, 1100, 'wig r', R)}</div>
-      <div class="sp"></div>${(s.tags || []).slice(0, (s.switch || []).length > 3 ? 1 : 2).map((t, i) => badge(t, i)).join('')}
+      <div class="sp"></div>
       ${sw ? `<div class="sw" data-sw>${sw}</div>` : ''}</div>
     <div class="view"><iframe title="${esc(s.title)}" allow="fullscreen" hidden></iframe>
-      ${s.qualifier ? `<div class="scene-q">${esc(s.qualifier)}</div>` : ''}
       <div class="offline">
         <div class="mock">${ctx.mockPanel(s)}${stk('cat-2', 220, { r: -50 }, -60, 6, 400)}${stk('question', 100, -30, -40, -10, 600)}</div>
         <div class="msg"><h2 data-fbh></h2><p data-fbp></p><p>${esc(s.start_hint || '')}</p>
           <button class="btn" data-retry>Retry</button>${s.replay_param ? '<button class="btn" data-fbreplay>Show replay</button>' : ''}</div></div></div>
+    <div class="scene-q"><span class="q">${esc(s.qualifier || '')}</span>${(s.tags || []).map((t, i) => badge(t, i)).join('')}</div>
     ${s.caveat ? `<div class="cav-card a-pop" style="--d:900ms;--rot:-1.5deg">${tape('corner')}<b>Caveat</b> ${esc(s.caveat)}</div>` : ''}
     </div>`;
   };
