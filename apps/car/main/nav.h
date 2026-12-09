@@ -5,9 +5,14 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include "loc.h"
+#include "wheel_enc.h"
 
 typedef struct {
-    float v_l, v_r;          /* filtered m/s */
+    float v_l, v_r;          /* side speeds, m/s: mean of the side's filtered front and rear wheel speeds */
+    float v_w[WHEEL_N];      /* filtered wheel speeds, m/s, in wheel_t order */
+    int64_t count[WHEEL_N];  /* wheel counts read by the last update (positive forward) */
+    bool disagree[SIDE_N];   /* front and rear encoder of a side disagree (CAR_ENC_DISAGREE_*) */
+    uint32_t disagree_events[SIDE_N];
     float s_m;               /* route progress used by the state machine */
     float s_odo_m;           /* encoder progress, corrected by route positions */
     bool progress_known;
@@ -15,8 +20,8 @@ typedef struct {
     float sigma_s_m;
     float s_est_m;           /* ROUTE_1D estimator output (what the car publishes as its position) */
     uint32_t est_ms;         /* local time of that estimate; 0 before the start mark */
-    int64_t last_move_us;    /* last control period with a nonzero encoder count */
-    bool stationary;         /* three consecutive periods without counts */
+    int64_t last_move_us;    /* last control period with a nonzero count on any wheel */
+    bool stationary;         /* three consecutive periods without counts on any wheel */
 } nav_state_t;
 
 /* Lane reference of the ROUTE_1D fusion: the BU03 board's position, a constant range bias

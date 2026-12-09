@@ -1,0 +1,6 @@
+# The run_enable expiry callback runs from the esp_timer ISR, which stays enabled while the flash cache is off
+# (NVS writes). Everything it calls must be in IRAM: run_wd_expire comes from logic/run_wd.c.
+[mapping:car_safety]
+archive: libmain.a
+entries:
+    run_wd (noflash)
