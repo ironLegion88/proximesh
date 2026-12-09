@@ -1,6 +1,7 @@
 """FastAPI app: pumps an event source into recorder + state model and serves the browser UI.
 
-Observer-only: GET and WebSocket routes only, and nothing here writes to a source.
+Observer by default: reads only. The only write paths are the PIN-gated, allow-listed bridge commands
+(`commands.py`) and the calibrators (`calibrate/`), both off without a PIN and a serial port.
 """
 from __future__ import annotations
 
@@ -13,6 +14,7 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from .commands import CommandService
 from .config import ARENA
 from .events import EventFactory
 from .model import DashboardState
@@ -24,18 +26,26 @@ PUSH_PERIOD_S = 0.2
 
 
 def create_app(source, factory: EventFactory, recorder=None, state: DashboardState | None = None,
-               clock_ns=time.monotonic_ns, banner: str = "", rerun=None, record_dir=None,
-               presentation_dir: Path = PRESENTATION) -> FastAPI:
+               clock_ns=time.monotonic_ns, banner: str = "", rerun=None, commands: CommandService | None = None,
+               calibrator=None, record_dir=None, presentation_dir: Path = PRESENTATION) -> FastAPI:
     state = state or DashboardState()
     catalog = Catalog(record_dir or (recorder.path.parent if recorder else None),
                       recorder.path if recorder else None)
+    commands = commands or CommandService()   # no bridge: listed as disabled, /api/cmd answers 503
+
+    def emit(draft):
+        ev = factory.make(draft, clock_ns())
+        if recorder:
+            recorder.write(ev)
+        state.ingest(ev)
+        return ev
+
+    commands.emit = emit
 
     async def pump():
         async for draft in source.events():
-            ev = factory.make(draft, clock_ns())
-            if recorder:
-                recorder.write(ev)
-            state.ingest(ev)
+            commands.on_draft(draft)
+            ev = emit(draft)
             if rerun:
                 rerun.write(ev)   # non-blocking; the sink disables itself on failure
 
@@ -53,12 +63,16 @@ def create_app(source, factory: EventFactory, recorder=None, state: DashboardSta
 
     app = FastAPI(title="ProxiMesh observer dashboard", lifespan=lifespan)
     app.state.model = state
+    app.include_router(commands.router())
+    if calibrator is not None:
+        app.include_router(calibrator.router())
 
     def snap():
         s = state.snapshot(clock_ns() / 1e6)
         s["banner"] = banner
         s["session_id"] = factory.session_id
         s["recording"] = getattr(recorder, "path", None) and recorder.path.name
+        s["commands"] = commands.recent()
         return s
 
     @app.get("/")

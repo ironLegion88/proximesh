@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ProxiMesh calibrate</title>
+<link rel="stylesheet" href="/tokens.css">
+<style>
+html,body{margin:0;min-height:100%}
+body{font-size:19px}
+#wrap{max-width:1180px;margin:0 auto;padding:14px 22px 90px}
+body.embed #hdr .ttl{display:none}
+#hdr{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+#hdr h1{font-size:62px;margin:0}
+#hdr .grow{flex:1}
+.pin{display:flex;align-items:center;gap:8px}
+input,select,textarea{font:inherit;color:var(--maroon);background:var(--paper-hi);border:3px solid var(--maroon);padding:6px 10px;min-height:46px;min-width:0}
+input:focus,select:focus,textarea:focus{outline:4px solid var(--ink);outline-offset:1px}
+input[type=number]{width:100px}
+input.pt{width:78px}input.nm{width:70px}
+textarea{width:100%;font-family:Consolas,monospace;font-size:15px;min-height:150px;resize:vertical}
+.tabs{display:flex;gap:12px;margin:6px 0 16px}
+.tabs button{min-height:54px;font-size:26px}
+.tabs button.on{background:var(--ink)}
+.cols{display:grid;grid-template-columns:1.05fr 1fr;gap:22px;align-items:start}
+.cols>div{display:grid;gap:20px;min-width:0}
+@media (max-width:1000px){.cols{grid-template-columns:1fr}}
+.tile h2{margin:0 0 8px;font-family:var(--font-display);font-weight:900;font-size:30px;text-transform:uppercase;line-height:1}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.row .grow{flex:1;min-width:120px}
+.hint{font-size:16px;line-height:1.3}
+.btn{min-height:50px;padding:6px 16px}
+.btn.sm{min-height:44px;font-size:17px;padding:4px 12px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn.armed{background:var(--brick)}
+.chip{display:inline-block;font-family:var(--font-label);text-transform:uppercase;letter-spacing:.05em;border:3px solid var(--maroon);padding:0 10px;font-size:18px;background:var(--sticker)}
+.chip.ok{background:var(--olive);color:var(--paper-hi);border-color:var(--ink)}
+.chip.bad{background:var(--brick);color:var(--paper-hi);border-color:var(--ink)}
+.chip.off{opacity:.6;border-style:dashed}
+table.scrap{font-size:17px}
+table.scrap td,table.scrap th{padding:4px 8px;vertical-align:middle}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{display:inline-block;height:12px;background:var(--maroon);vertical-align:middle;min-width:2px}
+.res{font-size:15px}
+#map{width:100%;height:auto;background:var(--paper-hi);border:3px solid var(--maroon);box-shadow:6px 6px 0 var(--maroon);display:block}
+#map text{font-family:var(--font-body);fill:var(--maroon)}
+#msg{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px 22px;font-family:var(--font-label);font-size:22px;letter-spacing:.04em;text-transform:uppercase;background:var(--maroon);color:var(--paper-hi);display:none}
+#msg.bad{background:var(--brick)}#msg.ok{background:var(--olive)}
+#console{background:var(--ink);color:#F6E0B4;font-family:Consolas,monospace;font-size:14px;line-height:1.35;height:260px;overflow:auto;padding:8px 10px;white-space:pre-wrap;border:3px solid var(--maroon);margin:0}
+#console .sent{color:#e8b66a}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.kv div{background:var(--sticker);border:3px solid var(--maroon);padding:4px 10px}
+.kv b{display:block;font-family:var(--font-label);font-weight:400;text-transform:uppercase;font-size:14px;letter-spacing:.06em}
+.kv span{font-family:var(--font-display);font-weight:900;font-size:28px;line-height:1.1}
+.cmds{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.hide{display:none!important}
+</style></head>
+<body class="paper">
+<svg width="0" height="0" style="position:absolute"><filter id="rough"><feTurbulence baseFrequency=".04" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter></svg>
+<div id="wrap">
+  <div id="hdr">
+    <h1 class="display ttl">Calibrate</h1>
+    <span class="stamp sm measured" id="modeStamp">LIVE</span>
+    <span class="grow"></span>
+    <label class="pin label">PIN <input id="pin" type="password" inputmode="numeric" autocomplete="off" size="8" aria-label="operator PIN"></label>
+    <span class="chip off" id="pinChip">PIN needed to connect, save, send</span>
+  </div>
+  <div class="tabs">
+    <button class="btn on" data-tab="anchors">Anchors</button>
+    <button class="btn ghost" data-tab="car">Car lane reference</button>
+  </div>
+
+  <section id="tab-anchors" class="cols">
+    <div>
+      <div class="tile"><h2>Tag</h2>
+        <div class="row">
+          <input id="tagPort" class="grow" list="ports" placeholder="tag serial port" aria-label="tag serial port">
+          <button class="btn sm ghost" id="refreshPorts">Refresh</button>
+          <button class="btn sm" id="tagBtn">Connect</button>
+        </div>
+        <div class="hint" id="tagNote">Not connected. The port opens only when you press Connect.</div>
+        <table class="scrap" style="margin-top:8px"><thead><tr><th>Anchor</th><th>Range</th><th>Blocks</th><th></th></tr></thead><tbody id="live"></tbody></table>
+      </div>
+      <div class="tile"><h2>Points</h2>
+        <div class="hint">Marked points in the zone frame, metres. At least 4, not on one line; 6 to 8 spread around the area are better. Hold the tag still: the first second is skipped, then the median is taken.</div>
+        <div class="row"><label>Seconds <input id="secs" type="number" min="1" max="30" step="1" value="4"></label>
+          <span class="grow"></span><button class="btn sm ghost" id="addPoint">Add point</button><button class="btn sm ghost" id="clearCap">Clear captures</button></div>
+        <table class="scrap"><thead><tr><th>Name</th><th>x</th><th>y</th><th></th><th>Ranges (m)</th></tr></thead><tbody id="pts"></tbody></table>
+      </div>
+      <div class="tile"><h2>Config and files</h2>
+        <div class="hint">Node config JSON: anchor addresses and heights z (x, y and bias come from the fit).</div>
+        <textarea id="cfg" spellcheck="false" aria-label="config JSON"></textarea>
+        <div class="row"><button class="btn sm ghost" id="applyCfg">Apply config</button>
+          <input id="cfgPath" class="grow" placeholder="load config from a path on this host"><button class="btn sm ghost" id="loadCfg">Load</button></div>
+        <div class="row"><input id="ptsPath" class="grow" placeholder="load points.json from a path on this host"><button class="btn sm ghost" id="loadPts">Load</button></div>
+      </div>
+    </div>
+    <div>
+      <div class="tile"><h2>Map</h2>
+        <svg id="map" viewBox="0 0 640 400" role="img" aria-label="anchors and points"></svg>
+        <div class="legend" style="margin-top:8px"><span><i style="background:var(--maroon)"></i>fitted anchor</span><span><i style="background:var(--olive)"></i>captured point</span><span><i style="background:var(--paper-hi)"></i>point not captured</span></div>
+      </div>
+      <div class="tile"><h2>Fit</h2>
+        <div class="row"><button class="btn" id="solve">Solve</button><span id="solveChip"></span><span class="grow"></span>
+          <label class="btn sm ghost" style="display:inline-flex">Refit from capture file<input id="capFile" type="file" accept=".json,application/json" class="hide"></label></div>
+        <div style="overflow-x:auto"><table class="scrap" id="fit"><thead><tr><th>Anchor</th><th>x</th><th>y</th><th>bias</th><th>RMS</th><th>Spread</th></tr></thead><tbody></tbody></table></div>
+        <div class="hint" id="limits"></div>
+      </div>
+      <div class="tile"><h2>Save</h2>
+        <div class="row"><input id="outPath" class="grow" value="ugv_uwb_calibrated.json" aria-label="output config path on this host"></div>
+        <div class="row"><input id="capPath" class="grow" value="capture.json" aria-label="capture file path on this host"></div>
+        <div class="row"><button class="btn" id="save" disabled>Save</button>
+          <a class="btn sm ghost" href="/api/cal/download" download id="dl">Download config</a>
+          <a class="btn sm ghost" href="/api/cal/capture.json" download>Download capture</a></div>
+        <div class="hint">Copy the saved config to the UGV's Jetson. Written on this host, with a <code>calibration</code> record the node ignores.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-car" class="cols hide">
+    <div>
+      <div class="tile"><h2>Car USB port</h2>
+        <div class="row"><input id="carPort" class="grow" list="ports" placeholder="car serial port" aria-label="car serial port">
+          <button class="btn sm" id="carBtn">Connect</button></div>
+        <div class="hint" id="carNote">Not connected. The port opens only when you press Connect. Stop anything else using the car's port first.</div>
+      </div>
+      <div class="tile"><h2>Steps</h2>
+        <div class="hint">Lane BU03 where it stands, <b>uwb on</b>, car on the start mark. Push or drive it slowly (0.2 m/s at most) along the whole route.</div>
+        <div class="cmds" style="margin-top:10px">
+          <button class="btn" data-car="start 0">1 start 0</button>
+          <button class="btn" data-car="cal start">2 cal start</button>
+          <button class="btn" data-car="cal solve">4 cal solve</button>
+          <button class="btn" data-car="cal save" data-arm="1">5 cal save</button>
+          <button class="btn ghost" data-car="cal">cal (show)</button>
+        </div>
+        <div class="row" style="margin-top:10px"><label>3 mark at s = <input id="markS" type="number" step="0.1" min="0.1" value="5"> m</label>
+          <button class="btn sm" id="markBtn">cal mark</button><span class="hint">optional, second floor mark</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="tile"><h2>Fit</h2><div class="kv" id="carKv"><div><b>Nothing yet</b><span>-</span></div></div></div>
+      <div class="tile"><h2>Car output</h2><pre id="console"></pre></div>
+    </div>
+  </section>
+</div>
+<datalist id="ports"></datalist>
+<div id="msg"></div>
+<script>
+(function(){
+'use strict';
+var Q=new URLSearchParams(location.search);
+if(Q.get('embed')==='1')document.body.classList.add('embed');
+var $=function(i){return document.getElementById(i)};
+var S=null,lastPts='',lastCfg='',busy=false,msgT=0,armT={};
+// ---- keys forwarded to the deck (embedding protocol) ----
+var KEYS=['ArrowLeft','ArrowRight','PageUp','PageDown','Home','End','Escape','o','f'];
+window.addEventListener('keydown',function(e){
+  var t=e.target&&e.target.tagName;
+  if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT')return;
+  if(Q.get('embed')==='1'&&window.parent!==window&&KEYS.indexOf(e.key)>=0){window.parent.postMessage({type:'proximesh-key',key:e.key},'*');e.preventDefault();}
+});
+function msg(t,kind){var m=$('msg');m.textContent=t;m.className=kind||'';m.style.display='block';clearTimeout(msgT);msgT=setTimeout(function(){m.style.display='none'},kind==='bad'?7000:3500)}
+function api(path,body,method){
+  var o={method:method||(body===undefined?'GET':'POST'),headers:{'Content-Type':'application/json'}};
+  if(body!==undefined)o.body=JSON.stringify(body);
+  return fetch(path,o).then(function(r){return r.text().then(function(t){var j={};try{j=JSON.parse(t)}catch(e){}
+    if(!r.ok)throw new Error(r.status+' '+(j.detail||t||'error'));return j})});
+}
+function pin(){return $('pin').value}
+function act(fn,okMsg){return fn().then(function(r){if(okMsg)msg(okMsg,'ok');return r}).catch(function(e){msg(String(e.message||e),'bad')})}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function f(v,d){return v==null||!isFinite(v)?'-':Number(v).toFixed(d==null?3:d)}
+// two-tap guard for the save actions
+function armed(btn,go){
+  if(btn.classList.contains('armed')){clearTimeout(armT[btn.id||btn.dataset.car]);btn.classList.remove('armed');btn.textContent=btn.dataset.label;go();return}
+  btn.dataset.label=btn.textContent;btn.classList.add('armed');btn.textContent='Tap again to confirm';
+  armT[btn.id||btn.dataset.car]=setTimeout(function(){btn.classList.remove('armed');btn.textContent=btn.dataset.label},3000);
+}
+// ---- tabs ----
+document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){
+  document.querySelectorAll('.tabs button').forEach(function(x){x.className='btn '+(x===b?'on':'ghost')});
+  $('tab-anchors').classList.toggle('hide',b.dataset.tab!=='anchors');$('tab-car').classList.toggle('hide',b.dataset.tab!=='car');}});
+// ---- ports ----
+function ports(){return api('/api/cal/ports').then(function(r){$('ports').innerHTML=r.ports.map(function(p){return '<option value="'+esc(p.device)+'">'+esc(p.description)+'</option>'}).join('')}).catch(function(){})}
+$('refreshPorts').onclick=function(){ports().then(function(){msg('Ports refreshed')})};
+// ---- tag ----
+$('tagBtn').onclick=function(){
+  if(S&&S.tag.connected)return act(function(){return api('/api/cal/tag/disconnect',{})},'Tag disconnected').then(poll);
+  act(function(){return api('/api/cal/tag/connect',{port:$('tagPort').value,pin:pin()})},'Tag connected').then(poll)};
+// ---- points ----
+function readPts(){var out=[];document.querySelectorAll('#pts tr').forEach(function(tr){
+  var i=tr.querySelectorAll('input');out.push({name:i[0].value,x:parseFloat(i[1].value),y:parseFloat(i[2].value)})});return out}
+function pushPts(){act(function(){return api('/api/cal/setup',{points:readPts()})}).then(function(r){if(r)apply(r)})}
+$('pts').addEventListener('change',pushPts);
+$('addPoint').onclick=function(){var p=readPts();p.push({name:'P'+(p.length+1),x:0,y:0});act(function(){return api('/api/cal/setup',{points:p})}).then(function(r){if(r){lastPts='';apply(r)}})};
+$('clearCap').onclick=function(){act(function(){return api('/api/cal/capture/clear',{})},'Captures cleared').then(poll)};
+function capture(name){
+  busy=true;
+  act(function(){return api('/api/cal/capture',{point:name,secs:parseFloat($('secs').value)||4})},'Captured '+name).then(function(){busy=false;poll()});
+}
+function renderPts(){
+  var key=JSON.stringify([S.points,S.captured,S.capturing,S.tag.connected]);
+  if(key===lastPts||$('pts').contains(document.activeElement))return;lastPts=key;
+  var ms=S.config.anchors.map(function(a){return typeof a.mac==='number'?'0x'+('0000'+a.mac.toString(16)).slice(-4):String(a.mac).toLowerCase()});
+  $('pts').innerHTML=S.points.map(function(p,i){
+    var c=S.captured[p.name],cap=S.capturing&&S.capturing.point===p.name;
+    var txt=c?ms.map(function(m){return c[m]!=null?f(c[m],2):'-'}).join('  '):'';
+    return '<tr><td><input class="nm" value="'+esc(p.name)+'" aria-label="name"></td><td><input class="pt" type="number" step="0.01" value="'+p.x+'" aria-label="x"></td>'+
+      '<td><input class="pt" type="number" step="0.01" value="'+p.y+'" aria-label="y"></td>'+
+      '<td><button class="btn sm'+(c?' ghost':'')+'" data-cap="'+esc(p.name)+'"'+(S.tag.connected&&!S.capturing?'':' disabled')+'>'+(cap?'Hold still...':(c?'Redo':'Capture'))+'</button></td>'+
+      '<td class="res">'+txt+'</td></tr>'}).join('');
+  document.querySelectorAll('#pts [data-cap]').forEach(function(b){b.onclick=function(){capture(b.dataset.cap)}});
+}
+// ---- config ----
+$('applyCfg').onclick=function(){var c;try{c=JSON.parse($('cfg').value)}catch(e){return msg('Config is not valid JSON','bad')}
+  act(function(){return api('/api/cal/setup',{config:c})},'Config applied').then(function(r){if(r){lastCfg='';apply(r)}})};
+$('loadCfg').onclick=function(){act(function(){return api('/api/cal/load',{config_path:$('cfgPath').value,pin:pin()})},'Config loaded').then(function(r){if(r){lastCfg='';lastPts='';apply(r)}})};
+$('loadPts').onclick=function(){act(function(){return api('/api/cal/load',{points_path:$('ptsPath').value,pin:pin()})},'Points loaded').then(function(r){if(r){lastPts='';apply(r)}})};
+// ---- solve / refit / save ----
+$('solve').onclick=function(){act(function(){return api('/api/cal/solve',{})},'Solved').then(poll)};
+$('capFile').onchange=function(){var fl=this.files[0];if(!fl)return;var rd=new FileReader();rd.onload=function(){var j;try{j=JSON.parse(rd.result)}catch(e){return msg('Not valid JSON','bad')}
+  act(function(){return api('/api/cal/refit',{capture:j})},'Refit from '+fl.name).then(function(){lastPts='';poll()})};rd.readAsText(fl);this.value=''};
+$('save').onclick=function(){var b=this;armed(b,function(){
+  var body={path:$('outPath').value,capture_path:$('capPath').value,pin:pin(),force:false};
+  act(function(){return api('/api/cal/save',body)},'Saved').then(function(r){if(r)msg('Saved to '+r.path+'. Copy it to the Jetson.','ok')})})};
+// ---- render ----
+function renderLive(){
+  var t=S.tag,rows=[],seen={};
+  S.config.anchors.forEach(function(a){var m=typeof a.mac==='number'?'0x'+('0000'+a.mac.toString(16)).slice(-4):String(a.mac).toLowerCase();seen[m]=1;rows.push([m,t.ranges[m]])});
+  Object.keys(t.ranges).forEach(function(m){if(!seen[m])rows.push([m+' (not in config)',t.ranges[m]])});
+  $('live').innerHTML=rows.map(function(r){var e=r[1];var mm=e&&e.mm;
+    return '<tr><td>'+esc(r[0])+'</td><td class="num">'+(mm!=null?f(mm/1000,2)+' m':'-')+'</td><td class="num">'+(e?e.ok+'/'+e.n:'-')+'</td><td>'+(mm!=null?'<span class="bar" style="width:'+Math.min(160,mm/40)+'px"></span>':'')+'</td></tr>'}).join('');
+  $('tagBtn').textContent=t.connected?'Disconnect':'Connect';
+  $('tagNote').textContent=t.connected?('Connected to '+t.port+(t.error?'. Error: '+t.error:'. Ranges of the last 2 s.')):'Not connected. The port opens only when you press Connect.';
+}
+function renderFit(){
+  var s=S.solve,tb=$('fit').querySelector('tbody');
+  $('limits').textContent='Pass: residual RMS at most '+S.limits.rms_m+' m and position spread at most '+S.limits.sd_m+' m, at least '+S.limits.min_points+' points not on one line.';
+  var ncap=S.points.filter(function(p){return S.captured[p.name]}).length;
+  $('solve').disabled=ncap<S.limits.min_points;
+  $('save').disabled=!s;
+  $('solveChip').innerHTML=s?'<span class="chip '+(s.all_ok?'ok':'bad')+'">'+(s.all_ok?'all anchors pass':'an anchor failed')+'</span>':'<span class="chip off">'+ncap+' of '+S.points.length+' captured</span>';
+  if(!s){tb.innerHTML='';return}
+  tb.innerHTML=s.anchors.map(function(a){
+    var res=Object.keys(a.residuals).map(function(k){return esc(k)+' '+(a.residuals[k]>=0?'+':'')+f(a.residuals[k])}).join('&nbsp; ');
+    return '<tr><td>'+esc(a.mac)+'<br><span class="chip '+(a.ok?'ok':'bad')+'">'+(a.ok?'pass':'fail')+'</span></td><td class="num">'+f(a.x)+'</td><td class="num">'+f(a.y)+'</td><td class="num">'+f(a.bias)+'</td>'+
+      '<td class="num">'+f(a.rms)+' <span class="chip '+(a.rms_ok?'ok':'bad')+'">'+(a.rms_ok?'ok':'high')+'</span></td>'+
+      '<td class="num">'+f(Math.max(a.sd[0]||0,a.sd[1]||0))+' <span class="chip '+(a.sd_ok?'ok':'bad')+'">'+(a.sd_ok?'ok':'high')+'</span></td></tr>'+
+      '<tr><td colspan="6" class="res">'+(a.reason?'<b>'+esc(a.reason)+'</b><br>':'')+'residuals (m): '+res+'</td></tr>'}).join('');
+}
+function renderMap(){
+  var svg=$('map'),pts=S.points.filter(function(p){return isFinite(p.x)&&isFinite(p.y)}),an=(S.solve?S.solve.anchors:[]).filter(function(a){return a.x!=null});
+  var xs=pts.map(function(p){return p.x}).concat(an.map(function(a){return a.x})),ys=pts.map(function(p){return p.y}).concat(an.map(function(a){return a.y}));
+  if(!xs.length){svg.innerHTML='';return}
+  var x0=Math.min.apply(0,xs)-.7,x1=Math.max.apply(0,xs)+.7,y0=Math.min.apply(0,ys)-.7,y1=Math.max.apply(0,ys)+.7;
+  var W=640,H=400,sc=Math.min((W-40)/(x1-x0),(H-40)/(y1-y0)),ox=(W-sc*(x1-x0))/2,oy=(H-sc*(y1-y0))/2;
+  function X(x){return ox+(x-x0)*sc}function Y(y){return H-oy-(y-y0)*sc}
+  var g='',i;
+  for(i=Math.ceil(x0);i<=x1;i++)g+='<line x1="'+X(i)+'" y1="14" x2="'+X(i)+'" y2="'+(H-14)+'" stroke="#662121" stroke-opacity=".2" stroke-dasharray="4 5"/><text x="'+X(i)+'" y="'+(H-2)+'" font-size="13" text-anchor="middle">'+i+'</text>';
+  for(i=Math.ceil(y0);i<=y1;i++)g+='<line x1="14" y1="'+Y(i)+'" x2="'+(W-14)+'" y2="'+Y(i)+'" stroke="#662121" stroke-opacity=".2" stroke-dasharray="4 5"/><text x="4" y="'+(Y(i)+4)+'" font-size="13">'+i+'</text>';
+  pts.forEach(function(p){var c=S.captured[p.name];
+    g+='<rect x="'+(X(p.x)-8)+'" y="'+(Y(p.y)-8)+'" width="16" height="16" fill="'+(c?'#4B5A28':'#F6E0B4')+'" stroke="#13110E" stroke-width="3"/><text x="'+(X(p.x)+11)+'" y="'+(Y(p.y)-9)+'" font-size="16">'+esc(p.name)+'</text>'});
+  an.forEach(function(a){
+    g+='<circle cx="'+(X(a.x)+2)+'" cy="'+(Y(a.y)+2)+'" r="11" fill="#13110E"/><circle cx="'+X(a.x)+'" cy="'+Y(a.y)+'" r="11" fill="'+(a.ok?'#662121':'#8E2D1F')+'" stroke="#FBE4C8" stroke-width="3"/><text x="'+(X(a.x)+15)+'" y="'+(Y(a.y)+5)+'" font-size="17" font-weight="bold">'+esc(a.mac)+'</text>'});
+  svg.innerHTML=g;
+}
+function renderCar(){
+  var c=S.car,cn=$('console');
+  $('carBtn').textContent=c.connected?'Disconnect':'Connect';
+  $('carNote').textContent=c.connected?('Connected to '+c.port+(c.error?'. Error: '+c.error:'')):'Not connected. The port opens only when you press Connect. Stop anything else using the car\'s port first.';
+  document.querySelectorAll('[data-car],#markBtn').forEach(function(b){b.disabled=!c.connected});
+  var atEnd=cn.scrollTop+cn.clientHeight>=cn.scrollHeight-8;
+  cn.innerHTML=c.lines.map(function(l){return '<div'+(l.sent?' class="sent"':'')+'>'+esc(l.text)+'</div>'}).join('');
+  if(atEnd)cn.scrollTop=cn.scrollHeight;
+  var p=c.parsed||{},kv=[],fit=p.fit,ref=p.reference;
+  if(fit&&fit.status)kv.push(['Fit',fit.status],['x (m)',f(fit.x)],['y (m)',f(fit.y)],['Bias (m)',f(fit.bias)],['RMS (m)',f(fit.rms)]);
+  if(fit&&fit.used!=null)kv.push(['Used / rejected',fit.used+' / '+fit.rejected],['Odo scale',f(fit.odo_scale,4)]);
+  if(fit&&fit.valid_pct!=null)kv.push(['VALID possible',fit.valid_pct+' %']);
+  if(p.log)kv.push(['Log',p.log.state+', '+p.log.samples]);
+  if(ref)kv.push(['In use',ref.source],['Ref x, y (m)',f(ref.x,2)+', '+f(ref.y,2)]);
+  $('carKv').innerHTML=kv.length?kv.map(function(k){return '<div><b>'+esc(k[0])+'</b><span>'+esc(k[1])+'</span></div>'}).join(''):'<div><b>Nothing yet</b><span>-</span></div>';
+}
+function apply(s){
+  S=s;
+  $('pinChip').textContent=s.pin_configured?'PIN needed to connect, save, send':'No PIN set on the server: writes are off';
+  $('pinChip').className='chip '+(s.pin_configured?'off':'bad');
+  $('modeStamp').textContent=s.enabled?'LIVE':'MOCK';$('modeStamp').className='stamp sm '+(s.enabled?'measured':'fallback');
+  if(!$('tagPort').value&&s.defaults.tag_port)$('tagPort').value=s.defaults.tag_port;
+  if(!$('carPort').value&&s.defaults.car_port)$('carPort').value=s.defaults.car_port;
+  var ck=JSON.stringify(s.config);if(ck!==lastCfg&&document.activeElement!==$('cfg')){lastCfg=ck;$('cfg').value=JSON.stringify(s.config,null,2)}
+  renderLive();renderPts();renderFit();renderMap();renderCar();
+}
+function poll(){return api('/api/cal/state').then(apply).catch(function(){})}
+// ---- car ----
+$('carBtn').onclick=function(){
+  if(S&&S.car.connected)return act(function(){return api('/api/cal/car/disconnect',{})},'Car disconnected').then(poll);
+  act(function(){return api('/api/cal/car/connect',{port:$('carPort').value,pin:pin()})},'Car connected').then(poll)};
+function carSend(cmd,arg){return act(function(){return api('/api/cal/car/cmd',{cmd:cmd,arg:arg,pin:pin()})}).then(poll)}
+document.querySelectorAll('[data-car]').forEach(function(b){b.onclick=function(){
+  if(b.dataset.arm)armed(b,function(){carSend(b.dataset.car)});else carSend(b.dataset.car)}});
+$('markBtn').onclick=function(){carSend('cal mark',parseFloat($('markS').value))};
+var tb=Q.get('tab')==='car'?document.querySelector('[data-tab=car]'):null;if(tb)tb.onclick();
+ports();poll();setInterval(function(){if(!busy||true)poll()},600);
+// ---- deck messages: accepted and ignored (nothing to play or pause here) ----
+window.addEventListener('message',function(){});
+})();
+</script>
+</body></html>

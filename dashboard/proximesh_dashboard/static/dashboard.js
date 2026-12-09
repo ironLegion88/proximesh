@@ -267,7 +267,7 @@
   }
   function buildArgs() {
     const c = (cmds || []).find(x => x.id === $("cmdSel").value);
-    $("cmdArgs").innerHTML = ((c && c.args) || []).map(a => `<div class="field"><label for="arg-${esc(a.name)}">${esc(a.name)}</label>` +
+    $("cmdArgs").innerHTML = ((c && c.args) || []).map(a => `<div class="field"><label for="arg-${esc(a.name)}">${esc(a.name)}${a.optional ? " (opt.)" : ""}</label>` +
       `<input id="arg-${esc(a.name)}" data-arg="${esc(a.name)}" data-type="${esc(a.type)}" ${a.type === "int" ? `type="number" inputmode="numeric" ${a.min != null ? `min="${a.min}"` : ""} ${a.max != null ? `max="${a.max}"` : ""}` : 'type="text"'}></div>`).join("");
   }
   async function sendCmd() {
@@ -280,22 +280,24 @@
       const r = await fetch("/api/cmd", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({cmd: c, args, pin})});
       let j = {}; try { j = await r.json(); } catch (e) { /* no body */ }
       if (r.ok) { sessionStorage.setItem("pm-pin", pin); $("pin").value = ""; $("pin").placeholder = "stored for this session"; msg.textContent = `Sent ${j.sent || c} (${j.id || ""})`; }
-      else if (r.status === 403) { sessionStorage.removeItem("pm-pin"); msg.textContent = "Wrong PIN."; }
-      else if (r.status === 400) msg.textContent = "Not allowed: " + (j.detail || "bad command or arguments");
-      else if (r.status === 503) msg.textContent = "No bridge connected.";
-      else msg.textContent = "Error " + r.status;
+      else {
+        if (r.status === 403) sessionStorage.removeItem("pm-pin");
+        msg.textContent = (typeof j.detail === "string" ? j.detail : "") || ({403: "Wrong PIN.", 400: "Not allowed.", 503: "No bridge connected."})[r.status] || "Error " + r.status;
+      }
     } catch (e) { msg.textContent = "Server unreachable."; }
   }
   function renderCmdLog() {
     const list = (snap && snap.commands) || [];
-    $("cmdLog").innerHTML = list.slice().reverse().slice(0, 12).map(c =>
-      `<li><span class="tag ${/ok|done|reply/i.test(c.status || "") ? "ok" : /fail|err|timeout/i.test(c.status || "") ? "bad" : "warn"}">${esc(c.status || "?")}</span><b>${esc(c.cmd)}</b> ${esc(c.reply || "")} <span class="dim">${esc(c.id || "")}</span></li>`).join("") || `<li class="dim">no commands yet</li>`;
+    const cls = {replied: "ok", no_reply: "bad", sent: "warn"};   // newest first
+    $("cmdLog").innerHTML = list.slice(0, 12).map(c =>
+      `<li><span class="tag ${cls[c.status] || "warn"}">${esc((c.status || "?").replace("_", " "))}</span><b>${esc(c.cmd)}</b> ${esc(c.reply || "")} <span class="dim">${esc(c.id || "")} ${esc((c.t || "").slice(11, 19))}</span></li>`).join("") || `<li class="dim">no commands yet</li>`;
   }
   $("cmdBtn").addEventListener("click", () => { $("drawer").hidden = !$("drawer").hidden; });
   $("drawerClose").addEventListener("click", () => { $("drawer").hidden = true; });
   $("cmdSel").addEventListener("change", buildArgs);
   $("cmdSend").addEventListener("click", sendCmd);
   $("pinForget").addEventListener("click", () => { sessionStorage.removeItem("pm-pin"); $("pin").value = ""; $("pin").placeholder = ""; $("cmdMsg").textContent = "PIN forgotten."; });
+  document.querySelectorAll("a.calLink").forEach(a => { a.href = "/calibrate" + (EMBED ? "?embed=1" : ""); });
   if (sessionStorage.getItem("pm-pin")) $("pin").placeholder = "stored for this session";
 
   /* ---------- toast ---------- */
