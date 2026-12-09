@@ -124,8 +124,8 @@ owns the Glyph port, can carry the mesh traffic:
 - The counters (`sent`, `refused`, `write_errors`, `dropped`, `rx_bad`) are in the `link` field of
   `/proximesh/coordination`, in the node's log every 30 s, and in `bench` output.
 - The teleop side is `integration/teleop_mesh_relay.py`, a one-file standard-library module that accepts only
-  well-formed `pos` and `status` messages, at most 30 per second, passes them to teleop's send function, and returns
-  the mesh replies. It cannot send anything that drives the rover. Copy it into `jetson/` and add the lines in
+  well-formed `pos` and `status` messages, at most 30 per second, passes them to teleop's send function from its own thread (never teleop's drive thread; slow sends are
+  counted), and returns the mesh replies. It cannot send anything that drives the rover. Copy it into `jetson/` and add the lines in
   [integration/TELEOP-INTEGRATION.md](integration/TELEOP-INTEGRATION.md). `python integration/relay_selftest.py`
   (with `PYTHONPATH=.`) exercises both sides without teleop or hardware.
 
