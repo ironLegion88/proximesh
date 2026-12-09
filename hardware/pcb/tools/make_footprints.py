@@ -1,8 +1,8 @@
 """Write the ProxiMesh footprints that the stock KiCad libraries do not have.
 
 Run with any Python 3 (no KiCad module needed); writes into ``ProxiMesh.pretty`` next to this file. Module
-footprints (DRV8833, MP1584) are drawn from typical module dimensions and must be checked against the real
-modules on the 1:1 silkscreen print before etching: their pin positions are parameters at the top of the file.
+footprints (DRV8833, MP1584) are drawn from caliper measurements of the lab's modules; check them against the
+real modules on the 1:1 silkscreen print before etching. Their pin positions are parameters at the top of the file.
 """
 import os
 
@@ -10,24 +10,24 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ProxiMesh.pretty
 PAD = 2.0      # header pad diameter for the in-house process
 DRILL = 1.0
 
-# ----------------------------------------------------------------------------- module assumptions (MEASURE)
+# ----------------------------------------------------------------------------- module dimensions (measured)
 # DRV8833 two-channel module in the 16-pin TB6612-style layout (red board, 21 x 18 mm): two rows of 8 pins,
 # 2.54 mm pitch, rows DRV_ROW apart. Pin names top to bottom as seen from the component side, the input row on
 # the left. Read from the module's back silkscreen, which lists them left to right as
 # GND NC BIN2 BIN1 STBY AIN1 AIN2 NC / GND BO1 BO2 AO2 AO1 GND NC VM.
 # None leaves that position without a pad: the module's last input-row pin (NC) is not fitted, so a board track
 # can pass under it.
-DRV_ROW = 15.24                                                          # (MEASURE)
+DRV_ROW = 15.0                                                           # caliper-measured
 DRV_LEFT = ["GND", "NC1", "BIN2", "BIN1", "STBY", "AIN1", "AIN2", None]   # input row
 DRV_RIGHT = ["GND", "BO1", "BO2", "AO2", "AO1", "GND", "NC2", "VM"]       # output row
-DRV_BODY = (18.0, 21.0)                                                   # across x along the rows (MEASURE)
+DRV_BODY = (18.0, 21.0)                                                   # across x along the rows, measured
 
-# SmartElex MP1584 buck module, 22 x 17.5 mm. Each terminal is a pair of holes 2.54 mm apart in a corner. Seen
+# SmartElex MP1584 buck module, 22.2 x 17.0 mm. Each terminal is a pair of holes 2.54 mm apart in a corner. Seen
 # from the component side with the input on the left: IN- top left, IN+ bottom left, OUT- top right, OUT+ bottom
 # right (the back silkscreen shows the mirror image).
-MP_W, MP_H = 22.0, 17.5          # outline (MEASURE)
-MP_PX = 19.4                     # hole column spacing across the long side (MEASURE)
-MP_PY = (4.66, 7.2)              # inner and outer hole rows above and below the centre (MEASURE)
+MP_W, MP_H = 22.2, 17.0          # outline, caliper-measured
+MP_PX = 19.0                     # hole column spacing across the long side, IN to OUT (caliper-measured)
+MP_PY = (4.46, 7.0)              # inner and outer hole rows above and below the centre: outer rows 14.0 apart
 
 
 def _hdr(name, descr, tags):
@@ -107,7 +107,8 @@ def drv8833():
 def mp1584():
     name = "MP1584_Module"
     lines = _hdr(name, "SmartElex MP1584 buck module, a pair of holes per terminal in each corner. Hole positions "
-                       "are measured from photos: check against the module before etching", "MP1584 buck module")
+                       "are caliper-measured: check against the module on the 1:1 print before etching",
+                 "MP1584 buck module")
     lines.append(_rect(-MP_W / 2, -MP_H / 2, MP_W / 2, MP_H / 2, "F.SilkS"))
     lines.append(_rect(-MP_W / 2 - 0.5, -MP_H / 2 - 0.5, MP_W / 2 + 0.5, MP_H / 2 + 0.5, "F.CrtYd", 0.05))
     x = MP_PX / 2

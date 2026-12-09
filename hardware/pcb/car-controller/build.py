@@ -29,6 +29,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "tools"))
 import pcbgen  # noqa: E402
+from make_footprints import DRV_ROW, MP_PX, MP_PY  # noqa: E402
 from pcbgen import Keepout, Part, Spec  # noqa: E402
 
 W, H = 100.0, 70.0
@@ -77,10 +78,13 @@ MP = "ProxiMesh:MP1584_Module"
 # Driver module rows, position k = 0..7 (see make_footprints.py):
 #   input row  GND NC BIN2 BIN1 STBY AIN1 AIN2 (no pad)
 #   output row GND BO1 BO2 AO2 AO1 GND NC VM
-# Right driver U2, rot 90: input row along y 20.6 (x 24.10 .. 41.88), output row along y 5.36.
-RX0, RIN_Y, ROUT_Y = 24.1, 20.6, 5.36
-# Left driver U3, rot 0: input row along x 49.0 (y 49.40 .. 67.18), output row along x 64.24.
-LX, LOUT_X, LY0 = 49.0, 64.24, 49.4
+# Right driver U2, rot 90: input row along y 20.6 (x 24.10 .. 41.88), output row DRV_ROW above it (y 5.6).
+RX0, RIN_Y = 24.1, 20.6
+ROUT_Y = RIN_Y - DRV_ROW
+AO1_Y = ROUT_Y + 1.89          # R_AO1 under the output row: pad radius, clearance and half a track below it
+# Left driver U3, rot 0: input row along x 49.0 (y 49.40 .. 67.18), output row DRV_ROW behind it (x 64.0).
+LX, LY0 = 49.0, 49.4
+LOUT_X = LX + DRV_ROW
 
 
 def rin(k):                    # right driver position k along x, both rows
@@ -92,12 +96,13 @@ def lin(k):                    # left driver position k along y, both rows
 
 
 # Bucks, rot 180: OUT+ top left, OUT- bottom left, IN+ top right, IN- bottom right; holes 2.54 mm apart in pairs.
-MPX, MPL, MPR = 77.5, 67.8, 87.2         # centre x, left and right hole columns
+MPX = 77.5                               # centre x
+MPL, MPR = MPX - MP_PX / 2, MPX + MP_PX / 2   # left and right hole columns (68.0, 87.0)
 U4Y, U5Y, U6Y = 11.5, 29.5, 57.5         # 5 V, right motor rail, left motor rail
 
 
 def mp_top(cy):                # top hole pair (outer, inner)
-    return cy - 7.2, cy - 4.66
+    return cy - MP_PY[1], cy - MP_PY[0]
 
 
 TRUNK_X = 89.6                 # VMOT down the rear column to the motor bucks
@@ -117,7 +122,7 @@ FIXED = {
            [(19.5, 2.0), (15.5, 2.0), (15.5, 6.0)]],                       # -> BU03 port 5V
     "VM_R": [[(rin(7), ROUT_Y), (rin(7), 3.4), (JP_X, 3.4), (JP_X, 6.84)],  # U2 VM <- JP1
              [(JP_X, 17.0), (JP_X, 19.0), (MPL, mp_top(U5Y)[0]), (MPL, mp_top(U5Y)[1])]],  # JP1 <- U5 OUT+
-    "VM_L": [[(MPL, mp_top(U6Y)[0]), (MPL, mp_top(U6Y)[1]), (69.8, U6Y - 2.16), (69.8, lin(7)),
+    "VM_L": [[(MPL, mp_top(U6Y)[0]), (MPL, mp_top(U6Y)[1]), (MPL + 2.0, U6Y - 2.16), (MPL + 2.0, lin(7)),
               (LOUT_X, lin(7))]],                                          # U6 OUT+ -> U3 VM, under U6
     "VB": [[(tp(10), TY), (19.5, 22.78), (19.5, 21.4)]],                    # D1 cathode -> Glyph VB
     # --- right driver: risers from the Glyph, A and B inputs joined under the module
@@ -130,8 +135,9 @@ FIXED = {
                [(tp(5), TY), (tp(5), 29.75), (NSL_X, 29.75), (NSL_X, 59.5), (9.25, 59.5), (9.25, 66.05),
                 (46.0, 66.05), (46.0, lin(4)), (LX, lin(4))],
                [(NSL_X, 29.75), (NSL_X, 26.6)]],                           # R4 pull-down
-    # right driver outputs out of the module's inner side to the motor headers J4 (FR) and J5 (RR)
-    "R_AO1": [[(rin(4), ROUT_Y), (rin(4), 7.25), (45.2, 7.25)]],
+    # right driver outputs out of the module's inner side to the motor headers J4 (FR) and J5 (RR). R_AO1 passes
+    # under the last three output pads at AO1_Y and steps 45 degrees onto J4 pin 2 inside its pad.
+    "R_AO1": [[(rin(4), ROUT_Y), (rin(4), AO1_Y), (45.2 - (AO1_Y - 7.25), AO1_Y), (45.2, 7.25)]],
     "R_AO2": [[(rin(3), ROUT_Y), (rin(3), 9.79), (45.2, 9.79)]],
     "R_BO2": [[(rin(2), ROUT_Y), (rin(2), 12.33), (45.2, 12.33)]],
     "R_BO1": [[(rin(1), ROUT_Y), (rin(1), 14.87), (45.2, 14.87)]],
@@ -160,10 +166,12 @@ FIXED = {
               [(LX, lin(3)), (50.85, lin(3)), (50.85, lin(5)), (LX, lin(5))]],
     "L_IN2": [[(bp(27), BY), (bp(27), lin(2)), (LX, lin(2))],
               [(LX, lin(2)), (52.7, lin(2)), (52.7, lin(6)), (LX, lin(6))]],
-    # outputs out of the module's inner side and up to J7 (FL, bridge A) and J6 (RL, bridge B)
-    "L_BO1": [[(LOUT_X, lin(1)), (62.4, lin(1)), (62.4, 47.0), (65.52, 43.88), (65.52, 40.0)]],
-    "L_BO2": [[(LOUT_X, lin(2)), (60.9, lin(2)), (60.9, 45.5), (62.98, 43.42), (62.98, 40.0)]],
-    "L_AO2": [[(LOUT_X, lin(3)), (59.4, lin(3)), (59.4, 44.0), (60.44, 42.96), (60.44, 40.0)]],
+    # outputs out of the module's inner side and up to J7 (FL, bridge A) and J6 (RL, bridge B), in lanes 1.42 apart
+    # from x 62.16 (pad radius, clearance and half a track inside the output row) to J7 pin 2 at 57.9, each turning
+    # 45 degrees onto its header pin
+    "L_BO1": [[(LOUT_X, lin(1)), (62.16, lin(1)), (62.16, 47.24), (65.52, 43.88), (65.52, 40.0)]],
+    "L_BO2": [[(LOUT_X, lin(2)), (60.74, lin(2)), (60.74, 45.66), (62.98, 43.42), (62.98, 40.0)]],
+    "L_AO2": [[(LOUT_X, lin(3)), (59.32, lin(3)), (59.32, 44.08), (60.44, 42.96), (60.44, 40.0)]],
     "L_AO1": [[(LOUT_X, lin(4)), (57.9, lin(4)), (57.9, 40.0)]],
 }
 for _a, _b in ((17, 18), (19, 20), (21, 22), (23, 24)):
