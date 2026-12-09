@@ -2,7 +2,7 @@
 
 Printed 4WD skid-steer chassis for the ProxiMesh demo car: four N20 12 V 120 rpm encoder
 motors, a 3S 2600 mAh pack (optional TDT 3S BMS on top), the 100 x 70 mm car controller
-board, main and motor-kill switches, and a BU03 UWB mast with the antenna 160 mm above the
+board, main-power and motor-kill toggle switches, and a BU03 UWB mast with the antenna 160 mm above the
 floor. Adapted from gokux's 4x4 rover (CC BY-NC-SA 4.0, see [LICENSE.md](LICENSE.md)).
 
 Status: modelled in build123d and checked in CAD at the default parameters (no
@@ -39,14 +39,16 @@ including the wheels, the mast and the BU03-Kit; mast top 159 mm, BU03 antenna t
   12.4 mm gap between the encoder plugs.
 - The **battery bay** between the axles holds the measured 70 x 50 x 25 mm pack across the
   car (70 mm along Y, 50 mm along X) on the floor, located by four corner guides and held
-  by a strap through two floor slots. The leads leave one 70 x 25 mm face. A 5 mm BMS fits
-  on top of the pack with 3 mm left under the deck for the strap.
+  by a strap through two floor slots. The leads leave one 70 x 25 mm face at a corner, so
+  the front and rear faces have only a 16 mm stop in the middle and their corners stay open
+  for the leads. A 5 mm BMS fits on top of the pack with 3 mm left under the deck for the
+  strap.
 - The **front bay** (ahead of the front motors) takes the switch bodies hanging from the
   deck. The **rear bay** has two piers that carry the rear deck screws and the four
   horizontal mast inserts.
 - The **deck** closes the tub with four M3 screws. It carries the board on four standoffs
-  with inserts (board left edge, the Glyph USB-C side, faces forward), the rocker (main
-  power) and toggle (motor kill) in the front margin, four corner slots for the motor leads
+  with inserts (board left edge, the Glyph USB-C side, faces forward), the two toggle
+  switches in the front margin (main power front right, motor kill front left), four corner slots for the motor leads
   just outside the board corners, and a balance-lead port on each side.
 - The **mast** is a U-channel bolted to the rear wall. The BU03-Kit slides down two grooves
   from the top (antenna up, component side facing rearward) until its lower edge seats on
@@ -98,9 +100,9 @@ PETG minimum layer time makes small parts slow when printed one at a time.
 |---|---|---|---|---|
 | 1 | `body.stl` x1 (58.1 cm3) | floor on the bed | 2 h 27 min | 61 g |
 | 2 | `wheel.stl` x4 (8.5 cm3 each), `motor_clamp.stl` x4 (0.8 cm3 each) | wheels inner face down, clamps on their side | 1 h 42 min | 42 g |
-| 3 | `deck.stl` x1 (18.9 cm3) | top face up, standoffs up | 43 min | 18 g |
+| 3 | `deck.stl` x1 (19.4 cm3) | top face up, standoffs up | 43 min | 18 g |
 | 4 | `mast.stl` x1 (20.9 cm3) | lying on the face that bears on the rear wall | 44 min | 22 g |
-| | **car total** | | **5 h 34 min** | **143 g** |
+| | **car total** | | **5 h 34 min** | **144 g** |
 | optional | `cover.stl` x1 (12.9 cm3) | roof down, posts up | 45 min | 14 g |
 
 Every part fits the K1C bed (largest: mast 146 x 39 x 18 mm, body 130 x 92 x 35 mm) and
@@ -135,8 +137,7 @@ prints without supports.
 | 1.75 mm filament, 5 mm long | 2 | BU03 retaining pins in the mast |
 | Hook-and-loop strap 20 mm wide, about 250 mm long (or two cable ties up to 3 mm wide) | 1 | battery, through the floor slots |
 | Rubber bands, about 150 mm unstretched circumference, up to 4 mm wide (for example size 32) | 8 | two per wheel, in the grooves |
-| Snap-in rocker switch, 19.2 x 13.0 mm cut-out (KCD1 type) | 1 | main power, deck front right |
-| Toggle (flick) switch with a 6 mm bushing and nut | 1 | motor kill, deck front left |
+| Toggle (flick) switch with a 6 mm threaded collar and nut | 2 | main power (deck front right) and motor kill (deck front left) |
 | Double-sided foam tape (optional) | | under the pack and the BMS |
 
 Heat-set inserts: hole diameter is `INSERT_OD - 0.6` (4.0 mm for 4.6 mm inserts), depth 6 mm.
@@ -157,10 +158,12 @@ Set them with the soldering iron before any other assembly.
    about 1.2 mm to the wall (a folded business card). Tighten the set screw with a 1.5 mm L
    key through the open outer face. Stretch two rubber bands into the grooves.
 5. Battery: optional foam tape on the floor, pack in the bay with its main leads towards
-   the front, strap through the floor slots and over the pack (and the BMS if fitted). Main
-   leads forward between the two front motors into the front bay.
-6. Switches: snap the rocker into the deck from above; fit the toggle from below with its
-   nut on top. Wire both before closing the body.
+   the rear, strap through the floor slots and over the pack (and the BMS if fitted). Take
+   the leads to the rear, over the rear motor, up through the rear deck slot (`REAR_SLOT`)
+   and into the board's battery terminal J1 from behind (J1 sits at the rear of the board
+   with its wire entry facing the rear).
+6. Switches: fit both toggle switches from below with their nuts on top (main power front
+   right, motor kill front left). Wire both before closing the body.
 7. Deck: feed each motor lead up through the nearest corner slot and the balance lead up
    through a side port (it stays there for charging), then fit the deck with 4 M3 x 8.
 8. Board: 4 M3 x 8 into the standoffs (M3 x 25 if the cover goes on now), plug the motor
@@ -188,8 +191,8 @@ that `out/checks.txt` still reports no interference.
 | `GB_FACE_HOLE` | bearing boss diameter on the gearbox face, plus 1 mm or more | 6.5 | skin hole; the boss must protrude less than `SKIN_T + WHEEL_GAP` (2.0 mm) |
 | `BAT_ALONG_Y`, `BAT_ALONG_X`, `BAT_H` | 3S pack length, width, thickness including shrink wrap and lead exits | 70, 50, 25 (measured) | battery bay guides, strap slots, wheelbase check, deck height |
 | `BMS_X`, `BMS_Y`, `BMS_H` | TDT 3S BMS outline and thickness with wires | 45, 45, 5 | deck height (BMS rests on the pack) |
-| `MAIN_SW_RECT`, `MAIN_SW_BODY`, `MAIN_SW_PANEL_T` | rocker cut-out from its datasheet or by fitting, body size below the bezel, panel thickness its clips need | 19.2 x 13.0, 12.6 x 18.6 x 18, 1.6 | deck cut-out and local thinning, front bay clearance |
-| `KILL_SW_HOLE`, `KILL_SW_BODY` | toggle bushing diameter, body size below the panel | 6.2, 8.5 x 13 x 16 | deck hole, front bay clearance |
+| `KILL_SW_HOLE`, `KILL_SW_BODY` | threaded collar of the toggle switches (measured 6 mm; the hole is used for both switches), body size below the panel | 6.4 (measured collar), 8.5 x 13 x 16 | deck holes, front bay clearance |
+| `MAIN_SW_TYPE`, `MAIN_SW_RECT`, `MAIN_SW_BODY`, `MAIN_SW_PANEL_T` | `"toggle"` by default; set `"rocker"` for a snap-in rocker, then measure its cut-out, body size below the bezel and the panel thickness its clips need | toggle; rocker 19.2 x 13.0, 12.6 x 18.6 x 18, 1.6 | main-switch deck cut-out and local thinning, front bay clearance |
 | `BU03_W`, `BU03_L` | BU03-Kit PCB width and length without the antenna overhang | 35.56, 55 | mast grooves, PCB seat height |
 | `BU03_ANT_OVER`, `BU03_ANT_W`, `BU03_MOD_T` | how far the module's antenna part overhangs the top edge, its width, module thickness | 8.5, 20, 3 | antenna centre height (`BU03_ANTENNA_Z` is the centre of the overhang) |
 | `BU03_GRIP` | free PCB margin along both long edges (no parts or pins within it) | 0.8 | groove depth |
@@ -238,8 +241,9 @@ than the tread (allowance for rubber bands) over the wheel width.
 - The wheel press fit depends on the printer; print one wheel first and adjust `SHAFT_FIT`.
 - The BU03-Kit holder assumes no parts or pins within 0.8 mm of the long edges and up to
   12 mm of pins behind the PCB; the header and USB positions are not known.
-- The rocker and toggle cut-outs are datasheet typicals; check them against the switches in
-  hand before printing the deck.
+- The toggle switch hole is 6.4 mm for the measured 6 mm collar; the switch body sizes
+  (`MAIN_SW_BODY`, `KILL_SW_BODY`) are still estimates, so check them against the switches
+  in hand before printing the deck.
 - The mast is a 120 mm cantilever above its top screw. Its stiffness has not been tested; if
   it sways, a second bracket from the mast to the deck rear edge is the next step.
 - Print times are OrcaSlicer estimates with a generic PETG profile; the real time on the K1C
