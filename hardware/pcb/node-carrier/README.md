@@ -28,7 +28,7 @@ Pin map: [`PINS.md`](PINS.md). Parts and pad nets: [`netlist.md`](netlist.md) (g
 | J5 | 1x5 male header, TFT pins 10-14 (touch) | left, beside the left socket | T_CLK, T_CS, T_DIN, T_DO, T_IRQ, pin 1 at the top |
 | J4 | 1x4 male header, keys board | top left | 1 KEYS_REF, 2 LED, 3 GND, 4 KEYS, pin 1 at the top. Same order as the keys board's J1, so the four jumpers run straight |
 | J3 | JST-XH 2P, UPS input | bottom left | Pin 1 UPS + (about 5 V), pin 2 GND. Check the HW-465A output polarity with a meter before plugging in |
-| D2 | 1N5819 Schottky | bottom left | UPS + to the Glyph's 5V pin (VB), so the Glyph's USB-C cannot back-feed the UPS board. Band (cathode) toward the Glyph |
+| D2 | 1N5819 Schottky, or a 1N4740A to 1N4756A Zener | bottom left | UPS + to the Glyph's 5V pin (VB), so the Glyph's USB-C cannot back-feed the UPS board. Band (cathode) toward the Glyph. A 10 to 47 V Zener fitted this way round is a plain silicon diode (about 0.9 V drop); not 1N4728A to 1N4734A, which break down at or below 5 V and would let USB power through backwards |
 | J1 | JST-XH 6P, UWB port (optional) | top right | IF-12 order: 1 GND, 2 5V, 3 3V3, 4 TX, 5 RX, 6 RST. Fit it only on a node that talks to a UWB kit over UART |
 
 The TFT connects with 14 female-female jumpers: its pins 1-9 go to J2 and its pins 10-14 to J5. The two headers sit
@@ -72,7 +72,7 @@ it.
 2. Male headers J2, J4, J5.
 3. Female sockets last: 1x10 for Glyph pins 1-10 (left row, starting at the antenna end) and 1x15 for pins 14-28
    (right row, starting at the antenna end). The Glyph's EN, BAT and RST pins hang free at the USB end.
-4. Before the Glyph goes in: with J3 plugged and the UPS on, measure about 4.7 V (5 V minus the Schottky drop) on
+4. Before the Glyph goes in: with J3 plugged and the UPS on, measure about 4.7 V (5 V minus the diode drop; about 4.1 V with a 1N47xx Zener) on
    the VB socket, and no voltage on the 3V3 sockets.
 
 ## Checks
