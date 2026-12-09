@@ -4,20 +4,20 @@ Result: all checks pass
 Interference pairs checked: 518; overlap tolerance 0.01 mm3.
 
 ## Box layout
-- dwm: interior 101.0 x 35.6 x 94.8 (W x D x H); outside 116.2 x 38.0 x 97.3 incl. lid and screw ears; antenna centre 89.1 above the box bottom; mount axis x = 60.2 (estimated centre of mass x = 60.2); layout mirrored (USB on the left edge)
+- dwm: interior 101.0 x 35.6 x 94.8 (W x D x H); outside 116.2 x 38.0 x 97.3 incl. lid and screw ears; antenna centre 88.6 above the box bottom; mount axis x = 60.2 (estimated centre of mass x = 60.2); layout mirrored (USB on the left edge)
   antenna tip to top wall 3.0 mm air + 1.26 mm PETG
-- bu03: interior 93.6 x 35.6 x 94.8 (W x D x H); outside 108.8 x 38.0 x 97.3 incl. lid and screw ears; antenna centre 88.8 above the box bottom; mount axis x = 33.8 (estimated centre of mass x = 37.7)
+- bu03: interior 93.6 x 35.6 x 94.8 (W x D x H); outside 108.8 x 38.0 x 97.3 incl. lid and screw ears; antenna centre 88.6 above the box bottom; mount axis x = 33.8 (estimated centre of mass x = 37.7)
   antenna tip to top wall 3.0 mm air + 1.26 mm PETG
 
 ## Stand height stack
-- dwm: target 500 mm, 2 segment(s) of 186.9 mm body (+30 mm spigot), head neck 0.0 mm, box bottom at 410.9 mm, antenna centre at 500.0 mm
-- bu03: target 160 mm, 0 segment(s) of 0.0 mm body (+30 mm spigot), head neck 34.0 mm, box bottom at 71.2 mm, antenna centre at 160.0 mm
+- dwm: target 500 mm, 2 segment(s) of 187.1 mm body (+30 mm spigot), head neck 0.0 mm, box bottom at 411.4 mm, antenna centre at 500.0 mm
+- bu03: target 160 mm, 0 segment(s) of 0.0 mm body (+30 mm spigot), head neck 34.2 mm, box bottom at 71.4 mm, antenna centre at 160.0 mm
 
 ## Tipping estimate (static, rigid, on a level floor)
-- dwm at 500 mm, ballast 0 g: total 251 g, centre of mass 343 mm high and 0 mm off the mast axis, support inradius 102 mm -> tips at 16 deg tilt or a 0.50 N (51 gf) sideways push at the antenna
-- dwm at 500 mm, ballast 400 g: total 651 g, centre of mass 139 mm high and 0 mm off the mast axis, support inradius 102 mm -> tips at 36 deg tilt or a 1.30 N (132 gf) sideways push at the antenna
-- bu03 at 160 mm, ballast 0 g: total 198 g, centre of mass 95 mm high and 3 mm off the mast axis, support inradius 102 mm -> tips at 46 deg tilt or a 1.20 N (122 gf) sideways push at the antenna
-- bu03 at 160 mm, ballast 400 g: total 598 g, centre of mass 39 mm high and 1 mm off the mast axis, support inradius 102 mm -> tips at 69 deg tilt or a 3.69 N (377 gf) sideways push at the antenna
+- dwm at 500 mm, ballast 0 g: total 252 g, centre of mass 344 mm high and 0 mm off the mast axis, support inradius 102 mm -> tips at 16 deg tilt or a 0.50 N (51 gf) sideways push at the antenna
+- dwm at 500 mm, ballast 400 g: total 652 g, centre of mass 140 mm high and 0 mm off the mast axis, support inradius 102 mm -> tips at 36 deg tilt or a 1.30 N (133 gf) sideways push at the antenna
+- bu03 at 160 mm, ballast 0 g: total 199 g, centre of mass 95 mm high and 3 mm off the mast axis, support inradius 102 mm -> tips at 46 deg tilt or a 1.21 N (123 gf) sideways push at the antenna
+- bu03 at 160 mm, ballast 400 g: total 599 g, centre of mass 39 mm high and 1 mm off the mast axis, support inradius 102 mm -> tips at 69 deg tilt or a 3.70 N (378 gf) sideways push at the antenna
 
 ## Build volume (print pose, K1C 220 x 220 x 250 with margin)
 - PASS clamp_tab.stl: 9.0 x 7.0 x 2.0
@@ -25,10 +25,10 @@ Interference pairs checked: 518; overlap tolerance 0.01 mm3.
 - PASS lid_dwm_A1.stl: 116.2 x 97.3 x 4.2
 - PASS lid_dwm_A2.stl: 116.2 x 97.3 x 4.2
 - PASS lid_dwm_A3.stl: 116.2 x 97.3 x 4.2
-- PASS mast_segment_anchor.stl: 20.0 x 20.0 x 216.9
+- PASS mast_segment_anchor.stl: 20.0 x 20.0 x 217.1
 - PASS stand_base.stl: 207.9 x 207.9 x 32.2
 - PASS stand_head_anchor.stl: 41.0 x 30.0 x 35.0
-- PASS stand_head_lane.stl: 41.0 x 30.0 x 69.0
+- PASS stand_head_lane.stl: 41.0 x 30.0 x 69.2
 - PASS tray_bu03_rocker.stl: 108.7 x 97.6 x 36.8
 - PASS tray_bu03_toggle.stl: 108.7 x 97.6 x 36.8
 - PASS tray_dwm_rocker.stl: 116.2 x 97.6 x 36.8

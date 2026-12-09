@@ -13,10 +13,12 @@ from geom import box, cut, fuse, xcyl, ycyl, zcyl
 from layout import BoxLayout
 
 
-def corner_brackets(lay: BoxLayout, x0, x1, z0, z1, d_back, d_front, skip_edges=()) -> list[Part]:
+def corner_brackets(lay: BoxLayout, x0, x1, z0, z1, d_back, d_front, skip_edges=(), top_avoid=None) -> list[Part]:
     """Support pads under the PCB corners and L-shaped fences just outside them.
 
     skip_edges: any of "top", "bottom" to leave out the fence strips along that PCB edge (connectors there).
+    top_avoid: (xa, xb) span of something beyond the top edge (the antenna overhang): the top fence strips stop
+    PCB_CLEAR short of it, and a strip with nothing left is left out.
     """
     y = lay.y
     c, t, ln, cl = P.CORNER_PAD, P.FENCE_T, P.FENCE_LEN, P.PCB_CLEAR
@@ -30,8 +32,17 @@ def corner_brackets(lay: BoxLayout, x0, x1, z0, z1, d_back, d_front, skip_edges=
         parts.append(box(cx, cx - sx * c, y_pad, y_back, cz, cz - sz * c))
         parts.append(box(cx + sx * cl, cx + sx * (cl + t), y_fence, y_back, cz - sz * ln, cz + sz * (cl + t)))
         edge = "bottom" if sz < 0 else "top"
-        if edge not in skip_edges:
-            parts.append(box(cx - sx * ln, cx + sx * (cl + t), y_fence, y_back, cz + sz * cl, cz + sz * (cl + t)))
+        if edge in skip_edges:
+            continue
+        xa, xb = sorted((cx - sx * ln, cx + sx * (cl + t)))
+        if edge == "top" and top_avoid is not None and top_avoid[0] - cl < xb and top_avoid[1] + cl > xa:
+            if sx > 0:
+                xa = max(xa, top_avoid[1] + cl)
+            else:
+                xb = min(xb, top_avoid[0] - cl)
+            if xb - xa < t:
+                continue
+        parts.append(box(xa, xb, y_fence, y_back, cz + sz * cl, cz + sz * (cl + t)))
     return parts
 
 
@@ -50,7 +61,8 @@ def build_tray(variant: str, switch: str = "rocker") -> Part:
     features += corner_brackets(lay, lay.ux0, lay.ux1, lay.uz0, lay.uz1, lay.ups_d0, lay.ups_d1)
     # UWB board seat
     skip = ("bottom",) if lay.b["usb_edge"] == "bottom" else ()
-    features += corner_brackets(lay, lay.bx0, lay.bx1, lay.bz0, lay.bz1, lay.b_d0, lay.b_d1, skip)
+    features += corner_brackets(lay, lay.bx0, lay.bx1, lay.bz0, lay.bz1, lay.b_d0, lay.b_d1, skip,
+                                top_avoid=(lay.ant["x0"], lay.ant["x1"]))
     # Clamp posts beside the UWB PCB; their tops are flush with the component face
     for _, x, z in lay.clamps:
         features.append(ycyl(x, z, P.CLAMP_POST_D / 2, y(lay.b_d1), y(0.0)))

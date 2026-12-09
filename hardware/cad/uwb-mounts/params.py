@@ -105,12 +105,12 @@ DWM = dict(
     w=43.0,  # PCB edge that carries the antenna (maintainer measured 55 x 43; MEASURE which edge)
     h=55.0,
     t=1.6,
-    ant_w=14.0,  # MEASURE: width of the module part that overhangs the PCB
-    ant_len=8.0,  # antenna overhang beyond the PCB edge (inputs: ~8)
-    ant_u=None,  # MEASURE: left end of the overhang from the PCB left edge; None = centred
-    ant_t=3.0,  # MEASURE: module thickness at the overhang
-    back_clear=5.0,  # MEASURE: tallest part or pin end on the back of the PCB
-    front_clear=22.0,  # MEASURE: tallest part on the front incl. Dupont housings on J10 and the wire bend
+    ant_w=20.0,  # measured: width of the module part that overhangs the PCB
+    ant_len=9.0,  # measured: antenna overhang beyond the PCB edge
+    ant_u=4.0,  # PHOTO (scaled): left end of the overhang from the PCB left edge (the USB edge); None = centred
+    ant_t=3.0,  # measured: module thickness at the overhang
+    back_clear=5.0,  # MEASURE: tallest part or solder joint on the back of the PCB (no header is fitted)
+    front_clear=22.0,  # room for power leads on J10 pins 2 and 6: soldered in (no header fitted) or Dupont on a 3-pin header
     usb_kind="micro",
     usb_edge="left",  # PHOTO: J9 and J20 are on the left edge seen with the antenna up and components towards you
     usb_pos=(31.0, 42.0),  # PHOTO (scaled): centre of each port along that edge, from the antenna edge (v)
@@ -123,11 +123,11 @@ BU03 = dict(
     w=35.56,
     h=55.0,
     t=1.6,
-    ant_w=14.0,  # MEASURE
-    ant_len=8.5,
+    ant_w=13.0,  # measured
+    ant_len=9.0,  # measured
     ant_u=None,  # MEASURE (None = centred)
-    ant_t=3.0,  # MEASURE
-    back_clear=5.0,  # MEASURE
+    ant_t=3.0,  # measured
+    back_clear=5.0,  # MEASURE: the header pins are soldered; which side they point to is not known yet
     front_clear=20.0,  # MEASURE: Dupont housings on the 5V/GND pins plus the wire bend
     usb_kind="c",
     usb_edge="bottom",  # inputs: USB on the edge opposite the antenna
