@@ -9,8 +9,8 @@
     "body.stl x1"
    ],
    "orientation": "floor on the bed",
-   "time_s": 8825,
-   "time": "2h 27m 5s",
+   "time_s": 8845,
+   "time": "2h 27m 25s",
    "grams": 61.16,
    "metres": 20.02
   },
@@ -20,10 +20,10 @@
     "deck.stl x1"
    ],
    "orientation": "top face up",
-   "time_s": 2555,
-   "time": "42m 35s",
-   "grams": 17.77,
-   "metres": 5.82
+   "time_s": 2551,
+   "time": "42m 31s",
+   "grams": 18.14,
+   "metres": 5.94
   },
   {
    "plate": "wheels_and_clamps",
