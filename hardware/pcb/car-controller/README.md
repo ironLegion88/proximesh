@@ -39,7 +39,7 @@ places the parts, lays the tracks and GND pour, runs DRC and writes every fabric
 | J1 | Phoenix MKDS 2-pin, 5.08 mm | rear edge | 3S battery: pin 1 BAT+ (square pad, lower), pin 2 GND. Wire entry faces the rear edge |
 | J2 | JST-XH 2P, main switch lead | rear edge, top | Pin 1 BAT+ from J1, pin 2 to VBAT. The switch's two wires go to this plug |
 | J3 | JST-XH 2P, kill switch lead | rear edge, below J2 | Pin 1 VBAT, pin 2 VMOT. Cuts both motor bucks only; the Glyph stays powered |
-| D1 | 1N5819 Schottky | front right, beside U2 | Feeds 5 V to the Glyph's 5V pin (VB), so the Glyph's USB-C cannot back-feed the buck. Band (cathode) toward the Glyph |
+| D1 | 1N5819 Schottky, or a 1N4740A to 1N4756A Zener (see [Power](#power)) | front right, beside U2 | Feeds 5 V to the Glyph's 5V pin (VB), so the Glyph's USB-C cannot back-feed the buck. Band (cathode) toward the Glyph |
 | R1, R2 | 47k, 10k | R1 behind U2, R2 under the Glyph's antenna end | VBAT divider to GPIO4: 12.6 V reads 2.21 V |
 | R3, R5 | 33k, 10k | R3 behind U2, R5 beside R2 | VMOT divider to GPIO5 (kill switch sense): 12.6 V reads 2.93 V, 0 V when the kill switch is off |
 | R4 | 10k | under the Glyph, front | STBY pull-down: both drivers stay asleep until the firmware drives GPIO6 high |
@@ -131,6 +131,10 @@ Notes:
 - The DRV8833's VM limit is 10.8 V and a full 3S pack is 12.6 V, so U5 and U6 must be set to 10.0 V before they
   are fitted.
 - On USB power alone (main switch off) the Glyph runs, but the BU03 port and the drivers have no supply.
+- D1 (and the diode in the BU03-Kit's 5 V lead): a 1N5819 drops about 0.3 V, so VB sits at about 4.7 V. If no
+  1N5819 is at hand, a 1N4740A to 1N4756A (10 to 47 V Zener, same DO-41 body) fitted the same way round, band
+  toward the Glyph, works as a plain silicon diode: about 0.9 V drop, VB about 4.1 V. Do not use 1N4728A to
+  1N4734A: they break down at 3.3 to 5.6 V, at or below the 5 V rail, so USB power would get through backwards.
 - Battery sense reads VBAT after the main switch. Kill sense reads VMOT after the kill switch.
 
 ## In-house process rules
@@ -196,7 +200,7 @@ Do not etch until the DRV8833 and MP1584 holes match the 1:1 print.
 5. Set the bucks on the bench, unloaded, with a multimeter. Feed each module 12 V from a supply with a 0.3 A
    current limit. Set U4 to 5.0 V, and U5 and U6 to 10.0 V. Recheck at 12.6 V in, then fit all three.
 6. First power-up: supply on J1 (12 V, 0.3 A limit), no Glyph and no driver modules.
-   - Main switch on: 5.0 V on J8 pin 1, and about 4.7 V on the VB socket.
+   - Main switch on: 5.0 V on J8 pin 1, and about 4.7 V on the VB socket (about 4.1 V with a 1N47xx in D1).
    - Kill switch on: 10.0 V on the VM pad of U2 and of U3. Kill switch off: 0 V on both.
 7. Fit both driver modules (7-pin header on the input row, see above), then the Glyph.
 
