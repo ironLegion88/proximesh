@@ -48,8 +48,8 @@ M3_WASHER_T = 0.5
 UPS_L = 88.8  # measured (caliper): PCB length (USB-C end to output end)
 UPS_W = 43.0  # measured (caliper): PCB width
 UPS_PCB_T = 1.6  # MEASURE
-UPS_UNDER = 9.0  # height of the support posts: measured 8.0 capacitor + 1.0 margin (keeps the keys board clear of the jumpers)
-UPS_UNDER_PARTS = 8.0  # measured tallest part under the PCB (model only)
+UPS_UNDER = 11.0  # height of the support posts: 10.0 capacitor allowance + 1.0 margin
+UPS_UNDER_PARTS = 10.0  # tallest part under the PCB: 8.0 measured, 10.0 allowed for other boards (model only)
 UPS_HOLDER_H = 22.0  # measured top of the 18650 holder (cell fitted) above the PCB top
 UPS_HOLDER_GAP_USB = 7.0  # PHOTO PCB edge to holder at the USB-C end
 UPS_HOLDER_GAP_OUT = 4.8  # PHOTO PCB edge to holder at the other end
@@ -152,7 +152,7 @@ CAP_FLAT = 0.5  # DESIGN depth of the anti-rotation flat on UP, DOWN and BACK ca
 CAP_MARK_DEPTH = 0.4  # DESIGN engraved symbol on the cap top
 
 # ----------------------------------------------------------------------------------------------- power switch
-PWR_SW = "rocker"  # MEASURE "rocker" or "toggle"; build_all writes a base for each
+PWR_SW = "toggle"  # chosen: flick switch with a 6 mm threaded collar; build_all writes a base for each
 ROCKER_CUT = (13.2, 19.2)  # MEASURE panel cut-out, width (Y) x height (Z); KCD1-type snap-in rocker
 ROCKER_BEZEL = (15.0, 21.0, 2.5)  # MEASURE bezel width, height, thickness outside the wall
 ROCKER_DEPTH = 24.0  # MEASURE body + terminals + bent wires behind the wall
