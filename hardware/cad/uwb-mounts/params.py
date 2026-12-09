@@ -103,7 +103,7 @@ USB_CUTOUT_MARGIN = 1.0  # cut-out bigger than the overmold by this much per sid
 
 # Micro-USB plug envelope (DWM3001CDK J9/J20)
 MICROUSB_RECEPTACLE = (7.5, 2.6, 5.7)
-MICROUSB_OVERMOLD = (11.0, 7.5, 25.0)
+MICROUSB_OVERMOLD = (12.0, 8.0, 25.0)  # width, thickness (cable housing in use), length
 
 # --- UWB boards ----------------------------------------------------------------------------------------------
 # u/v positions are in board coordinates (top-left origin, antenna edge up, component side towards you).
@@ -124,7 +124,7 @@ DWM = dict(
     usb_y=1.5,  # measured (caliper): port centre above the PCB component face
     hold="clamps",  # corner pads, L fences and four clamp tabs on posts beside the side edges
     clamp_v=(10.0, 51.5),  # tab positions along the left and right edges; keep clear of the USB ports (edges checked clear)
-    led_window=(23.7, 13.0, 18.0, 10.0),  # ESTIMATE: u, v, width, height of the light window; LED group 12 x 5 (measured) centred near (32.7, 18), with 3 / 2.5 mm margin
+    led_window=(27.0, 18.0, 8.0, 15.0),  # u, v, width, height of the light window: LED group at (28.5, 19.5), 5 wide x 12 high (measured), plus 1.5 per side
 )
 BU03 = dict(
     name="BU03-Kit",

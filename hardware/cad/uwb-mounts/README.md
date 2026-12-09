@@ -206,9 +206,9 @@ Measure with calipers; change the value in `params.py` and run `python build_all
 | `DWM["ant_w"]`, `ant_u`, `ant_len`, `ant_t` | Width and left offset of the module part beyond the PCB edge, overhang length, thickness | 20, 4.5 from the USB edge, 9, 3 (measured) | RF keep-out, top clearance |
 | `DWM["back_clear"]` | Tallest thing on the back of the PCB (solder joints; no header is fitted) | 5 (measured) | Corner pad height |
 | `DWM["front_clear"]` | Room on the front for the power leads on J10 pins 2 and 6 (soldered in, or Dupont housings on a 3-pin header) and their bend | 22 | Box depth (checked) |
-| `DWM["usb_edge"]`, `usb_pos`, `usb_y` | Edge carrying J9 and J20 (seen from the component side, antenna up), each port's centre from the antenna edge, port centre above the PCB | left, (30, 41), 1.5 (caliper) | Side-wall slot (the box is mirrored for `left`) |
+| `DWM["usb_edge"]`, `usb_pos`, `usb_y` | Edge carrying J9 and J20 (seen from the component side, antenna up), each port's centre from the antenna edge, port centre above the PCB | left, (30, 41), 1.5 (caliper); cable housing 12 x 8 (`MICROUSB_OVERMOLD`) | Side-wall slot, 25 x 10 over both ports (the box is mirrored for `left`) |
 | `DWM["clamp_v"]` | Two spots on each side edge (distance from the antenna edge) with no parts within 2.5 mm of the edge | (10, 51.5) (checked clear) | Clamp posts and tabs |
-| `DWM["led_window"]` | LED area from the PCB's top-left corner: u, v, width, height | (23.7, 13, 18, 10): the 12 x 5 LED group (measured) placed by eye about 32.7 in and 18 down, with 3 / 2.5 mm margin; measure its offsets before printing the lids | Light window in the lid |
+| `DWM["led_window"]` | LED area from the PCB's top-left corner: u, v, width, height | (27, 18, 8, 15): the LED group at (28.5, 19.5), 5 wide and 12 high (caliper), plus 1.5 per side | Light window in the lid |
 | `BU03["w"]`, `h`, `t` | BU03-Kit PCB outline (`w` is the antenna edge) and thickness | 35.56 x 64.5 x 1.6 (caliper) | Fences, standoffs, box height |
 | `BU03["ant_w"]`, `ant_len`, `ant_t` | Module overhang beyond the antenna edge (centred) | 13, 9, 3 (measured) | RF keep-out, top clearance |
 | `BU03["holes"]` | Mounting-hole centres (u, v) from the PCB's top-left corner | (5.9, 49.3), (29.66, 49.3) (caliper: 15.2 from the USB edge, 5.9 in from each long edge); holes about 3.0 | Standoffs and their screws |
@@ -241,8 +241,6 @@ tuned K1C; if the first joint is tight, sand the spigot rather than reprinting.
   centre, photo estimate).
 - The DWM3001CDK side edges are checked clear at `clamp_v`; its corner pads (and the HW-465A's) assume free
   corners on the back of the board.
-- The DWM3001CDK LED window in the lids is placed by eye (see the table); the trays do not depend on it.
-- The micro-USB cut-out assumes an 11 x 7.5 mm cable overmould (unmeasured); the slot is 1 mm bigger per side.
 - Stability without ballast is low on the anchors (see above).
 - The mast segments are tall and thin: use the brim and check first-layer adhesion.
 - The two joint screws only line up in one of the four ways a square spigot fits; turn the part until both
