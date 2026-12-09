@@ -74,6 +74,7 @@ CENTER_GAP = 12.4         # gap between the two encoder plugs on one axle
 WHEELBASE = 88.0
 FRONT_BAY = 16.8          # front bay depth (switch bodies) beyond the front motor clamps
 REAR_BAY = 8.8            # rear bay depth (mast piers) beyond the rear motors
+REAR_PIER_D = 7.0         # rear pier depth from the rear wall's inner face: 2 mm of pier inside the rear deck inserts
 MOTOR_FIT = 0.2           # clearance around the gearbox in its pocket and cradle
 
 # Motor clamp (one per motor, two M2 screws tapped into the cradle bosses)
@@ -128,7 +129,7 @@ ARM_BUTTON = (8.75, 14.25)   # board (x, y) of the ARM button (car controller SW
 ARM_HOLE_D = 12.0         # roof opening over the ARM button when ARM_BUTTON is set
 
 # Deck screw positions (into inserts in the body)
-DECK_SCREWS = ((62.5, 39.0), (62.5, -39.0), (-55.0, 21.0), (-55.0, -21.0))
+DECK_SCREWS = ((62.5, 39.0), (62.5, -39.0), (-56.0, 21.0), (-56.0, -21.0))
 
 # --------------------------------------------------------------------------- mast and BU03
 # BU03-Kit board frame: seen from the component side with the antenna edge at the top, u from the

@@ -81,7 +81,7 @@ def deck_supports():
     x_in = P.BODY_X0 + P.WALL_T - 0.01
     for sy in (-1, 1):
         ya, yb = sorted((sy * 6.0, sy * 26.0))
-        out.append(box(x_in, x_in + 6.0 + 0.01, ya, yb, P.FLOOR_Z1 - 0.01, P.DECK_Z0))
+        out.append(box(x_in, x_in + P.REAR_PIER_D + 0.01, ya, yb, P.FLOOR_Z1 - 0.01, P.DECK_Z0))
     return out
 
 
