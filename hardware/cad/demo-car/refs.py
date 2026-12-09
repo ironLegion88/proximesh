@@ -81,20 +81,26 @@ def bu03():
     return pcb, module + parts
 
 
+def _toggle(x, y):
+    bx, by, depth = P.KILL_SW_BODY
+    t = box(x - bx / 2, x + bx / 2, y - by / 2, y + by / 2, P.DECK_Z1 - depth, P.DECK_Z0 - 0.3)
+    t += cyl_z(x, y, P.DECK_Z0 - 0.3, P.DECK_Z1 + 9.0, P.KILL_SW_HOLE - 0.3)
+    t += cyl_z(x, y, P.DECK_Z1 + 9.0, P.DECK_Z1 + 20.0, 3.0)
+    return t
+
+
 def switches():
-    """Rocker (main) and toggle (motor kill) envelopes: bezel above the deck, body below."""
+    """Main power and motor kill switch envelopes: collar and lever above the deck, body below."""
     out = []
     x, y = P.MAIN_SW_POS
-    ay, ax = P.MAIN_SW_RECT
-    bx, by, depth = P.MAIN_SW_BODY
-    rocker = box(x - bx / 2, x + bx / 2, y - by / 2, y + by / 2, P.DECK_Z1 - depth, P.DECK_Z1)
-    rocker += box(x - ax / 2 - 1, x + ax / 2 + 1, y - ay / 2 - 1, y + ay / 2 + 1,
-                  P.DECK_Z1, P.DECK_Z1 + 9.0)
-    out.append(("rocker", rocker))
-    x, y = P.KILL_SW_POS
-    bx, by, depth = P.KILL_SW_BODY
-    toggle = box(x - bx / 2, x + bx / 2, y - by / 2, y + by / 2, P.DECK_Z1 - depth, P.DECK_Z0 - 0.3)
-    toggle += cyl_z(x, y, P.DECK_Z0 - 0.3, P.DECK_Z1 + 9.0, P.KILL_SW_HOLE - 0.3)
-    toggle += cyl_z(x, y, P.DECK_Z1 + 9.0, P.DECK_Z1 + 20.0, 3.0)
-    out.append(("toggle", toggle))
+    if P.MAIN_SW_TYPE == "rocker":
+        ay, ax = P.MAIN_SW_RECT
+        bx, by, depth = P.MAIN_SW_BODY
+        main = box(x - bx / 2, x + bx / 2, y - by / 2, y + by / 2, P.DECK_Z1 - depth, P.DECK_Z1)
+        main += box(x - ax / 2 - 1, x + ax / 2 + 1, y - ay / 2 - 1, y + ay / 2 + 1,
+                    P.DECK_Z1, P.DECK_Z1 + 9.0)
+    else:
+        main = _toggle(x, y)
+    out.append(("rocker" if P.MAIN_SW_TYPE == "rocker" else "toggle_main", main))
+    out.append(("toggle", _toggle(*P.KILL_SW_POS)))
     return out

@@ -108,12 +108,14 @@ FRONT_SLOT = (51.0, 58.0, 28.0, 42.0)    # x0, x1, |y|0, |y|1
 REAR_SLOT = (-57.0, -51.0, 26.0, 38.0)
 BAL_SLOT = (-8.0, 8.0, 36.5, 43.5)       # balance lead port, both sides of the deck
 
-# Switches (deck front margin, bodies hang into the front bay)
+# Switches (deck front margin, bodies hang into the front bay). Both are flick (toggle) switches with a 6 mm
+# threaded collar; MAIN_SW_TYPE = "rocker" brings back a snap-in rocker for main power.
+MAIN_SW_TYPE = "toggle"
 MAIN_SW_RECT = (19.2, 13.0)   # MEASURE rocker cut-out (along Y, along X)
 MAIN_SW_POS = (59.5, -18.0)
 MAIN_SW_PANEL_T = 1.6         # MEASURE panel thickness the rocker's snap clips need
 MAIN_SW_BODY = (12.6, 18.6, 18.0)   # MEASURE rocker body below the panel top (X, Y, depth)
-KILL_SW_HOLE = 6.2            # MEASURE toggle (flick) switch bushing hole
+KILL_SW_HOLE = 6.4            # toggle (flick) switch hole for the measured 6 mm threaded collar (both switches)
 KILL_SW_POS = (59.5, 16.0)
 KILL_SW_BODY = (8.5, 13.0, 16.0)    # MEASURE toggle body below the panel (X, Y, depth)
 

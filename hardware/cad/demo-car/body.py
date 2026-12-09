@@ -52,17 +52,18 @@ def cradle_cuts(cx, side):
 
 
 def battery_guides():
-    """L-shaped corner guides around the battery footprint."""
+    """Guides around the battery footprint. The pack's leads leave one 70 x 25 face at a corner, so the
+    front and rear faces get a stop in the middle only and their corners stay open; the side faces get a
+    guide at each corner."""
     hx = P.BAT_ALONG_X / 2 + P.BAT_CLEAR
     hy = P.BAT_ALONG_Y / 2 + P.BAT_CLEAR
-    t, leg, h = 1.6, 8.0, 6.0
+    t, leg, h, stop_w = 1.6, 8.0, 6.0, 16.0
     z0, z1 = P.FLOOR_Z1 - 0.01, P.FLOOR_Z1 + h
     out = []
     for sx in (-1, 1):
+        xa, xb = sorted((sx * hx, sx * (hx + t)))
+        out.append(box(xa, xb, -stop_w / 2, stop_w / 2, z0, z1))  # front or rear stop, middle of the face
         for sy in (-1, 1):
-            xa, xb = sorted((sx * hx, sx * (hx + t)))
-            ya, yb = sorted((sy * (hy - leg), sy * (hy + t)))
-            out.append(box(xa, xb, ya, yb, z0, z1))
             xa, xb = sorted((sx * (hx - leg), sx * (hx + t)))
             ya, yb = sorted((sy * hy, sy * (hy + t)))
             out.append(box(xa, xb, ya, yb, z0, z1))

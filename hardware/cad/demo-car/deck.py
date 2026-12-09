@@ -49,14 +49,18 @@ def build():
             w, h = x1 - x0, yb - ya
             slot = Pos((x0 + x1) / 2, (ya + yb) / 2) * RectangleRounded(w, h, min(w, h) / 2 - 0.01)
             deck -= prism(slot, P.DECK_Z0 - 1, P.DECK_Z1 + 1)
-    # main switch (rocker): cut-out with the deck thinned from below for the snap clips
     x, y = P.MAIN_SW_POS
-    ay, ax = P.MAIN_SW_RECT
-    deck -= box(x - ax / 2, x + ax / 2, y - ay / 2, y + ay / 2, P.DECK_Z0 - 1, P.DECK_Z1 + 1)
-    thin = P.DECK_T - P.MAIN_SW_PANEL_T
-    if thin > 0:
-        deck -= box(x - ax / 2 - 2.5, x + ax / 2 + 2.5, y - ay / 2 - 2.5, y + ay / 2 + 2.5,
-                    P.DECK_Z0 - 1, P.DECK_Z0 + thin)
+    if P.MAIN_SW_TYPE == "rocker":
+        # main switch (rocker): cut-out with the deck thinned from below for the snap clips
+        ay, ax = P.MAIN_SW_RECT
+        deck -= box(x - ax / 2, x + ax / 2, y - ay / 2, y + ay / 2, P.DECK_Z0 - 1, P.DECK_Z1 + 1)
+        thin = P.DECK_T - P.MAIN_SW_PANEL_T
+        if thin > 0:
+            deck -= box(x - ax / 2 - 2.5, x + ax / 2 + 2.5, y - ay / 2 - 2.5, y + ay / 2 + 2.5,
+                        P.DECK_Z0 - 1, P.DECK_Z0 + thin)
+    else:
+        # main switch (toggle): same hole as the kill switch
+        deck -= cyl_z(x, y, P.DECK_Z0 - 1, P.DECK_Z1 + 1, P.KILL_SW_HOLE)
     # motor kill switch (toggle)
     x, y = P.KILL_SW_POS
     deck -= cyl_z(x, y, P.DECK_Z0 - 1, P.DECK_Z1 + 1, P.KILL_SW_HOLE)
