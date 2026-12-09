@@ -2,21 +2,21 @@
 
 Goal: show that the drivers are off by default and on every fault, measure T_stop (nSLEEP low, at most 100 ms after run_enable expiry) and T_halt (wheels stationary, at most 300 ms), 20 of 20 trials. No floor motion until the G16 authorisation record exists.
 
-This is the checklist for the 4WD car on the car controller board: two DRV8833 (one per side, nSLEEP on GPIO6, nFAULT on GPIO2), four N20 encoder motors, the motor kill switch, battery sense and the ARM button. None of these steps has been run yet with this firmware.
+This is the checklist for the 4WD car on the car controller board: two 16-pin DRV8833 modules (one per side, each on its own 10 V buck, STBY on GPIO6, no nFAULT pin), four N20 encoder motors, the motor kill switch, battery sense and the ARM button. None of these steps has been run yet with this firmware.
 
 ## Before connecting a DRV8833
 
 With no DRV8833 module in its socket and no motor connected:
 
-1. **Motor rail at 10.0 V.** Set each MP1584 on the bench before it is fitted (car controller board README): bench supply at 12.0 V, current limit 0.3 A, the motor buck (one for both drivers) to 10.0 V and the logic buck to 5.0 V at the output with a multimeter, unloaded. The DRV8833 VM maximum is 10.8 V and a full 3S pack is 12.6 V, so an unset motor buck can destroy both drivers. Fitted, with the supply into the battery input and both switches on, recheck both with 12.6 V at the input (motor rail still 10.0 V, never above 10.8 V). Below about 11 V in, the buck cannot hold 10 V and the motor rail follows the input down; note it at 9.9 V.
-2. **EEP (nSLEEP) on the module.** On each DRV8833 module, out of circuit, find what EEP connects to: measure EEP to VM, EEP to GND and follow the module's resistors. If the module pulls EEP up to VM (some do, so that the bare module is always enabled), remove that resistor. With it fitted, the driver can wake with no command from the firmware (the board's 10 k pull-down does not hold EEP low against it) and VM reaches GPIO6 directly; there is no series resistor. After the change EEP must be open to VM.
-3. **ULT (nFAULT) on the module.** ULT must not be pulled up to VM either; the board has no pull-up of its own and relies on GPIO2's internal pull-up to 3.3 V. ULT to VM: open.
-4. **Fit the modules, still no motors.** Firmware running (stub link image), kill switch on: GPIO6 and EEP at both modules read 0 V; `status` shows `nsleep=0` and `nfault=high`. Then `bench on`, `arm`, `duty 0 3000`: nSLEEP goes high for 3 s with both inputs low (no drive). Measure EEP at both modules during that time: at least 2.7 V (the DRV8833 needs 2.5 V on nSLEEP; GPIO6 drives it directly, about 3.3 V).
+1. **Motor rails at 10.0 V.** Set each MP1584 on the bench before it is fitted (car controller board README): bench supply at 12.0 V, current limit 0.3 A, the two motor bucks (U5 right, U6 left) to 10.0 V and the logic buck (U4) to 5.0 V at the output with a multimeter, unloaded. The DRV8833 VM maximum is 10.8 V and a full 3S pack is 12.6 V, so an unset motor buck can destroy its driver. Fitted, with the JP1 wire link in, the supply into the battery input and both switches on, recheck all three with 12.6 V at the input (each motor rail still 10.0 V at its module's VM pad, never above 10.8 V). Below about 11 V in, a buck cannot hold 10 V and its rail follows the input down; note it at 9.9 V.
+2. **STBY (nSLEEP) on the module.** On each DRV8833 module, out of circuit, find what STBY connects to: measure STBY to VM, STBY to GND and follow the module's resistors. If the module pulls STBY up to VM (some do, so that the bare module is always enabled), remove that resistor. With it fitted, the driver can wake with no command from the firmware (the board's 10 k pull-down does not hold STBY low against it) and VM reaches GPIO6 directly; there is no series resistor. After the change STBY must be open to VM.
+3. **No nFAULT.** The 16-pin modules do not bring nFAULT out, and the firmware has `CAR_PIN_NFAULT` at -1. Nothing to check here; step 16 of the sequence does not apply.
+4. **Fit the modules, still no motors.** Firmware running (stub link image), kill switch on: GPIO6 and STBY at both modules read 0 V; `status` shows `nsleep=0` and `nfault=none`. Then `bench on`, `arm`, `duty 0 3000`: nSLEEP goes high for 3 s with both inputs low (no drive). Measure STBY at both modules during that time: at least 2.7 V (the DRV8833 needs 2.5 V on nSLEEP; GPIO6 drives it directly, about 3.3 V).
 
 ## Wiring
 
 1. Mount the car on a stand with the wheels clear of the table. Keep fingers and cables away from the wheels.
-2. Car controller board per `main/car_pins.h` (README pin table): left DRV8833 IN1/IN2 on GPIO 43/44, right on 10/9, nSLEEP 6, nFAULT 2, kill switch sense 5, battery sense 4, encoders FR 13/14, FL 15/16, RR 17/18, RL 35/36, ARM button 7, status LED 37, BU03 A2 into 8.
+2. Car controller board per `main/car_pins.h` (README pin table): left DRV8833 IN1/IN2 on GPIO 44/43, right on 2/9, nSLEEP (STBY) 6, kill switch sense 5, battery sense 4, encoders FR 13/14, FL 15/16, RR 17/18, RL 35/36, ARM button 7, status LED 37, BU03 A2 into 8.
 3. Motors: each side's front motor on its module's A outputs and its rear motor on the B outputs. Encoders on 3V3 from the controller (verify the encoder works at 3.3 V first).
 4. Connect the Glyph to the PC by USB-C for the CLI. Do not toggle DTR/RTS from host tools on this port (reset risk).
 
@@ -41,13 +41,13 @@ Steps 1 to 19 use the stub link, which feeds run_enable from the CLI: build it w
 8. **Speed at full duty.** `duty 85 3000`: read the wheel speeds; `CAR_WHEEL_RPM_FULL_DUTY` = v / (pi x wheel diameter) x 60 / 0.85. Note the motor rail voltage under load.
 9. **T_stop and T_halt by expiry.** `spin 150 1500`: the run_enable lapses by itself after 1.5 s. Read the `[G15]` line or `report`: T_stop must be at most 100 ms, T_halt at most 300 ms. Repeat 20 times; log each.
 10. **T_stop by command.** `spin 150`, then `loserun`; `report`.
-11. **Independent measurement.** Scope nSLEEP (GPIO6, and EEP at one module) against a GPIO or an LED that marks the expiry instant, and an encoder trace, to confirm the firmware timestamps. Record the scope capture with the log.
+11. **Independent measurement.** Scope nSLEEP (GPIO6, and STBY at one module) against a GPIO or an LED that marks the expiry instant, and an encoder trace, to confirm the firmware timestamps. Record the scope capture with the log.
 12. **STOP and disarm.** `spin 150`, `stop`: drivers off immediately. `disarm` likewise, and a long press of the ARM button likewise.
 13. **Controller reset while spinning.** `spin 150`, press the Glyph reset: wheels coast to stop, nSLEEP low, no motion afterwards until `arm`.
 14. **Kill switch while spinning.** `spin 150`, switch the motor rail off: the wheels stop, `status` shows the rail OFF and `armed=0`, the log says "disarmed: motor rail off". Switch it on again: no motion; `arm` (and run_enable) is needed.
 15. **Stall, one wheel at a time.** Current limit on, low speed: hold one wheel with a gloved hand or a block, `spin 100`. Within about 1 s the stall fault latches, the log names the wheel, nSLEEP goes low, the car disarms and the LED blinks at 5 Hz; that side's disagreement count in `status` has gone up. `arm` clears the fault. Repeat for each wheel. Record the stall current from the bench supply.
-16. **Driver fault input.** With the wheels spinning (`spin 100`), touch nFAULT (pad A2) to GND through a 1 k resistor for a moment: nSLEEP goes low at once, `status` shows `faults=0x8 driver` and one ISR latch, and the car is disarmed; `arm` clears it once nFAULT is high again. This checks the input path only; no real over-current is provoked.
-17. **Repeated wake.** `spin 100 1000` twenty times: no driver fault is latched (the latch count in `status` does not change). A fault here would mean nFAULT pulses while the drivers wake.
+16. **Driver fault input.** Not on this board: the 16-pin modules have no nFAULT pin, so there is no input to test. On a board with nFAULT, touch it to GND through a 1 k resistor for a moment with the wheels spinning (`spin 100`): nSLEEP goes low at once, `status` shows `faults=0x8 driver` and one ISR latch, and the car is disarmed; `arm` clears it once nFAULT is high again.
+17. **Repeated wake.** `spin 100 1000` twenty times: all four wheels start and stop every time and no fault is latched.
 18. **Battery low.** While spinning, lower the bench supply to 9.7 V: after about 0.5 s the car disarms ("battery low") and `arm` is refused. Raise it to 10.1 V: still refused; above 10.2 V `arm` works again. Note the motor rail voltage at the low input and confirm the wheels do not move erratically.
 19. **State machine rehearsal (wheels off).** `bench off`, `arm`, `start 0`, `run 3000`: drive state CRUISE while progress advances (turn the wheels by hand to move s). Past the request point `REQUEST` is printed. Without `lease` the car stops at the line (WAIT_AT_LINE). `coord 1`, `lease 6000`: CROSSING needs remaining at least 5000 ms. Let run_enable lapse inside the zone: STOPPED_IN_ZONE.
 20. **Zone rehearsal over the mesh (wheels off).** See the next section.
@@ -96,8 +96,8 @@ Record the coordinator `D` and `S` lines, the car log and `status` output of eac
 | Item | Target | Source |
 |---|---|---|
 | nSLEEP at boot and reset | low | scope |
-| EEP at both modules while enabled | at least 2.7 V | multimeter (Before connecting, step 4) |
-| Motor rail | 10.0 V at 12.0 and 12.6 V input; value at 9.9 V input | multimeter |
+| STBY at both modules while enabled | at least 2.7 V | multimeter (Before connecting, step 4) |
+| Motor rails (left and right) | 10.0 V at 12.0 and 12.6 V input; value at 9.9 V input | multimeter |
 | T_stop | at most 100 ms, 20 of 20 | `report`, scope |
 | T_halt | at most 300 ms, 20 of 20 | `report`, encoder trace |
 | Counts per wheel revolution | for `CAR_GEAR_RATIO` | turn one wheel a known number of turns |
