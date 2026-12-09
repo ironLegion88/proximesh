@@ -11,7 +11,10 @@ keys board on the rev B node carrier. It is a test app, not node firmware.
    jumper wiring uses as an output.
 2. Runs the display at 40 MHz, logs the time for a full-screen fill and draws colour bars, the board's MAC and the
    wiring found.
-3. Reads the touch controller by bit-banged SPI and shows the raw values; a press draws a dot (uncalibrated).
+3. Reads the touch controller by bit-banged SPI and shows the raw values. A press draws a dot where it lands and
+   logs its screen position; the dots stay, so a drag leaves a trail. The mapping uses the raw values at the panel
+   edges (`TOUCH_X_TOP`, `TOUCH_X_BOTTOM`, `TOUCH_Y_LEFT`, `TOUCH_Y_RIGHT` in `main/main.c`): raw X runs along the
+   short side, high at the top, and raw Y along the long side.
 4. Drives KEYS_REF high, reads the keys ladder on GPIO10 and names the key, and blinks the status LED. This is only
    meaningful on the carrier with the keys board fitted.
 
@@ -40,5 +43,9 @@ idf.py -C apps/display-check -p <port> flash monitor
 
 On a Glyph S3 wired with jumpers: the jumper wiring was found (SCK GPIO35, MOSI GPIO36), the power-mode register
 read 0x9C, a full-screen fill took 37 ms at 40 MHz, and the touch controller answered with idle values (x 4095,
-z1 0). RDID4 reads 0 on this module, so the check does not rely on it. A touch press, the carrier wiring and the
-keys board have not been tested yet.
+z1 0). RDID4 reads 0 on this module, so the check does not rely on it.
+
+Touch, on a second Glyph and panel: presses at the corners and the centre all registered, and the edge values in
+`main.c` come from that log. With the earlier fixed mapping the dot showed at the bottom for a press at the top and
+not at all for a press at the bottom; the edge mapping that replaced it has not been checked on the screen yet. The
+carrier wiring and the keys board have not been tested.

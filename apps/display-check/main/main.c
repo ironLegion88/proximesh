@@ -44,6 +44,13 @@ static const char *TAG = "display_check";
 #define LCD_W 320
 #define LCD_H 240
 
+/* Raw touch readings at the screen edges, from presses near the corners on the bench (2.8 in module, landscape).
+ * The controller's X runs along the short side, highest at the top; Y runs along the long side. */
+#define TOUCH_X_TOP 3580
+#define TOUCH_X_BOTTOM 600
+#define TOUCH_Y_LEFT 3740
+#define TOUCH_Y_RIGHT 330
+
 extern const uint8_t font8x14[95][14];
 
 static spi_device_handle_t s_lcd;
@@ -347,7 +354,7 @@ void app_main(void)
     lcd_text(8, 8, "ProxiMesh display check", rgb(255, 255, 255), rgb(0, 0, 0), 2);
     snprintf(buf, sizeof buf, "board %02X:%02X  bus %s  %s", mac[4], mac[5], id_ok ? "OK" : "??", w->name);
     lcd_text(8, 44, buf, id_ok ? rgb(0, 255, 0) : rgb(255, 80, 80), rgb(0, 0, 0), 1);
-    lcd_text(8, 64, "Touch the screen: a dot follows.", rgb(200, 200, 200), rgb(0, 0, 0), 1);
+    lcd_text(8, 64, "Touch the screen: dots mark each press.", rgb(200, 200, 200), rgb(0, 0, 0), 1);
 
     /* Keys ladder on ADC1 (only meaningful on the carrier with the keys board fitted). */
     adc_oneshot_unit_handle_t adc;
@@ -361,7 +368,6 @@ void app_main(void)
     bool have_cali = adc_cali_create_scheme_curve_fitting(&cc, &cali) == ESP_OK;
     const char *last_key = "-";
 
-    int last_x = -1, last_y = -1;
     for (int n = 0;; n++) {
         int raw = 0, mv = 0;
         adc_oneshot_read(adc, KEYS_ADC_CH, &raw);
@@ -387,17 +393,13 @@ void app_main(void)
         snprintf(buf, sizeof buf, "x %4u y %4u z %4u irq %d temp %4u  ", t.x, t.y, t.z1, t.irq, t.temp);
         lcd_text(8, 90, buf, rgb(255, 255, 0), rgb(0, 0, 0), 1);
         if (pressed) {
-            /* raw 12-bit to screen, uncalibrated: X runs along the long side in landscape */
-            int sx = (int)((4095 - t.y) * LCD_W / 4096);
-            int sy = (int)(t.x * LCD_H / 4096);
-            if (last_x >= 0) {
-                lcd_fill(last_x - 3, last_y - 3, 7, 7, rgb(0, 0, 0));
-            }
-            if (sy > 124 && sy < 196) {
-                lcd_fill(sx - 3, sy - 3, 7, 7, rgb(0, 255, 0));
-                last_x = sx;
-                last_y = sy;
-            }
+            /* Raw to screen with the bench calibration above. Dots stay, so all corners can be compared. */
+            int sx = (int)(((int)t.y - TOUCH_Y_LEFT) * (LCD_W - 1) / (TOUCH_Y_RIGHT - TOUCH_Y_LEFT));
+            int sy = (int)(((int)t.x - TOUCH_X_TOP) * (LCD_H - 1) / (TOUCH_X_BOTTOM - TOUCH_X_TOP));
+            sx = sx < 3 ? 3 : (sx > LCD_W - 4 ? LCD_W - 4 : sx);
+            sy = sy < 3 ? 3 : (sy > LCD_H - 4 ? LCD_H - 4 : sy);
+            lcd_fill(sx - 3, sy - 3, 7, 7, rgb(0, 255, 0));
+            ESP_LOGI(TAG, "dot at screen x=%d y=%d", sx, sy);
         }
         vTaskDelay(pdMS_TO_TICKS(50));
     }
