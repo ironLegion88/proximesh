@@ -4,22 +4,24 @@
 #ifndef CAR_PINS_H
 #define CAR_PINS_H
 
-/* Drive: one DRV8833 module per side. On each module AIN1 = BIN1 and AIN2 = BIN2 are joined, so its A and B
- * bridges drive the front and rear motor of that side from one input pair. Both inputs are PWM (LEDC).
- * The left inputs are on UART0's pads (TX, RX): the console is on the native USB, and the ROM boot banner
- * that still toggles GPIO43 at reset reaches a driver held asleep by the nSLEEP pull-down. */
-#define CAR_PIN_L_IN1 43  /* pad TX */
-#define CAR_PIN_L_IN2 44  /* pad RX */
-#define CAR_PIN_R_IN1 10  /* pad A10 */
+/* Drive: one 16-pin DRV8833 module per side. On each module AIN1 = BIN1 and AIN2 = BIN2 are joined on the board,
+ * so its A and B bridges drive the front and rear motor of that side from one input pair. Both inputs are PWM
+ * (LEDC). The left inputs are on UART0's pads (TX, RX): the console is on the native USB, and the ROM boot
+ * banner that still toggles GPIO43 at reset reaches a driver held asleep by the nSLEEP pull-down. */
+#define CAR_PIN_L_IN1 44  /* pad RX */
+#define CAR_PIN_L_IN2 43  /* pad TX */
+#define CAR_PIN_R_IN1 2   /* pad A2 */
 #define CAR_PIN_R_IN2 9   /* pad A9 */
-/* nSLEEP (EEP) of both modules, driven directly, 10 k pull-down on the board. Low = both drivers asleep, every
- * motor output off. The hardware cut-off: driven low first thing at boot, by the run_enable expiry ISR and by
- * every stop path. */
+/* STBY (the DRV8833's nSLEEP) of both modules, driven directly, 10 k pull-down on the board. Low = both drivers
+ * asleep, every motor output off. The hardware cut-off: driven low first thing at boot, by the run_enable expiry
+ * ISR and by every stop path. */
 #define CAR_PIN_NSLEEP 6  /* pad A6 */
-/* nFAULT (ULT) of both modules, open drain, internal pull-up only. Low = over-current or over-temperature. */
-#define CAR_PIN_NFAULT 2  /* pad A2 */
+/* nFAULT of both drivers, open drain, internal pull-up; -1 when the modules do not bring it out (the 16-pin
+ * modules on the car controller board do not). Without it the drivers still shut their outputs on over-current
+ * and over-temperature, and the encoder stall check still latches a fault. */
+#define CAR_PIN_NFAULT -1
 
-/* Motor supply after the motor kill switch (battery voltage, before the motor buck), through 33 k / 10 k
+/* Motor supply after the motor kill switch (battery voltage, before the two motor bucks), through 33 k / 10 k
  * (ADC1 channel 4). */
 #define CAR_PIN_KILL_SENSE 5   /* pad SCL */
 /* 3S pack after the main switch, through 47 k / 10 k (ADC1 channel 3). */
