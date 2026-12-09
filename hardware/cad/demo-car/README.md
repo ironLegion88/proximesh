@@ -6,8 +6,9 @@ board, main-power and motor-kill toggle switches, and a BU03 UWB mast with the a
 floor. Adapted from gokux's 4x4 rover (CC BY-NC-SA 4.0, see [LICENSE.md](LICENSE.md)).
 
 Status: modelled in build123d and checked in CAD at the default parameters (no
-interference, clearances below). Nothing has been printed or fitted yet, and every value
-marked MEASURE is a starting value until the real part is measured.
+interference, clearances below). The wheels and motor clamps have been printed; nothing has
+been fitted yet, and every value marked MEASURE is a starting value until the real part is
+measured.
 
 ![Demo car](out/preview-assembly-front-left.png)
 
