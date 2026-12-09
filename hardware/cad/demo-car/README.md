@@ -140,6 +140,7 @@ prints without supports.
 | M2 x 6 socket screw | 4 | wheel set screws |
 | M2 x 8 socket screw | 2 | BU03-Kit to the mast standoffs, tapped into the 1.7 mm pilots (10 mm deep, so an M2 x 10 also fits) |
 | M2 washer (optional) | 2 | under the BU03-Kit screw heads |
+| 1N5819 Schottky diode and heat-shrink | 1 | inline in the BU03-Kit's 5 V lead |
 | M2 hex nut | 4 | captive in the wheel hubs |
 | Hook-and-loop strap 20 mm wide, about 250 mm long (or two cable ties up to 3 mm wide) | 1 | battery, through the floor slots |
 | Rubber bands, about 150 mm unstretched circumference, up to 4 mm wide (for example size 32) | 8 | two per wheel, in the grooves |
@@ -174,7 +175,9 @@ Set them with the soldering iron before any other assembly.
    through a side port (it stays there for charging), then fit the deck with 4 M3 x 8.
 8. Board: 4 M3 x 8 into the standoffs (M3 x 25 if the cover goes on now), plug the motor
    leads into the corner connectors.
-9. Mast: plug the three Dupont leads onto the BU03-Kit's back pins (5V, PA2, and GND on the
+9. Mast: solder a 1N5819 into the 5V lead, band (cathode) toward the BU03-Kit's end, and cover
+   it with heat-shrink; it stops the kit's USB-C from feeding back into the board's 5 V rail.
+   Plug the three Dupont leads onto the BU03-Kit's back pins (5V, PA2, and GND on the
    fifth pin from the antenna end or lower). Set the PCB on the standoffs, header side
    towards the plate and antenna up, between the side ribs and under the top fence, and
    drive an M2 x 8 through each mounting hole into its standoff until the head just seats;
