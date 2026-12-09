@@ -1,0 +1,30 @@
+# PCB generator tools
+
+Every ProxiMesh in-house board is described by a `build.py` next to it, which calls `pcbgen.py` here:
+
+1. Place parts from a `Spec` (outline, M3 holes, parts with pad nets, keep-outs, silkscreen text).
+2. Route every net except GND on B.Cu with a grid A* router: 0.25 mm grid, 45 degree bends, 1.0 mm tracks, 0.3 mm
+   clearance, nothing within 1.3 mm of the edge, and no non-GND copper within 4 mm of a hole centre. Failed nets
+   are moved to the front and the routing is retried.
+3. Pour GND on B.Cu (0.4 mm clearance, 0.5 mm thermal spokes) and run KiCad's DRC with zones refilled.
+4. Write the fabrication files (mirrored copper, engrave and cut SVGs, 1:1 silkscreen PDF, Gerbers, drill, STEP)
+   and `netlist.md`.
+
+Run a board with KiCad's bundled Python, for example:
+
+```
+"<KiCad install>/bin/python" hardware/pcb/node-carrier/build.py
+```
+
+A board takes 10 to 100 seconds. To look at the result without KiCad, render the geometry it writes:
+
+```
+python hardware/pcb/tools/preview.py hardware/pcb/node-carrier/geometry.json carrier.png 46 66
+```
+
+(`preview.py` needs matplotlib.)
+
+`make_footprints.py` writes `ProxiMesh.pretty`: headers with 2 mm pads, the 6 mm tactile switch, the Glyph S3
+sockets (full and shortened), wire links, and the DRV8833 and MP1584 modules. The module footprints are drawn from
+typical module sizes and are marked MEASURE in the script; check them on the 1:1 print before etching.
+`template.kicad_pro` is the rev A project file whose design rules every board copies.

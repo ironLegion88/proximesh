@@ -1,0 +1,6 @@
+# KiCad per-user state and lock files
+*.kicad_prl
+*.lck
+fp-info-cache
+# preview input written by build.py (render with tools/preview.py)
+geometry.json
