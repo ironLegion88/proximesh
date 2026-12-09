@@ -1,35 +1,48 @@
-"""BU03 mast: U-channel bolted to the rear wall, holding the BU03-Kit upright.
+"""BU03 mast: U-channel bolted to the rear wall, holding the BU03-Kit upright on two standoffs.
 
-The BU03-Kit slides down two grooves from the top until its lower edge rests on the
-groove ends; two 1.75 mm filament pins through the ribs above its upper corners stop it
-from rising. Nothing metallic is near the antenna: the four M3 screws sit at the bottom of
-the mast, more than 100 mm below the antenna. The three-wire lead runs down the channel
-behind the snap lips and leaves through the slot above the deck. Prints lying on the
-plate (the face that bears on the rear wall), no supports.
+The BU03-Kit's header side faces the plate and its components face rearward. Two standoffs
+from the plate meet the PCB back at its mounting holes; an M2 x 8 socket screw goes through
+each hole from the outside into a pilot in the standoff. A pad at the standoff height supports
+the antenna end between the header rows. The side ribs and a fence above the top edge locate
+the PCB, all outside its outline and clear of the header rows. The gap behind the PCB holds
+the header pins and the Dupont plugs on them; the three leads bend at the plate, run down the
+channel behind the snap lips (all below the PCB) and leave through the slot above the deck.
+The only metal near the antenna is the two M2 screws (see the clearance checks); the four M3
+screws sit at the bottom of the mast. Prints lying on the plate (the face that bears on the
+rear wall), no supports.
 """
 
 from build123d import Polygon, Pos, Rot, extrude
 
 import params as P
-from common import box, cyl_x, cyl_y, export_part, on_bed
+from common import box, cyl_x, export_part, on_bed
 
 PLATE_X1 = P.MAST_X0                       # face against the rear wall
 PLATE_X0 = P.MAST_X0 - P.MAST_PLATE_T
 RIB_X0 = PLATE_X0 - P.MAST_DEPTH           # rear edge of the ribs
-HALF = P.BU03_W / 2 + 0.25 + 1.6           # outer half width
-RIB_IN = P.BU03_W / 2 + 0.25 - P.BU03_GRIP  # rib inner face
-GROOVE_X = (P.BU03_X_BACK - P.BU03_T - 0.2, P.BU03_X_BACK + 0.2)
-CLIP_Z = (52.0, 72.0, 92.0)
+RIB_IN = P.BU03_W / 2 + P.BU03_FIT         # rib inner face (side fences)
+HALF = RIB_IN + P.MAST_RIB_T               # outer half width
+LIP_X = PLATE_X0 - P.MAST_LEAD_POCKET      # rear face of the snap lips
+CLIP_Z = (52.0, 69.0, 86.0)                # snap lip centres, all below the PCB
 
 
 def lip(z_c, side):
-    """Snap lip at the rear edge of a rib, 45 degree underside (towards the plate)."""
+    """Snap lip on a rib, 45 degree underside (towards the plate)."""
     s = side
     reach, t = 4.0, 1.2
-    pts = [(RIB_X0, s * RIB_IN), (RIB_X0, s * (RIB_IN - reach)), (RIB_X0 + t, s * (RIB_IN - reach)),
-           (RIB_X0 + t + reach, s * RIB_IN)]
+    pts = [(LIP_X, s * RIB_IN), (LIP_X, s * (RIB_IN - reach)), (LIP_X + t, s * (RIB_IN - reach)),
+           (LIP_X + t + reach, s * RIB_IN)]
     prof = Polygon(*pts, align=None)
     return Pos(0, 0, z_c - 4.0) * extrude(prof, amount=8.0)
+
+
+def standoffs():
+    """The two BU03 standoffs, from the plate to the PCB back at the mounting holes."""
+    out = []
+    for u, v in P.BU03_HOLES:
+        y, z = P.bu03_to_car(u, v)
+        out.append(cyl_x(y, z, P.BU03_X_BACK, PLATE_X0 + 0.01, P.BU03_STANDOFF_D))
+    return out
 
 
 def build():
@@ -40,15 +53,24 @@ def build():
         m += box(RIB_X0, PLATE_X0 + 0.01, ya, yb, z0, z1)
         for zc in CLIP_Z:
             m += lip(zc, s)
-    # grooves for the BU03 PCB edges, open at the top, closed below the PCB
-    for s in (-1, 1):
-        ya, yb = sorted((s * (RIB_IN - 0.5), s * (P.BU03_W / 2 + 0.25)))
-        m -= box(GROOVE_X[0], GROOVE_X[1], ya, yb, P.BU03_PCB_BOT, z1 + 1)
-        # filament pin hole above the PCB corner
-        m -= cyl_y((GROOVE_X[0] + GROOVE_X[1]) / 2, P.BU03_PCB_TOP + 1.3,
-                   s * (RIB_IN - 0.5), s * (HALF + 0.5), P.PIN_HOLE)
-    # window in the plate behind the PCB, lead slot above the deck, mast screws
-    m -= box(PLATE_X0 - 1, PLATE_X1 + 1, -12, 12, P.BU03_PCB_BOT + 6, P.BU03_PCB_TOP - 6)
+    for so in standoffs():
+        m += so
+    # support pad behind the antenna end, at the standoff height, continued up into the top fence
+    u0, u1, v0, v1 = P.BU03_PAD
+    ya, _ = P.bu03_to_car(u0, v0)
+    yb, zb = P.bu03_to_car(u1, v1)
+    m += box(P.BU03_X_BACK, PLATE_X0 + 0.01, ya, yb, zb, z1)
+    # top fence over the PCB's top edge, notched behind the PCB plane around the antenna overhang
+    fence = box(RIB_X0, PLATE_X0 + 0.01, -RIB_IN - 0.01, RIB_IN + 0.01, P.BU03_PCB_TOP + P.BU03_FIT, z1)
+    ant_half = P.BU03_ANT_W / 2 + 0.5
+    m += fence - box(RIB_X0 - 1, P.BU03_X_BACK, -ant_half, ant_half, P.BU03_PCB_TOP, z1 + 1)
+    # M2 pilots in the standoffs
+    for u, v in P.BU03_HOLES:
+        y, z = P.bu03_to_car(u, v)
+        m -= cyl_x(y, z, P.BU03_X_BACK - 1, P.BU03_X_BACK + P.BU03_PILOT_DEPTH, P.M2_PILOT)
+    # window in the plate behind the PCB (above the standoffs), lead slot above the deck, mast screws
+    hole_z = max(P.bu03_to_car(u, v)[1] for u, v in P.BU03_HOLES)
+    m -= box(PLATE_X0 - 1, PLATE_X1 + 1, -12, 12, hole_z + P.BU03_STANDOFF_D / 2 + 4.0, P.BU03_PCB_TOP - 6)
     m -= box(PLATE_X0 - 1, PLATE_X1 + 1, -5.5, 5.5, P.DECK_Z1 + 1.0, P.DECK_Z1 + 9.0)
     z_w0, z_w1 = P.DECK_Z1 + 14.0, P.BU03_PCB_BOT - 6.0      # windows in the column
     n = max(1, round((z_w1 - z_w0) / 22.0))

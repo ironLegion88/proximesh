@@ -5,7 +5,7 @@ body x1: 58.1 cm3 each, print envelope 130.0 x 92.0 x 34.6 mm, fits the K1C bed
 deck x1: 19.4 cm3 each, print envelope 130.0 x 92.0 x 8.0 mm, fits the K1C bed
 motor_clamp x4: 0.8 cm3 each, print envelope 24.5 x 6.7 x 11.0 mm, fits the K1C bed
 wheel x4: 8.5 cm3 each, print envelope 60.0 x 60.0 x 16.0 mm, fits the K1C bed
-mast x1: 20.9 cm3 each, print envelope 145.5 x 39.3 x 18.2 mm, fits the K1C bed
+mast x1: 35.0 cm3 each, print envelope 145.5 x 41.3 x 27.0 mm, fits the K1C bed
 cover x1: 12.9 cm3 each, print envelope 100.0 x 70.0 x 22.5 mm, fits the K1C bed
 
 ## Interference (common volume above 0.01 mm3 between any two solids)
@@ -21,7 +21,11 @@ turn in place: wheel outer corner radius 98.5 mm, bounding radius of all parts 9
 ## Clearances
 ground clearance (lowest non-wheel part): 12.0 mm (ok, brief asks for at least 10)
 BU03 antenna centre height: 160.0 mm above the floor
-nearest metal to the BU03 antenna: mast screws at z = 33, 122 mm below the antenna edge
+nearest metal to the BU03 antenna block: the two M2 screws holding the BU03-Kit, 47.7 mm away (ok, at least 15); the mast screws at z = 33 are 122 mm below the antenna edge
+BU03 5V Dupont plug to the antenna block: 51.6 mm (ok, at least 15)
+BU03 PA2 Dupont plug to the antenna block: 29.3 mm (ok, at least 15)
+BU03 standoffs to the header and Dupont keep-out: 0.61 mm (ok, at least 0.5)
+BU03 USB-C ports: open below the USB edge between the ribs, port centre 5.95 mm from the nearest rib (room for a plug body up to 11.9 mm wide)
 deck underside above the BMS on the pack: 3.0 mm
 deck underside above the motor clamps: 9.1 mm
 shaft engaged in the wheel hub: 8.0 mm

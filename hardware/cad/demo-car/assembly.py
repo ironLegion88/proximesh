@@ -50,9 +50,10 @@ def build_parts():
               ("board_parts_envelope", parts, (150, 210, 160), False),
               ("board_leads_envelope", leads, (150, 210, 160), False),
               ("usb_c_plug_keepout", refs.usb_plug(), (240, 220, 120), False)]
-    b_pcb, b_parts = refs.bu03()
+    b_pcb, b_parts, b_leads = refs.bu03()
     items += [("bu03_pcb", b_pcb, (40, 110, 50), False),
-              ("bu03_parts", b_parts, (200, 190, 70), False)]
+              ("bu03_parts", b_parts, (200, 190, 70), False),
+              ("bu03_leads_keepout", b_leads, (240, 220, 120), False)]
     for name, s in refs.switches():
         items.append((name, s, (40, 40, 40), False))
     return items
@@ -127,9 +128,23 @@ def clearance_checks(items):
                f"({'ok' if zmin >= 10 else 'FAIL'}, brief asks for at least 10)")
     ant_z = P.BU03_ANTENNA_Z
     out.append(f"BU03 antenna centre height: {ant_z:.1f} mm above the floor")
+    ant = refs.bu03_antenna()
+    d_m2 = min(ant.distance_to(s) for s in refs.bu03_screws())
     screw_top = max(P.MAST_SCREWS_Z)
-    out.append(f"nearest metal to the BU03 antenna: mast screws at z = {screw_top:.0f}, "
-               f"{P.BU03_PCB_TOP - screw_top:.0f} mm below the antenna edge")
+    out.append(f"nearest metal to the BU03 antenna block: the two M2 screws holding the BU03-Kit, "
+               f"{d_m2:.1f} mm away ({'ok' if d_m2 >= 15 else 'FAIL'}, at least 15); the mast screws "
+               f"at z = {screw_top:.0f} are {P.BU03_PCB_TOP - screw_top:.0f} mm below the antenna edge")
+    for name, plug in refs.bu03_lead_plugs():
+        d = ant.distance_to(plug)
+        out.append(f"BU03 {name} Dupont plug to the antenna block: {d:.1f} mm "
+                   f"({'ok' if d >= 15 else 'FAIL'}, at least 15)")
+    d = min(s.distance_to(shapes["bu03_leads_keepout"]) for s in mast.standoffs())
+    out.append(f"BU03 standoffs to the header and Dupont keep-out: {d:.2f} mm "
+               f"({'ok' if d >= 0.5 else 'FAIL'}, at least 0.5)")
+    rib = P.BU03_W / 2 + P.BU03_FIT
+    d = min(rib - abs(P.bu03_to_car(u, 0)[0]) for u in P.BU03_USB_U)
+    out.append(f"BU03 USB-C ports: open below the USB edge between the ribs, port centre {d:.2f} mm "
+               f"from the nearest rib (room for a plug body up to {2 * d:.1f} mm wide)")
     gap = shapes["deck"].bounding_box().min.Z - shapes["bms"].bounding_box().max.Z
     out.append(f"deck underside above the BMS on the pack: {gap:.1f} mm")
     gap = shapes["deck"].bounding_box().min.Z - max(

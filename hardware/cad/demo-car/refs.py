@@ -6,7 +6,7 @@ All solids are in vehicle coordinates (X forward, Y left, Z up, floor at Z = 0).
 from build123d import Plane, Pos, RectangleRounded, mirror
 
 import params as P
-from common import box, cyl_y, cyl_z, prism
+from common import box, cyl_x, cyl_y, cyl_z, prism
 
 
 def d_shaft(y0, y1, x, z, sign):
@@ -68,17 +68,68 @@ def usb_plug():
     return box(x, x + 30.0, y - 6.5, y + 6.5, z - 3.5, z + 3.5)
 
 
+def _bu03_area(u0, u1, v0, v1, x0, x1):
+    """Box over a BU03-Kit board area (u0..u1, v0..v1) between car X = x0 and x1."""
+    y0, z0 = P.bu03_to_car(u0, v0)
+    y1, z1 = P.bu03_to_car(u1, v1)
+    return box(x0, x1, y0, y1, z0, z1)
+
+
+def _bu03_rows():
+    """(u0, u1) of the header plastic of each pin row."""
+    return [(u - P.BU03_HEADER_W / 2, u + P.BU03_HEADER_W / 2) for u in P.BU03_ROWS_U]
+
+
 def bu03():
-    """BU03-Kit standing on the mast: PCB, module with overhanging antenna, parts envelope."""
+    """BU03-Kit on the mast standoffs, header side towards the plate, components rearward.
+
+    Returns the PCB with its mounting holes; the parts (module with the overhanging antenna,
+    component envelope between the header rows, pin ends on the front, USB-C shell tabs on the
+    back); and the keep-out behind both header rows for the pins and the Dupont plugs.
+    """
     x_back = P.BU03_X_BACK
-    hw = P.BU03_W / 2
-    pcb = box(x_back - P.BU03_T, x_back, -hw, hw, P.BU03_PCB_BOT, P.BU03_PCB_TOP)
     x_front = x_back - P.BU03_T
+    hw = P.BU03_W / 2
+    pcb = box(x_front, x_back, -hw, hw, P.BU03_PCB_BOT, P.BU03_PCB_TOP)
+    for u, v in P.BU03_HOLES:
+        y, z = P.bu03_to_car(u, v)
+        pcb = pcb - cyl_x(y, z, x_front - 1, x_back + 1, P.BU03_HOLE_D)
     module = box(x_front - P.BU03_MOD_T, x_front, -P.BU03_ANT_W / 2, P.BU03_ANT_W / 2,
                  P.BU03_PCB_TOP - 18.0, P.BU03_PCB_TOP + P.BU03_ANT_OVER)
-    parts = box(x_front - P.BU03_FRONT_H, x_front, -hw + 1.5, hw - 1.5,
-                P.BU03_PCB_BOT, P.BU03_PCB_TOP - 18.0)
-    return pcb, module + parts
+    (r0a, r0b), (r1a, r1b) = _bu03_rows()
+    parts = module + _bu03_area(r0b, r1a, 18.0, P.BU03_L + P.BU03_USB_PROUD,
+                                x_front - P.BU03_FRONT_H, x_front)
+    parts += _bu03_area(r0b, r1a, P.BU03_L - P.BU03_TAB_V, P.BU03_L, x_back, x_back + P.BU03_TAB_H)
+    keepout = None
+    for ua, ub in _bu03_rows():
+        parts += _bu03_area(ua, ub, *P.BU03_ROW_V, x_front - P.BU03_PIN_FRONT, x_front)
+        k = _bu03_area(ua, ub, *P.BU03_ROW_V, x_back, x_back + P.BU03_PLUG_DEPTH)
+        keepout = k if keepout is None else keepout + k
+    return pcb, parts, keepout
+
+
+def bu03_antenna():
+    """The BU03-Kit's antenna block: the module part that overhangs the top edge."""
+    x_front = P.BU03_X_BACK - P.BU03_T
+    return box(x_front - P.BU03_MOD_T, x_front, -P.BU03_ANT_W / 2, P.BU03_ANT_W / 2,
+               P.BU03_PCB_TOP, P.BU03_PCB_TOP + P.BU03_ANT_OVER)
+
+
+def bu03_screws():
+    """The M2 screws through the BU03-Kit's holes, as head-diameter cylinders over their length."""
+    x_front = P.BU03_X_BACK - P.BU03_T
+    out = []
+    for u, v in P.BU03_HOLES:
+        y, z = P.bu03_to_car(u, v)
+        out.append(cyl_x(y, z, x_front, x_front + P.BU03_SCREW_LEN, P.M2_HEAD_D))
+    return out
+
+
+def bu03_lead_plugs():
+    """(name, solid) for each Dupont plug on a modelled lead pin: one pin cell over the plug depth."""
+    h = P.BU03_HEADER_W / 2
+    return [(name, _bu03_area(u - h, u + h, v - h, v + h, P.BU03_X_BACK,
+                              P.BU03_X_BACK + P.BU03_PLUG_DEPTH)) for name, u, v in P.BU03_LEADS]
 
 
 def _toggle(x, y):

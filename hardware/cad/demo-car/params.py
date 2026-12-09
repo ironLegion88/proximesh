@@ -131,22 +131,41 @@ ARM_HOLE_D = 12.0         # roof opening over the ARM button when ARM_BUTTON is 
 DECK_SCREWS = ((62.5, 39.0), (62.5, -39.0), (-55.0, 21.0), (-55.0, -21.0))
 
 # --------------------------------------------------------------------------- mast and BU03
-BU03_W = 35.56            # BU03-Kit PCB width
-BU03_L = 55.0             # BU03-Kit PCB length
-BU03_T = 1.6
+# BU03-Kit board frame: seen from the component side with the antenna edge at the top, u from the
+# left long edge, v down from the antenna edge. On the mast the component side faces rearward, so
+# u = 0 is the edge on the car's left (+Y); see bu03_to_car().
+BU03_W = 35.56            # measured BU03-Kit PCB width (the antenna edge)
+BU03_L = 64.5             # measured BU03-Kit PCB length
+BU03_T = 1.6              # measured PCB thickness
 BU03_ANT_OVER = 9.0       # measured antenna overhang beyond the top short edge
 BU03_ANT_W = 13.0         # measured width of the overhanging antenna part
 BU03_MOD_T = 3.0          # measured module thickness above the PCB
-BU03_FRONT_H = 5.0        # MEASURE tallest part on the outward (component) side
-BU03_BACK_GAP = 12.0      # MEASURE room behind the PCB (pins and Dupont housings)
-BU03_GRIP = 0.8           # PCB edge depth held in each groove
+BU03_FRONT_H = 7.0        # MEASURE tallest part on the outward (component) side (about 7)
+BU03_HOLES = ((5.9, 49.3), (29.66, 49.3))   # measured mounting hole centres (u, v)
+BU03_HOLE_D = 3.0         # MEASURE mounting hole diameter (about 3.0)
+BU03_ROWS_U = (1.27, 34.29)   # soldered headers: two rows of 20 pins, 2.54 pitch, centres v = 3.84 to 52.1
+BU03_ROW_V = (2.57, 53.4)     # header plastic along each row (v from, to)
+BU03_HEADER_W = 2.54      # header plastic width across a row (2.5 tall on the back, pins about 8.5)
+BU03_PIN_FRONT = 2.5      # MEASURE pin ends and solder joints on the component side (about 2.5)
+BU03_PLUG_DEPTH = 22.0    # Dupont keep-out behind the PCB: header plastic, 16.5 housing and the wire bend
+BU03_LEADS = (("5V", 1.27, 52.1), ("PA2", 34.29, 29.24))   # Dupont leads on back pins (u, v), plus GND
+BU03_USB_U = (5.7, 29.6)  # MEASURE USB-C port centres on the USB edge (bottom, opposite the antenna)
+BU03_USB_PROUD = 0.7      # MEASURE USB-C ports beyond the USB edge (about 0.7)
+BU03_TAB_H = 1.0          # MEASURE USB-C shell tabs on the back (about 1 proud) ...
+BU03_TAB_V = 4.0          # ... within about this distance of the USB edge
+BU03_BACK_GAP = 22.0      # mast plate to PCB back: the Dupont keep-out depth
+BU03_STANDOFF_D = 5.5     # standoffs at the mounting holes
+BU03_SCREW_LEN = 8.0      # M2 x 8 socket screw through each hole into the standoff pilot
+BU03_PILOT_DEPTH = 10.0   # M2 pilot depth in each standoff (an M2 x 10 also fits)
+BU03_PAD = (6.0, 29.5, 0.0, 2.5)   # support pad behind the antenna end (u0, u1, v0, v1)
+BU03_FIT = 0.25           # gap between the PCB outline and the side and top fences
 BU03_ANTENNA_Z = 160.0    # centre of the antenna overhang above the floor
 MAST_PLATE_T = 2.4
-MAST_RIB_T = 2.6
+MAST_RIB_T = 2.6          # side rib (fence) thickness
 MAST_W = 40.0
 MAST_SCREWS_Y = 12.0      # mast screws at +/- this Y
 MAST_SCREWS_Z = (19.0, 33.0)
-PIN_HOLE = 1.9            # hole for a 1.75 mm filament pin above the PCB corners
+MAST_LEAD_POCKET = 12.0   # snap lips this far behind the plate; the leads run between them and the plate
 
 # ============================================================================ derived
 AXLE_Z = WHEEL_D / 2.0
@@ -177,7 +196,7 @@ BU03_PCB_TOP = BU03_ANTENNA_Z - BU03_ANT_OVER / 2.0
 BU03_PCB_BOT = BU03_PCB_TOP - BU03_L
 MAST_X0 = BODY_X0                            # mast plate front face on the rear wall
 BU03_X_BACK = MAST_X0 - MAST_PLATE_T - BU03_BACK_GAP   # PCB face towards the mast plate
-MAST_DEPTH = BU03_BACK_GAP + BU03_T + 0.2 + 2.0        # rib depth behind the plate
+MAST_DEPTH = BU03_BACK_GAP + BU03_T + 1.0              # rib depth behind the plate (1 mm past the PCB front)
 MAST_Z0 = FLOOR_Z0 + 1.0
 MAST_Z1 = BU03_PCB_TOP + 3.0
 COVER_Z0 = BOARD_Z1 + BOARD_PARTS_H + COVER_GAP
@@ -192,6 +211,12 @@ def board_to_car(xb, yb):
     The board's left edge (USB-C) faces forward; board Y down maps to car +Y (left).
     """
     return BOARD_FRONT_X - xb, yb - BOARD_W / 2.0
+
+
+def bu03_to_car(u, v):
+    """BU03-Kit board coordinates (u from the left long edge, v down from the antenna edge, seen
+    from the component side) to car Y, Z. The component side faces rearward, so u = 0 is at +Y."""
+    return BU03_W / 2.0 - u, BU03_PCB_TOP - v
 
 
 def check():
@@ -211,6 +236,12 @@ def check():
         errors.append("less than 6 mm of shaft engages the wheel hub")
     if BOARD_FRONT_X > BODY_X1 - WALL_T or BOARD_FRONT_X - BOARD_L < BODY_X0 + WALL_T:
         errors.append("board overhangs the deck")
+    for u, v in BU03_HOLES:
+        gap = min(abs(u - r) for r in BU03_ROWS_U) - BU03_HEADER_W / 2.0 - BU03_STANDOFF_D / 2.0
+        if gap < 0.5:
+            errors.append("BU03 standoff closer than 0.5 mm to a header row")
+    if BU03_BACK_GAP < BU03_PLUG_DEPTH:
+        errors.append("BU03 back gap shorter than the Dupont plugs")
     return errors
 
 
