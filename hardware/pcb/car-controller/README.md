@@ -159,20 +159,20 @@ metres, so this is accepted.
 
 ## Measure before etching
 
-The module footprints come from photos of the modules in the lab, not from datasheets. The Phoenix terminal, the
-axial resistors, the DO-41 diode, the 3 mm LED and the JST-XH leads use the same KiCad footprints as the UGV
-controller boards, which are built and working with the lab's parts, so they need no check. Print
+The module footprints come from caliper measurements of the modules in the lab, not from datasheets. The Phoenix
+terminal, the axial resistors, the DO-41 diode, the 3 mm LED and the JST-XH leads use the same KiCad footprints as
+the UGV controller boards, which are built and working with the lab's parts, so they need no check. Print
 `fab/car-controller-silkscreen-1to1.pdf` at 100 % and lay each module on it face up, pins down.
 - The changes go in [`../tools/make_footprints.py`](../tools/make_footprints.py) (`DRV_*`, `MP_*`) or in
   `build.py`. Then re-run both scripts.
 
-| What | Assumed | Where to change |
+| What | Drawn as | Where to change |
 |---|---|---|
-| DRV8833 rows | rows 15.24 mm apart, 2.54 mm pitch, body 18 x 21 mm | `DRV_ROW`, `DRV_BODY` |
-| DRV8833 pin order | from the back silkscreen (above); seen from the top the order is mirrored | `DRV_LEFT`, `DRV_RIGHT` |
-| MP1584 holes | hole columns 19.4 mm apart; hole pairs 4.66 and 7.2 mm above and below the centre; body 22 x 17.5 mm | `MP_PX`, `MP_PY`, `MP_W`, `MP_H` |
-| MP1584 terminals | seen from the top with IN on the left: IN- top left, IN+ bottom left, OUT- top right, OUT+ bottom right | `mp1584()` |
-| Module spacing | U3 and U6 about 0.9 mm apart; U4/U5 to J1-J3 about 0.5 mm | positions in `build.py` |
+| DRV8833 rows | rows 15.0 mm apart centre to centre (measured), 2.54 mm pitch, body 18 x 21 mm | `DRV_ROW`, `DRV_BODY` |
+| DRV8833 pin order | from the back silkscreen (above), confirmed on the module; seen from the top the order is mirrored | `DRV_LEFT`, `DRV_RIGHT` |
+| MP1584 holes | hole columns 19.0 mm apart (IN to OUT); hole pairs 4.46 and 7.0 mm above and below the centre, so the outer holes of one side are 14.0 mm apart; body 22.2 x 17.0 mm (all measured) | `MP_PX`, `MP_PY`, `MP_W`, `MP_H` |
+| MP1584 terminals | seen from the top with IN on the left: IN- top left, IN+ bottom left, OUT- top right, OUT+ bottom right (confirmed on the module) | `mp1584()` |
+| Module spacing | U3 and U6 about 0.9 mm apart; U4/U5 to J2/J3 about 0.45 mm | positions in `build.py` |
 | Phoenix terminal wire entry | faces the rear edge (x = 100) | J1 rotation in `build.py` |
 
 The MP1584 check matters most. A module that is mirrored against the print would put the battery on its output.
@@ -211,7 +211,7 @@ Do not etch until the DRV8833 and MP1584 holes match the 1:1 print.
 - Courtyards touch only between parts whose bodies still clear, measured between the bodies:
   - the headers next to each other (J4/J5, J6/J7);
   - J4 and J5 against U2: 0.4 mm;
-  - the bucks against each other and against J1-J3: 0.5 mm or more;
+  - the bucks against each other: 1.0 mm; against J1-J3: 0.45 mm or more;
   - U3 against U6: 0.9 mm;
   - R2 against R5, and R6 against D2.
 - Checked by `build.py`: no non-GND copper within 4 mm of a hole centre, no track within 1.3 mm of the edge.
@@ -220,6 +220,6 @@ Do not etch until the DRV8833 and MP1584 holes match the 1:1 print.
 ## Not verified
 
 - Not etched or assembled yet.
-- The DRV8833 and MP1584 footprints come from photos until they are checked on the 1:1 print (see above).
+- The DRV8833 and MP1584 footprints are caliper-measured but not yet checked on the 1:1 print (see above).
 - The motor rails under load are not measured. If a 10 V rail sags when its two motors start, look there first.
 - The car firmware must use this pin map. The earlier bench wiring used different pins.
