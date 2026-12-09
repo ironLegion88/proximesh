@@ -69,6 +69,13 @@ CLAMP_TAB_T = 2.0  # printed tab, M2 x 8 screw
 CLAMP_TAB_W = 7.0
 CLAMP_OVERLAP = 2.5  # tab overlap onto the PCB edge: keep parts out of this strip at the tab positions
 CLAMP_SCREW = "M2 x 8 socket head"
+# Boards with hold="standoffs": columns from the back wall to the PCB back face under the mounting holes
+STANDOFF_D = 5.5
+STANDOFF_MARGIN = 0.5  # least gap from a standoff to the header plastic and the Dupont keep-out
+STANDOFF_SCREW = "M2 x 8 socket head"  # from the front through the PCB hole, self-taps into the pilot
+STANDOFF_SCREW_L = 8.0
+M2_HEAD_D = 3.8  # socket head on the PCB component face
+M2_HEAD_H = 2.0
 
 # --- HW-465A UPS (one 18650 fitted, second holder empty) ----------------------------------------------------
 UPS = dict(
@@ -115,26 +122,40 @@ DWM = dict(
     usb_edge="left",  # PHOTO: J9 and J20 are on the left edge seen with the antenna up and components towards you
     usb_pos=(31.0, 42.0),  # PHOTO (scaled): centre of each port along that edge, from the antenna edge (v)
     usb_y=1.5,  # MEASURE: port centre above the PCB component face
+    hold="clamps",  # corner pads, L fences and four clamp tabs on posts beside the side edges
     clamp_v=(10.0, 51.5),  # tab positions along the left and right edges; keep clear of the USB ports
     led_window=(6.0, 36.0, 31.0, 12.0),  # MEASURE: u, v, width, height of the light window over the LEDs
 )
 BU03 = dict(
     name="BU03-Kit",
-    w=35.56,
-    h=55.0,
-    t=1.6,
+    w=35.56,  # measured (caliper): the antenna edge
+    h=64.5,  # measured (caliper)
+    t=1.6,  # measured (caliper)
     ant_w=13.0,  # measured
     ant_len=9.0,  # measured
-    ant_u=None,  # MEASURE (None = centred)
+    ant_u=None,  # centred
     ant_t=3.0,  # measured
-    back_clear=5.0,  # MEASURE: the header pins are soldered; which side they point to is not known yet
-    front_clear=20.0,  # MEASURE: Dupont housings on the 5V/GND pins plus the wire bend
+    back_clear=22.0,  # = dupont_back: Dupont housings on the back header pins plus the wire bend
+    front_clear=10.0,  # tallest front parts about 7 (jumper caps, a female header); nothing plugs in on the front
     usb_kind="c",
-    usb_edge="bottom",  # inputs: USB on the edge opposite the antenna
-    usb_pos=(11.0, 24.5),  # MEASURE: centres of the two Type-C ports along the bottom edge (u)
+    usb_edge="bottom",  # USB edge opposite the antenna
+    usb_pos=(5.7, 29.6),  # PHOTO (scaled): TTL and USB Type-C centres along the bottom edge (u)
+    usb_proud=0.7,  # PHOTO (scaled): receptacle mouths beyond the PCB edge
     usb_y=1.65,  # MEASURE
-    clamp_v=(12.0, 44.0),
-    led_window=(5.0, 30.0, 25.0, 12.0),  # MEASURE
+    # Held by two M2 screws from the front through its mounting holes into standoffs, plus a pad at the antenna end
+    hold="standoffs",
+    holes=((5.9, 49.3), (29.66, 49.3)),  # measured (caliper): 15.2 from the USB edge, 5.9 in from each long edge; holes about 3.0 (estimate)
+    support_pad=(6.0, 0.0, 23.5, 2.5),  # u, v, width, height: rest behind the antenna end, between the header rows
+    # Soldered 2 x 20 header (2.54 pitch): pin centres from v 3.84 to 52.1 in the rows at u 1.27 and 34.29
+    header_u=(1.27, 34.29),
+    header_v=(3.84, 52.1),
+    header_pitch=2.54,
+    header_back=2.5,  # header plastic on the back
+    pins_back=8.5,  # pins beyond the PCB back face
+    pins_front=2.5,  # pin ends and solder joints on the front
+    dupont_back=22.0,  # keep-out on both full rows: 16.5 housing on the header plastic plus the wire bend
+    usb_tabs=(4.0, 1.0),  # USB-C shell tabs on the back: within 4 of the USB edge (taken over the full width), 1 proud
+    led_window=(3.5, 0.5, 28.5, 3.0),  # PHOTO (scaled): both groups of three LEDs beside the module
 )
 UWB_TOP_AIR = 3.0  # air between the antenna tip and the top wall
 UWB_SIDE_MARGIN = 5.5  # PCB side edge to the column edge: room for the clamp posts

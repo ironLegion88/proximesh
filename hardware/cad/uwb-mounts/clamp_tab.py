@@ -1,5 +1,5 @@
 """Clamp tab: holds a UWB PCB edge down on its corner pads. One M2 x 8 screw self-taps into the post beside the
-board. Four per box. Holding the board by its edges means the clamp does not depend on the (unmeasured)
+board. Four per DWM3001CDK box (the BU03-Kit box screws its board onto standoffs). Holding the board by its edges means the clamp does not depend on the (unmeasured)
 mounting-hole positions.
 """
 

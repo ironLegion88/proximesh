@@ -13,12 +13,15 @@ from geom import box, cut, fuse, xcyl, ycyl, zcyl
 from layout import BoxLayout
 
 
-def corner_brackets(lay: BoxLayout, x0, x1, z0, z1, d_back, d_front, skip_edges=(), top_avoid=None) -> list[Part]:
+def corner_brackets(lay: BoxLayout, x0, x1, z0, z1, d_back, d_front, skip_edges=(), top_avoid=None,
+                    pads=True) -> list[Part]:
     """Support pads under the PCB corners and L-shaped fences just outside them.
 
-    skip_edges: any of "top", "bottom" to leave out the fence strips along that PCB edge (connectors there).
+    skip_edges: any of "top", "bottom" to leave out the fence strips along that PCB edge (connectors there); the
+    side strips at those corners then end level with the edge instead of turning the corner.
     top_avoid: (xa, xb) span of something beyond the top edge (the antenna overhang): the top fence strips stop
     PCB_CLEAR short of it, and a strip with nothing left is left out.
+    pads: False leaves out the corner pads (a board held on standoffs).
     """
     y = lay.y
     c, t, ln, cl = P.CORNER_PAD, P.FENCE_T, P.FENCE_LEN, P.PCB_CLEAR
@@ -29,11 +32,13 @@ def corner_brackets(lay: BoxLayout, x0, x1, z0, z1, d_back, d_front, skip_edges=
         sz = -1 if corner[0] == "b" else 1
         cx = x0 if sx < 0 else x1
         cz = z0 if sz < 0 else z1
-        parts.append(box(cx, cx - sx * c, y_pad, y_back, cz, cz - sz * c))
-        parts.append(box(cx + sx * cl, cx + sx * (cl + t), y_fence, y_back, cz - sz * ln, cz + sz * (cl + t)))
+        if pads:
+            parts.append(box(cx, cx - sx * c, y_pad, y_back, cz, cz - sz * c))
         edge = "bottom" if sz < 0 else "top"
         if edge in skip_edges:
+            parts.append(box(cx + sx * cl, cx + sx * (cl + t), y_fence, y_back, cz - sz * ln, cz))
             continue
+        parts.append(box(cx + sx * cl, cx + sx * (cl + t), y_fence, y_back, cz - sz * ln, cz + sz * (cl + t)))
         xa, xb = sorted((cx - sx * ln, cx + sx * (cl + t)))
         if edge == "top" and top_avoid is not None and top_avoid[0] - cl < xb and top_avoid[1] + cl > xa:
             if sx > 0:
@@ -62,10 +67,17 @@ def build_tray(variant: str, switch: str = "rocker") -> Part:
     # UWB board seat
     skip = ("bottom",) if lay.b["usb_edge"] == "bottom" else ()
     features += corner_brackets(lay, lay.bx0, lay.bx1, lay.bz0, lay.bz1, lay.b_d0, lay.b_d1, skip,
-                                top_avoid=(lay.ant["x0"], lay.ant["x1"]))
+                                top_avoid=(lay.ant["x0"], lay.ant["x1"]), pads=lay.hold == "clamps")
     # Clamp posts beside the UWB PCB; their tops are flush with the component face
     for _, x, z in lay.clamps:
         features.append(ycyl(x, z, P.CLAMP_POST_D / 2, y(lay.b_d1), y(0.0)))
+    # Standoffs under the mounting holes and a pad behind the antenna end, all up to the PCB back face
+    for x, z in lay.standoffs:
+        features.append(ycyl(x, z, P.STANDOFF_D / 2, y(lay.b_d0), y(0.0)))
+    if lay.standoffs:
+        u0, v0, wu, wv = lay.b["support_pad"]
+        x0, z1 = lay.board_xz(u0, v0)
+        features.append(box(x0, x0 + wu, y(lay.b_d0), y(0.0), z1 - wv, z1))
     # Mount pads inside the bottom wall hold the M3 inserts; the outside of the bottom stays flat
     for x, _ in lay.mount_inserts:
         features.append(box(x - P.MOUNT_PAD_W / 2, x + P.MOUNT_PAD_W / 2, lay.mount_y - P.MOUNT_PAD_W / 2, D,
@@ -79,6 +91,8 @@ def build_tray(variant: str, switch: str = "rocker") -> Part:
         holes.append(zcyl(x, yy, P.M3_INSERT_HOLE_D / 2, -P.WALL - 0.1, -P.WALL + P.M3_INSERT_HOLE_DEPTH))
     for _, x, z in lay.clamps:
         holes.append(ycyl(x, z, P.M2_PILOT_D / 2, y(lay.b_d1) - 0.1, y(0.0) + 0.8))
+    for x, z in lay.standoffs:
+        holes.append(ycyl(x, z, P.M2_PILOT_D / 2, y(lay.b_d0) - 0.1, y(0.0)))
 
     # Windows in the back wall behind both boards: less material to print and air for the UPS when charging
     m, rib = P.BACK_WINDOW_MARGIN, P.BACK_WINDOW_RIB
@@ -86,13 +100,17 @@ def build_tray(variant: str, switch: str = "rocker") -> Part:
     zmid = (lay.uz0 + lay.uz1) / 2
     holes.append(box(lay.ux0 + m, lay.ux1 - m, y0, y1, lay.uz0 + m, zmid - rib / 2))
     holes.append(box(lay.ux0 + m, lay.ux1 - m, y0, y1, zmid + rib / 2, lay.uz1 - m))
-    holes.append(box(lay.bx0 + m, lay.bx1 - m, y0, y1, lay.bz0 + m, lay.bz1 - m))
+    wz0 = lay.bz0 + m
+    if lay.standoffs:
+        # The standoffs stand on solid wall: the window starts a rib above them
+        wz0 = max(wz0, max(z for _, z in lay.standoffs) + P.STANDOFF_D / 2 + rib / 2)
+    holes.append(box(lay.bx0 + m, lay.bx1 - m, y0, y1, wz0, lay.bz1 - m))
 
-    s = lay.uwb_slot()
-    if s["wall"] == "right":
-        holes.append(box(W - 0.1, W + P.WALL + 0.1, s["y0"], s["y1"], s["z0"], s["z1"]))
-    else:
-        holes.append(box(s["x0"], s["x1"], s["y0"], s["y1"], -P.WALL - 0.1, 0.1))
+    for s in lay.uwb_slots():
+        if s["wall"] == "right":
+            holes.append(box(W - 0.1, W + P.WALL + 0.1, s["y0"], s["y1"], s["z0"], s["z1"]))
+        else:
+            holes.append(box(s["x0"], s["x1"], s["y0"], s["y1"], -P.WALL - 0.1, 0.1))
     s = lay.ups_slot()
     holes.append(box(s["x0"], s["x1"], s["y0"], s["y1"], H - 0.1, H + P.TOP_WALL + 0.1))
 

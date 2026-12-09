@@ -36,6 +36,7 @@ COMPONENT_KIND = {
     "uwb_antenna": "metal",
     "uwb_usb1": "metal",
     "uwb_usb2": "metal",
+    "uwb_header_plastic": "dark",
     "switch_body": "dark",
     "switch_bezel": "dark",
 }

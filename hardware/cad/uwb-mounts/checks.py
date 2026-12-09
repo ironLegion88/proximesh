@@ -17,7 +17,7 @@ from build123d import Part
 import params as P
 from assembly import ROLE, box_items, box_to_world, stand_items
 from clamp_tab import placed_tabs
-from geom import fuse, overlap_volume
+from geom import fuse, overlap_volume, ycyl
 from layout import BoxLayout, stand_stack
 from lid import build_lid
 from stand_base import support_inradius
@@ -39,8 +39,10 @@ def box_checks(variant: str, switch: str) -> list:
     printed = {
         "tray": build_tray(variant, switch),
         "lid": build_lid(variant, "X"),
-        "clamp tabs": fuse(placed_tabs(lay)),
     }
+    tabs = placed_tabs(lay)
+    if tabs:
+        printed["clamp tabs"] = fuse(tabs)
     comps = lay.components(switch)
     comps.update(lay.plug_solids())
     rows = []
@@ -57,6 +59,19 @@ def box_checks(variant: str, switch: str) -> list:
             if {a.split("_")[0], b.split("_")[0]} <= {"ups", "cell"} or {a.split("_")[0], b.split("_")[0]} == {"uwb"}:
                 continue  # parts of the same board
             _row(rows, group, a, b, overlap_volume(comps[a], comps[b]))
+    # USB plug paths past the switch
+    for a in [n for n in names if n.startswith("plug")]:
+        for b in [n for n in names if n.startswith("switch")]:
+            _row(rows, group, a, b, overlap_volume(comps[a], comps[b]))
+    # Standoffs: STANDOFF_MARGIN clear of the header rows and their Dupont keep-out; screw heads clear of the pin ends
+    if lay.standoffs:
+        y = lay.y
+        grown = fuse([ycyl(x, z, P.STANDOFF_D / 2 + P.STANDOFF_MARGIN, y(lay.b_d0), y(0.0)) for x, z in lay.standoffs])
+        grown = lay.place(grown)
+        for c in ("uwb_header_plastic", "uwb_dupont_envelope"):
+            _row(rows, group, f"standoffs + {P.STANDOFF_MARGIN} mm", c, overlap_volume(grown, comps[c]))
+        for hname, head in lay.standoff_screw_heads().items():
+            _row(rows, group, hname, "uwb_front_pins", overlap_volume(head, comps["uwb_front_pins"]))
 
     # RF keep-out: no battery, metal or copper within RF_KEEPOUT of the antenna (sideways, forwards, up)
     keep = lay.rf_keepout()
@@ -214,6 +229,13 @@ def run(write: bool = True) -> dict:
                      f"(estimated centre of mass x = {lay.place_x(lay.cg_x_estimate):.1f}){'; layout mirrored (USB on the left edge)' if lay.mirrored else ''}")
         a = lay.ant
         lines.append(f"  antenna tip to top wall {lay.H_in - a['z1']:.1f} mm air + {P.TOP_WALL} mm PETG")
+        if lay.standoffs:
+            b = lay.b
+            holes = ", ".join(f"({hu:g}, {hv:g})" for hu, hv in b["holes"])
+            gap = min(abs(hu - ru) - b["header_pitch"] / 2 - P.STANDOFF_D / 2 for hu, _ in b["holes"] for ru in b["header_u"])
+            lines.append(f"  board on {len(lay.standoffs)} standoffs at (u, v) {holes}: {P.STANDOFF_D:g} mm dia x "
+                         f"{lay.b_d0:g} mm, {P.STANDOFF_SCREW} each; {gap:.2f} mm from the header rows; screws "
+                         f"{min(hv for _, hv in b['holes']):g} mm from the antenna edge")
     lines.append("")
     lines.append("## Stand height stack")
     for st in stacks:

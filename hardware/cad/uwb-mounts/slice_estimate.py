@@ -32,7 +32,7 @@ FILAMENT = "Creality Generic PETG @K1-all"
 # minimum layer time when printed alone, so batching them costs little more than one part.
 PLATES = {
     "plate_mast_segments_x6": ["mast_segment_anchor"] * 6,
-    "plate_heads_and_tabs": ["stand_head_anchor"] * 3 + ["stand_head_lane"] + ["clamp_tab"] * 16,
+    "plate_heads_and_tabs": ["stand_head_anchor"] * 3 + ["stand_head_lane"] + ["clamp_tab"] * 12,  # tabs: DWM boxes only
     "plate_lids_A1_A2": ["lid_dwm_A1", "lid_dwm_A2"],
     "plate_lids_A3_LANE": ["lid_dwm_A3", "lid_bu03_LANE"],
     "plate_trays_dwm_x2": ["tray_dwm_rocker"] * 2,

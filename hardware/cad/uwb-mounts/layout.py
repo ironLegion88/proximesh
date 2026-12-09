@@ -46,6 +46,13 @@ class BoxLayout:
                 b["ant_u"] = b["w"] - b["ant_u"] - b["ant_w"]
             u0, v0, wu, wv = b["led_window"]
             b["led_window"] = (b["w"] - u0 - wu, v0, wu, wv)
+            if "holes" in b:
+                b["holes"] = tuple((b["w"] - hu, hv) for hu, hv in b["holes"])
+            if "header_u" in b:
+                b["header_u"] = tuple(b["w"] - hu for hu in b["header_u"])
+            if "support_pad" in b:
+                u0, v0, wu, wv = b["support_pad"]
+                b["support_pad"] = (b["w"] - u0 - wu, v0, wu, wv)
         self.b = b
         u = self.u = P.UPS
 
@@ -64,6 +71,13 @@ class BoxLayout:
         self.uz0 = P.MOUNT_PAD_H + 0.5
         self.uz1 = self.uz0 + u["l"]
         self.H_in = self.uz1 + P.UPS_END_GAP
+        # A long UWB board needs more height than the UPS so the switch still fits under it: the box grows and
+        # the UPS moves up with the top wall (its USB-C end stays UPS_END_GAP below it)
+        uwb_min_h = 1.5 + P.SWITCH["rocker_cut"][1] + b["h"] + b["ant_len"] + P.UWB_TOP_AIR
+        if uwb_min_h > self.H_in:
+            self.H_in = uwb_min_h
+            self.uz1 = self.H_in - P.UPS_END_GAP
+            self.uz0 = self.uz1 - u["l"]
 
         # UWB column
         self.col_x0 = self.ux1 + P.PCB_CLEAR + P.FENCE_T
@@ -90,6 +104,15 @@ class BoxLayout:
         # Power switch on the right wall, under the UWB board, close to the lid
         sw = P.SWITCH
         self.sw_y = P.LID_LIP_H + 0.8 + sw["rocker_cut"][0] / 2
+        # USB plugs that leave through the bottom wall pass under the board: if their path crosses the switch,
+        # the switch goes behind it (towards the back wall)
+        half = sw["rocker_cut"][0] / 2
+        paths = [(p.y - self._overmold(p)[1] / 2, p.y + self._overmold(p)[1] / 2)
+                 for p in self.uwb_ports if p.direction == "-z"]
+        if any(y0 - 0.5 < self.sw_y + half and y1 + 0.5 > self.sw_y - half for y0, y1 in paths):
+            self.sw_y = max(y1 for _, y1 in paths) + 0.5 + half
+            if self.sw_y + half > self.D_in:
+                raise ValueError("no room for the switch behind the USB plug paths")
         z_lo = 0.5 + sw["rocker_cut"][1] / 2
         z_hi = self.bz0 - 1.0 - sw["rocker_cut"][1] / 2
         if z_hi < z_lo:
@@ -112,13 +135,20 @@ class BoxLayout:
         self.mount_x = self._mount_x()
         self.mount_inserts = [(self.mount_x - P.MOUNT_SCREW_DX, self.mount_y), (self.mount_x + P.MOUNT_SCREW_DX, self.mount_y)]
 
-        # Clamp posts beside the UWB PCB (left and right edges)
-        r = P.PCB_CLEAR + P.CLAMP_POST_D / 2
+        # Board hold: clamp posts beside the UWB PCB (left and right edges), or standoffs under its mounting holes
+        self.hold = b["hold"]
         self.clamps = []
-        for v in b["clamp_v"]:
-            z = self.bz1 - v
-            self.clamps.append(("left", self.bx0 - r, z))
-            self.clamps.append(("right", self.bx1 + r, z))
+        self.standoffs = []
+        if self.hold == "clamps":
+            r = P.PCB_CLEAR + P.CLAMP_POST_D / 2
+            for v in b["clamp_v"]:
+                z = self.bz1 - v
+                self.clamps.append(("left", self.bx0 - r, z))
+                self.clamps.append(("right", self.bx1 + r, z))
+        elif self.hold == "standoffs":
+            self.standoffs = [self.board_xz(hu, hv) for hu, hv in b["holes"]]
+        else:
+            raise ValueError(f"unknown hold {self.hold}")
 
     # ------------------------------------------------------------------------------------------------------
     def y(self, d: float) -> float:
@@ -145,12 +175,13 @@ class BoxLayout:
     def _uwb_ports(self) -> list[Port]:
         b = self.b
         y = self.y(self.b_d1 + b["usb_y"])
+        proud = b.get("usb_proud", 0.6)  # receptacle mouth beyond the PCB edge
         ports = []
         for pos in b["usb_pos"]:
             if b["usb_edge"] == "right":
-                ports.append(Port(b["usb_kind"], self.bx1 + 0.6, y, self.bz1 - pos, "+x"))
+                ports.append(Port(b["usb_kind"], self.bx1 + proud, y, self.bz1 - pos, "+x"))
             elif b["usb_edge"] == "bottom":
-                ports.append(Port(b["usb_kind"], self.bx0 + pos, y, self.bz0 - 0.6, "-z"))
+                ports.append(Port(b["usb_kind"], self.bx0 + pos, y, self.bz0 - proud, "-z"))
             else:
                 raise ValueError("usb_edge must be 'right' or 'bottom' (mirror the layout for 'left')")
         return ports
@@ -181,7 +212,7 @@ class BoxLayout:
             if port.direction == "-z":
                 width = self._overmold(port)[0]
                 limit = min(limit, port.x - width / 2 - 1.0 - plate_half)
-                slot_x0 = self.uwb_slot()["x0"]
+                slot_x0 = min(s["x0"] for s in self.uwb_slots())
                 limit = min(limit, slot_x0 - 1.0 - P.MOUNT_SCREW_DX - P.MOUNT_PAD_W / 2)
         return min(cg, limit)
 
@@ -195,18 +226,25 @@ class BoxLayout:
 
     # ------------------------------------------------------------------------------------------------------
     # Cut-outs
-    def uwb_slot(self) -> dict:
-        """Wall cut-out that passes every UWB USB plug (one slot over all ports)."""
+    def uwb_slots(self) -> list[dict]:
+        """Wall cut-outs that pass the UWB USB plugs: one slot over all ports in a side wall; in the bottom wall one
+        per port, joined when less than a wall's thickness would be left between them."""
         m = P.USB_CUTOUT_MARGIN
         ports = self.uwb_ports
         width, thick, _ = self._overmold(ports[0])
         if ports[0].direction == "+x":
             zs = [p.z for p in ports]
-            return dict(wall="right", y0=ports[0].y - thick / 2 - m, y1=ports[0].y + thick / 2 + m,
-                        z0=min(zs) - width / 2 - m, z1=max(zs) + width / 2 + m)
-        xs = [p.x for p in ports]
-        return dict(wall="bottom", y0=ports[0].y - thick / 2 - m, y1=ports[0].y + thick / 2 + m,
-                    x0=min(xs) - width / 2 - m, x1=max(xs) + width / 2 + m)
+            return [dict(wall="right", y0=ports[0].y - thick / 2 - m, y1=ports[0].y + thick / 2 + m,
+                         z0=min(zs) - width / 2 - m, z1=max(zs) + width / 2 + m)]
+        spans = []
+        for x in sorted(p.x for p in ports):
+            x0, x1 = x - width / 2 - m, x + width / 2 + m
+            if spans and x0 - spans[-1][1] < P.WALL:
+                spans[-1][1] = x1
+            else:
+                spans.append([x0, x1])
+        return [dict(wall="bottom", y0=ports[0].y - thick / 2 - m, y1=ports[0].y + thick / 2 + m, x0=x0, x1=x1)
+                for x0, x1 in spans]
 
     def ups_slot(self) -> dict:
         m = P.USB_CUTOUT_MARGIN
@@ -239,14 +277,26 @@ class BoxLayout:
         out["uwb_pcb"] = box(self.bx0, self.bx1, y(self.b_d0), y(self.b_d1), self.bz0, self.bz1)
         a = self.ant
         out["uwb_antenna"] = box(a["x0"], a["x1"], a["y0"], a["y1"], a["z0"], a["z1"])
-        inset = P.CLAMP_OVERLAP + 0.5
-        out["uwb_front_envelope"] = box(self.bx0 + inset, self.bx1 - inset, y(self.b_d1 + b["front_clear"]), y(self.b_d1),
-                                        self.bz0 + 1.0, self.bz1 - 1.0)
-        c = P.CORNER_PAD + 0.5
-        out["uwb_back_envelope"] = fuse([
-            box(self.bx0 + c, self.bx1 - c, y(self.b_d0), y(0.2), self.bz0, self.bz1),
-            box(self.bx0, self.bx1, y(self.b_d0), y(0.2), self.bz0 + c, self.bz1 - c),
-        ])
+        if self.hold == "clamps":
+            inset = P.CLAMP_OVERLAP + 0.5
+            out["uwb_front_envelope"] = box(self.bx0 + inset, self.bx1 - inset, y(self.b_d1 + b["front_clear"]),
+                                            y(self.b_d1), self.bz0 + 1.0, self.bz1 - 1.0)
+            c = P.CORNER_PAD + 0.5
+            out["uwb_back_envelope"] = fuse([
+                box(self.bx0 + c, self.bx1 - c, y(self.b_d0), y(0.2), self.bz0, self.bz1),
+                box(self.bx0, self.bx1, y(self.b_d0), y(0.2), self.bz0 + c, self.bz1 - c),
+            ])
+        else:
+            # No clamp tabs on the front: the parts may reach the PCB edges. The back is flat apart from the
+            # header and the USB-C shell tabs.
+            out["uwb_front_envelope"] = box(self.bx0, self.bx1, y(self.b_d1 + b["front_clear"]), y(self.b_d1),
+                                            self.bz0 + 1.0, self.bz1 - 1.0)
+            out["uwb_header_plastic"] = self.header_strips(self.b_d0 - b["header_back"], self.b_d0)
+            out["uwb_header_pins"] = self.header_strips(self.b_d0 - b["pins_back"], self.b_d0)
+            out["uwb_front_pins"] = self.header_strips(self.b_d1, self.b_d1 + b["pins_front"])
+            out["uwb_dupont_envelope"] = self.header_strips(self.b_d0 - b["dupont_back"], self.b_d0)
+            tab_v, tab_t = b["usb_tabs"]
+            out["uwb_usb_tabs"] = box(self.bx0, self.bx1, y(self.b_d0 - tab_t), y(self.b_d0), self.bz0, self.bz0 + tab_v)
         for i, p in enumerate(self.uwb_ports):
             rw, rh, rd = self._receptacle(p)
             if p.direction == "+x":
@@ -254,6 +304,21 @@ class BoxLayout:
             else:
                 out[f"uwb_usb{i + 1}"] = box(p.x - rw / 2, p.x + rw / 2, p.y - rh / 2, p.y + rh / 2, p.z, p.z + rd)
         return out
+
+    def header_strips(self, d0: float, d1: float) -> Part:
+        """Blocks over both header rows (one pitch wide, from the first to the last pin) between depths d0 and d1."""
+        b = self.b
+        half = b["header_pitch"] / 2
+        z0 = self.bz1 - b["header_v"][1] - half
+        z1 = self.bz1 - b["header_v"][0] + half
+        return fuse([box(self.bx0 + hu - half, self.bx0 + hu + half, self.y(d0), self.y(d1), z0, z1)
+                     for hu in b["header_u"]])
+
+    def standoff_screw_heads(self) -> dict[str, Part]:
+        """M2 socket heads on the PCB component face over the standoffs."""
+        top = self.y(self.b_d1)
+        return {f"standoff_screw_head{i + 1}": self.place(ycyl(x, z, P.M2_HEAD_D / 2, top - P.M2_HEAD_H, top))
+                for i, (x, z) in enumerate(self.standoffs)}
 
     def ups_solids(self) -> dict[str, Part]:
         u = self.u
@@ -306,6 +371,9 @@ class BoxLayout:
         top = self.y(self.b_d1)
         for i, (_, x, z) in enumerate(self.clamps):
             out[f"clamp_screw{i + 1}"] = ycyl(x, z, 2.0, top - P.CLAMP_TAB_T - 2.0, top + 6.0)
+        for i, (x, z) in enumerate(self.standoffs):
+            out[f"standoff_screw{i + 1}"] = fuse([ycyl(x, z, P.M2_HEAD_D / 2, top - P.M2_HEAD_H, top),
+                                                  ycyl(x, z, 1.0, top, top + P.STANDOFF_SCREW_L)])
         return out
 
     def rf_keepout(self) -> Part:
