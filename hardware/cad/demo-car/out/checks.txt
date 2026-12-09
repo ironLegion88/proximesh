@@ -1,8 +1,8 @@
 # Demo car checks at the default parameters
 
 parameter checks: ok
-body x1: 59.2 cm3 each, print envelope 130.0 x 92.0 x 34.6 mm, fits the K1C bed
-deck x1: 19.3 cm3 each, print envelope 130.0 x 92.0 x 8.0 mm, fits the K1C bed
+body x1: 59.3 cm3 each, print envelope 130.0 x 92.0 x 34.6 mm, fits the K1C bed
+deck x1: 19.4 cm3 each, print envelope 130.0 x 92.0 x 8.0 mm, fits the K1C bed
 motor_clamp x4: 0.8 cm3 each, print envelope 24.5 x 6.7 x 11.0 mm, fits the K1C bed
 wheel x4: 8.5 cm3 each, print envelope 60.0 x 60.0 x 16.0 mm, fits the K1C bed
 mast x1: 35.0 cm3 each, print envelope 145.5 x 41.3 x 27.0 mm, fits the K1C bed

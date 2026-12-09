@@ -15,8 +15,8 @@ NOZZLE = 0.4
 # --------------------------------------------------------------------------- fasteners
 M3_CLEAR = 3.4            # M3 clearance hole
 M3_HEAD_D = 5.5           # M3 socket head diameter
-INSERT_OD = 4.6           # MEASURE: outside diameter of the M3 x 4 brass heat-set insert
-INSERT_HOLE = INSERT_OD - 0.6   # hole for the insert (4.0 for 4.6 OD inserts)
+INSERT_OD = 4.3           # measured: knurl (largest) diameter of the M3 x 4 brass heat-set inserts on hand
+INSERT_HOLE = INSERT_OD - 0.5   # hole for the insert (3.8 for the 4.3 mm inserts)
 INSERT_LEN = 4.0          # M3 x 4 inserts everywhere
 INSERT_DEPTH = INSERT_LEN + 3.5  # hole depth: an M3 x 8 through the 2 mm deck (1.6 mm board) stops 1.5 (1.1) short of the bottom
 M2_PILOT = 1.7            # pilot for an M2 machine screw tapped directly into PETG

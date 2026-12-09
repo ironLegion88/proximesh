@@ -148,7 +148,7 @@ prints without supports.
 | Toggle (flick) switch with a 6 mm threaded collar and nut | 2 | main power (deck front right) and motor kill (deck front left) |
 | Double-sided foam tape (optional) | | under the pack and the BMS |
 
-Heat-set inserts: hole diameter is `INSERT_OD - 0.6` (4.0 mm for 4.6 mm inserts), depth 7.5 mm,
+Heat-set inserts: hole diameter is `INSERT_OD - 0.5` (3.8 mm for the 4.3 mm inserts), depth 7.5 mm,
 so an M3 x 8 through the deck or the board stops short of the bottom of the hole.
 Set them with the soldering iron before any other assembly.
 
@@ -217,7 +217,7 @@ that `out/checks.txt` still reports no interference.
 | `BU03_LEADS` | back pins carrying the 5V and PA2 leads (GND is the third lead) | 5V (1.27, 52.1), PA2 (34.29, 29.24) | antenna distance check |
 | `BU03_FRONT_H`, `BU03_PIN_FRONT` | tallest part on the component side; pin ends and solder joints on the component side | about 7; about 2.5 | clearance check, overall length |
 | `BU03_USB_U`, `BU03_USB_PROUD`, `BU03_TAB_H`, `BU03_TAB_V` | USB-C port centres and how far they stand beyond the USB edge; USB-C shell tabs on the back near that edge | 5.7, 29.6, about 0.7; about 1 within about 4 | clearance checks only |
-| `INSERT_OD` | outside diameter of the M3 x 4 inserts over the knurl | 4.6 | all insert holes (`INSERT_OD - 0.6`) |
+| `INSERT_OD` | outside diameter of the M3 x 4 inserts over the knurl | 4.3 (measured) | all insert holes (`INSERT_OD - 0.5`) |
 | `M2_PILOT` | try an M2 screw in a test print; 1.6-1.8 mm usually taps PETG | 1.7 | clamp boss and BU03 standoff pilots |
 | `SHAFT_FIT` | print one wheel first; if the press fit is too tight or loose, change by 0.05 | 0.10 | wheel bore |
 | `GROOVE_W` | width of the rubber bands used | 4.0 | wheel grooves |
