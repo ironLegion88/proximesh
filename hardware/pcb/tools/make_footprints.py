@@ -134,10 +134,12 @@ def glyph_short():
 
 def wire_link(pitch):
     name = f"WireLink_P{pitch:.2f}mm"
-    lines = _hdr(name, f"Solid wire link on the top side, {pitch} mm pitch", "wire link jumper")
+    lines = _hdr(name, f"Solid wire link on the top side, {pitch} mm pitch. Both pads are pad 1, joined by the "
+                       "wire", "wire link jumper")
+    lines.insert(-1, "  (duplicate_pad_numbers_are_jumpers yes)")
     lines.append(f'  (fp_line (start 0 0) (end {pitch} 0) (stroke (width 0.3) (type solid)) (layer "F.SilkS"))')
     lines.append(_pad("1", 0, 0, 2.0, 1.0, "circle"))
-    lines.append(_pad("2", pitch, 0, 2.0, 1.0, "circle"))
+    lines.append(_pad("1", pitch, 0, 2.0, 1.0, "circle"))
     _save(name, lines)
 
 
