@@ -40,5 +40,63 @@
     "s_entry_mm": 2000,
     "s_exit_mm": 3000,
     "s_stop_line_mm": 1800
-  }
+  },
+  "nodes": [
+    {
+      "id": 1,
+      "label": "Bridge",
+      "role": "bridge",
+      "x_mm": 500,
+      "y_mm": 3500
+    },
+    {
+      "id": 2,
+      "label": "Relay 1",
+      "role": "relay",
+      "x_mm": 2000,
+      "y_mm": 3500
+    },
+    {
+      "id": 3,
+      "label": "Relay 2",
+      "role": "relay",
+      "x_mm": 4000,
+      "y_mm": 3500
+    },
+    {
+      "id": 4,
+      "label": "Far node",
+      "role": "far",
+      "x_mm": 5500,
+      "y_mm": 3000
+    },
+    {
+      "id": 5,
+      "label": "Lane ref",
+      "role": "lane_ref",
+      "x_mm": 3000,
+      "y_mm": 500
+    },
+    {
+      "id": 6,
+      "label": "Car",
+      "role": "car",
+      "x_mm": null,
+      "y_mm": null
+    },
+    {
+      "id": 7,
+      "label": "Coordinator",
+      "role": "coordinator",
+      "x_mm": 3000,
+      "y_mm": 3500
+    },
+    {
+      "id": 30,
+      "label": "UGV",
+      "role": "ugv",
+      "x_mm": null,
+      "y_mm": null
+    }
+  ]
 }
