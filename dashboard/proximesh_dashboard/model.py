@@ -165,7 +165,7 @@ class DashboardState:
             self._stop = {"node": self._press["node"] if fresh else None, "since_ms": t}
             self._stop_alert = self._open("STOP", "CRIT", "run_enable withdrawn" + (
                 f" (STOP from node {self._stop['node']})" if self._stop["node"] else ""), t)
-        elif run_enable is True:
+        elif run_enable is True and self._stop is not None:
             self._stop, self._press = None, None
             if self._stop_alert is not None:
                 self._close(self._stop_alert, t)

@@ -238,3 +238,10 @@ def test_zone_status_without_run_enable_changes_nothing():
     s.ingest(ev("zone.state", {"state": "FREE", "queue": []}, 1100, node=7))        # the mock feed carries none
     assert s.snapshot(1200)["stop"]["phase"] == "PRESSED"
     assert s.snapshot(1200)["zone"]["run_enable"] is None
+
+
+def test_heartbeat_with_run_enable_set_does_not_cancel_a_pressed_stop():
+    s = state()
+    s.ingest(stop_cmd(3, 1000))
+    s.ingest(zone(1100, True))                                                      # coordinator has not reacted yet
+    assert s.snapshot(1200)["stop"]["phase"] == "PRESSED"
