@@ -40,11 +40,14 @@ function loadScript(src) {
   return new Promise(function (res) { var s = document.createElement('script'); s.src = src; s.onload = function () { res(true); }; s.onerror = function () { res(false); }; document.head.appendChild(s); });
 }
 function loadAll() {
-  var order = (window.PM_SIM && PM_SIM.order || []).slice();
-  return Promise.all(order.map(function (id) { return PM_SIM.traces[id] ? true : loadScript('data/' + id + '.js'); })).then(function () {
-    ids = order.filter(function (id) { return PM_SIM.traces[id]; });
-    if (!ids.length) return loadScript('data/_sample.js').then(function () { ids = PM_SIM.traces._sample ? ['_sample'] : []; });
-  });
+  ids = (window.PM_SIM && PM_SIM.order || []).slice();
+  if (!ids.length) return loadScript('data/_sample.js').then(function () { ids = PM_SIM.traces._sample ? ['_sample'] : []; });
+  return Promise.resolve();
+}
+function titleOf(id) { var t = PM_SIM.traces[id]; return t ? t.title : ((PM_SIM.titles && PM_SIM.titles[id]) || id); }
+function ensure(id) {
+  if (PM_SIM.traces[id]) return Promise.resolve(true);
+  return loadScript('data/' + id + '.js').then(function (ok) { return !!(ok && PM_SIM.traces[id]); });
 }
 function loadSprites() {
   Object.keys(SPR).concat(['sim-anchor', 'sim-mesh-node']).forEach(function (k) {
@@ -334,11 +337,22 @@ function buildLegend() {
   lg.appendChild(el('span', '', 'Dashed arc: message, x: lost'));
 }
 function buildTabs() {
-  var nav = $('#scen'); nav.innerHTML = '';
-  ids.forEach(function (id, i) { var b = el('button', 'btn' + (id === S.id ? ' on' : ''), PM_SIM.traces[id].title || id); b.title = 'Scenario ' + (i + 1); b.onclick = function () { select(id); }; nav.appendChild(b); });
+  var nav = $('#scen'); nav.innerHTML = ''; nav.className = ids.length > 6 ? 'many' : '';
+  ids.forEach(function (id, i) { var b = el('button', 'btn' + (id === S.id ? ' on' : ''), titleOf(id)); b.title = 'Scenario ' + (i + 1) + (i < 10 ? ' (key ' + (i + 1) % 10 + ')' : ''); b.onclick = function () { select(id); }; nav.appendChild(b); });
 }
+var selTok = 0;
 function select(id, t0) {
-  if (!PM_SIM.traces[id]) return; S.id = id; S.tr = PM_SIM.traces[id]; S.P = prepare(S.tr); S.t = clamp(t0 || 0, 0, S.P.dur); setPlaying(false);
+  if (ids.indexOf(id) < 0) return;
+  var tok = ++selTok;
+  if (PM_SIM.traces[id]) return show(id, t0);
+  return ensure(id).then(function (ok) {
+    if (tok !== selTok) return;
+    if (!ok) { ids = ids.filter(function (x) { return x !== id; }); buildTabs(); var er = $('#err'); er.hidden = false; er.textContent = 'Could not load data/' + id + '.js'; return; }
+    show(id, t0);
+  });
+}
+function show(id, t0) {
+  S.id = id; S.tr = PM_SIM.traces[id]; S.P = prepare(S.tr); S.t = clamp(t0 || 0, 0, S.P.dur); setPlaying(false);
   buildStatic(); sizeCanvas(map, mctx); sizeCanvas(sc, sctx); seekTo(S.t); dirty = true;
 }
 
@@ -356,7 +370,7 @@ document.addEventListener('keydown', function (e) {
   if (EMBED && KEYS_UP[e.key]) { e.preventDefault(); parent.postMessage({ type: 'proximesh-key', key: e.key }, '*'); return; }
   if (e.code === 'Space') { e.preventDefault(); $('#play').click(); }
   else if (e.key === 'a' || e.key === 'A') toggleAsm();
-  else if (/^[1-9]$/.test(e.key)) { var id = ids[+e.key - 1]; if (id) select(id); }
+  else if (/^[0-9]$/.test(e.key)) { var id = ids[(+e.key + 9) % 10]; if (id) select(id); }
   else if (e.key === 'ArrowRight') seekTo(S.t + 2); else if (e.key === 'ArrowLeft') seekTo(S.t - 2);
   else if (e.key === 'Home') seekTo(0); else if (e.key === 'End') seekTo(S.P.dur);
   else if (e.key === 'Escape') toggleAsm(false);
@@ -390,10 +404,11 @@ loadAll().then(function () {
   if (!ids.length) { var er = $('#err'); er.hidden = false; er.textContent = 'No simulation traces found in data/.'; return; }
   var want = Q.get('scenario'), sp = parseFloat(Q.get('speed'));
   if (sp > 0) S.speed = sp;
-  select(ids.indexOf(want) >= 0 ? want : ids[0], parseFloat(Q.get('t')) || 0);
-  if (Q.get('autoplay') === '1') setPlaying(true);
-  if (Q.get('asm') === '1') toggleAsm(true);
-  return (document.fonts && document.fonts.ready || Promise.resolve()).then(function () { fit(); });
+  return Promise.resolve(select(ids.indexOf(want) >= 0 ? want : ids[0], parseFloat(Q.get('t')) || 0)).then(function () {
+    if (Q.get('autoplay') === '1') setPlaying(true);
+    if (Q.get('asm') === '1') toggleAsm(true);
+    return (document.fonts && document.fonts.ready || Promise.resolve()).then(function () { fit(); });
+  });
 });
 window.PMViewer = { state: S, seek: seekTo, play: function (v) { setPlaying(v !== false); }, select: select };
 requestAnimationFrame(frame);

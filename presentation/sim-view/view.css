@@ -7,11 +7,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .btn::before{content:none}
 .btn:focus-visible,#seek:focus-visible{outline:3px dashed var(--ink);outline-offset:3px}
 
-#top{display:flex;align-items:center;gap:34px;padding:10px 40px 0;height:76px;flex:none}
+#top{display:flex;align-items:center;gap:34px;padding:10px 40px 0;min-height:76px;flex:none}
 #title{font-size:60px;margin:0;white-space:nowrap;transform:rotate(-2deg)}
 #scen{display:flex;gap:14px;flex:1;justify-content:flex-start;flex-wrap:wrap}
 #scen .btn{background:var(--paper-hi);color:var(--maroon);border-color:var(--maroon);box-shadow:4px 4px 0 var(--maroon)}
 #scen .btn.on{background:var(--maroon);color:var(--paper-hi);border-color:var(--ink);box-shadow:4px 4px 0 var(--ink)}
+#scen.many{gap:7px}
+#scen.many .btn{font-size:15px;padding:4px 8px 2px;box-shadow:3px 3px 0 var(--maroon)}
+#scen.many .btn.on{box-shadow:3px 3px 0 var(--ink)}
 .embed #title{display:none}
 .embed #top{padding-top:12px}
 

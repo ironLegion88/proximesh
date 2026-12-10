@@ -12,16 +12,18 @@ and open http://localhost:8080/sim-view/. The page needs `../tokens.css` and `..
 
 ## Data
 
-`data/index.js` (written by the simulator) sets `PM_SIM.order`; each `data/<scenario>.js` sets
-`PM_SIM.traces["<scenario>"]`. The tab labels are the traces' `title`. If `PM_SIM.order` is empty or missing, the viewer
-shows `data/_sample.js`, a small hand-made ILLUSTRATIVE trace titled "Viewer sample".
+`data/index.js` (written by the simulator) sets `PM_SIM.order` (the tabs, in order) and `PM_SIM.titles` (their labels); each
+`data/<scenario>.js` sets `PM_SIM.traces["<scenario>"]`. A trace file is loaded when its scenario is first selected, not at
+start, so the page does not parse the large traces (over 1 MB each) it may never show; without `PM_SIM.titles` the tabs are
+labelled with the ids until the trace is loaded. If `PM_SIM.order` is empty or missing, the viewer shows `data/_sample.js`,
+a small hand-made ILLUSTRATIVE trace titled "Viewer sample".
 
 ## Controls
 
 | Input | Action |
 |---|---|
 | Space | play / pause |
-| 1 to 9 | pick scenario |
+| 1 to 9, 0 | pick scenario (0 is the tenth) |
 | A, Assumptions button | toggle the assumptions panel |
 | Left / Right, Home / End | seek 2 s back / forward, restart, jump to end (standalone only) |
 | 1x 2x 4x 8x | playback speed |
