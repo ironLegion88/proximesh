@@ -84,6 +84,7 @@ class DashboardState:
         self._press: dict | None = None         # last STOP command {node, t_ms, command_id}
         self._stop: dict | None = None          # active stop {node, since_ms} while run_enable = 0
         self._stop_alert: int | None = None
+        self._stuck_alert: int | None = None    # STUCK_IN_ZONE derived from the zone status, open while it holds
         self._stale_open: dict[str, int] = {}   # mobile -> alert id while stale
         self._offline_open: dict[str, int] = {}
         self._alert_seq = 0
@@ -212,6 +213,7 @@ class DashboardState:
         z.run_enable = p["run_enable"] if "run_enable" in p else z.run_enable
         z.health = {str(h["node"]): HEALTH_NAMES.get(h["health"], str(h["health"])) for h in p.get("health") or []}
         self._set_run_enable(p.get("run_enable"), t)
+        self._derive_stuck(rem, t)
         if z.state == "FREE":
             z.waiting.clear()
 
@@ -224,7 +226,31 @@ class DashboardState:
     def _on_zone_clearance(self, e, p, t):
         self.zone.last_clearance = {"basis": p.get("basis"), "lease_id": p.get("lease_id"), "rx_ms": t}
 
+    def _derive_stuck(self, rem, t):
+        """STUCK_IN_ZONE, from the zone status: the coordinator does not send its alert over the mesh.
+
+        Its lease ran out while the holder was inside, so the zone is UNCERTAIN with the holder kept and
+        no lease time left. It stays open until the status leaves that state (an evacuation GRANT, an
+        operator clear, or the holder leaving and the zone freeing).
+        """
+        z = self.zone
+        stuck = z.state == "UNCERTAIN" and bool(z.holder) and rem == 0
+        if stuck and self._stuck_alert is None:
+            self._stuck_alert = self._open_logged(
+                "STUCK_IN_ZONE", "CRIT",
+                f"node {z.holder} lost inside the zone; zone stays reserved", t, z.holder)
+        elif not stuck and self._stuck_alert is not None:
+            self._close(self._stuck_alert, t)
+            self._stuck_alert = None
+
+    def _open_logged(self, code, severity, text, t, subject):
+        """A derived alert: raised like any other and also written to the event log."""
+        self.log.appendleft({"t_ms": t, "type": "alert", "text": f"mobile={subject} code={code} detail={text}"})
+        return self._open(code, severity, text, t, subject)
+
     def _on_alert(self, e, p, t):
+        if p.get("code") == "STUCK_IN_ZONE" and self._stuck_alert is not None:
+            return    # already raised from the zone status
         self._open(p.get("code", "ALERT"), p.get("severity", "WARN"), p.get("detail", ""), t,
                    p.get("mobile"))
 
