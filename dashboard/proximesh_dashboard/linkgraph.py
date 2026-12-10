@@ -19,7 +19,7 @@ def build_graph(reports: dict, position_of, now_ms: float, stale_ms: float = NEI
                 drop_ms: float = NEIGHBOR_DROP_MS) -> dict:
     """`reports`: reporter id -> {"rx_ms", "entries": [{node, rssi_dbm, pdr, age_ms, hops}]}.
 
-    `position_of(node_id)` returns (x_mm, y_mm) or None. Edges are returned only when both ends have a position;
+    `position_of(node_id)` returns (x_mm, y_mm) or None. Edges carry both end positions and are returned only when both ends have one;
     node ids with a direct link but no position are listed in `unplaced`. An entry's age is the time since the
     report arrived plus the age the reporter gave the entry.
     """
@@ -45,7 +45,8 @@ def build_graph(reports: dict, position_of, now_ms: float, stale_ms: float = NEI
             continue
         rssi = [x["rssi_dbm"] for x in d["directions"] if x["rssi_dbm"] is not None]
         age = min(x["age_ms"] for x in d["directions"])
-        edges.append({"a": a, "b": b, "rssi_dbm": max(rssi) if rssi else None, "age_ms": age,
+        edges.append({"a": a, "b": b, "a_mm": [round(pa[0]), round(pa[1])], "b_mm": [round(pb[0]), round(pb[1])],
+                      "rssi_dbm": max(rssi) if rssi else None, "age_ms": age,
                       "stale": age > stale_ms, "directions": d["directions"]})
     edges.sort(key=lambda e: (e["a"], e["b"]))
     return {"edges": edges, "unplaced": sorted(unplaced, key=lambda n: (len(n), n))}

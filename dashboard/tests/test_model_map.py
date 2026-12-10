@@ -84,6 +84,7 @@ def test_graph_draws_direct_links_between_placed_nodes_only():
     assert [(e["a"], e["b"]) for e in g["edges"]] == [("1", "2"), ("2", "3")]     # hops 2 not drawn
     assert g["unplaced"] == ["4"]                                                   # node 4 has no position
     e = g["edges"][0]
+    assert (e["a_mm"], e["b_mm"]) == ([500, 2500], [2000, 2500])                   # ends are the nodes' map positions
     assert (e["rssi_dbm"], e["age_ms"], e["stale"]) == (-50, 600, False)           # 500 ms since report + 100 ms entry age
 
 
