@@ -1,7 +1,9 @@
 import json
 import tempfile
+import threading
 import time
 import unittest
+from unittest import mock
 from pathlib import Path
 
 from fastapi.testclient import TestClient
@@ -10,7 +12,8 @@ from proximesh_dashboard.app import create_app
 from proximesh_dashboard.events import EventFactory
 from proximesh_dashboard.ingest.mock import MockSource
 from proximesh_dashboard.recorder import Recorder
-from proximesh_dashboard.replay import SAMPLE_NAME, SAMPLES, Catalog, ReplaySession, load_events
+from proximesh_dashboard import app as app_module
+from proximesh_dashboard.replay import SAMPLE_NAME, SAMPLES, Catalog, ReplaySession, has_events, load_events
 
 
 class FakeClock:
@@ -80,6 +83,22 @@ class CatalogTests(unittest.TestCase):
             write_run(d / "live.jsonl")
             self.assertEqual(Catalog(d, active=d / "live.jsonl").default().name, "new.jsonl")
 
+    def test_default_reads_only_the_start_of_the_newest_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            write_run(d / "big.jsonl", n=12)
+            with open(d / "big.jsonl", "a", encoding="utf-8") as f:
+                f.write(("not json" + chr(10)) * 3)
+            with mock.patch("proximesh_dashboard.replay.load_events", side_effect=AssertionError("parsed it all")):
+                self.assertEqual(Catalog(d).default().name, "big.jsonl")
+            self.assertTrue(has_events(d / "big.jsonl", 10))
+            self.assertFalse(has_events(d / "big.jsonl", 13))
+
+    def test_default_skips_a_file_with_too_few_events(self):
+        with tempfile.TemporaryDirectory() as d:
+            write_run(Path(d) / "short.jsonl", n=3)
+            self.assertEqual(Catalog(d).default().name, SAMPLE_NAME)
+
     def test_resolve_rejects_paths(self):
         with tempfile.TemporaryDirectory() as d:
             write_run(Path(d) / "a.jsonl")
@@ -111,6 +130,36 @@ class AppReplayTests(unittest.TestCase):
                 self.assertNotIn("mode", ls)
                 self.assertEqual(ls["provenance"]["origin"], "MOCK")
                 self.assertIn("car", ls["poses"])          # live ingest kept running
+            rec.close()
+
+    def test_snapshot_endpoint_answers_while_a_slow_replay_loads(self):
+        slow = threading.Event()
+
+        class SlowSession(ReplaySession):
+            def __init__(self, *a, **kw):
+                slow.set()
+                time.sleep(1.5)          # stands in for parsing a recording of hundreds of MB
+                super().__init__(*a, **kw)
+
+        with tempfile.TemporaryDirectory() as d:
+            write_run(Path(d) / "run.jsonl")
+            app, rec = self.make(d)
+            with mock.patch.object(app_module, "ReplaySession", SlowSession), TestClient(app) as c:
+                got = {}
+
+                def open_replay():
+                    with c.websocket_connect("/ws?mode=replay&rec=run.jsonl") as r:
+                        got["snap"] = r.receive_json()
+
+                t = threading.Thread(target=open_replay)
+                t.start()
+                self.assertTrue(slow.wait(5))
+                started = time.monotonic()
+                self.assertEqual(c.get("/api/snapshot").status_code, 200)
+                self.assertLess(time.monotonic() - started, 0.5)
+                self.assertTrue(t.is_alive())        # the replay is still loading
+                t.join(10)
+                self.assertEqual(got["snap"]["mode"], "replay")
             rec.close()
 
     def test_default_replay_falls_back_to_sample_and_bad_name_reports(self):

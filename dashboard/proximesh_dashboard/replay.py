@@ -7,6 +7,7 @@ provenance plus `provenance.replay` (run id, file), which is what the RECORDED b
 from __future__ import annotations
 
 import asyncio
+import itertools
 import json
 import time
 from pathlib import Path
@@ -19,9 +20,8 @@ HOLD_MS = 1500        # pause after the last event before the loop restarts
 MIN_EVENTS = 10       # a file with fewer events is not offered as the default
 
 
-def load_events(path: Path) -> list[dict]:
-    """Parse a recording; blank or damaged lines are skipped. Sorted by host receive time."""
-    out = []
+def _events(path: Path):
+    """Valid events of a recording in file order; blank or damaged lines are skipped."""
     with open(path, encoding="utf-8") as f:
         for line in f:
             try:
@@ -30,9 +30,19 @@ def load_events(path: Path) -> list[dict]:
                 e["type"]
             except (ValueError, KeyError, TypeError):
                 continue
-            out.append(e)
+            yield e
+
+
+def load_events(path: Path) -> list[dict]:
+    """Parse a recording. Sorted by host receive time."""
+    out = list(_events(path))
     out.sort(key=lambda e: e["time"]["host_rx_mono_ns"])
     return out
+
+
+def has_events(path: Path, n: int) -> bool:
+    """True when the recording holds at least n valid events; reads only as far as it needs to."""
+    return sum(1 for _ in itertools.islice(_events(path), n)) >= n
 
 
 class Catalog:
@@ -71,7 +81,7 @@ class Catalog:
         """Newest recording in the record directory (not the file being written), else the sample."""
         for p in self._files():
             if p.parent != self.samples and p.name != self.active and p.stat().st_size > 0:
-                if len(load_events(p)) >= MIN_EVENTS:
+                if has_events(p, MIN_EVENTS):
                     return p
         return self.resolve(SAMPLE_NAME)
 
