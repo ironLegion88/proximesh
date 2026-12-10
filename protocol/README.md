@@ -68,6 +68,12 @@ nested `pose` struct in C and flat `pose_*` keys in Python and the vectors.
 - ZONE_STATUS: epoch u16, hb_seq u16, zone_state u8, holder u8 (0 none), lease_id u32,
   lease_remaining_ms u32, run_enable u8, queue_n u8 + up to 4 vehicle IDs, health_n u8 + up to 8
   {node u8, health u8}.
+- NEIGHBOR_REPORT (0x02, STATE class, default hop_limit 2 and lifetime 2000 ms; senders may use a
+  larger hop_limit): count u8 (0..16), then count entries of 6 bytes {node u8, rssi_ewma_dbm i8
+  (-128 unknown), pdr_q8 u8 (0..255 maps to 0..1, 0 unknown), age_ms u16 (since last heard,
+  saturating), hops u8 (1 direct neighbour, 2 or more a routing-table entry)}; at most 97 bytes.
+  Unlike the batches above it has no reserved byte and may be empty. In Python it is registered as
+  `"NEIGHBOR_REPORT"` and decodes to `{"records": [{node, rssi_ewma_dbm, pdr_q8, age_ms, hops}, ...]}`.
 - ACK: acked_origin u8, epoch u8, acked_id u16, acked_type u8, status u8.
   An ACK of a ZONE_RELEASE identifies the released lease rather than the frame: acked_origin =
   releasing vehicle, epoch = low byte of the lease epoch, acked_id = lease counter (low 16 bits of
@@ -101,6 +107,6 @@ Defined as `PM_*` constants in `pm_wire.h`, as module constants and the `ENUMS` 
 
 ## Not yet covered
 
-NEIGHBOR_REPORT, REFERENCE_INFO, ROUTE_INFO, HEALTH, TIME_BEACON, INTENT, ZONE_ALERT,
+REFERENCE_INFO, ROUTE_INFO, HEALTH, TIME_BEACON, INTENT, ZONE_ALERT,
 GATED_MESSAGE, FRAGMENT, TRACE_EVENT and the bridge envelope. COMMAND opcodes other than STOP are
 encoded and decoded but have no defined arguments.

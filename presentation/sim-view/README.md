@@ -12,16 +12,18 @@ and open http://localhost:8080/sim-view/. The page needs `../tokens.css` and `..
 
 ## Data
 
-`data/index.js` (written by the simulator) sets `PM_SIM.order`; each `data/<scenario>.js` sets
-`PM_SIM.traces["<scenario>"]`. The tab labels are the traces' `title`. If `PM_SIM.order` is empty or missing, the viewer
-shows `data/_sample.js`, a small hand-made ILLUSTRATIVE trace titled "Viewer sample".
+`data/index.js` (written by the simulator) sets `PM_SIM.order` (the tabs, in order) and `PM_SIM.titles` (their labels); each
+`data/<scenario>.js` sets `PM_SIM.traces["<scenario>"]`. A trace file is loaded when its scenario is first selected, not at
+start, so the page does not parse the large traces (over 1 MB each) it may never show; without `PM_SIM.titles` the tabs are
+labelled with the ids until the trace is loaded. If `PM_SIM.order` is empty or missing, the viewer shows `data/_sample.js`,
+a small hand-made ILLUSTRATIVE trace titled "Viewer sample".
 
 ## Controls
 
 | Input | Action |
 |---|---|
 | Space | play / pause |
-| 1 to 9 | pick scenario |
+| 1 to 9, 0 | pick scenario (0 is the tenth) |
 | A, Assumptions button | toggle the assumptions panel |
 | Left / Right, Home / End | seek 2 s back / forward, restart, jump to end (standalone only) |
 | 1x 2x 4x 8x | playback speed |
@@ -35,6 +37,19 @@ URL parameters: `scenario=<id>`, `t=<seconds>`, `speed=<n>`, `autoplay=1`, `embe
 `{type: 'proximesh-deck', cmd, value}` with `cmd` one of `play`, `pause`, `live`, `replay`, `scenario` (`value` = id),
 and also `speed` and `seek`. ArrowLeft, ArrowRight, PageUp, PageDown, Home, End, Escape, `o` and `f` are forwarded to the
 parent as `{type: 'proximesh-key', key}` so a clicker keeps working while the embed has focus.
+
+## Large scenarios
+
+A trace with more than 40 nodes or more than 35 agents is drawn with less detail so it stays smooth in the deck's iframe:
+node shapes and sprites shrink with the world (the text does not), node shadows are dropped, only the bridge,
+coordinators, anchors, named nodes and failed nodes are labelled, an agent is labelled only while waiting, stopped, in a
+zone or faulty (waiting agents are labelled when there are at most 35), at most about 90 messages are drawn at once (every
+n-th), and the alert pulse of a paused view is redrawn at about 15 frames per second. Every scenario benefits from two
+caches: the areas, paths and scale bar are drawn once per size, and the timeline (sparkline, axis, event markers) is drawn
+once per size and copied each frame with the playhead. With more than 120 events the routine markers (grant, info, release,
+wait) are thinned to one per 8 px of the timeline.
+
+`PMViewer.redraw()` draws one frame (used to time the rendering).
 
 ## Sprites
 

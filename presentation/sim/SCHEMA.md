@@ -8,7 +8,7 @@ traces. Every trace is a SIMULATION or an ILLUSTRATION and says so in `label`; n
 Traces are JavaScript files, so the viewer works from `file://` as well as over HTTP:
 
 ```
-presentation/sim-view/data/index.js         PM_SIM.order = ["crossroads", "warehouse", ...];
+presentation/sim-view/data/index.js         PM_SIM.order = ["crossroads", "warehouse", ...];  PM_SIM.titles = {"crossroads": "Crossroads", ...};
 presentation/sim-view/data/<scenario>.js     PM_SIM.traces["<scenario>"] = { ...trace... };
 ```
 
@@ -70,7 +70,10 @@ same objects as `presentation/sim/out/<scenario>.json` (git-ignored) for tests a
 ```
 
 Rules:
-- Numbers are rounded to 2 decimals (positions, times) to keep files small; a trace should stay under about 1.5 MB.
+- Numbers are rounded to 2 decimals (positions, times) to keep files small; a trace should stay under about 1.5 MB (the large
+  scenarios reach 1.3 MB).
+- `index.js` lists every scenario for which a file exists. The viewer takes the tab labels from `PM_SIM.titles` and loads a
+  trace file when its scenario is first selected.
 - The same seed gives byte-identical output.
 - Every series and every frame column has `len(frames.t)` entries.
 - An ILLUSTRATIVE trace has `core_in_loop: []`; a SIMULATED trace lists the C units it ran.

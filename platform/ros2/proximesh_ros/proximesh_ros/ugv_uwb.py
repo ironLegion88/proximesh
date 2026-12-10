@@ -11,18 +11,24 @@ Configuration (JSON):
         ...                                         optional "bias": range bias in metres, subtracted
       ],                                            from every range (calibrate.py fits it)
       "bounds": [x_min, x_max, y_min, y_max],       optional arena, metres
-      "block_period_ms": 200         the tag's ranging interval (stock one-to-many session: 200 ms)
+      "block_period_ms": 200,        the tag's ranging interval (INITF -BLOCK); 100 to 1000, default 200
+      "filter": {                    smoothing of the position (smoothing.py); on by default
+        "enable": true, "process_noise": 0.5, "gate": 3.5, "max_gap_s": 2.0
+      }
     }
 """
 from __future__ import annotations
 
 import json
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Callable, Dict, List, Optional, Tuple
 
-from .pmloc import LOC_MAX_REFS, LOST, Fix, Locator
+from . import smoothing
+from .pmloc import DEGRADED, LOC_MAX_REFS, LOST, Fix, Locator
 from .qorvo import QorvoStream
+
+BLOCK_PERIOD_MS_RANGE = (100, 1000)  # accepted `block_period_ms`; only 200 has been run on the stock firmware
 
 
 def monotonic_ms() -> int:
@@ -37,6 +43,7 @@ class UwbConfig:
     bounds: Optional[Tuple[float, float, float, float]] = None
     block_period_ms: int = 200
     bias_m: Dict[int, float] = field(default_factory=dict)  # responder address -> range bias
+    filter: smoothing.FilterConfig = field(default_factory=smoothing.FilterConfig)
 
     @classmethod
     def from_dict(cls, d: dict) -> "UwbConfig":
@@ -54,8 +61,12 @@ class UwbConfig:
         if not 3 <= len(anchors) <= LOC_MAX_REFS:
             raise ValueError(f"need 3 to {LOC_MAX_REFS} anchors, got {len(anchors)}")
         b = d.get("bounds")
+        period = int(d.get("block_period_ms", 200))
+        if not BLOCK_PERIOD_MS_RANGE[0] <= period <= BLOCK_PERIOD_MS_RANGE[1]:
+            raise ValueError(f"block_period_ms {period} is outside {BLOCK_PERIOD_MS_RANGE[0]}..{BLOCK_PERIOD_MS_RANGE[1]}")
         return cls(int(d.get("frame_id", 1)), float(d.get("tag_z_m", 0.0)), anchors,
-                   tuple(float(v) for v in b) if b else None, int(d.get("block_period_ms", 200)), bias)
+                   tuple(float(v) for v in b) if b else None, period, bias,
+                   smoothing.FilterConfig.from_dict(d.get("filter")))
 
     @classmethod
     def load(cls, path: str) -> "UwbConfig":
@@ -65,10 +76,25 @@ class UwbConfig:
 
 @dataclass(frozen=True)
 class Estimate:
-    fix: Fix
+    fix: Fix  # the position to publish: filtered when the filter is on, else the raw fix
     t_solve_ms: int  # monotonic ms when the fix was computed
     seq: int
     block: int  # the tag's block index
+    raw: Optional[Fix] = None  # the solver's fix as it came out, before filtering
+    filter_state: str = smoothing.OFF  # smoothing.INIT, OK, GATED, LOST or OFF
+    vx: float = 0.0  # filtered velocity, m/s (0 when the filter is off)
+    vy: float = 0.0
+
+
+def filtered_fix(raw: Fix, out: "smoothing.FilterOutput") -> Fix:
+    """The fix to publish for a filter output. Position and covariance are the filter's; the quality figures (hdop,
+    rms, references used, reasons) stay those of the raw fix. A fix the gate refused is published as the filter's
+    prediction and at most DEGRADED, since the ranges behind it disagreed with the track. A fix the filter could
+    not use stays LOST."""
+    if out.state == smoothing.OFF or not out.has_position:
+        return raw
+    validity = min(raw.validity, DEGRADED) if out.state == smoothing.GATED else raw.validity
+    return replace(raw, validity=validity, x=out.x, y=out.y, pxx=out.pxx, pxy=out.pxy, pyy=out.pyy)
 
 
 class UwbPipeline:
@@ -82,6 +108,7 @@ class UwbPipeline:
         self._bias_mm = {mac: int(round(b * 1000)) for mac, b in cfg.bias_m.items()}
         self.ref_macs = sorted(cfg.anchors)
         self._loc = Locator({self._ref_of[m]: p for m, p in cfg.anchors.items()}, cfg.tag_z_m, cfg.bounds)
+        self.filter = smoothing.PositionFilter(cfg.filter, cfg.block_period_ms)
         self._seq = 0
         self.blocks = 0
         self.backlog_blocks = 0
@@ -119,21 +146,25 @@ class UwbPipeline:
                 continue
             rng = max(0, (r.range_mm or 0) - self._bias_mm.get(r.peer, 0)) if r.ok else 0
             self._loc.ingest(ref, r.ok, rng, now, now)
-        fix = self._loc.solve(now)
+        raw = self._loc.solve(now)
+        block = recs[0].block
+        out = self.filter.update(now, raw.x, raw.y, raw.pxx, raw.pxy, raw.pyy, raw.validity, block)
         self._seq = (self._seq + 1) & 0xFF
-        return Estimate(fix, now, self._seq, recs[0].block)
+        return Estimate(filtered_fix(raw, out), now, self._seq, block, raw, out.state, out.vx, out.vy)
 
     @property
     def parser_counters(self):
         return {"cut_blocks": self._stream.cut_blocks, "count_mismatch": self._stream.count_mismatch,
-                "backlog_blocks": self.backlog_blocks, "unknown_peers": self.unknown_peers, "ingest": self._loc.ingest_counts()}
+                "backlog_blocks": self.backlog_blocks, "unknown_peers": self.unknown_peers, "ingest": self._loc.ingest_counts(),
+                "filter": dict(self.filter.counts)}
 
 
 def pos_fields(est: Estimate, now_ms: int, frame_id: int) -> dict:
-    """Keyword arguments for GlyphLink.send_pos(). A LOST fix is sent as such, with no position."""
+    """Keyword arguments for GlyphLink.send_pos(): the published (filtered) position. A LOST fix is sent as such,
+    with no position."""
     f = est.fix
     age = max(0, now_ms - est.t_solve_ms) + int(f.oldest_age_ms)
-    clamp_u = lambda v: max(0, min(int(round(v * 1e6)), 0xFFFFFFFF))  # m^2 -> mm^2
+    clamp_u = lambda v: max(0, min(int(round(v * 1e6)), 0x7FFFFFFF))  # m^2 -> mm^2; int32 range, as the relay requires
     clamp_i = lambda v: max(-0x80000000, min(int(round(v * 1e6)), 0x7FFFFFFF))
     lost = f.validity == LOST
     return {"x_mm": 0 if lost else int(round(f.x * 1000)), "y_mm": 0 if lost else int(round(f.y * 1000)),

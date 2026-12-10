@@ -45,6 +45,43 @@ class MessageVectors(unittest.TestCase):
             w.decode_message("zone_grant", wait)
 
 
+class NeighborReport(unittest.TestCase):
+    ENTRY = dict(node=2, rssi_ewma_dbm=-47, pdr_q8=250, age_ms=120, hops=1)
+
+    def test_registered_under_name(self):
+        self.assertEqual(w.MESSAGES["NEIGHBOR_REPORT"][0], 0x02)
+        self.assertEqual(w.T_NEIGHBOR_REPORT, 0x02)
+
+    def test_layout(self):
+        p = w.encode_message("NEIGHBOR_REPORT", {"records": [self.ENTRY]})
+        self.assertEqual(p, bytes([1, 2, 0xD1, 250, 120, 0, 1]))  # rssi -47 = 0xD1
+        self.assertEqual(w.decode_message("NEIGHBOR_REPORT", p), {"records": [self.ENTRY]})
+
+    def test_empty_and_full(self):
+        self.assertEqual(w.encode_message("NEIGHBOR_REPORT", {"records": []}), b"\x00")
+        full = w.encode_message("NEIGHBOR_REPORT", {"records": [self.ENTRY] * 16})
+        self.assertEqual(len(full), 97)
+        self.assertEqual(len(w.decode_message("NEIGHBOR_REPORT", full)["records"]), 16)
+
+    def test_limits(self):
+        with self.assertRaises(w.WireError):
+            w.encode_message("NEIGHBOR_REPORT", {"records": [self.ENTRY] * 17})
+        with self.assertRaises(w.WireError):
+            w.decode_message("NEIGHBOR_REPORT", bytes([17]) + bytes(17 * 6))
+        with self.assertRaises(w.WireError):
+            w.decode_message("NEIGHBOR_REPORT", b"")
+        for bad in (dict(self.ENTRY, rssi_ewma_dbm=-129), dict(self.ENTRY, age_ms=65536),
+                    dict(self.ENTRY, pdr_q8=256)):
+            with self.assertRaises(w.WireError):
+                w.encode_message("NEIGHBOR_REPORT", {"records": [bad]})
+
+    def test_in_frame(self):
+        p = w.encode_message("NEIGHBOR_REPORT", {"records": [self.ENTRY]})
+        h = dict(net_id=1, type=w.T_NEIGHBOR_REPORT, flags=0x10, origin=2, dst=255,
+                 tx_node=2, next_hop=255, hop_count=0, hop_limit=4, seq=1, age_ms=0,
+                 lifetime_ms=w.NR_LIFETIME_MS, origin_epoch=0)
+        h2, p2 = w.decode_frame(w.encode_frame(h, p))
+        self.assertEqual((h2["type"], h2["hop_limit"], p2), (0x02, 4, p))
 class CommandMessage(unittest.TestCase):
     def test_stop_layout(self):
         p = w.encode_message("COMMAND", dict(command_id=0x1234, target=w.CMD_TARGET_ALL, opcode=w.OP_STOP,

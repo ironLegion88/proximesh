@@ -20,6 +20,10 @@
  * (origin, epoch, command_id) act once. The latch is stored in NVS and restored at boot,
  * and clears only on this board: BOOT held 2 s. No message clears it.
  *
+ * Console input (one line): `links` shows, `links all|<node>,<node>,...` sets the allowed-link
+ * list (accepted transmitters) at once and saves it in NVS namespace "proximesh", key "links".
+ * Every 2 s the coordinator broadcasts a NEIGHBOR_REPORT with hop_limit 4.
+ *
  * NVS namespace "pm_coord": "epoch" (u16, incremented and stored at every boot before
  * the kernel starts), "rec" (holder record, 9 bytes: holder, prev LE, cur LE) and, while
  * an e-stop is latched, "estop" (5 bytes: origin, origin_epoch, command_id LE, reason).
@@ -31,6 +35,7 @@
 #include <string.h>
 
 #include "driver/gpio.h"
+#include "driver/usb_serial_jtag.h"
 #include "esp_err.h"
 #include "esp_random.h"
 #include "esp_task_wdt.h"
@@ -193,6 +198,73 @@ static bool estop_load(pm_stop_t *st, esp_err_t *err) {
         st->target = PM_CMD_TARGET_ALL;
     }
     return true;
+}
+
+/* ---------------------------------------------------------- link list */
+
+static void links_print(uint32_t now) {
+    uint8_t ids[PM_NET_MAX_LINKS];
+    char text[PM_NET_LINKS_TEXT_MAX];
+    size_t k = pm_net_get_links(&s_net, ids, PM_NET_MAX_LINKS);
+    if (pm_net_links_format(ids, k, text, sizeof text) < 0) snprintf(text, sizeof text, "?");
+    printf("D %" PRIu32 " LINKS %s (%s)\n", now, text, k ? "only these transmitters accepted" : "every transmitter accepted");
+}
+
+/* Applies the list stored in NVS; an unreadable list is reported and ignored. */
+static void links_apply_stored(uint32_t now) {
+    char text[PM_ESPNOW_LINKS_MAX];
+    uint8_t ids[PM_NET_MAX_LINKS];
+    pm_espnow_nvs_get_links(text, sizeof text);
+    int k = pm_net_links_parse(text, ids, PM_NET_MAX_LINKS);
+    if (k < 0 || pm_net_set_links(&s_net, ids, (size_t)k) != 0)
+        printf("E %" PRIu32 " stored links '%s' invalid, accepting all transmitters\n", now, text);
+    links_print(now);
+}
+
+static void console_line(char *line, uint32_t now) {
+    char *cmd = strtok(line, " \t");
+    char *arg = cmd ? strtok(NULL, " \t") : NULL;
+    uint8_t ids[PM_NET_MAX_LINKS];
+    char text[PM_NET_LINKS_TEXT_MAX];
+    if (!cmd) return;
+    if (strcmp(cmd, "links") != 0) {
+        printf("E %" PRIu32 " commands: links [all|<node>,<node>,...]\n", now);
+        return;
+    }
+    if (arg) {
+        int k = pm_net_links_parse(arg, ids, PM_NET_MAX_LINKS);
+        if (k < 0) {
+            printf("E %" PRIu32 " links: all or node ids 1-239 separated by commas, at most %d\n", now, PM_NET_MAX_LINKS);
+            return;
+        }
+        pm_net_set_links(&s_net, ids, (size_t)k);
+        pm_net_links_format(ids, (size_t)k, text, sizeof text);
+        if (pm_espnow_nvs_set_links(text) != ESP_OK)
+            printf("E %" PRIu32 " links applied but NVS write failed\n", now);
+    }
+    links_print(now);
+}
+
+/* Reads the console without blocking; the kernel loop must never wait on the host. */
+static void console_poll(uint32_t now) {
+    static char line[96];
+    static size_t n;
+    static bool overflow;
+    uint8_t c;
+    while (usb_serial_jtag_read_bytes(&c, 1, 0) == 1) {
+        if (c == '\n' || c == '\r') {
+            if (n && !overflow) {
+                line[n] = 0;
+                console_line(line, now);
+            }
+            n = 0;
+            overflow = false;
+        } else if (n < sizeof line - 1) {
+            line[n++] = (char)c;
+        } else {
+            overflow = true;
+        }
+    }
 }
 
 /* --------------------------------------------------------------- output */
@@ -543,6 +615,14 @@ void app_main(void) {
     nc.fw_version = ZC_FW_VERSION;
     pm_net_io nio = { io_send, io_random, io_deliver, NULL, NULL, NULL };
     if (pm_net_init(&s_net, &nc, &nio, now_ms()) != 0) halt("pm_net_init failed");
+    /* Input only: the driver receives console bytes into its ring. Output stays on the default
+     * non-blocking console path (printf), unchanged from the output-only build. */
+    usb_serial_jtag_driver_config_t ucfg = USB_SERIAL_JTAG_DRIVER_CONFIG_DEFAULT();
+    ucfg.rx_buffer_size = 256;
+    ucfg.tx_buffer_size = 256;
+    if (usb_serial_jtag_driver_install(&ucfg) != ESP_OK)
+        printf("E %" PRIu32 " console input unavailable: links can only be set in NVS\n", now_ms());
+    links_apply_stored(now_ms());
 
     pm_stop_t est;
     esp_err_t est_err;
@@ -568,6 +648,7 @@ void app_main(void) {
     s_next_status_log = t0;
 
     bool wdt = esp_task_wdt_add(NULL) == ESP_OK;
+    uint32_t next_report = now_ms() + PM_NET_REPORT_PERIOD_MS;
     pm_espnow_rx rx;
     for (;;) {
         int got = pm_espnow_recv(&rx, pdMS_TO_TICKS(2));
@@ -581,6 +662,11 @@ void app_main(void) {
         }
         uint32_t t = now_ms();
         pm_net_tick(&s_net, t);
+        console_poll(t);
+        if ((int32_t)(t - next_report) >= 0) {
+            next_report = t + PM_NET_REPORT_PERIOD_MS;
+            pm_net_send_neighbor_report(&s_net, t, PM_NET_REPORT_HOP_LIMIT);
+        }
         button_poll(t);
         pm_coord_tick(&s_coord, t);
         flush(t);

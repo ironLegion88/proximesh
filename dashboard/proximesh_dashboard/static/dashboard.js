@@ -20,6 +20,9 @@
   const COL = {ink: "#13110E", maroon: "#662121", brick: "#8E2D1F", ochre: "#7A5410", olive: "#4B5A28", slate: "#3E4A56",
                paper: "#F6E0B4", sticker: "#FBE4C8"};
   const ZCOL = {FREE: COL.olive, GRANTED: COL.ochre, CLEARING: COL.slate, UNCERTAIN: COL.brick, BOOT_GRACE: COL.slate, UNKNOWN: COL.brick};
+  const GREY = "#B9B2A3";                // a fixed node that has not been heard for more than 5 s
+  const ROLE = {coordinator: {ch: "C", fill: COL.maroon}, bridge: {ch: "B", fill: COL.ink}, relay: {ch: "R", fill: COL.olive},
+                far: {ch: "F", fill: COL.ochre}, anchor: {ch: "A", fill: COL.slate}, lane_ref: {ch: "L", fill: COL.slate}};
   const quality = p => p.status === "CURRENT" ? "VALID" : p.status;   // VALID / DEGRADED / STALE (LOST, INVALID shown as is)
 
   /* ---------- connection ---------- */
@@ -135,29 +138,86 @@
     h += `<rect x="${zx}" y="${zy}" width="${zw}" height="${zh}" fill="none" stroke="${zc}" stroke-width="4" stroke-dasharray="14 7"/>`;
     const zl = `${z.id} ${zs}${snap && snap.zone.holder ? " - " + snap.zone.holder : ""}`;
     h += `<rect x="${zx + 6}" y="${zy + 6}" width="${zl.length * 14 + 18}" height="36" fill="${zc}" stroke="${COL.ink}" stroke-width="2"/><text x="${zx + 15}" y="${zy + 30}" style="fill:#fff;font-size:24px">${esc(zl)}</text>`;
-    if (snap) for (const p of Object.values(snap.poses)) h += pose(p, X, Y);
+    if (snap) {
+      h += links(X, Y) + trails(X, Y) + fixedNodes(X, Y);
+      for (const p of Object.values(snap.poses)) h += pose(p, X, Y);
+    }
     mapDyn.innerHTML = h;
   }
+  const rssiCol = r => r == null ? COL.slate : r >= -60 ? COL.olive : r >= -75 ? COL.ochre : COL.brick;
+  function links(X, Y) {
+    const g = snap.graph; if (!g) return "";
+    let h = "";
+    for (const e of g.edges) {   // direct links (hops = 1) between nodes that have a position; colour = RSSI, grey and dashed = old report
+      const col = e.stale ? GREY : rssiCol(e.rssi_dbm), w = e.rssi_dbm == null ? 3 : Math.max(3, Math.min(8, (e.rssi_dbm + 95) / 6));
+      const x1 = X(e.a_mm[0]), y1 = Y(e.a_mm[1]), x2 = X(e.b_mm[0]), y2 = Y(e.b_mm[1]);
+      h += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${w.toFixed(1)}" stroke-linecap="round" ${e.stale ? 'stroke-dasharray="3 12" stroke-opacity=".9"' : 'stroke-opacity=".85"'}/>`;
+      h += `<text class="mlab sm${e.stale ? " dimlab" : ""}" x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 - 7}" text-anchor="middle">${e.rssi_dbm == null ? "?" : e.rssi_dbm}${e.stale ? " old" : ""}</text>`;
+    }
+    return h;
+  }
+  function trails(X, Y) {      // the last 10 s of each 2-D vehicle, older = fainter
+    let h = "";
+    for (const p of Object.values(snap.poses)) {
+      const t = p.trail || []; if (t.length < 2) continue;
+      for (let i = 1; i < t.length; i++) {
+        const f = 1 - t[i][2] / 10000;
+        h += `<line x1="${X(t[i - 1][0])}" y1="${Y(t[i - 1][1])}" x2="${X(t[i][0])}" y2="${Y(t[i][1])}" stroke="${COL.maroon}" stroke-opacity="${(.12 + .6 * Math.max(0, f)).toFixed(2)}" stroke-width="${(3 + 4 * Math.max(0, f)).toFixed(1)}" stroke-linecap="round"/>`;
+      }
+    }
+    return h;
+  }
+  const hopTxt = n => n.hops == null ? "" : n.hops === 0 ? "bridge link" : n.hops === 1 ? "direct" : n.hops + " hops";
+  function shape(role, x, y, r, fill, line, dash) {
+    const pts = a => a.map(q => q.join(",")).join(" "), hex = [], dia = [[0, -r * 1.25], [r * 1.25, 0], [0, r * 1.25], [-r * 1.25, 0]];
+    for (let i = 0; i < 6; i++) hex.push([r * 1.1 * Math.cos(i * Math.PI / 3), r * 1.1 * Math.sin(i * Math.PI / 3)]);
+    const el = (dx, dy, f, st) => {
+      const a = `fill="${f}" ${st}`, g = n => `transform="translate(${x + dx} ${y + dy})"`;
+      if (role === "coordinator") return `<polygon ${g()} points="${pts(hex)}" ${a}/>`;
+      if (role === "bridge") return `<rect x="${x + dx - r}" y="${y + dy - r}" width="${2 * r}" height="${2 * r}" ${a}/>`;
+      if (role === "far" || role === "lane_ref") return `<polygon ${g()} points="${pts(dia)}" ${a}/>`;
+      if (role === "anchor") return `<polygon ${g()} points="${pts([[0, -r * 1.2], [r * 1.15, r * .9], [-r * 1.15, r * .9]])}" ${a}/>`;
+      return `<circle cx="${x + dx}" cy="${y + dy}" r="${r}" ${a}/>`;
+    };
+    return el(3, 3, COL.ink, "") + el(0, 0, fill, `stroke="${line}" stroke-width="3.5" ${dash ? 'stroke-dasharray="6 4"' : ""}`);
+  }
+  function fixedNodes(X, Y) {   // placed by UWB survey: they have no UWB radio, so these never move
+    let h = "";
+    for (const n of snap.venue_nodes || []) {
+      if (n.vehicle || !n.placed) continue;
+      const px = X(n.x_mm), py = Y(n.y_mm), st = ROLE[n.role] || ROLE.relay, dead = n.stale, never = n.age_ms == null;
+      h += shape(n.role, px, py, 19, dead ? GREY : st.fill, dead ? COL.slate : COL.sticker, dead);
+      h += `<text x="${px}" y="${py + 8}" text-anchor="middle" style="font-size:22px;font-weight:700;fill:${dead ? COL.ink : "#ffffff"}">${st.ch}</text>`;
+      const anc = "middle";
+      const sub = never ? "not heard yet" : fmtAge(n.age_ms) + " ago" + (hopTxt(n) ? ", " + hopTxt(n) : "");
+      h += `<text class="mlab${dead ? " dimlab" : ""}" x="${px}" y="${py + 46}" text-anchor="${anc}">${esc(n.label)}</text>` +
+           `<text class="mlab sm${dead ? " dimlab" : ""}" x="${px}" y="${py + 68}" text-anchor="${anc}">${esc(sub)}</text>`;
+    }
+    return h;
+  }
   function pose(p, X, Y) {
-    const q = quality(p), cur = q === "VALID", car = p.mobile === "car", col = car ? COL.slate : COL.maroon;
-    let x, y, ang = 0, unc = "";
+    const q = quality(p), cur = q === "VALID", car = p.kind ? p.kind === "car" : p.y_mm == null, col = car ? COL.slate : COL.maroon;
+    const rt = p.y_mm == null ? routeAt(p.x_mm) : null;
+    const m = p.map || (p.y_mm == null ? rt && {x_mm: rt.x, y_mm: rt.y, ang_rad: rt.ang} : {x_mm: p.x_mm, y_mm: p.y_mm});
+    if (!m) return "";
+    const x = m.x_mm, y = m.y_mm, ang = m.ang_rad || 0;
+    let unc = "";
     if (p.y_mm == null) {
-      const r = routeAt(p.x_mm); x = r.x; y = r.y; ang = r.ang;
       if (p.sigma_mm) { const a = routeAt(p.x_mm - p.sigma_mm), b = routeAt(p.x_mm + p.sigma_mm);
         unc = `<line x1="${X(a.x)}" y1="${Y(a.y)}" x2="${X(b.x)}" y2="${Y(b.y)}" stroke="${col}" stroke-opacity=".3" stroke-width="30" stroke-linecap="butt"/>`; }
-    } else {
-      x = p.x_mm; y = p.y_mm;
-      if (p.sigma_mm) unc = `<circle cx="${X(x)}" cy="${Y(y)}" r="${p.sigma_mm * K}" fill="${col}" fill-opacity=".18" stroke="${col}" stroke-width="2.5" stroke-dasharray="6 4"/>`;
-    }
+    } else if (p.sigma_mm) unc = `<circle cx="${X(x)}" cy="${Y(y)}" r="${p.sigma_mm * K}" fill="${col}" fill-opacity=".18" stroke="${col}" stroke-width="2.5" stroke-dasharray="6 4"/>`;
     const px = X(x), py = Y(y), fill = cur ? col : COL.paper, line = cur ? COL.sticker : (q === "STALE" || q === "DEGRADED" ? COL.ochre : COL.brick);
     const dash = cur ? "" : `stroke-dasharray="6 4"`;
     let body;
     if (car) body = `<g transform="translate(${px} ${py}) rotate(${-ang * 180 / Math.PI})"><rect x="-22" y="-14" width="52" height="34" rx="5" fill="${COL.ink}"/><rect x="-26" y="-18" width="52" height="34" rx="5" fill="${fill}" stroke="${line}" stroke-width="3.5" ${dash}/></g>`;
     else body = `<circle cx="${px + 3}" cy="${py + 3}" r="20" fill="${COL.ink}"/><circle cx="${px}" cy="${py}" r="20" fill="${fill}" stroke="${line}" stroke-width="3.5" ${dash}/>`;
     const cls = cur ? "" : (q === "STALE" || q === "DEGRADED" ? "warn" : "bad");
-    const lab = `${p.mobile.toUpperCase()} ${q} ${fmtAge(p.age_ms)}`;
-    const right = px < (cfg.width_mm * K) / 2 + M;
-    return unc + body + `<text class="mlab ${cls}" x="${px + (right ? 30 : -30)}" y="${car || y > cfg.height_mm * .75 ? py + 46 : py - 30}" text-anchor="${right ? "start" : "end"}">${esc(lab)}</text>`;
+    const lab = `${(p.label || p.mobile).toUpperCase()} ${q} ${fmtAge(p.age_ms)}`;
+    const z = p.zone, zl = z ? `zone ${z.state} - ${z.role}${z.wait ? " (" + z.wait + ")" : ""}${z.health && z.health !== q ? " - coordinator sees " + z.health : ""}` : "";
+    const note = [zl, m.clamped ? "s outside the route" : ""].filter(Boolean).join(" - ");
+    const right = px < (cfg.width_mm * K) / 2 + M, ty = car || y > cfg.height_mm * .75 ? py + 46 : py - 30, anc = right ? "start" : "end", tx = px + (right ? 30 : -30);
+    return unc + body + `<text class="mlab ${cls}" x="${tx}" y="${ty}" text-anchor="${anc}">${esc(lab)}</text>` +
+      (note ? `<text class="mlab sm" x="${tx}" y="${ty + 24}" text-anchor="${anc}">${esc(note)}</text>` : "");
   }
 
   /* ---------- panels ---------- */
@@ -183,27 +243,44 @@
     $("zonebody").innerHTML = `<div class="zstate ${esc(z.state)}">${esc(z.state)}</div><div class="zrows">${rows}</div><div id="zhist">${hh || '<span class="dim">no zone events yet</span>'}</div>`;
   }
   function renderPoses() {
-    let t = "<tr><th>Mobile</th><th>Position (m)</th><th>Quality</th><th>Age</th></tr>";
+    let t = "<tr><th>Mobile</th><th>Position (m)</th><th>Quality</th><th>Age</th><th>Zone</th></tr>";
     const ps = Object.values(snap.poses);
     for (const p of ps) {
       const pos = p.y_mm == null ? `s = ${m2(p.x_mm)} (route)` : `${m2(p.x_mm)}, ${m2(p.y_mm)}`;
       const sg = p.sigma_mm ? ` <span class="dim">&plusmn;${m2(p.sigma_mm)}</span>` : "";
-      t += `<tr><td><b>${esc(p.mobile.toUpperCase())}</b></td><td>${pos}${sg}</td><td><span class="st ${esc(quality(p))}">${esc(quality(p))}</span></td><td>${fmtAge(p.age_ms)}</td></tr>`;
+      t += `<tr><td><b>${esc((p.label || p.mobile).toUpperCase())}</b></td><td>${pos}${sg}</td><td><span class="st ${esc(quality(p))}">${esc(quality(p))}</span></td><td>${fmtAge(p.age_ms)}</td><td>${p.zone ? esc(p.zone.role) : ""}</td></tr>`;
     }
-    $("poses").innerHTML = t + (ps.length ? "" : `<tr><td colspan="4" class="dim">no positions yet</td></tr>`);
+    $("poses").innerHTML = t + (ps.length ? "" : `<tr><td colspan="5" class="dim">no positions yet</td></tr>`);
   }
   const nodeState = n => n.status === "OFFLINE" ? "OFFLINE" : n.age_ms > 2000 ? "STALE" : "UP";
   function renderMesh() {
-    let t = "<table class='scrap'><tr><th>Node</th><th>Role</th><th>State</th><th>Last seen</th></tr>";
-    for (const n of snap.nodes) { const s = nodeState(n); t += `<tr><td><b>${esc(n.name)}</b></td><td>${esc(n.role || "?")}</td><td><span class="st ${s === "UP" ? "ok" : s === "STALE" ? "warn" : "bad"}">${s}</span></td><td>${fmtAge(n.age_ms)}</td></tr>`; }
-    $("nodesWrap").innerHTML = t + (snap.nodes.length ? "" : "<tr><td colspan='4' class='dim'>no node status yet</td></tr>") + "</table>";
-    // topology: nodes on a circle, neighbour links between them
-    const names = [...new Set([...snap.nodes.map(n => n.name), ...snap.links.flatMap(l => [l.a, l.b])])];
+    const vn = snap.venue_nodes || [];
+    let t;
+    if (vn.length) {   // the venue file's nodes: heard-from age and hops to the bridge (frame header hop_count)
+      t = "<table class='scrap'><tr><th>Node</th><th>Role</th><th>State</th><th>Hops</th><th>Last seen</th></tr>";
+      for (const n of vn) {
+        const s = n.age_ms == null ? "NEVER" : n.stale ? "STALE" : "UP";
+        t += `<tr><td><b>${esc(n.label)}</b> <span class="dim">#${n.id}</span></td><td>${esc(n.role)}</td><td><span class="st ${s === "UP" ? "ok" : s === "STALE" ? "warn" : "bad"}">${s}</span></td><td>${n.hops == null ? "-" : n.hops === 0 ? "bridge" : n.hops}</td><td>${n.age_ms == null ? "-" : fmtAge(n.age_ms)}</td></tr>`;
+      }
+      for (const u of snap.unlisted_nodes || []) t += `<tr><td><b>#${esc(u.id)}</b></td><td class="dim">not in venue file</td><td><span class="st ${u.age_ms > 5000 ? "warn" : "ok"}">${u.age_ms > 5000 ? "STALE" : "UP"}</span></td><td>${u.hops ?? "-"}</td><td>${fmtAge(u.age_ms)}</td></tr>`;
+      t += "</table>";
+    } else {
+      t = "<table class='scrap'><tr><th>Node</th><th>Role</th><th>State</th><th>Last seen</th></tr>";
+      for (const n of snap.nodes) { const s = nodeState(n); t += `<tr><td><b>${esc(n.name)}</b></td><td>${esc(n.role || "?")}</td><td><span class="st ${s === "UP" ? "ok" : s === "STALE" ? "warn" : "bad"}">${s}</span></td><td>${fmtAge(n.age_ms)}</td></tr>`; }
+      t += (snap.nodes.length ? "" : "<tr><td colspan='4' class='dim'>no node status yet</td></tr>") + "</table>";
+    }
+    $("nodesWrap").innerHTML = t;
+    // topology: nodes on a circle, neighbour links between them (link.neighbor events and NEIGHBOR_REPORT direct links)
+    const label = id => { const n = vn.find(q => String(q.id) === String(id)); return n ? n.label : id; };
+    const gl = ((snap.graph && snap.graph.edges) || []).map(e => ({a: label(e.a), b: label(e.b), rssi_dbm: e.rssi_dbm, status: e.stale ? "STALE" : "FRESH"}));
+    const allLinks = snap.links.concat(gl);
+    const names = [...new Set([...snap.nodes.map(n => n.name), ...vn.map(n => n.label), ...allLinks.flatMap(l => [l.a, l.b])])];
     const byName = Object.fromEntries(snap.nodes.map(n => [n.name, n]));
+    for (const n of vn) if (!byName[n.label]) byName[n.label] = {age_ms: n.age_ms == null ? 1e9 : n.age_ms, status: n.age_ms == null || n.stale ? "OFFLINE" : "ONLINE"};
     const cx = 150, cy = 120, r = 88, pos = {};
     names.forEach((n, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / Math.max(1, names.length); pos[n] = [cx + r * Math.cos(a) * 1.25, cy + r * Math.sin(a)]; });
     let h = "";
-    for (const l of snap.links) {
+    for (const l of allLinks) {
       const a = pos[l.a], b = pos[l.b], stale = l.status === "STALE", w = l.rssi_dbm == null ? 2 : Math.max(2, Math.min(7, (l.rssi_dbm + 95) / 8));
       h += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${stale ? COL.brick : COL.maroon}" stroke-opacity="${stale ? .8 : .7}" stroke-width="${w.toFixed(1)}" ${stale ? 'stroke-dasharray="6 5"' : ""}/>`;
     }
@@ -212,21 +289,34 @@
       h += `<circle cx="${x + 2}" cy="${y + 2}" r="13" fill="${COL.ink}"/><circle cx="${x}" cy="${y}" r="13" fill="${c}" stroke="${COL.sticker}" stroke-width="3"/>` +
         `<text class="mlab" x="${x}" y="${y + (y > cy ? 32 : -20)}" text-anchor="middle" style="font-size:15px">${esc(n)}</text>`;
     }
-    const lq = snap.links.length ? "" : `<text class="axis" x="150" y="125" text-anchor="middle">no links reported</text>`;
+    const lq = allLinks.length ? "" : `<text class="axis" x="150" y="125" text-anchor="middle">no links reported</text>`;
     $("topo").setAttribute("viewBox", "0 0 300 250"); $("topo").innerHTML = h + lq;
   }
   function renderLists() {
     $("alerts").innerHTML = snap.alerts.length ? snap.alerts.map(a =>
       `<li><span class="tag ${a.active ? esc(a.severity) : "cleared"}">${a.active ? "ACTIVE" : "cleared"}</span>${esc(a.code)} ${esc(a.text)}</li>`).join("") : `<li class="dim">none</li>`;
-    $("log").innerHTML = snap.log.slice(0, 14).map(l => `<li><span class="dim">${fmtAge(l.age_ms)}</span> <b>${esc(l.type)}</b> ${esc(l.text)}</li>`).join("") || `<li class="dim">no events yet</li>`;
+    const dbg = $("dbgToggle").checked;   // bridge debug: the bridge's own LOG text, off by default
+    $("log").innerHTML = (dbg ? snap.bridge_log || [] : snap.log).slice(0, 14).map(l => `<li><span class="dim">${fmtAge(l.age_ms)}</span> ${dbg ? "" : `<b>${esc(l.type)}</b> `}${esc(l.text)}</li>`).join("") || `<li class="dim">${dbg ? "no bridge log yet" : "no events yet"}</li>`;
     $("foot").textContent = `${snap.mode === "replay" ? "replay of " + snap.replay.file : "session " + snap.session_id} | events ${snap.events} | ` +
       (snap.mode === "replay" ? "playing at " + snap.replay.speed + "x in a loop" : "recording " + (snap.recording ?? "off")) + " | observer view: nothing is sent into the mesh except PIN-gated commands";
+  }
+  function renderStop() {   // emergency stop: names the node that sent STOP, stays until run_enable returns
+    const b = $("stop"), st = snap && snap.stop;
+    b.hidden = !(st && st.active);
+    if (b.hidden) return;
+    const who = st.node == null ? "" : `${st.label || "node " + st.node} <span class="dim">(node ${esc(st.node)})</span>`;
+    b.className = st.phase === "STOPPED" ? "" : "pressed";
+    $("stopTitle").textContent = st.phase === "STOPPED" && st.node == null ? "RUN OFF" : "STOP";
+    $("stopText").innerHTML = st.phase === "STOPPED"
+      ? (st.node == null ? "run_enable withdrawn by the coordinator, no STOP command seen" : `pressed at <b>${who}</b> - run_enable is off`) + ` <span class="dim">${fmtAge(st.since_ms)}</span>`
+      : `pressed at <b>${who}</b> - waiting for the coordinator`;
   }
   function render() {
     provenance();
     document.querySelectorAll("#modeSeg .pb").forEach(b => b.classList.toggle("on", b.dataset.mode === mode));
     $("recSel").hidden = mode !== "replay";
     $("cmdBtn").disabled = mode === "replay";
+    renderStop();
     if (snap) { renderZone(); renderPoses(); renderMesh(); renderLists(); renderCmdLog(); }
     drawMap();
     if (snap) listeners.forEach(f => { try { f(snap); } catch (e) { console.error(e); } });
@@ -292,6 +382,7 @@
     $("cmdLog").innerHTML = list.slice(0, 12).map(c =>
       `<li><span class="tag ${cls[c.status] || "warn"}">${esc((c.status || "?").replace("_", " "))}</span><b>${esc(c.cmd)}</b> ${esc(c.reply || "")} <span class="dim">${esc(c.id || "")} ${esc((c.t || "").slice(11, 19))}</span></li>`).join("") || `<li class="dim">no commands yet</li>`;
   }
+  $("dbgToggle").addEventListener("change", () => { $("logTitle").textContent = $("dbgToggle").checked ? "Bridge log" : "Events"; if (snap) renderLists(); });
   $("cmdBtn").addEventListener("click", () => { $("drawer").hidden = !$("drawer").hidden; });
   $("drawerClose").addEventListener("click", () => { $("drawer").hidden = true; });
   $("cmdSel").addEventListener("change", buildArgs);

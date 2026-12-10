@@ -244,6 +244,31 @@ PM_DECL(pm_zone_clearance, zone_clearance);
 PM_DECL(pm_zone_status, zone_status);
 PM_DECL(pm_ack, ack);
 
+/* ---- NEIGHBOR_REPORT (0x02, STATE class): u8 count (0..16), then count entries of
+ * 6 bytes. Default hop_limit 2 and lifetime 2000 ms (IF-WIRE 4.2); senders may use a
+ * larger hop_limit. Maximum payload 1 + 16 * 6 = 97 bytes. ---- */
+#define PM_T_NEIGHBOR_REPORT 0x02u
+#define PM_NR_MAX 16
+#define PM_NR_DEFAULT_HOP_LIMIT 2u
+#define PM_NR_LIFETIME_MS 2000u
+#define PM_NR_RSSI_UNKNOWN (-128) /* rssi_ewma_dbm: no estimate */
+#define PM_NR_HOPS_DIRECT 1u      /* hops: 1 = direct neighbour, >= 2 = routing-table entry */
+
+typedef struct {
+    uint8_t node;
+    int8_t rssi_ewma_dbm; /* PM_NR_RSSI_UNKNOWN (-128) if unknown */
+    uint8_t pdr_q8;       /* 0..255 maps to 0..1; 0 = unknown */
+    uint16_t age_ms;      /* since last heard, saturating at 65535 */
+    uint8_t hops;
+} pm_nbr_entry;
+
+typedef struct {
+    uint8_t count; /* 0..16 */
+    pm_nbr_entry entry[PM_NR_MAX];
+} pm_neighbor_report;
+
+PM_DECL(pm_neighbor_report, neighbor_report);
+
 /* ---- Serial framing: COBS( [link_type][flags][len u16 LE][payload][crc16 LE] ) 0x00 ----
  * CRC-16/CCITT-FALSE (poly 0x1021, init 0xFFFF) over link_type..payload. */
 #define PM_LINK_MESH_FRAME 1u

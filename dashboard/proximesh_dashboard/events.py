@@ -21,7 +21,8 @@ class EventFactory:
         src = dict(draft.get("source") or {})
         src.setdefault("node_id", None)
         src.setdefault("role", None)
-        src["via"] = {"gateway": None, "adapter": self.adapter, "hops": None}
+        # hops: the frame header's hop_count when the decoder had one (0 = heard directly from the origin)
+        src["via"] = {"gateway": None, "adapter": self.adapter, "hops": src.pop("hop_count", None)}
         return {
             "schema": "proximesh.event/1", "schema_minor": 0,
             "event_id": f"{self.session_id}:{self.host_seq:09d}",

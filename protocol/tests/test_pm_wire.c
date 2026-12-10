@@ -206,6 +206,19 @@ static int position_est_fields(Ctx *c, pm_position_est *m) {
     c->obj = parent;
     return 0;
 }
+static int neighbor_report_fields(Ctx *c, pm_neighbor_report *m) {
+    int a = arr_len(c, "records", &m->count, PM_NR_MAX);
+    if (a < 0) return -1;
+    int parent = c->obj;
+    for (int i = 0; i < m->count; i++) {
+        pm_nbr_entry *x = &m->entry[i];
+        c->obj = idx(a, i);
+        U8("node", x->node); I8("rssi_ewma_dbm", x->rssi_ewma_dbm); U8("pdr_q8", x->pdr_q8);
+        U16("age_ms", x->age_ms); U8("hops", x->hops);
+    }
+    c->obj = parent;
+    return 0;
+}
 static int zone_status_fields(Ctx *c, pm_zone_status *m) {
     U16("epoch", m->epoch); U16("hb_seq", m->hb_seq); U8("zone_state", m->zone_state);
     U8("holder", m->holder); U32("lease_id", m->lease_id);
@@ -233,6 +246,7 @@ static int zone_status_fields(Ctx *c, pm_zone_status *m) {
 ARRMSG(pm_range_obs, range_obs)
 ARRMSG(pm_position_est, position_est)
 ARRMSG(pm_zone_status, zone_status)
+ARRMSG(pm_neighbor_report, neighbor_report)
 
 /* COMMAND: args are a list of ints in the vectors. */
 static int command_fields(Ctx *c, pm_command *m) {
@@ -252,6 +266,7 @@ static const struct { const char *name; int (*enc)(Ctx *, uint8_t *, size_t); in
 #define M(n) {#n, n##_enc, n##_dec}
     M(hello), M(range_obs), M(position_est), M(zone_request), M(zone_grant), M(zone_wait),
     M(zone_renew), M(zone_release), M(zone_clearance), M(zone_status), M(ack),
+    {"NEIGHBOR_REPORT", neighbor_report_enc, neighbor_report_dec},
     {"COMMAND", command_enc, command_dec},
 };
 
@@ -278,6 +293,30 @@ static void test_messages(const char *dir) {
         CHECK(MSGS[k].dec(&c, want, (size_t)wn + 1) != 0, "%s: long accepted", name);
     }
     CHECK(nv >= 15, "only %d message vectors", nv);
+}
+
+static void test_neighbor_report_limits(void) {
+    pm_neighbor_report m, d;
+    uint8_t buf[128];
+    memset(&m, 0, sizeof m);
+    CHECK(PM_T_NEIGHBOR_REPORT == 0x02 && PM_NR_MAX == 16, "neighbor report constants");
+    m.count = 0;
+    CHECK(pm_neighbor_report_encode(&m, buf, sizeof buf) == 1 && buf[0] == 0, "empty report is one byte");
+    CHECK(pm_neighbor_report_decode(buf, 1, &d) == 0 && d.count == 0, "empty report decodes");
+    m.count = PM_NR_MAX;
+    for (int i = 0; i < PM_NR_MAX; i++) {
+        m.entry[i].node = (uint8_t)(i + 1); m.entry[i].rssi_ewma_dbm = PM_NR_RSSI_UNKNOWN;
+        m.entry[i].age_ms = 65535; m.entry[i].hops = 2;
+    }
+    CHECK(pm_neighbor_report_encode(&m, buf, sizeof buf) == 97, "full report is 97 bytes");
+    CHECK(pm_neighbor_report_encode(&m, buf, 96) == PM_E_SHORT, "short buffer refused");
+    CHECK(pm_neighbor_report_decode(buf, 97, &d) == 0 && d.count == 16 &&
+          d.entry[15].rssi_ewma_dbm == -128 && d.entry[15].age_ms == 65535, "full report decodes");
+    m.count = PM_NR_MAX + 1;
+    CHECK(pm_neighbor_report_encode(&m, buf, sizeof buf) == PM_E_FIELD, "count 17 refused on encode");
+    memset(buf, 0, sizeof buf); buf[0] = 17;
+    CHECK(pm_neighbor_report_decode(buf, 1 + 17 * 6, &d) == PM_E_FIELD, "count 17 refused on decode");
+    CHECK(pm_neighbor_report_decode(buf, 0, &d) == PM_E_SHORT, "empty input refused");
 }
 
 static void test_frames(const char *dir) {
@@ -414,7 +453,7 @@ static void test_command(void) {
 
 int main(int argc, char **argv) {
     const char *dir = argc > 1 ? argv[1] : "protocol/vectors";
-    test_messages(dir); test_frames(dir); test_serial(dir); test_errors(dir); test_enums(dir); test_cobs_roundtrip();
+    test_messages(dir); test_neighbor_report_limits(); test_frames(dir); test_serial(dir); test_errors(dir); test_enums(dir); test_cobs_roundtrip();
     test_command();
     printf("%d checks, %d failures\n", g_checks, g_fail);
     return g_fail ? 1 : 0;

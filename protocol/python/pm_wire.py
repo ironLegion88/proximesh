@@ -221,6 +221,43 @@ MESSAGES = {
 }
 
 
+# ---- NEIGHBOR_REPORT (0x02, STATE class) ----
+# [count u8 (0..16)] then count entries of 6 bytes: node u8, rssi_ewma_dbm i8 (-128 =
+# unknown), pdr_q8 u8 (0 = unknown), age_ms u16 (saturating), hops u8 (1 = direct
+# neighbour, >= 2 = routing-table entry). Same {"records": [...]} shape as the other
+# batches, but no reserved byte and an empty list is valid. Default hop_limit 2, lifetime
+# 2000 ms (IF-WIRE 4.2); senders may use a larger hop_limit.
+T_NEIGHBOR_REPORT = 0x02
+NR_MAX = 16
+NR_DEFAULT_HOP_LIMIT = 2
+NR_LIFETIME_MS = 2000
+NR_RSSI_UNKNOWN = -128
+
+_NBR = _fixed("BbBHB", ("node", "rssi_ewma_dbm", "pdr_q8", "age_ms", "hops"))
+
+
+def _neighbor_report():
+    renc, rdec, rsize = _NBR
+
+    def e(m):
+        recs = m["records"]
+        if len(recs) > NR_MAX:
+            raise WireError("bad count")
+        return bytes([len(recs)]) + b"".join(renc(r) for r in recs)
+
+    def d(b):
+        if len(b) < 1:
+            raise WireError("short")
+        n = b[0]
+        if n > NR_MAX:
+            raise WireError("bad count")
+        if len(b) != 1 + n * rsize:
+            raise WireError("bad length")
+        return {"records": [rdec(b[1 + i * rsize:1 + (i + 1) * rsize]) for i in range(n)]}
+    return e, d
+
+
+MESSAGES["NEIGHBOR_REPORT"] = (T_NEIGHBOR_REPORT,) + _neighbor_report()
 # ---- COMMAND (0x34, CONTROL class; IF-WIRE 4.2, 4.6) ----
 # command_id u16, target u8 (node ID, 255 = all), opcode u8, args_len u8, args (<= 200 bytes).
 # Identity is (header origin, origin_epoch, command_id); a receiver acts on each at most once.

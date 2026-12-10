@@ -47,6 +47,14 @@ MESSAGES = [
         lease_id=0x00030009, lease_remaining_ms=5400, run_enable=1, queue=[8, 9],
         health=[dict(node=7, health=1), dict(node=8, health=0)])),
     ("ack", "ack", dict(acked_origin=7, epoch=2, acked_id=0x1234, acked_type=0x35, status=0)),
+    ("neighbor_report_empty", "NEIGHBOR_REPORT", dict(records=[])),
+    ("neighbor_report_three", "NEIGHBOR_REPORT", dict(records=[
+        dict(node=2, rssi_ewma_dbm=-47, pdr_q8=250, age_ms=120, hops=1),
+        dict(node=3, rssi_ewma_dbm=-71, pdr_q8=0, age_ms=65535, hops=1),
+        dict(node=6, rssi_ewma_dbm=w.NR_RSSI_UNKNOWN, pdr_q8=0, age_ms=900, hops=2)])),
+    ("neighbor_report_full", "NEIGHBOR_REPORT", dict(records=[
+        dict(node=i + 1, rssi_ewma_dbm=-30 - 5 * i, pdr_q8=255 - 10 * i, age_ms=200 * i,
+             hops=1 + i % 3) for i in range(16)])),
 ]
 
 # COMMAND. args are lists of ints in the vectors (JSON has no bytes); the codec decodes them to bytes.
