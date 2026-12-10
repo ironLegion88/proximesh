@@ -196,8 +196,12 @@ def write(trace, data_dir, out_dir):
     return len(body.encode("utf-8"))
 
 
-def write_index(order, data_dir):
+def write_index(order, data_dir, titles=None):
+    """data/index.js: PM_SIM.order (the tabs, in order) and PM_SIM.titles (tab labels, so the viewer can load a
+    trace only when it is selected)."""
     present = [s for s in order if os.path.isfile(os.path.join(data_dir, s + ".js"))]
     with open(os.path.join(data_dir, "index.js"), "w", encoding="utf-8", newline="\n") as f:
         f.write(PRELUDE + "PM_SIM.order = %s;\n" % json.dumps(present))
+        if titles:
+            f.write("PM_SIM.titles = %s;\n" % json.dumps({s: titles[s] for s in present if s in titles}))
     return present

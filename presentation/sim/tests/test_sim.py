@@ -120,7 +120,9 @@ class Shape(unittest.TestCase):
             with open(os.path.join(out, "proximity-share.json"), encoding="utf-8") as f:
                 self.assertEqual(json.load(f)["scenario"], "proximity-share")
             with open(os.path.join(data, "index.js"), encoding="utf-8") as f:
-                self.assertIn('PM_SIM.order = ["proximity-share"];', f.read())
+                index = f.read()
+            self.assertIn('PM_SIM.order = ["proximity-share"];', index)
+            self.assertIn('PM_SIM.titles = {"proximity-share": "Proximity share"};', index)
 
 
 class CoordinationSafety(unittest.TestCase):
