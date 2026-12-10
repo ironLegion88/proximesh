@@ -51,6 +51,26 @@ static void test_held_at_start_never_arms(void) {
     CHECK((feed(&b, true, 20) | feed(&b, false, 20)) == 1u << BTN_ARM);
 }
 
+/* SW1 and BOOT are read as two contacts in parallel into one debouncer (main.c): feeds sw1 || boot. */
+static unsigned feed2(btn_t *b, bool sw1, bool boot, int n) { return feed(b, sw1 || boot, n); }
+
+static void test_two_buttons_in_parallel(void) {
+    btn_t b; btn_init(&b, false);
+    /* BOOT alone: same short press and long press as SW1 */
+    CHECK(feed2(&b, false, true, 20) == 0);
+    CHECK(feed2(&b, false, false, 20) == 1u << BTN_ARM);
+    CHECK(feed2(&b, false, true, 160) == 1u << BTN_DISARM);
+    CHECK(feed2(&b, false, false, 20) == 0);
+    /* overlapping presses of both are one press: one arm, on the last release */
+    unsigned ev = feed2(&b, false, true, 20) | feed2(&b, true, true, 20) | feed2(&b, true, false, 20);
+    CHECK(ev == 0);
+    CHECK(feed2(&b, false, false, 20) == 1u << BTN_ARM);
+    /* a tap of SW1 during a BOOT hold neither arms nor gives a second disarm */
+    ev = feed2(&b, false, true, 100) | feed2(&b, true, true, 10) | feed2(&b, false, true, 100);
+    CHECK(ev == 1u << BTN_DISARM);
+    CHECK(feed2(&b, false, false, 20) == 0);
+}
+
 static void test_led(void) {
     CHECK(led_mode(false, 0, ARM_OK) == LED_READY);
     CHECK(led_mode(false, 0, ARM_RAIL_OFF) == LED_BLOCKED);
@@ -71,7 +91,7 @@ static void test_led(void) {
 
 int main(void) {
     test_short_press_arms_on_release(); test_bounce_is_ignored(); test_long_press_disarms_without_arming();
-    test_held_at_start_never_arms(); test_led();
+    test_held_at_start_never_arms(); test_two_buttons_in_parallel(); test_led();
     printf("%d checks, %d failed\n", g_run, g_fail);
     return g_fail ? 1 : 0;
 }

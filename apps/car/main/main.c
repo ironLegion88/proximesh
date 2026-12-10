@@ -54,6 +54,12 @@ static void led_set(bool on) {
 
 static float clampf(float v, float lim) { return v > lim ? lim : (v < -lim ? -lim : v); }
 
+/* ARM buttons, both active low: SW1 where the board fits it and the Glyph's BOOT button. They are read as two
+ * contacts in parallel into one debouncer, so either behaves exactly as the ARM button. */
+static bool arm_btn_pressed(void) {
+    return gpio_get_level(CAR_PIN_ARM_BTN) == 0 || gpio_get_level(CAR_PIN_BOOT_BTN) == 0;
+}
+
 static void arm_inputs(arm_in_t *in) {
     power_state_t p; power_get(&p);
     in->power_checked = p.checked; in->sense_ok = p.sense_ok; in->rail_on = p.rail_on; in->vbat_low = p.vbat_low;
@@ -81,7 +87,7 @@ static void control_task(void *arg) {
     car_cfg_t cfg = car_default_cfg();
     car_sm_t sm; car_sm_init(&sm);
     int64_t last_us = esp_timer_get_time();
-    btn_t btn; btn_init(&btn, gpio_get_level(CAR_PIN_ARM_BTN) == 0);
+    btn_t btn; btn_init(&btn, arm_btn_pressed());
     car_state_t last_state = CAR_STOPPED;
     TickType_t wake = xTaskGetTickCount();
 
@@ -99,9 +105,9 @@ static void control_task(void *arg) {
 
         power_update(CAR_CTRL_PERIOD_MS);
 
-        /* ARM button (active low): a short press arms on release if the arming gate allows it, a long press
+        /* ARM button (SW1 or BOOT): a short press arms on release if the arming gate allows it, a long press
          * disarms. The motor kill switch is independent hardware. */
-        switch (btn_step(&btn, &k_btn, gpio_get_level(CAR_PIN_ARM_BTN) == 0, CAR_CTRL_PERIOD_MS)) {
+        switch (btn_step(&btn, &k_btn, arm_btn_pressed(), CAR_CTRL_PERIOD_MS)) {
         case BTN_ARM: {
             arm_block_t b = car_arm();
             if (b == ARM_OK) ESP_LOGI(TAG, "ARM button: armed");
@@ -227,7 +233,8 @@ void app_main(void) {
     safety_init();
     safety_nfault_init();
     power_init();
-    gpio_config_t b = {.pin_bit_mask = 1ULL << CAR_PIN_ARM_BTN, .mode = GPIO_MODE_INPUT, .pull_up_en = GPIO_PULLUP_ENABLE};
+    gpio_config_t b = {.pin_bit_mask = (1ULL << CAR_PIN_ARM_BTN) | (1ULL << CAR_PIN_BOOT_BTN), .mode = GPIO_MODE_INPUT,
+                       .pull_up_en = GPIO_PULLUP_ENABLE};
     gpio_config(&b);
 #if CAR_STATUS_LED
     gpio_config_t led = {.pin_bit_mask = 1ULL << CAR_PIN_STATUS_LED, .mode = GPIO_MODE_OUTPUT};
