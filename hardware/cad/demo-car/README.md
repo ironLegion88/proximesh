@@ -87,7 +87,8 @@ including the wheels, the mast and the BU03-Kit; mast top 159 mm, BU03 antenna t
 | `assembly.py` | places everything and runs the interference and clearance checks |
 | `build_all.py` | builds all parts, writes `out/`, the assembly STEP, previews and `out/checks.txt` |
 | `slice_estimate.py` | slices the STLs with the OrcaSlicer command line and writes `out/print-estimates.md` |
-| `render.py` | small z-buffer renderer for the preview images |
+| `render.py` | small z-buffer renderer for the preview images; can also write transparent PNGs and a pixel anchor per named part |
+| `render_exploded.py` | exploded view for presentations (`assembly.exploded_parts()`): `car-exploded.png`, `car-exploded-front.png` and a `.json` per image with each component's description and arrow-tip pixel; the Glyph, DRV8833, MP1584 and socket solids are stand-ins from `refs.py` (APPROX heights in `params.py`) |
 | `out/stl/*.stl` | parts in print orientation, ready to slice |
 | `out/step/*.step` | parts in vehicle coordinates, for editing or other CAD |
 | `out/demo-car-assembly.step` | printed and bought parts at the default parameters |

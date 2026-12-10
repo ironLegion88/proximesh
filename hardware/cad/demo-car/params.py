@@ -129,6 +129,32 @@ COVER_SCREW = 25.0        # M3 screw length through roof, post and board into th
 ARM_BUTTON = (8.75, 14.25)   # board (x, y) of the ARM button (car controller SW1); None leaves the lattice open
 ARM_HOLE_D = 12.0         # roof opening over the ARM button when ARM_BUTTON is set
 
+# Stand-in modules on the car controller board, drawn only for the exploded presentation view (refs.py).
+# Positions come from hardware/pcb/car-controller/build.py (board coordinates, mm); outlines and the Glyph heights
+# from the same repository (tools/make_footprints.py, hardware/cad/node-box/params.py). The heights marked APPROX
+# are not documented anywhere: they are plain boxes for the picture, not fit data.
+GLYPH_BOARD_XY = (0.0, 50.8, 35.0 - 22.9 / 2, 35.0 + 22.9 / 2)   # x0, x1, y0, y1: USB-C edge at x = 0, 50.8 x 22.9
+GLYPH_PCB_T = 1.6
+GLYPH_ROW_Y = (24.84, 45.16)                                     # socket rows; top row pins 1-10, bottom row pins 14-28
+GLYPH_TOP_ROW_X = (44.42 - 9 * 2.54, 44.42)                      # 1x10 socket, pin 10 .. pin 1 (antenna end)
+GLYPH_BOT_ROW_X = (6.35 + 1 * 2.54, 6.35 + 15 * 2.54)            # 1x15 socket, pin 14 .. pin 28
+GLYPH_SOCKET_H = 8.5      # female socket height (caliper, node box)
+GLYPH_PIN_PLASTIC = 2.5   # male header plastic under the module (caliper, node box)
+GLYPH_TOP_PARTS = 6.5     # tallest part above the module PCB (caliper, node box)
+GLYPH_ANT_L = 12.8        # PCB antenna at the end opposite the USB-C
+GLYPH_USBC = (8.94, 3.26, 7.35, 0.5)   # receptacle width, height, depth, overhang beyond the PCB edge
+DRV_BODY = (21.0, 18.0)   # DRV8833 module along the pin rows, across them (caliper); rows 15.0 apart, 2.54 pitch
+DRV_ROW = 15.0
+DRV_PCB_T = 1.6           # APPROX standard PCB
+DRV_PARTS_H = 2.0         # APPROX: driver IC and capacitors above the module PCB
+DRV_RIGHT = (24.1, 20.6, 5.6)       # right driver U2: first pin x, input row y, output row y (rows run along board x)
+DRV_LEFT = (49.0, 49.4, 64.0)       # left driver U3: input row x, first pin y, output row x (rows run along board y)
+BUCK_BODY = (22.2, 17.0)  # MP1584 module outline along board x, y (caliper)
+BUCK_CENTRES = ((77.5, 11.5), (77.5, 29.5), (77.5, 57.5))   # U4 5 V, U5 right motor rail, U6 left motor rail
+BUCK_PCB_T = 1.6          # APPROX standard PCB
+BUCK_GAP = 2.5            # APPROX: module PCB above the carrier board on its terminal pins
+BUCK_COIL = (7.0, 7.0, 4.5)   # APPROX: inductor block on the module (x, y, height)
+
 # Deck screw positions (into inserts in the body)
 DECK_SCREWS = ((62.5, 39.0), (62.5, -39.0), (-56.0, 21.0), (-56.0, -21.0))
 
