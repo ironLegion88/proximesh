@@ -66,6 +66,8 @@ The simulation viewer is served by the same server; it needs nothing else.
 - Slide 9 shows the dashboard with **LINK OK**, and its provenance stamp is LIVE, not MOCK.
 - Slides 7 and 10 play the simulations.
 - The tablet shows the same live state as the laptop.
+- The map shows every fixed node, none grey, with links between them, and the car and UGV with state VALID.
+- A STOP from any node shows the red banner naming that node, and it clears when `run_enable` returns.
 
 ## Tabletop demo (bare boards)
 
@@ -133,6 +135,11 @@ If the tag chain fails, stop `proximesh_ros.bench` and restart the injector with
 3. Map: copy `dashboard/arena.example.json` to `dashboard/venue.json` and fill it from the same numbers the nodes use
    (anchors from the saved calibration, zone from `zone_config.h`, stop/entry/exit from `demo_registration.h`, route
    from the taped line). Restart the dashboard with `--arena venue.json`. The file only changes the drawing.
+4. Nodes: list every mesh node in `nodes` of `venue.json` (ID, label, role; the car is 6, the UGV 30, the coordinator 7)
+   with `"x_mm": null, "y_mm": null`. Calibrate the anchors first (step 1), then on `/calibrate` (Nodes): Connect the
+   tag, pick a node, put the tag on it, Capture 5 s, check the spread (at most 150 mm), Save (PIN). Repeat for each fixed
+   node. The map shows each position as soon as it is saved. The anchors' calibrated config must be the one the page
+   holds: solve on the Anchors tab in the same session, or start with `--cal-config <calibrated config>`.
 
 ## Rehearsal (this is the fallback)
 

@@ -18,7 +18,16 @@ python -m proximesh_dashboard --mock --host 0.0.0.0 --port 8000   # reachable fr
 
 The server listens on `--host` (default `127.0.0.1`, so only this machine) and `--port` (default 8000). To open the dashboard on a tablet, start it with `--host 0.0.0.0` and browse to `http://<laptop IP>:8000/` on the same network (allow Python through the firewall on first start). Every event is also recorded as JSONL in `--record-dir` (default `recordings/`).
 
-The page is laid out for a 1920x1080 projector, a 1600x900 iframe and a tablet in either orientation (touch targets are at least 44 px; portrait stacks the panels and scrolls). It shows the arena map (anchors, the hatched zone and its stop line, the car's taped route, the UGV with its uncertainty circle, the car on its route, each with quality VALID, DEGRADED or STALE and its age), the zone card (state, holder, lease countdown, coordinator heartbeat, epoch and recent WAIT, GRANT and CLEARANCE), the mesh (node role, up/stale/offline, last seen, neighbour links), alerts and the event log. Map geometry comes from `/api/config`.
+The page is laid out for a 1920x1080 projector, a 1600x900 iframe and a tablet in either orientation (touch targets are at least 44 px; portrait stacks the panels and scrolls). It shows the arena map (anchors, the hatched zone and its stop line, the car's taped route, the fixed nodes and the direct links between them, the UGV with its uncertainty circle and a 10 s trail, the car on its route, each vehicle with quality VALID, DEGRADED, LOST or STALE, its age and its zone role), the zone card (state, holder, lease countdown, coordinator heartbeat, epoch and recent WAIT, GRANT and CLEARANCE), the mesh (node role, up/stale/offline, last seen, neighbour links), alerts and the event log. Map geometry comes from `/api/config`.
+
+### Map layers
+
+All layers come from the same event stream, so Replay reproduces them (the recorder stores decoded events with the frame header's hop count).
+
+- **Fixed nodes** (`nodes` in the venue file, below): role glyph, label, time since the node last originated a frame, and its hops to the bridge. A node not heard for more than 5 s (or never) is grey. The bridge is the link everything arrives through, so it counts as heard whenever any event arrives. Hops come from the frame header: `hop_count + 1` of the latest frame from that origin (`hop_count` is incremented by each forwarder, so 1 means heard directly by the bridge). The legend notes that fixed nodes have no UWB radio and were placed by UWB survey, while vehicles are tracked live.
+- **Links.** Each node sends NEIGHBOR_REPORT (type 0x02) every 2 s. Entries with `hops = 1` are direct neighbours and are drawn between nodes that have a position (a vehicle counts at its live position when its estimate is at most 5 s old); entries with `hops >= 2` are routing-table entries and are not drawn. The line is coloured by RSSI (at least -60 dBm, -75 to -60, below -75, unknown) and widened with it; the two directions of a pair are merged, using the strongest RSSI and the freshest report. A link whose latest report is older than 5 s is grey and dashed, and it is removed after 20 s. Nodes in a report that have no position are listed in the snapshot's `graph.unplaced`. The legend says links are limited in firmware to fit the room.
+- **Vehicles.** The UGV (node 30, 2-D estimates) keeps a trail of the last 10 s. The car (node 6, ROUTE_1D) is drawn at its along-route `s` mapped onto the venue `route.points` (held at the end of the route and flagged when `s` is outside it). Both show the estimate state, the zone state and their role in it (HOLDER, QUEUED, WAITING, IDLE), and the coordinator's own health view from ZONE_STATUS. Node IDs 6 and 30 are the defaults from `apps/common/demo_registration.h`; the venue file's `car` and `ugv` nodes override them.
+- **Emergency stop.** A COMMAND (type 0x34) with opcode 1 shows a banner naming the sending node ("PRESSED") and, once ZONE_STATUS arrives with `run_enable = 0`, "STOP" until `run_enable` returns. A STOP command that the coordinator does not act on within 5 s disappears. `run_enable = 0` with no STOP command shows "RUN OFF" without a node.
 
 The coloured band in the header says where the data comes from: `LIVE`, `RECORDED <run id>`, `MOCK` (also shown for a recorded mock run), and a separate striped `DISCONNECTED` when the browser has no data (the panels dim). Mock data is always labelled.
 
@@ -26,15 +35,16 @@ The style comes from `presentation/` (`tokens.css`, `fonts.css`, `assets/`), ser
 
 ## Venue geometry (`--arena`)
 
-The map's anchors, zone and car route default to the placeholders in `proximesh_dashboard/config.py`. At the venue,
+The map's anchors, zone, car route and nodes default to the placeholders in `proximesh_dashboard/config.py`. At the venue,
 copy `arena.example.json`, set it from the same numbers the nodes use, and start with `--arena venue.json`:
 - anchors: `x` and `y` from the calibrated UGV config (metres there, millimetres here);
 - zone rectangle: `x_min_mm` to `y_max_mm` from `apps/coordinator/main/zone_config.h`;
 - `s_stop_line_mm`, `s_entry_mm`, `s_exit_mm`: `DEMO_ROUTE_STOP_MM`, `DEMO_ROUTE_ENTRY_MM`, `DEMO_ROUTE_EXIT_MM` in
   `apps/common/demo_registration.h`;
-- route `points`: the taped route in the arena frame, starting where the car's `s = 0` is.
+- route `points`: the taped route in the arena frame, starting where the car's `s = 0` is;
+- `nodes`: one entry per mesh node, `{"id", "label", "role", "x_mm", "y_mm"}`. `id` is the node ID the frames carry (1 to 239), `role` is one of `coordinator`, `bridge`, `relay`, `far`, `anchor`, `lane_ref`, `car`, `ugv`. Leave `x_mm` and `y_mm` as `null` until the node is surveyed (it is listed but not drawn); the survey on `/calibrate` fills them. `car` and `ugv` nodes keep `null`: vehicles are drawn at their live position.
 
-The file only changes what the map draws; nodes never read it.
+The file only changes what the map draws; nodes never read it. The survey is the only thing that writes to it (see Calibrators).
 
 ## Replay
 
@@ -66,7 +76,7 @@ With `--serial <bridge port>` and a PIN (`--pin 1234` or `PROXIMESH_PIN`), the d
 
 ## Calibrators (`/calibrate`)
 
-A scrapbook page for a tablet (`?embed=1` for the deck) with two calibrators. Serial ports are opened only when you press Connect on the page, never at startup, and Connect, load, save and every car command need the PIN. They are off in `--mock` and refuse the bridge's own port.
+A scrapbook page for a tablet (`?embed=1` for the deck) with three calibrators (`?tab=car` and `?tab=nodes` open the other tabs). Serial ports are opened only when you press Connect on the page, never at startup, and Connect, load, save and every car command need the PIN. They are off in `--mock` and refuse the bridge's own port.
 
 ```
 python -m proximesh_dashboard --serial COM5 --pin 1234 --tag-port COM7 --car-port COM9 --cal-config ugv_uwb.json
@@ -78,6 +88,8 @@ python -m proximesh_dashboard --serial COM5 --pin 1234 --tag-port COM7 --car-por
 
 **Car lane reference.** Connect the car's USB port, then `start 0`, `cal start`, drive the route, optionally `cal mark <s>`, `cal solve`, `cal save` (two taps), and `cal` to show; the car's output and its fit numbers are shown. Nothing else is sent to the car.
 
+**Nodes.** The fixed nodes have no UWB radio, so their map positions are placed with the tag. The fixes use the anchors of the Anchors tab (the solved fit when every anchor passed, otherwise the loaded config, with its x, y and bias; at least 3 anchors). Connect the tag, pick a node (`nodes` of the venue file, vehicles excluded), put the tag on the node and press Capture: the first second is skipped, then each ranging block gives a 2-D least-squares fix (blocks with fewer than 3 ranges or a range residual above 0.30 m are dropped), and the page shows the mean position, the radial spread and the standard deviation of x and y, and the number of fixes. Save needs the PIN and writes only that node's `x_mm` and `y_mm` into the file given by `--arena`, atomically; the map shows the new position at once. A capture with fewer than 5 fixes or a spread above 150 mm needs "save even if the check failed". With exactly three anchors a single bad range shifts the fix without raising the residual much, so use four or more anchors where possible and repeat any node whose position looks wrong on the map. Saving needs `--arena`; the file's path is never taken from the page.
+
 | Route | Use |
 |---|---|
 | `GET /calibrate` | the page |
@@ -87,6 +99,8 @@ python -m proximesh_dashboard --serial COM5 --pin 1234 --tag-port COM7 --car-por
 | `POST /api/cal/capture`, `/capture/clear`, `/solve`, `/refit` | capture a point, solve, refit from a capture object |
 | `POST /api/cal/save`, `GET /api/cal/download`, `GET /api/cal/capture.json` | write the config (PIN), download it |
 | `POST /api/cal/car/connect`, `/car/disconnect`, `/car/cmd` | the car CLI (PIN) |
+| `POST /api/cal/survey/capture`, `/survey/clear` | capture a node's position with the tag, or discard captures; the survey state is `survey` in `GET /api/cal/state` |
+| `POST /api/cal/survey/save` | write a captured position into the venue file (PIN, `force` to save a failed check) |
 
 ## Optional Rerun recording
 
