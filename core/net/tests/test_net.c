@@ -323,6 +323,224 @@ static void test_policy_in_sim(void) {
     CHECK(refuse_calls == 2);
 }
 
+/* ---------------------------------------------------------- allowed-link lists */
+
+static void test_link_filter_unit(void) {
+    pm_net n; rig_t r; rig_init(&n, &r, 1, 1, 0);
+    uint8_t ids[3] = { 5, 7, 5 }, got[PM_NET_MAX_LINKS];
+    CHECK(pm_net_get_links(&n, got, sizeof got) == 0);                    /* default: accept all */
+    CHECK(pm_net_link_allowed(&n, 6));
+    MSG(&n, 10, 6, 1, 1); CHECK(r.delivered == 1);
+    pm_net_tick(&n, 10); CHECK(r.sent == 1);                              /* relayed once while unfiltered */
+    CHECK(pm_net_set_links(&n, ids, 3) == 0);                             /* duplicates collapse */
+    CHECK(pm_net_get_links(&n, got, sizeof got) == 2 && got[0] == 5 && got[1] == 7);
+    CHECK(pm_net_neighbor_count(&n, 11) == 0);                            /* unlisted neighbour 6 removed at once */
+    MSG(&n, 12, 6, 2, 1); MSG(&n, 13, 8, 3, 1);
+    CHECK(r.delivered == 1); CHECK(pm_net_get_stats(&n)->rx_link_filtered == 2);
+    CHECK(pm_net_neighbor_count(&n, 14) == 0);                            /* filtered frames never make neighbours */
+    pm_net_tick(&n, 15); CHECK(r.sent == 1);                              /* ... and are not forwarded */
+    MSG(&n, 16, 5, 4, 1); CHECK(r.delivered == 2); CHECK(pm_net_neighbor_count(&n, 17) == 1);
+    /* a relayed frame is judged by its transmitter, not its origin */
+    inject(&n, 18, 6, 7, 5, 1, 1, 4, 0, 2000, BCAST, BCAST, 0x20, 0);
+    CHECK(r.delivered == 3);
+    inject(&n, 19, 5, 6, 6, 1, 1, 4, 0, 2000, BCAST, BCAST, 0x20, 0);
+    CHECK(r.delivered == 3); CHECK(pm_net_get_stats(&n)->rx_link_filtered == 3);
+    /* the filtered copy left no duplicate state: the same message is new when heard from an allowed transmitter */
+    inject(&n, 20, 5, 7, 6, 1, 1, 4, 0, 2000, BCAST, BCAST, 0x20, 0);
+    CHECK(r.delivered == 4); CHECK(pm_net_get_stats(&n)->rx_dup == 0);
+    CHECK(pm_net_set_links(&n, NULL, 0) == 0 && pm_net_get_links(&n, got, sizeof got) == 0);
+    MSG(&n, 21, 6, 7, 1); CHECK(r.delivered == 5);                        /* empty list accepts all again */
+    CHECK(pm_net_set_links(&n, ids, PM_NET_MAX_LINKS + 1) == PM_NET_E_ARG);
+    ids[1] = 0; CHECK(pm_net_set_links(&n, ids, 2) == PM_NET_E_ARG);
+    ids[1] = 240; CHECK(pm_net_set_links(&n, ids, 2) == PM_NET_E_ARG);
+    CHECK(pm_net_get_links(&n, got, sizeof got) == 0);                    /* a rejected list changes nothing */
+}
+
+static void test_neighbor_report_unit(void) {
+    pm_net n; rig_t r; rig_init(&n, &r, 1, 1, 0);
+    pm_neighbor_report rep;
+    pm_net_neighbor nb[4];
+    CHECK(pm_net_neighbor_report(&n, 0, &rep) == 0 && rep.count == 0);
+    /* RSSI EWMA: first sample seeds it, later samples move it by a quarter of the difference */
+    pm_header h; uint8_t buf[PM_MAX_FRAME];
+    memset(&h, 0, sizeof h);
+    h.net_id = 1; h.type = 0x20; h.origin = 5; h.dst = BCAST; h.tx_node = 5; h.next_hop = BCAST; h.hop_limit = 4; h.lifetime_ms = 2000;
+    h.origin_epoch = 1;
+    int8_t rssis[4] = { -40, -80, -80, -80 };
+    for (int i = 0; i < 4; i++) {
+        h.seq = (uint16_t)(10 + i);
+        int l = pm_frame_encode(&h, NULL, 0, buf, sizeof buf);
+        pm_net_rx(&n, (uint32_t)(100 + i), buf, (size_t)l, rssis[i]);
+    }
+    CHECK(pm_net_neighbors(&n, 110, nb, 4) == 1);
+    CHECK(nb[0].rssi_dbm == -80 && nb[0].rssi_ewma_dbm == -63);           /* -40, -50, -57.5, -63.1 dBm */
+    /* a route learned through node 5 for a node two hops away */
+    inject(&n, 120, 9, 5, 1, 1, 1, 4, 0, 2000, BCAST, BCAST, 0x20, 0);
+    CHECK(pm_net_neighbor_report(&n, 150, &rep) == 2 && rep.count == 2);
+    CHECK(rep.entry[0].node == 5 && rep.entry[0].hops == 1 && rep.entry[0].age_ms == 150 - 120);
+    CHECK(rep.entry[0].pdr_q8 == 0);                                      /* no HELLO yet: unknown */
+    CHECK(rep.entry[1].node == 9 && rep.entry[1].hops == 2 && rep.entry[1].rssi_ewma_dbm == -128 && rep.entry[1].pdr_q8 == 0);
+    CHECK(rep.entry[1].age_ms == 30);
+    /* HELLOs every 1000 ms give a PDR of 100 % -> 255 */
+    for (int i = 0; i < 3; i++) {
+        pm_hello hl; uint8_t pl[24]; memset(&hl, 0, sizeof hl); hl.role_bitmap = 1;
+        int pn = pm_hello_encode(&hl, pl, sizeof pl);
+        memset(&h, 0, sizeof h);
+        h.net_id = 1; h.type = PM_T_HELLO; h.origin = 5; h.dst = BCAST; h.tx_node = 5; h.next_hop = BCAST; h.hop_limit = 1;
+        h.lifetime_ms = 2000; h.origin_epoch = 1; h.seq = (uint16_t)(100 + i);
+        int l = pm_frame_encode(&h, pl, (size_t)pn, buf, sizeof buf);
+        pm_net_rx(&n, (uint32_t)(1000 + 1000 * i), buf, (size_t)l, -60);
+    }
+    CHECK(pm_net_neighbor_report(&n, 3500, &rep) >= 1 && rep.entry[0].node == 5 && rep.entry[0].pdr_q8 == 255);
+    CHECK(rep.entry[0].age_ms == 500);
+    /* the route to 9 expired with its next hop: the live neighbour list alone remains */
+    CHECK(pm_net_neighbor_report(&n, 7000, &rep) == 0);
+    /* a sent report is a STATE-class type 0x02 broadcast with the requested hop limit */
+    pm_net m; rig_t q; rig_init(&m, &q, 3, 1, 0);
+    MSG(&m, 1, 5, 1, 1);
+    CHECK(pm_net_send_neighbor_report(&m, 2, 0) >= 0 && q.sent == 1);
+    const uint8_t *p; pm_header sh; CHECK(pm_frame_decode(q.last_sent, q.last_len, &sh, &p) > 0);
+    CHECK(sh.type == PM_T_NEIGHBOR_REPORT && sh.hop_limit == 4 && sh.lifetime_ms == 2000 && sh.dst == BCAST);
+    CHECK(((sh.flags >> PM_F_CLASS_SHIFT) & 3u) == 1u);
+    pm_neighbor_report dec; CHECK(pm_neighbor_report_decode(p, sh.payload_len, &dec) == 0);
+    CHECK(dec.count == 1 && dec.entry[0].node == 5 && dec.entry[0].hops == 1);
+    CHECK(pm_net_send_neighbor_report(&m, 3, 6) >= 0);
+    pm_frame_decode(q.last_sent, q.last_len, &sh, &p); CHECK(sh.hop_limit == 6);
+}
+
+static void test_neighbor_report_capacity(void) {
+    pm_net n; rig_t r; rig_init(&n, &r, 1, 1, 0);
+    pm_neighbor_report rep;
+    for (int i = 0; i < PM_NET_MAX_NEIGHBORS; i++) MSG(&n, 10, (uint8_t)(20 + i), 1, 1);
+    for (int i = 0; i < 4; i++) inject(&n, 11, (uint8_t)(60 + i), 20, 1, 1, 1, 4, 0, 2000, BCAST, BCAST, 0x20, 0);
+    CHECK(pm_net_neighbor_report(&n, 12, &rep) == PM_NR_MAX);             /* neighbours fill the report; routes are dropped */
+    for (int i = 0; i < rep.count; i++) CHECK(rep.entry[i].hops == 1);
+    uint8_t buf[1 + PM_NR_MAX * 6];
+    CHECK(pm_neighbor_report_encode(&rep, buf, sizeof buf) == 97);
+}
+
+/* ---------------------------------------------------------- ring topology by link lists */
+
+enum { B = 1, R1 = 2, R2 = 3, C = 4, F = 5, CAR = 6, UGV = 7 };
+
+static void ring_links(sim_t *s) {
+    /* every board hears every other (full mesh); the lists emulate distance */
+    for (int a = 1; a <= 7; a++) for (int b = a + 1; b <= 7; b++) sim_link(s, a, b);
+    const uint8_t lb[] = { R1, R2 }, l1[] = { B, C }, l2[] = { B, F }, lc[] = { R1, F, CAR, UGV }, lf[] = { R2, C };
+    CHECK(pm_net_set_links(&s->node[B].net, lb, sizeof lb) == 0);
+    CHECK(pm_net_set_links(&s->node[R1].net, l1, sizeof l1) == 0);
+    CHECK(pm_net_set_links(&s->node[R2].net, l2, sizeof l2) == 0);
+    CHECK(pm_net_set_links(&s->node[C].net, lc, sizeof lc) == 0);
+    CHECK(pm_net_set_links(&s->node[F].net, lf, sizeof lf) == 0);
+    /* neither vehicle relays: the car app sets forward = 0 and the UGV firmware has no relay. An
+     * unfiltered vehicle that relayed would hear every board and bridge the ring through itself. */
+    s->node[CAR].net.cfg.forward = 0;
+    s->node[UGV].net.cfg.forward = 0;
+}
+
+/* Advance time while the nodes send a NEIGHBOR_REPORT (hop_limit 4) every 2 s, as the apps do. */
+static uint32_t g_next_report;
+static void ring_run(sim_t *s, uint32_t ms) {
+    for (uint32_t t = 0; t < ms; t += 50) {
+        if ((int32_t)(s->now - g_next_report) >= 0) {
+            for (int i = 1; i <= 7; i++) if (s->node[i].up) pm_net_send_neighbor_report(&s->node[i].net, s->now, 4);
+            g_next_report = s->now + 2000;
+        }
+        sim_run(s, 50);
+    }
+}
+
+static int route_to(sim_t *s, int from, int dst, uint8_t *nh, uint8_t *hops) {
+    return pm_net_route(&s->node[from].net, s->now, (uint8_t)dst, nh, hops);
+}
+
+static int report_has(sim_t *s, int at, int node, int hops) {
+    pm_neighbor_report rep;
+    pm_net_neighbor_report(&s->node[at].net, s->now, &rep);
+    for (int i = 0; i < rep.count; i++) if (rep.entry[i].node == node && rep.entry[i].hops == hops) return 1;
+    return 0;
+}
+
+static void test_ring_links_and_reroute(void) {
+    sim_t s; sim_init(&s, 7, 31); ring_links(&s);
+    g_next_report = s.now;
+    ring_run(&s, 8000);
+    pm_net_neighbor nb[8];
+    /* only listed transmitters become neighbours */
+    CHECK(pm_net_neighbors(&s.node[B].net, s.now, nb, 8) == 2);
+    CHECK(pm_net_neighbor_count(&s.node[R1].net, s.now) == 2 && pm_net_neighbor_count(&s.node[R2].net, s.now) == 2);
+    CHECK(pm_net_neighbor_count(&s.node[C].net, s.now) == 4 && pm_net_neighbor_count(&s.node[F].net, s.now) == 2);
+    CHECK(pm_net_neighbor_count(&s.node[CAR].net, s.now) == 6);           /* "all": the car hears every board */
+    CHECK(pm_net_get_stats(&s.node[B].net)->rx_link_filtered > 0);
+    uint8_t nh, hops;
+    CHECK(route_to(&s, B, C, &nh, &hops) == 0 && nh == R1 && hops == 2);  /* B - R1 - C */
+    CHECK(route_to(&s, B, F, &nh, &hops) == 0 && nh == R2 && hops == 2);  /* B - R2 - F */
+    CHECK(route_to(&s, C, B, &nh, &hops) == 0 && nh == R1 && hops == 2);
+    CHECK(route_to(&s, F, B, &nh, &hops) == 0 && nh == R2 && hops == 2);
+    CHECK(route_to(&s, C, F, &nh, &hops) == 0 && nh == F && hops == 1);   /* ring edge */
+    CHECK(route_to(&s, C, CAR, &nh, &hops) == 0 && nh == CAR && hops == 1);   /* coordinator to vehicle stays direct */
+    CHECK(route_to(&s, C, UGV, &nh, &hops) == 0 && nh == UGV && hops == 1);
+    CHECK(report_has(&s, B, R1, 1) && report_has(&s, B, R2, 1) && report_has(&s, B, C, 2) && report_has(&s, B, F, 2));
+    CHECK(!report_has(&s, B, C, 1) && !report_has(&s, B, CAR, 1));
+    /* a command from the bridge side to the coordinator follows B - R1 - C */
+    uint8_t pl[1] = { 1 }; uint16_t id;
+    CHECK(pm_net_send_cmd(&s.node[B].net, s.now, 0x40, C, pl, 1, NULL, &id) == 0);
+    ring_run(&s, 300);
+    CHECK(s.node[B].cmd_done_n == 1 && s.node[B].cmd_result == PM_NET_CMD_ACKED);
+    CHECK(pm_net_get_stats(&s.node[B].net)->cmd_retx == 0);
+    CHECK(sim_count(&s, R2, B, id) == 0 && sim_count(&s, C, B, id) == 1);
+    /* the bridge's own report reaches the far side of the ring through the relays */
+    uint32_t air = s.air_tx; (void)air;
+    int seq = pm_net_send_neighbor_report(&s.node[B].net, s.now, 4);
+    ring_run(&s, 300);
+    CHECK(sim_count(&s, C, B, (uint16_t)seq) == 1 && sim_count(&s, F, B, (uint16_t)seq) == 1);
+    CHECK(sim_count(&s, CAR, B, (uint16_t)seq) == 1);                     /* three hops: B - R1 - C - car */
+
+    /* relay R1 fails: B's route to C moves to the other side of the ring, 3 hops */
+    uint32_t t0 = s.now;
+    s.node[R1].up = 0;
+    uint32_t moved = 0;
+    while (s.now - t0 < 12000) {
+        ring_run(&s, 50);
+        if (route_to(&s, B, C, &nh, &hops) == 0 && nh == R2 && hops == 3) { moved = s.now - t0; break; }
+    }
+    CHECK(moved > 0);
+    CHECK(moved <= (uint32_t)s.node[B].net.cfg.neighbor_timeout_ms + 2000u + 100u);  /* neighbour timeout + one report period */
+    CHECK(route_to(&s, F, B, &nh, &hops) == 0 && nh == R2 && hops == 2);
+    CHECK(pm_net_neighbor_count(&s.node[B].net, s.now) == 1);
+    CHECK(report_has(&s, B, R2, 1) && !report_has(&s, B, R1, 1) && report_has(&s, B, C, 3));
+    CHECK(route_to(&s, C, B, &nh, &hops) == 0 && nh == F && hops == 3);   /* C - F - R2 - B */
+    CHECK(pm_net_send_cmd(&s.node[B].net, s.now, 0x40, C, pl, 1, NULL, &id) == 0);
+    ring_run(&s, 400);
+    CHECK(s.node[B].cmd_done_n == 2 && s.node[B].cmd_result == PM_NET_CMD_ACKED);
+    CHECK(sim_count(&s, C, B, id) == 1);
+
+    /* R1 returns: the shorter path is taken again */
+    s.node[R1].up = 1;
+    ring_run(&s, 8000);
+    CHECK(route_to(&s, B, C, &nh, &hops) == 0 && nh == R1 && hops == 2);
+    CHECK(pm_net_neighbor_count(&s.node[B].net, s.now) == 2);
+
+    /* R2 fails instead: F reaches B around the other side (F - C - R1 - B) */
+    s.node[R2].up = 0;
+    ring_run(&s, 9000);
+    CHECK(route_to(&s, F, B, &nh, &hops) == 0 && nh == C && hops == 3);
+    CHECK(route_to(&s, B, C, &nh, &hops) == 0 && nh == R1 && hops == 2);
+}
+
+static void test_ring_changed_at_runtime(void) {
+    /* clearing the lists restores the full mesh: every board becomes a direct neighbour */
+    sim_t s; sim_init(&s, 7, 37); ring_links(&s);
+    g_next_report = s.now;
+    ring_run(&s, 6000);
+    CHECK(pm_net_neighbor_count(&s.node[B].net, s.now) == 2);
+    for (int i = 1; i <= 5; i++) pm_net_set_links(&s.node[i].net, NULL, 0);
+    ring_run(&s, 6000);
+    CHECK(pm_net_neighbor_count(&s.node[B].net, s.now) == 6);
+    uint8_t nh, hops;
+    CHECK(route_to(&s, B, C, &nh, &hops) == 0 && nh == C && hops == 1);
+}
+
 static void test_bridge_helpers(void) {
     uint8_t frame[PM_MAX_FRAME], out[PM_SERIAL_WIRE_MAX(PM_BRIDGE_ENV_LEN + PM_MAX_FRAME)];
     pm_header h; memset(&h, 0, sizeof h);
@@ -352,6 +570,8 @@ int main(void) {
     test_line_relay_and_hop_limit(); test_no_duplicate_delivery(); test_neighbor_table(); test_pdr_with_loss();
     test_command_ack_line(); test_command_lossy_exactly_once(); test_lost_ack_reacked_not_redelivered();
     test_command_expiry_and_backoff(); test_recovery_diamond(); test_recovery_line(); test_policy_in_sim();
+    test_link_filter_unit(); test_neighbor_report_unit(); test_neighbor_report_capacity();
+    test_ring_links_and_reroute(); test_ring_changed_at_runtime();
     test_bridge_helpers();
     printf("pm_net: %d checks, %d failed\n", g_checks, g_fail);
     return g_fail ? 1 : 0;
