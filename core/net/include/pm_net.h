@@ -16,6 +16,9 @@
  *     ...every <= 10 ms: pm_net_tick(&net, now_ms);
  *     ...application:    pm_net_send(&net, now_ms, type, PM_NODE_BROADCAST, payload, n, NULL);
  *
+ * Link filter: pm_net_set_links restricts which transmitters (header tx_node)
+ * this node accepts at the link layer; the default empty list accepts all.
+ *
  * Addressing: dst 255 = all nodes, 254 = coordinator role (anycast, delivered
  * to nodes whose role_bitmap has PM_NET_ROLE_COORDINATOR), 1..239 = one node.
  * All radio transmissions are broadcasts; header next_hop selects the intended
@@ -50,6 +53,9 @@ extern "C" {
 #define PM_NET_MAX_PENDING 4 /* commands awaiting ACK */
 #endif
 #define PM_NET_RETX_CACHE 8
+#ifndef PM_NET_MAX_LINKS
+#define PM_NET_MAX_LINKS 16 /* allowed-link list capacity */
+#endif
 
 /* Role bitmap carried in HELLO (bit assignment is local to this library until
  * IF-WIRE fixes one). */
@@ -115,6 +121,7 @@ typedef struct {
     uint32_t rx_bad;        /* decode failure or invalid header */
     uint32_t rx_wrong_net;
     uint32_t rx_own;        /* our own origin or tx_node echoed back */
+    uint32_t rx_link_filtered; /* tx_node not in the allowed-link list */
     uint32_t rx_expired;    /* age >= lifetime */
     uint32_t rx_not_for_me; /* unicast aimed at another next_hop */
     uint32_t rx_dup;        /* duplicate or stale (dropped) */
@@ -139,6 +146,7 @@ typedef struct {
     uint8_t node_id, role_bitmap, battery_pct;
     uint16_t fw_version;
     int8_t rssi_dbm;      /* last frame heard directly from this node */
+    int8_t rssi_ewma_dbm; /* smoothed over received frames (alpha 1/4); -128 if no sample */
     uint32_t last_heard_ms;
     uint32_t hello_count;
     uint8_t pdr_pct;      /* HELLO delivery ratio over the last <=16 periods */
@@ -155,8 +163,9 @@ typedef struct { uint8_t used, origin, epoch; uint16_t hi; uint64_t window; uint
 typedef struct {
     uint8_t used, node_id, role_bitmap, battery_pct;
     uint16_t fw_version, pdr_bits;
-    uint8_t pdr_len;
+    uint8_t pdr_len, rssi_valid;
     int8_t rssi_dbm;
+    int16_t rssi_x8; /* RSSI EWMA in 1/8 dB */
     uint32_t last_heard_ms, last_hello_ms, hello_count;
 } pm_net_nbr;
 typedef struct { uint8_t used, origin, next_hop, hops; uint32_t t_ms; } pm_net_rt;
@@ -180,7 +189,8 @@ typedef struct pm_net {
     pm_net_stats stats;
     uint32_t start_ms, next_hello_ms;
     uint16_t seq;
-    uint8_t retx_next;
+    uint8_t retx_next, link_n;
+    uint8_t links[PM_NET_MAX_LINKS]; /* allowed tx_node values; link_n == 0 accepts every transmitter */
     pm_net_origin origins[PM_NET_MAX_ORIGINS];
     pm_net_nbr nbrs[PM_NET_MAX_NEIGHBORS];
     pm_net_rt routes[PM_NET_MAX_ROUTES];
@@ -224,6 +234,28 @@ void pm_net_set_battery(pm_net *n, uint8_t pct);
 /* Live neighbours (heard within neighbor_timeout_ms). Returns the number written. */
 size_t pm_net_neighbors(const pm_net *n, uint32_t now_ms, pm_net_neighbor *out, size_t max);
 size_t pm_net_neighbor_count(const pm_net *n, uint32_t now_ms);
+
+/* Allowed-link list: only frames whose header tx_node (the transmitter of this
+ * hop) is listed are processed; all others are dropped before any neighbour,
+ * route or duplicate bookkeeping and counted in rx_link_filtered. count 0
+ * (the initial state) accepts every transmitter. Neighbours and routes via
+ * transmitters that are no longer allowed are removed at once. Returns 0, or
+ * PM_NET_E_ARG for count > PM_NET_MAX_LINKS or an id outside 1..239. */
+int pm_net_set_links(pm_net *n, const uint8_t *ids, size_t count);
+/* Copies up to max ids; returns the number in the list (0 = accept all). */
+size_t pm_net_get_links(const pm_net *n, uint8_t *out, size_t max);
+/* Non-zero if a frame transmitted by tx_node would be accepted. */
+int pm_net_link_allowed(const pm_net *n, uint8_t tx_node);
+
+/* Fill a NEIGHBOR_REPORT: live neighbours first (hops 1, smoothed RSSI, PDR from the
+ * HELLO window as q8 with 0 = unknown, age since last heard), then routing-table
+ * entries for other reachable nodes (hops >= 2, RSSI and PDR unknown), up to
+ * PM_NR_MAX entries in total. Returns the entry count. */
+int pm_net_neighbor_report(const pm_net *n, uint32_t now_ms, pm_neighbor_report *out);
+/* Build the report and broadcast it as a STATE-class NEIGHBOR_REPORT with the
+ * given hop_limit (0 = 4) and a 2000 ms lifetime. Returns the sequence number
+ * (>= 0) or a PM_NET_E_* code. */
+int pm_net_send_neighbor_report(pm_net *n, uint32_t now_ms, uint8_t hop_limit);
 
 /* Reverse-path lookup: 0 and *next_hop / *hops if dst is reachable, else -1. */
 int pm_net_route(const pm_net *n, uint32_t now_ms, uint8_t dst, uint8_t *next_hop, uint8_t *hops);

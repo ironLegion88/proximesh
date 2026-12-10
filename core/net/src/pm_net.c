@@ -111,6 +111,18 @@ static int nbr_live(const pm_net *n, const pm_net_nbr *b, uint32_t now) {
     return b->used && elapsed(now, b->last_heard_ms) <= n->cfg.neighbor_timeout_ms;
 }
 
+static void rssi_sample(pm_net_nbr *b, int8_t rssi) {
+    int s8 = rssi * 8;
+    if (rssi == -128) return;
+    if (!b->rssi_valid) { b->rssi_x8 = (int16_t)s8; b->rssi_valid = 1; }
+    else b->rssi_x8 = (int16_t)(b->rssi_x8 + (s8 - b->rssi_x8) / 4);
+}
+
+static int8_t rssi_ewma_dbm(const pm_net_nbr *b) {
+    if (!b->rssi_valid) return -128;
+    return (int8_t)((b->rssi_x8 + (b->rssi_x8 >= 0 ? 4 : -4)) / 8);
+}
+
 static pm_net_nbr *nbr_touch(pm_net *n, uint8_t node, int8_t rssi, uint32_t now) {
     pm_net_nbr *e = NULL, *slot = NULL;
     for (int i = 0; i < PM_NET_MAX_NEIGHBORS; i++) {
@@ -129,6 +141,7 @@ static pm_net_nbr *nbr_touch(pm_net *n, uint8_t node, int8_t rssi, uint32_t now)
         e = slot;
     }
     e->rssi_dbm = rssi;
+    rssi_sample(e, rssi);
     e->last_heard_ms = now;
     return e;
 }
@@ -165,7 +178,8 @@ size_t pm_net_neighbors(const pm_net *n, uint32_t now, pm_net_neighbor *out, siz
         if (!nbr_live(n, b, now)) continue;
         out[k].node_id = b->node_id; out[k].role_bitmap = b->role_bitmap;
         out[k].battery_pct = b->battery_pct; out[k].fw_version = b->fw_version;
-        out[k].rssi_dbm = b->rssi_dbm; out[k].last_heard_ms = b->last_heard_ms;
+        out[k].rssi_dbm = b->rssi_dbm; out[k].rssi_ewma_dbm = rssi_ewma_dbm(b);
+        out[k].last_heard_ms = b->last_heard_ms;
         out[k].hello_count = b->hello_count; out[k].pdr_pct = pdr_pct(b);
         k++;
     }
@@ -176,6 +190,38 @@ size_t pm_net_neighbor_count(const pm_net *n, uint32_t now) {
     size_t k = 0;
     for (int i = 0; i < PM_NET_MAX_NEIGHBORS; i++) k += nbr_live(n, &n->nbrs[i], now);
     return k;
+}
+
+/* ------------------------------------------------------------ link filter */
+
+int pm_net_link_allowed(const pm_net *n, uint8_t tx_node) {
+    if (n->link_n == 0) return 1;
+    for (unsigned i = 0; i < n->link_n; i++) if (n->links[i] == tx_node) return 1;
+    return 0;
+}
+
+int pm_net_set_links(pm_net *n, const uint8_t *ids, size_t count) {
+    uint8_t tmp[PM_NET_MAX_LINKS];
+    size_t k = 0;
+    if (count > PM_NET_MAX_LINKS || (count && !ids)) return PM_NET_E_ARG;
+    for (size_t i = 0; i < count; i++) {
+        int dup = 0;
+        if (ids[i] == 0 || ids[i] > 239) return PM_NET_E_ARG;
+        for (size_t j = 0; j < k; j++) dup |= tmp[j] == ids[i];
+        if (!dup) tmp[k++] = ids[i];
+    }
+    memcpy(n->links, tmp, k);
+    n->link_n = (uint8_t)k;
+    for (int i = 0; i < PM_NET_MAX_NEIGHBORS; i++)
+        if (n->nbrs[i].used && !pm_net_link_allowed(n, n->nbrs[i].node_id)) n->nbrs[i].used = 0;
+    for (int i = 0; i < PM_NET_MAX_ROUTES; i++)
+        if (n->routes[i].used && !pm_net_link_allowed(n, n->routes[i].next_hop)) n->routes[i].used = 0;
+    return 0;
+}
+
+size_t pm_net_get_links(const pm_net *n, uint8_t *out, size_t max) {
+    for (size_t i = 0; i < n->link_n && i < max; i++) out[i] = n->links[i];
+    return n->link_n;
 }
 
 /* ---------------------------------------------------------------- routes */
@@ -196,6 +242,19 @@ static void route_update(pm_net *n, uint8_t origin, uint8_t via, uint8_t hops, u
         if (n->nbrs[i].used && n->nbrs[i].node_id == e->next_hop && nbr_live(n, &n->nbrs[i], now)) via_live = 1;
     if (via == e->next_hop || hops < e->hops || elapsed(now, e->t_ms) > ROUTE_EXPIRY_MS || !via_live) {
         e->next_hop = via; e->hops = hops; e->t_ms = now;
+    }
+}
+
+/* A duplicate copy that took a shorter path than the stored route: switch to it. Flooding
+ * delivers the first copy, which need not be the shortest, so without this the route would
+ * follow the fastest path rather than the fewest hops. */
+static void route_improve(pm_net *n, uint8_t origin, uint8_t via, uint8_t hops, uint32_t now) {
+    for (int i = 0; i < PM_NET_MAX_ROUTES; i++) {
+        pm_net_rt *r = &n->routes[i];
+        if (r->used && r->origin == origin && hops < r->hops) {
+            r->next_hop = via; r->hops = hops; r->t_ms = now;
+            return;
+        }
     }
 }
 
@@ -221,6 +280,42 @@ int pm_net_route(const pm_net *n, uint32_t now, uint8_t dst, uint8_t *next_hop, 
         }
     }
     return -1;
+}
+
+/* ------------------------------------------------------- neighbour report */
+
+static uint16_t sat16(uint32_t v) { return v > 0xFFFFu ? 0xFFFFu : (uint16_t)v; }
+
+int pm_net_neighbor_report(const pm_net *n, uint32_t now, pm_neighbor_report *out) {
+    unsigned k = 0;
+    memset(out, 0, sizeof *out);
+    for (int i = 0; i < PM_NET_MAX_NEIGHBORS && k < PM_NR_MAX; i++) {
+        const pm_net_nbr *b = &n->nbrs[i];
+        if (!nbr_live(n, b, now)) continue;
+        pm_nbr_entry *e = &out->entry[k++];
+        uint32_t q8 = (uint32_t)pdr_pct(b) * 255u;
+        e->node = b->node_id;
+        e->rssi_ewma_dbm = rssi_ewma_dbm(b);
+        e->pdr_q8 = (uint8_t)((q8 + 50u) / 100u);
+        if (!e->pdr_q8 && pdr_pct(b)) e->pdr_q8 = 1; /* 0 is reserved for "unknown" */
+        e->age_ms = sat16(elapsed(now, b->last_heard_ms));
+        e->hops = PM_NR_HOPS_DIRECT;
+    }
+    for (int i = 0; i < PM_NET_MAX_ROUTES && k < PM_NR_MAX; i++) {
+        const pm_net_rt *r = &n->routes[i];
+        uint8_t nh, hops;
+        if (!r->used || r->hops < 2 || elapsed(now, r->t_ms) > ROUTE_EXPIRY_MS) continue;
+        /* same validity rule as pm_net_route; a live direct neighbour is reported with hops 1 above */
+        if (pm_net_route(n, now, r->origin, &nh, &hops) != 0 || hops < 2) continue;
+        pm_nbr_entry *e = &out->entry[k++];
+        e->node = r->origin;
+        e->rssi_ewma_dbm = PM_NR_RSSI_UNKNOWN;
+        e->pdr_q8 = 0;
+        e->age_ms = sat16(elapsed(now, r->t_ms));
+        e->hops = hops;
+    }
+    out->count = (uint8_t)k;
+    return (int)k;
 }
 
 /* ------------------------------------------------------------------ send */
@@ -294,6 +389,16 @@ int pm_net_send_cmd(pm_net *n, uint32_t now, uint8_t type, uint8_t dst, const ui
     return 0;
 }
 
+int pm_net_send_neighbor_report(pm_net *n, uint32_t now, uint8_t hop_limit) {
+    pm_neighbor_report rep;
+    uint8_t buf[1 + PM_NR_MAX * 6];
+    pm_net_opts o = { (uint8_t)(1u << PM_F_CLASS_SHIFT), hop_limit ? hop_limit : 4, PM_NR_LIFETIME_MS };
+    pm_net_neighbor_report(n, now, &rep);
+    int l = pm_neighbor_report_encode(&rep, buf, sizeof buf);
+    if (l < 0) return PM_NET_E_LEN;
+    return send_ex(n, now, PM_T_NEIGHBOR_REPORT, PM_NODE_BROADCAST, buf, (size_t)l, &o, 0);
+}
+
 static void pending_finish(pm_net *n, pm_net_pending *p, int result, uint8_t status) {
     uint16_t id = p->h.seq;
     p->used = 0;
@@ -365,6 +470,7 @@ void pm_net_rx(pm_net *n, uint32_t now, const uint8_t *frame, size_t len, int8_t
     if (h.net_id != n->cfg.net_id) { n->stats.rx_wrong_net++; return; }
     if (h.origin == n->cfg.node_id || h.tx_node == n->cfg.node_id) { n->stats.rx_own++; return; }
     if (h.origin > 239 || h.tx_node == 0 || h.tx_node > 239) { n->stats.rx_bad++; return; }
+    if (!pm_net_link_allowed(n, h.tx_node)) { n->stats.rx_link_filtered++; return; }
 
     pm_net_nbr *nb = nbr_touch(n, h.tx_node, rssi, now); /* heard directly from tx_node */
 
@@ -374,6 +480,7 @@ void pm_net_rx(pm_net *n, uint32_t now, const uint8_t *frame, size_t len, int8_t
     int fresh = dedup_check(n, h.origin, h.origin_epoch, h.seq, now);
     int retx_pass = 0;
     if (!fresh) {
+        if (h.type != PM_T_HELLO) route_improve(n, h.origin, h.tx_node, (uint8_t)(h.hop_count + 1), now);
         if ((h.flags & PM_F_IS_RETX) && retx_fresh(n, h.origin, h.origin_epoch, h.seq, now)) {
             retx_pass = 1;
             n->stats.rx_retx_passed++;
