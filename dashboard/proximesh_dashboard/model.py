@@ -9,11 +9,22 @@ from __future__ import annotations
 from collections import deque
 from dataclasses import dataclass, field
 
+from .config import ARENA, node_by_id
+from .geometry import route_at
+from .linkgraph import build_graph
+
 # Display thresholds (proposals; freeze before demonstration).
 POSE_STALE_MS = 1000      # a position older than this is never shown as current
 NODE_OFFLINE_MS = 3000    # no status for this long marks a node OFFLINE
 LINK_STALE_MS = 3000
 COORD_LOST_MS = 2000      # no ZONE_STATUS heartbeat for this long
+NODE_STALE_MS = 5000      # a venue node not heard for this long is drawn grey
+TRAIL_MS = 10000          # length of a 2-D vehicle's trail
+VEHICLE_LINK_MS = 5000    # a vehicle older than this is not used as a link endpoint
+STOP_PRESS_MS = 5000      # a STOP command not followed by run_enable = 0 is shown as pressed for this long
+STOP_LINK_MS = 10000      # run_enable = 0 this soon after a STOP command is attributed to its sender
+DEFAULT_IDS = {"car": "6", "ugv": "30"}     # apps/common/demo_registration.h, used when the venue lists none
+HEALTH_NAMES = {0: "LOST", 1: "DEGRADED", 2: "VALID"}
 
 ZONE_STATES = ("BOOT_GRACE", "FREE", "GRANTED", "CLEARING", "UNCERTAIN")
 
@@ -47,12 +58,15 @@ class Zone:
     last_heartbeat_ms: float | None = None
     last_clearance: dict | None = None
     waiting: dict = field(default_factory=dict)   # mobile -> reason of last WAIT
+    run_enable: bool | None = None                # None until a ZONE_STATUS carries it
+    health: dict = field(default_factory=dict)    # mobile -> coordinator's view of its estimate
 
 
 class DashboardState:
-    def __init__(self, pose_stale_ms=POSE_STALE_MS, node_offline_ms=NODE_OFFLINE_MS):
+    def __init__(self, pose_stale_ms=POSE_STALE_MS, node_offline_ms=NODE_OFFLINE_MS, arena: dict | None = None):
         self.pose_stale_ms = pose_stale_ms
         self.node_offline_ms = node_offline_ms
+        self.arena = ARENA if arena is None else arena    # the live venue dict: survey saves show at once
         self.nodes: dict[str, dict] = {}
         self.poses: dict[str, Pose] = {}
         self.links: dict[str, dict] = {}
@@ -61,6 +75,13 @@ class DashboardState:
         self.log: deque = deque(maxlen=40)
         self.provenance: dict = {"origin": None, "replay": None}
         self.event_count = 0
+        self.heard: dict[str, dict] = {}        # node id -> {rx_ms, hop_count} from frames it originated
+        self.reports: dict[str, dict] = {}      # node id -> latest NEIGHBOR_REPORT {rx_ms, entries}
+        self.trails: dict[str, deque] = {}      # mobile -> deque[(rx_ms, x_mm, y_mm)]
+        self.last_event_ms: float | None = None
+        self._press: dict | None = None         # last STOP command {node, t_ms, command_id}
+        self._stop: dict | None = None          # active stop {node, since_ms} while run_enable = 0
+        self._stop_alert: int | None = None
         self._stale_open: dict[str, int] = {}   # mobile -> alert id while stale
         self._offline_open: dict[str, int] = {}
         self._alert_seq = 0
@@ -73,13 +94,24 @@ class DashboardState:
         p = event.get("payload") or {}
         prov = event.get("provenance") or {}
         self.provenance = {"origin": prov.get("origin"), "replay": prov.get("replay")}
+        self.last_event_ms = t
+        self._note_heard(event, typ, t)
         handler = getattr(self, "_on_" + typ.replace(".", "_"), None)
         if handler:
             handler(event, p, t)
         self._log(t, typ, p)
 
+    def _note_heard(self, event, typ, t):
+        src = event.get("source") or {}
+        nid = src.get("node_id")
+        if nid is None or typ.startswith("ingest."):
+            return
+        hops = (src.get("via") or {}).get("hops")
+        prev = self.heard.get(str(nid)) or {}
+        self.heard[str(nid)] = {"rx_ms": t, "hop_count": prev.get("hop_count") if hops is None else hops}
+
     def _log(self, t, typ, p):
-        if typ in ("pose.est", "node.status", "zone.state", "link.neighbor"):
+        if typ in ("pose.est", "node.status", "zone.state", "link.neighbor", "node.neighbors"):
             return  # periodic traffic stays out of the event log
         self.log.appendleft({"t_ms": t, "type": typ, "text": _summary(typ, p)})
 
@@ -98,6 +130,12 @@ class DashboardState:
             x_mm=p.get("x_mm"), y_mm=p.get("y_mm"), sigma_mm=p.get("sigma_mm"),
             validity=q, age_reported_ms=(e.get("time") or {}).get("age_reported_ms") or 0,
             rx_ms=t)
+        x, y = p.get("x_mm"), p.get("y_mm")
+        if y is not None and x is not None and q not in ("LOST", "INVALID"):
+            trail = self.trails.setdefault(p["mobile"], deque())
+            trail.append((t, x, y))
+            while trail and t - trail[0][0] > TRAIL_MS:
+                trail.popleft()
         oid = self._stale_open.pop(p["mobile"], None)
         if oid is not None:
             self._close(oid, t)
@@ -106,6 +144,32 @@ class DashboardState:
         key = f'{p["a"]}-{p["b"]}'
         self.links[key] = {"a": p["a"], "b": p["b"], "rssi_dbm": p.get("rssi_dbm"),
                            "loss_pct": p.get("loss_pct"), "rx_ms": t}
+
+    def _on_node_neighbors(self, e, p, t):
+        self.reports[str(p["node"])] = {"rx_ms": t, "entries": list(p.get("entries") or [])}
+
+    def _on_node_command(self, e, p, t):
+        if not p.get("stop"):
+            return
+        node = str(p.get("origin") or (e.get("source") or {}).get("node_id"))
+        self._press = {"node": node, "t_ms": t, "command_id": p.get("command_id")}
+        if self._stop is not None and self._stop["node"] is None:    # run_enable = 0 arrived first
+            self._stop["node"] = node
+
+    def _set_run_enable(self, run_enable: bool | None, t):
+        """STOP banner state: starts at run_enable = 0, ends when it returns."""
+        if run_enable is None:
+            return
+        if run_enable is False and self._stop is None:
+            fresh = self._press and t - self._press["t_ms"] <= STOP_LINK_MS
+            self._stop = {"node": self._press["node"] if fresh else None, "since_ms": t}
+            self._stop_alert = self._open("STOP", "CRIT", "run_enable withdrawn" + (
+                f" (STOP from node {self._stop['node']})" if self._stop["node"] else ""), t)
+        elif run_enable is True:
+            self._stop, self._press = None, None
+            if self._stop_alert is not None:
+                self._close(self._stop_alert, t)
+                self._stop_alert = None
 
     def _on_zone_state(self, e, p, t):
         z = self.zone
@@ -117,6 +181,9 @@ class DashboardState:
         z.queue = list(p.get("queue") or [])
         z.intrusion = bool(p.get("intrusion", False))
         z.last_heartbeat_ms = t
+        z.run_enable = p["run_enable"] if "run_enable" in p else z.run_enable
+        z.health = {str(h["node"]): HEALTH_NAMES.get(h["health"], str(h["health"])) for h in p.get("health") or []}
+        self._set_run_enable(p.get("run_enable"), t)
         if z.state == "FREE":
             z.waiting.clear()
 
@@ -170,14 +237,104 @@ class DashboardState:
             return "STALE"
         return "CURRENT" if pose.validity == "VALID" else pose.validity
 
+    # ---- venue and vehicle views ---------------------------------------
+    def vehicle_id(self, kind: str) -> str:
+        """Node ID of the car or UGV: the venue's node with that role, else the demonstration registration."""
+        n = next((n for n in self.arena.get("nodes") or [] if n["role"] == kind), None)
+        return str(n["id"]) if n else DEFAULT_IDS[kind]
+
+    def vehicle_kind(self, mobile) -> str | None:
+        """'car' or 'ugv' for a pose or zone subject given as a node ID or as the name the mock feed uses."""
+        m = str(mobile)
+        return next((k for k in ("car", "ugv") if m in (k, self.vehicle_id(k))), None)
+
+    def node_label(self, node_id) -> str:
+        n = node_by_id(self.arena, node_id)
+        return n["label"] if n else f"node {node_id}"
+
+    def _map_position(self, pose: Pose) -> dict | None:
+        """Where the pose is drawn: the point itself for a 2-D estimate, `s` mapped onto the route for ROUTE_1D."""
+        if pose.x_mm is None:
+            return None
+        if pose.y_mm is None:
+            return route_at((self.arena.get("route") or {}).get("points"), pose.x_mm)
+        return {"x_mm": pose.x_mm, "y_mm": pose.y_mm, "ang_rad": None, "clamped": False}
+
+    def _vehicle_zone(self, pose: Pose, kind: str | None) -> dict:
+        z = self.zone
+
+        def same(other) -> bool:
+            return other is not None and (str(other) == pose.mobile or (kind and self.vehicle_kind(other) == kind))
+        role = ("HOLDER" if same(z.holder) else "QUEUED" if any(same(q) for q in z.queue)
+                else "WAITING" if any(same(w) for w in z.waiting) else "IDLE")
+        health = next((h for node, h in z.health.items() if same(node)), None)
+        wait = next((r for w, r in z.waiting.items() if same(w)), None)
+        return {"state": z.state, "role": role, "wait": wait, "health": health}
+
+    def _trail(self, mobile: str, now_ms: float) -> list:
+        return [[x, y, round(now_ms - t)] for t, x, y in self.trails.get(mobile, ())
+                if 0 <= now_ms - t <= TRAIL_MS]
+
+    def _venue_view(self, now_ms: float, poses: dict) -> tuple[list, dict, list]:
+        """(venue_nodes, node id -> map position for links, heard nodes the venue file does not list)."""
+        positions, rows, listed = {}, [], set()
+        live = {}
+        for p in poses.values():
+            if p["kind"] and p["map"] and p["status"] not in ("LOST", "INVALID") and p["age_ms"] <= VEHICLE_LINK_MS:
+                live[p["kind"]] = (p["map"]["x_mm"], p["map"]["y_mm"])
+        for kind, xy in live.items():
+            positions[self.vehicle_id(kind)] = xy
+        for n in self.arena.get("nodes") or []:
+            nid, vehicle = str(n["id"]), n["role"] in ("car", "ugv")
+            listed.add(nid)
+            xy = live.get(n["role"]) if vehicle else (
+                (n["x_mm"], n["y_mm"]) if n["x_mm"] is not None and n["y_mm"] is not None else None)
+            if xy and not vehicle:
+                positions[nid] = xy
+            rx, hops = None, None
+            h = self.heard.get(nid)
+            if h:
+                rx, hops = h["rx_ms"], None if h["hop_count"] is None else h["hop_count"] + 1
+            if n["role"] == "bridge" and self.last_event_ms is not None:
+                rx, hops = self.last_event_ms, 0     # everything on this page arrived through the bridge
+            age = None if rx is None else round(now_ms - rx)
+            rows.append({"id": n["id"], "label": n["label"], "role": n["role"], "vehicle": vehicle,
+                         "x_mm": xy[0] if xy else None, "y_mm": xy[1] if xy else None, "placed": xy is not None,
+                         "age_ms": age, "stale": age is None or age > NODE_STALE_MS, "hops": hops})
+        unlisted = [{"id": nid, "age_ms": round(now_ms - h["rx_ms"]),
+                     "hops": None if h["hop_count"] is None else h["hop_count"] + 1}
+                    for nid, h in sorted(self.heard.items(), key=lambda kv: (len(kv[0]), kv[0]))
+                    if nid not in listed and nid not in (self.vehicle_id("car"), self.vehicle_id("ugv"))]
+        return rows, positions, unlisted
+
+    def stop_view(self, now_ms: float) -> dict:
+        """STOPPED while run_enable = 0 (and who sent the STOP), PRESSED for a STOP command not yet acted on."""
+        if self._stop is not None:
+            node = self._stop["node"]
+            return {"active": True, "phase": "STOPPED", "node": node,
+                    "label": None if node is None else self.node_label(node),
+                    "since_ms": round(now_ms - self._stop["since_ms"])}
+        if self._press and now_ms - self._press["t_ms"] <= STOP_PRESS_MS:
+            return {"active": True, "phase": "PRESSED", "node": self._press["node"],
+                    "label": self.node_label(self._press["node"]), "since_ms": round(now_ms - self._press["t_ms"])}
+        return {"active": False, "phase": None, "node": None, "label": None, "since_ms": None}
+
     def snapshot(self, now_ms: float) -> dict:
         self.tick(now_ms)
         poses = {}
         for m, p in self.poses.items():
+            kind = self.vehicle_kind(m)
+            vid = self.vehicle_id(kind) if kind else None
             poses[m] = {"mobile": m, "mode": p.mode, "x_mm": p.x_mm, "y_mm": p.y_mm,
                         "sigma_mm": p.sigma_mm, "validity": p.validity,
                         "age_ms": round(self.pose_age(p, now_ms)),
-                        "status": self.pose_status(p, now_ms)}
+                        "status": self.pose_status(p, now_ms),
+                        "kind": kind, "node": vid,
+                        "label": self.node_label(vid) if vid and node_by_id(self.arena, vid) else (kind or m).upper(),
+                        "map": self._map_position(p), "trail": self._trail(m, now_ms),
+                        "zone": self._vehicle_zone(p, kind)}
+        venue_nodes, positions, unlisted = self._venue_view(now_ms, poses)
+        graph = build_graph(self.reports, positions.get, now_ms)
         z = self.zone
         hb_age = None if z.last_heartbeat_ms is None else round(now_ms - z.last_heartbeat_ms)
         zone = {"zone_id": z.zone_id, "state": z.state, "epoch": z.epoch, "holder": z.holder,
@@ -185,7 +342,8 @@ class DashboardState:
                 "lease_remaining_ms": None if z.lease_end_ms is None else max(0, round(z.lease_end_ms - now_ms)),
                 "heartbeat_age_ms": hb_age,
                 "coordinator": "LOST" if hb_age is None or hb_age > COORD_LOST_MS else "OK",
-                "waiting": dict(z.waiting), "last_clearance": z.last_clearance}
+                "waiting": dict(z.waiting), "last_clearance": z.last_clearance,
+                "run_enable": z.run_enable, "health": dict(z.health)}
         nodes = [{**n, "age_ms": round(now_ms - n["rx_ms"]),
                   "status": "OFFLINE" if now_ms - n["rx_ms"] > self.node_offline_ms else "ONLINE"}
                  for n in self.nodes.values()]
@@ -194,6 +352,8 @@ class DashboardState:
                  for l in self.links.values()]
         return {"now_ms": now_ms, "provenance": self.provenance, "events": self.event_count,
                 "poses": poses, "zone": zone, "nodes": nodes, "links": links,
+                "venue_nodes": venue_nodes, "unlisted_nodes": unlisted, "graph": graph,
+                "stop": self.stop_view(now_ms),
                 "alerts": list(reversed(self.alerts))[:12],
                 "log": [{**l, "age_ms": round(now_ms - l["t_ms"])} for l in self.log]}
 
