@@ -212,7 +212,7 @@ static void control_task(void *arg) {
             led_set(led_on(led_mode(g_ctl.armed, safety_faults(), arm_check(&ai)), now_ms));
         }
 
-        /* G15 measurement: wheels stationary after an expiry */
+        /* G15 measurement: wheels stationary after the first expiry since the latest grant; one line per stop */
         car_stop_trace_t tr; safety_trace_get(&tr);
         if (tr.pending && tr.nsleep_done && !tr.halt_done && n.stationary) {
             safety_trace_halt(n.last_move_us > tr.t_expiry_us ? n.last_move_us : tr.t_expiry_us);
