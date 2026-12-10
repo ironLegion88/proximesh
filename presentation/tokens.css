@@ -1,194 +1,142 @@
-/* ProxiMesh presentation tokens + utilities ("Red Bold Scrapbook", shared with the FleetMesh deck).
-   Source: Canva "Red Bold Scrapbook Team Project Presentation". Needs the SVG #rough filter (see STYLE.md / style-demo.html) for jagged display letters. */
-@import url('fonts.css'); /* bundled fonts, no network */
+/* ProxiMesh presentation tokens and components, shared by the deck, the live dashboard (/ and /calibrate) and the
+   simulation viewer. Two schemes (STYLE.md):
+     A "Datasheet and logic analyzer" (light, the default): grid paper, ink, jumper-wire accents, red pen, LED labels.
+     B "PCB" (dark, class .pcb on a slide or page): soldermask, silkscreen, gold pads; hardware slides only.
+   Fonts are bundled (fonts.css); nothing here loads from the network. */
+@import url('fonts.css');
 
 :root{
-  /* paper (kraft/cream, crumpled) */
-  --paper:#F2DAAE; --paper-hi:#F6E0B4; --paper-lo:#E4CCA4; --paper-crease:#D9BE92;
-  /* ink */
-  --maroon:#662121; --maroon-soft:#753630; --ink:#13110E; --brown-shadow:#C49C7C;
-  /* stickers / cards */
-  --sticker:#FBE4C8; --sticker-hi:#FCEDE3; --polaroid:#FFFFFF; --polaroid-aged:#F1F1EB; --tape-gray:#DAD4C8;
-  /* derived chart/status accents (NOT in reference; same warm family) */
-  --brick:#8E2D1F; --ochre:#7A5410; --olive:#4B5A28; --slate:#3E4A56;
-  --ok:var(--olive); --warn:var(--ochre); --bad:var(--brick);
+  /* scheme A: paper and ink */
+  --paper:#F6F4EC; --paper-hi:#FFFEFA; --paper-lo:#ECE9DF; --rule:#CFCCC4;
+  --ink:#17191C; --ink-2:#3C4044; --grey:#62666B; --grey-lt:#8C9095;
+  --grid-major:#2A6F8224; --grid-minor:#2A6F8212;
+  /* jumper wires: red power, black ground, yellow signal, blue data; red pen for margin notes */
+  --pwr:#D62D2A; --gnd:#1E2023; --sig:#F2B705; --sig-dk:#A87D00; --dat:#2364D2; --pen:#D3261E;
+  /* status fills that carry white text (all >= 4.5:1 with #FFFFFF) and read as text on paper */
+  --ok:#1D7A3A; --warn:#8A5A00; --bad:#B8231C; --info:#2364D2; --idle:#4A4F55;
+  /* LED provenance colours: the colour lives in the LED, the label text stays ink */
+  --led-live:#1FB84B; --led-rec:#FFA400; --led-sim:#2F7CF6; --led-ill:#A7ADB3; --led-host:#13BFC6; --led-des:#9457F0; --led-mock:#FF5FA2; --led-plan:#C9CCD0;
   /* type */
-  --font-display:'Londrina Solid','NF Pagkaki','Impact',sans-serif;   /* reference uses NF Pagkaki (Canva only) */
-  --font-body:'Schoolbell','Gochi Hand','Comic Sans MS',cursive;
-  --font-label:'Londrina Solid','Impact',sans-serif;
+  --font-title:'IBM Plex Sans Condensed','Arial Narrow',sans-serif;
+  --font-body:'IBM Plex Sans','Segoe UI',Arial,sans-serif;
+  --font-mono:'IBM Plex Mono',Consolas,monospace;
+  --font-pen:'Caveat','Segoe Print',cursive;
+  /* legacy names, kept as aliases so older markup still resolves to the datasheet palette */
+  --maroon:var(--ink); --maroon-soft:var(--ink-2); --brick:var(--bad); --ochre:var(--warn); --olive:var(--ok); --slate:var(--idle);
+  --sticker:var(--paper-lo); --polaroid:var(--paper-hi); --tape-gray:var(--rule);
+  --font-display:var(--font-title); --font-label:var(--font-mono);
   /* motion */
   --ease-slide:cubic-bezier(.65,0,.35,1); --ease-out:cubic-bezier(.22,1,.36,1); --ease-pop:cubic-bezier(.34,1.56,.64,1);
   --t-slide:850ms; --t-enter:700ms; --stagger:110ms;
 }
 *{box-sizing:border-box}
-body{margin:0;color:var(--maroon);font-family:var(--font-body);font-size:20px;line-height:1.45}
+body{margin:0;color:var(--ink);font-family:var(--font-body);font-size:20px;line-height:1.4;background:var(--paper)}
 
-/* ---------- paper: real crumpled-kraft tile (assets/paper/*.jpg, seamless 1024px, derived from the Canva reference crumple map, boosted) ---------- */
-/* url() resolves relative to THIS file: keep tokens.css one level above assets/ (presentation/), or override --paper-img. */
-:root{--paper-img:url("assets/paper/paper-kraft.jpg");--paper-img-dark:url("assets/paper/paper-dark.jpg");--paper-img-light:url("assets/paper/paper-light.jpg");--paper-tile:1024px}
-body{background:var(--paper) var(--paper-img) 0 0/var(--paper-tile) var(--paper-tile)}
-.paper,.paper-kraft{position:relative;background:var(--paper) var(--paper-img) 0 0/var(--paper-tile) var(--paper-tile)}
-.paper-dark{background:var(--paper-lo) var(--paper-img-dark) 0 0/var(--paper-tile) var(--paper-tile)}
-.paper-light{background:var(--paper-hi) var(--paper-img-light) 0 0/var(--paper-tile) var(--paper-tile)}
-/* torn paper edge strip (cream, alpha): put at the top/bottom of a block */
-.torn-edge{display:block;height:54px;background:url("assets/paper/torn-edge.webp") repeat-x 0 0/auto 100%;filter:drop-shadow(0 3px 0 rgba(19,17,14,.35))}
-.torn-edge.flip{transform:scaleY(-1)}
-/* legibility helper: faint paper halo behind small text that sits over deep creases */
-.legible{text-shadow:0 0 5px var(--paper-hi),0 0 2px var(--paper-hi)}
+/* ---------- grid paper (scheme A) ---------- */
+.paper,.grid-paper{position:relative;background-color:var(--paper);
+  background-image:linear-gradient(var(--grid-major) 1.5px,transparent 1.5px),linear-gradient(90deg,var(--grid-major) 1.5px,transparent 1.5px),
+    linear-gradient(var(--grid-minor) 1px,transparent 1px),linear-gradient(90deg,var(--grid-minor) 1px,transparent 1px);
+  background-size:120px 120px,120px 120px,24px 24px,24px 24px;background-position:var(--grid-at,0 0)}
 
 /* ---------- type ---------- */
-.display{font-family:var(--font-display);font-weight:900;text-transform:uppercase;letter-spacing:.01em;line-height:.92;color:var(--maroon);filter:url(#rough)}
-.display .ch{display:inline-block;transform:rotate(var(--r,0deg)) translateY(var(--y,0))}
-.label{font-family:var(--font-label);font-weight:400;text-transform:uppercase;letter-spacing:.04em}
-.script{font-family:var(--font-body);font-size:2.2em}
-.justify{text-align:justify}
+.display{font-family:var(--font-title);font-weight:700;letter-spacing:-.015em;line-height:1;color:var(--ink)}
+.label{font-family:var(--font-mono);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.mono,.m{font-family:var(--font-mono)}
+.num{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.pen{font-family:var(--font-pen);font-weight:700;color:var(--pen);line-height:1.02}
+
+/* ---------- LED provenance labels: <span class="led l-live">LIVE</span>; .off = unlit (not this view) ---------- */
+.led{--c:#999;display:inline-flex;align-items:center;gap:.5em;font:600 1em/1 var(--font-mono);color:var(--ink);white-space:nowrap;letter-spacing:.02em}
+.led::before{content:"";flex:none;width:1em;height:1em;border-radius:50%;
+  background:radial-gradient(circle at 36% 32%,#fff 0 14%,var(--c) 46%,color-mix(in srgb,var(--c) 62%,#000) 100%);
+  box-shadow:0 0 0 .1em color-mix(in srgb,var(--c) 45%,#000),0 0 .8em .2em color-mix(in srgb,var(--c) 60%,transparent)}
+.led.off,.led.l-plan{color:var(--grey);font-weight:500}
+.led.off::before,.led.l-plan::before{background:radial-gradient(circle at 36% 32%,color-mix(in srgb,var(--c) 30%,#fff) 0 16%,color-mix(in srgb,var(--c) 28%,#C9C9C4) 60%,color-mix(in srgb,var(--c) 20%,#9A9A96) 100%);box-shadow:0 0 0 .1em #A5A7A9}
+.l-live{--c:var(--led-live)}.l-rec{--c:var(--led-rec)}.l-sim{--c:var(--led-sim)}.l-ill{--c:var(--led-ill)}.l-host{--c:var(--led-host)}.l-des{--c:var(--led-des)}.l-mock{--c:var(--led-mock)}.l-plan{--c:var(--led-plan)}
+.led.l-plan::before{outline:.1em dashed var(--grey);outline-offset:.12em}
+.led.blink::before{animation:led-blink 1.2s steps(2,jump-none) infinite}
+@keyframes led-blink{50%{opacity:.35}}
 
 /* ---------- components ---------- */
-.band{display:inline-block;background:var(--maroon);color:var(--paper-hi);padding:.35em 1.1em;font-family:var(--font-label);text-transform:uppercase;letter-spacing:.05em}
-.polaroid{background:var(--polaroid);padding:12px 12px 52px;box-shadow:0 6px 14px rgba(70,40,10,.28),0 1px 2px rgba(0,0,0,.25);transform:rotate(var(--rot,-3deg));position:relative}
-.polaroid.aged{background:var(--polaroid-aged)}
-.polaroid>.photo{aspect-ratio:1/1;background-color:var(--paper-lo);display:block;width:100%;overflow:hidden}
-.polaroid>.cap{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-family:var(--font-display);font-weight:900;text-transform:uppercase;color:var(--maroon);font-size:20px}
-/* die-cut sticker: cream border + hard black offset shadow */
-.cutout{filter:drop-shadow(3px 0 0 var(--sticker)) drop-shadow(-3px 0 0 var(--sticker)) drop-shadow(0 3px 0 var(--sticker)) drop-shadow(0 -3px 0 var(--sticker)) drop-shadow(8px 8px 0 var(--ink))}
-.cutout.soft{filter:drop-shadow(3px 0 0 var(--sticker)) drop-shadow(-3px 0 0 var(--sticker)) drop-shadow(0 3px 0 var(--sticker)) drop-shadow(0 -3px 0 var(--sticker)) drop-shadow(5px 5px 0 var(--brown-shadow))}
-.sticker-gray{background:var(--tape-gray);padding:14px;display:inline-block;clip-path:polygon(2% 6%,30% 0,60% 4%,98% 2%,100% 40%,97% 96%,60% 100%,25% 97%,0 100%,3% 50%);transform:rotate(var(--rot,-6deg))}
-/* halftone (threshold trick): gradient x dot tile, then crank contrast. Multiply onto paper. */
-.halftone{--dot:7px;background:linear-gradient(var(--ang,160deg),#8c8c8c 0%,#c2c2c2 50%,#f4f4f4 100%),radial-gradient(circle at 50% 50%,#000 0,#fff 72%) 0 0/var(--dot) var(--dot);background-blend-mode:multiply;filter:grayscale(1) contrast(9);mix-blend-mode:multiply}
-.tape{position:absolute;width:90px;height:26px;background:rgba(222,205,170,.7);box-shadow:0 1px 2px rgba(0,0,0,.2);transform:rotate(var(--rot,-8deg));clip-path:polygon(0 8%,4% 0,8% 10%,100% 0,96% 50%,100% 100%,6% 92%,0 100%,3% 50%)}
-.card,.tile{background:var(--paper-hi);border:3px solid var(--maroon);box-shadow:6px 6px 0 var(--maroon);padding:14px 16px;position:relative}
-.card.torn{border:0;box-shadow:none;background:var(--sticker);clip-path:polygon(0 2%,12% 0,30% 2%,55% 0,80% 2%,100% 0,99% 40%,100% 98%,70% 100%,40% 98%,15% 100%,0 97%,1% 50%)}
-.tile .t-label{font-family:var(--font-label);text-transform:uppercase;font-size:14px;letter-spacing:.06em}
-.tile .t-val{font-family:var(--font-display);font-weight:900;font-size:56px;line-height:1}
-.num-bullet{font-family:var(--font-display);font-weight:900;font-size:34px}
-.star{width:48px;height:48px;display:inline-block;background:no-repeat center/contain url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'><path d='M25 3l6 15 16 1-12 10 4 16-14-9-14 9 4-16L3 19l16-1z' fill='none' stroke='%23662121' stroke-width='2.2' stroke-linejoin='round'/></svg>")}
-table.scrap{border-collapse:collapse;width:100%}
-table.scrap th{background:var(--maroon);color:var(--paper-hi);font-family:var(--font-label);text-transform:uppercase;text-align:left;padding:6px 10px;font-weight:400}
-table.scrap td{padding:6px 10px;border-bottom:2px dashed var(--maroon)}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:16px}
-.legend i{display:inline-block;width:14px;height:14px;margin-right:6px;border:2px solid var(--maroon);vertical-align:-2px}
+.band{display:inline-block;background:var(--ink);color:var(--paper);padding:.3em .8em .32em;font-family:var(--font-title);font-weight:600;letter-spacing:.01em;line-height:1}
+.card,.tile{background:var(--paper-hi);border:2.5px solid var(--ink);padding:12px 16px;position:relative;color:var(--ink)}
+.tile.dark,.card.dark{background:var(--ink);color:var(--paper)}
+.tile .t-label{font-family:var(--font-mono);font-weight:500;text-transform:uppercase;font-size:14px;letter-spacing:.04em;color:var(--grey)}
+.tile.dark .t-label{color:var(--rule)}
+.tile .t-val{font-family:var(--font-mono);font-weight:600;font-size:48px;line-height:1.05;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;font-family:var(--font-mono);font-weight:600;font-size:.9em;letter-spacing:.02em;border:2px solid var(--ink);padding:.05em .45em;background:var(--paper-hi);color:var(--ink);white-space:nowrap}
+.chip.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.chip.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
+.chip.warn{background:var(--warn);color:#fff;border-color:var(--warn)}
+.chip.off{color:var(--grey);border-style:dashed;background:transparent}
+.ref{display:inline-block;font:600 .85em/1.15 var(--font-mono);background:var(--ink);color:var(--paper);padding:.08em .35em .12em;letter-spacing:.02em}
+.part{display:inline-block;font:600 1em/1 var(--font-mono);border:2.5px solid var(--ink);padding:.12em .45em;background:var(--paper)}
+table.scrap,table.ds{border-collapse:collapse;width:100%}
+table.scrap th,table.ds th{background:var(--ink);color:var(--paper);font-family:var(--font-mono);font-weight:600;text-transform:uppercase;letter-spacing:.03em;text-align:left;padding:5px 10px;font-size:.85em}
+table.scrap td,table.ds td{padding:5px 10px;border-bottom:1px solid var(--rule)}
+table.scrap tr:last-child td,table.ds tr:last-child td{border-bottom:0}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:16px;color:var(--ink);align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;margin-right:6px;border:2px solid var(--ink);vertical-align:-2px}
+/* jumper-wire swatches and rules */
+.wire{display:inline-block;width:2.2em;height:.42em;border-radius:.21em;vertical-align:.18em;background:var(--w,var(--dat));box-shadow:inset 0 .08em 0 rgba(255,255,255,.45),0 0 0 .06em color-mix(in srgb,var(--w,var(--dat)) 60%,#000)}
+.w-pwr{--w:var(--pwr)}.w-gnd{--w:var(--gnd)}.w-sig{--w:var(--sig)}.w-dat{--w:var(--dat)}
+/* chart helpers */
+.chart-grid{stroke:var(--rule);stroke-width:1.5;stroke-dasharray:4 5}
+.chart-line{stroke:var(--ink);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.chart-bar{stroke:var(--ink);stroke-width:2}
+.chart-axis-text{fill:var(--grey);font-family:var(--font-mono);font-size:13px}
+
+/* ---------- buttons: ink outline on paper; .on / primary = ink fill ---------- */
+.btn,button.b{font-family:var(--font-title);font-weight:600;font-size:20px;letter-spacing:.01em;cursor:pointer;line-height:1.1;
+  background:var(--ink);color:var(--paper);border:2.5px solid var(--ink);padding:8px 18px;margin:0 10px 12px 0;display:inline-flex;align-items:center;gap:10px;
+  transition:background 120ms,color 120ms,transform 120ms}
+.btn:hover,button.b:hover{background:var(--ink-2);border-color:var(--ink-2)}
+.btn:active,button.b:active{transform:translateY(1px)}
+.btn:focus-visible,button.b:focus-visible{outline:3px solid var(--dat);outline-offset:3px}
+.btn.ghost{background:var(--paper-hi);color:var(--ink)}
+.btn.ghost:hover{background:var(--paper-lo);color:var(--ink)}
+.btn.running{background:var(--dat);border-color:var(--dat)}
+.btn:disabled,.btn[disabled]{opacity:.45;cursor:not-allowed}
+
+/* ---------- stamps (legacy class): a bordered mono label; prefer .led for provenance ---------- */
+.stamp{display:inline-block;font:600 .9em/1 var(--font-mono);text-transform:uppercase;letter-spacing:.04em;padding:.25em .55em;border:2.5px solid currentColor;color:var(--ink);background:var(--paper-hi)}
+.stamp.sm{font-size:16px}.stamp.lg{font-size:30px}
+.stamp.measured,.stamp.live{color:var(--ok)}.stamp.fallback,.stamp.mock{color:var(--warn)}.stamp.missed{color:#fff;background:var(--bad);border-color:var(--bad)}
+
+/* ---------- red-pen margin note ---------- */
+.ink-pen{fill:none;stroke:var(--pen);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- drawing title block: <div class="tblock"><div><small>PROJECT</small><b>ProxiMesh</b></div>... ---------- */
+.tblock{display:grid;grid-template-columns:250px 200px 110px;background:var(--paper);border-left:2.5px solid var(--ink);border-top:2.5px solid var(--ink)}
+.tblock div{border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);padding:5px 10px 6px;line-height:1.1}
+.tblock div:nth-child(3n){border-right:0}
+.tblock div:nth-last-child(-n+2){border-bottom:0}
+.tblock small{display:block;font:500 13px var(--font-mono);color:var(--grey)}
+.tblock b{font:600 22px var(--font-title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.tblock .wide{grid-column:span 2}
+.tblock .red b{color:var(--pen)}
 
 /* ---------- motion ---------- */
-@keyframes enter-left{from{opacity:0;transform:translateX(-120%) rotate(-8deg)}to{opacity:1;transform:none}}
-@keyframes enter-right{from{opacity:0;transform:translateX(120%) rotate(6deg)}to{opacity:1;transform:rotate(var(--rot,0deg))}}
-@keyframes enter-up{from{opacity:0;transform:translateY(60px)}to{opacity:1;transform:none}}
-@keyframes pop{0%{opacity:0;transform:scale(.2) rotate(-25deg)}70%{opacity:1;transform:scale(1.12) rotate(4deg)}100%{transform:scale(1) rotate(var(--rot,0deg))}}
-@keyframes slide-out-left{to{transform:translateX(-115%)}}
-@keyframes slide-in-right{from{transform:translateX(115%)}to{transform:none}}
-@keyframes wiggle{0%,100%{transform:rotate(var(--rot,0deg))}25%{transform:rotate(calc(var(--rot,0deg) - 3deg))}75%{transform:rotate(calc(var(--rot,0deg) + 3deg))}}
-@keyframes boil{0%{transform:rotate(-.6deg)}33%{transform:rotate(.5deg) translate(1px,-1px)}66%{transform:rotate(-.3deg) translate(-1px,1px)}100%{transform:rotate(-.6deg)}}
-.a-left{animation:enter-left var(--t-enter) var(--ease-out) both}
-.a-right{animation:enter-right var(--t-enter) var(--ease-out) both}
+@keyframes enter-up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes enter-fade{from{opacity:0}to{opacity:1}}
 .a-up{animation:enter-up var(--t-enter) var(--ease-out) both}
-.a-pop{animation:pop 520ms var(--ease-pop) both}
-.a-wiggle:hover,.a-wiggle.on{animation:wiggle 420ms ease-in-out 2}
-.a-boil{animation:boil 600ms steps(1) infinite} /* optional, not seen in reference */
 .stagger>*{animation-delay:calc(var(--i,0)*var(--stagger))}
-.slide-out{animation:slide-out-left var(--t-slide) var(--ease-slide) both}
-.slide-in{animation:slide-in-right var(--t-slide) var(--ease-slide) both}
 @media (prefers-reduced-motion:reduce){*{animation-duration:1ms!important;animation-delay:0ms!important}}
 
-/* ---------- required once per page: jagged-edge filter for .display ---------- */
-/* <svg width="0" height="0"><filter id="rough"><feTurbulence baseFrequency=".04" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter></svg> */
-
 /* =====================================================================
-   v2 additions (contrast fixes, buttons, sticker library). Everything above keeps working.
-   Rule: light text (paper-hi / white) ONLY on maroon, ink, brick, olive, slate or ochre fills. On paper use maroon or ink.
-   Audit: python tools/contrast_check.py
+   Scheme B "PCB": put class="pcb" on the slide or page root.
    ===================================================================== */
-.body{font-family:var(--font-body);color:var(--maroon)}
-.card,.tile{color:var(--maroon)}
-.tile.dark,.card.dark{background:var(--maroon);color:var(--paper-hi);border-color:var(--ink);box-shadow:6px 6px 0 var(--ink)}
-.tile.dark .t-label,.tile.dark .t-val,.card.dark .label{color:var(--paper-hi)}
-.tile.brick{background:var(--brick);color:#fff;border-color:var(--ink);box-shadow:6px 6px 0 var(--ink)}
-.band.ink{background:var(--ink)} .band.brick{background:var(--brick);color:#fff}
-.legend{color:var(--maroon);font-size:18px}
-.legend i{border-color:var(--ink)}
-/* chart helpers: strokes high enough contrast on paper (>=3:1) */
-.chart-grid{stroke:var(--maroon);stroke-opacity:.8;stroke-width:2;stroke-dasharray:4 5}
-.chart-line{stroke:var(--ink);stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.chart-bar{stroke:var(--ink);stroke-width:3}
-.chart-axis-text{fill:var(--maroon);font-family:var(--font-label);font-size:13px}
-
-/* ---- real, obvious buttons (light text only on dark fill) ---- */
-.btn,button.b{font-family:var(--font-label);font-size:20px;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;
-  background:var(--maroon);color:var(--paper-hi);border:3px solid var(--ink);padding:10px 20px 8px;box-shadow:5px 5px 0 var(--ink);
-  transition:transform 120ms var(--ease-out),box-shadow 120ms var(--ease-out),background 120ms;margin:0 10px 12px 0;display:inline-flex;align-items:center;gap:10px}
-.btn:hover,button.b:hover{background:var(--brick);transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
-.btn:active,button.b:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
-.btn:focus-visible,button.b:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
-.btn::before,button.b::before{content:"\25B6";font-size:.8em;color:var(--paper-hi)}
-.btn.running,button.b.running{background:var(--ink)}
-.btn.ghost{background:var(--paper-hi);color:var(--maroon)}
-.btn.ghost::before{color:var(--maroon)}
-
-/* ---- stickers: <i class="stk stk-star"></i>; size with --s (width) ---- */
-.stk{--s:80px;--ar:1;display:inline-block;width:var(--s);aspect-ratio:var(--ar);background:no-repeat center/contain;vertical-align:middle;transform:rotate(var(--rot,0deg));transition:transform 260ms var(--ease-pop),filter 260ms}
-.stk.pop:hover,.stk-hover:hover,.cat:hover{transform:rotate(calc(var(--rot,0deg) + 6deg)) scale(1.14) translateY(-4px)}
-.stk-pop-in{animation:pop 520ms var(--ease-pop) both}
-.stk.shadow,.stk.cut{filter:drop-shadow(3px 3px 0 var(--ink))}
-/* doodles (maroon line art) and flat shapes */
-.stk-star{background-image:url("assets/stickers/svg/star.svg")}
-.stk-star-solid{background-image:url("assets/stickers/svg/star-solid.svg")}
-.stk-sparkle{background-image:url("assets/stickers/svg/sparkle.svg")}
-.stk-arrow-curl{background-image:url("assets/stickers/svg/arrow-curl.svg")}
-.stk-arrow-straight{background-image:url("assets/stickers/svg/arrow-straight.svg")}
-.stk-arrow-loop{background-image:url("assets/stickers/svg/arrow-loop.svg")}
-.stk-plane{background-image:url("assets/stickers/svg/plane.svg")}
-.stk-lightning{background-image:url("assets/stickers/svg/lightning.svg")}
-.stk-wifi{background-image:url("assets/stickers/svg/wifi.svg")}
-.stk-chip{background-image:url("assets/stickers/svg/chip.svg")}
-.stk-circuit{background-image:url("assets/stickers/svg/circuit.svg")}
-.stk-paperclip{background-image:url("assets/stickers/svg/paperclip.svg");--ar:.9}
-.stk-scribble{background-image:url("assets/stickers/svg/scribble.svg")}
-.stk-underline{background-image:url("assets/stickers/svg/underline.svg");--ar:2.5}
-.stk-squiggle{background-image:url("assets/stickers/svg/squiggle.svg");--ar:2.5}
-.stk-circle-scribble{background-image:url("assets/stickers/svg/circle-scribble.svg")}
-.stk-heart{background-image:url("assets/stickers/svg/heart.svg")}
-.stk-question{background-image:url("assets/stickers/svg/question.svg")}
-.stk-exclaim{background-image:url("assets/stickers/svg/exclaim.svg")}
-.stk-bubble{background-image:url("assets/stickers/svg/bubble.svg")}
-.stk-bubble-round{background-image:url("assets/stickers/svg/bubble-round.svg")}
-.stk-server{background-image:url("assets/stickers/svg/server.svg")}
-.stk-truck{background-image:url("assets/stickers/svg/truck.svg")}
-/* extracted halftone cutouts (cream border + hard black shadow already baked in) */
-.stk-cat-1{background-image:url("assets/stickers/cat-1.webp");--ar:.899}
-.stk-cat-2{background-image:url("assets/stickers/cat-2.webp");--ar:1.148}
-.stk-cat-3{background-image:url("assets/stickers/cat-3.webp");--ar:.989}
-.stk-cat-4{background-image:url("assets/stickers/cat-4.webp");--ar:2.13}
-.stk-cat-5{background-image:url("assets/stickers/cat-5.webp");--ar:2.136}
-.stk-cat-6{background-image:url("assets/stickers/cat-6.webp");--ar:.646}
-.stk-cat-7{background-image:url("assets/stickers/cat-7.webp");--ar:.914}
-.stk-cat-8{background-image:url("assets/stickers/cat-8.webp");--ar:1.121}
-.stk-camera{background-image:url("assets/stickers/sticker-camera.webp");--ar:1.575}
-.stk-scribbles{background-image:url("assets/stickers/sticker-scribbles.webp");--ar:.936}
-/* drawn halftone cat variants (SVG, 224x224 box) */
-.stk-cat-headset{background-image:url("assets/stickers/svg/cat-headset.svg")}
-.stk-cat-chip{background-image:url("assets/stickers/svg/cat-chip.svg")}
-.stk-cat-stopwatch{background-image:url("assets/stickers/svg/cat-stopwatch.svg")}
-.stk-cat-laptop{background-image:url("assets/stickers/svg/cat-laptop.svg")}
-.cat{--s:200px}
-
-/* ---- stamps (live text, rotated, ink-stamp look; needs #rough filter on the page) ---- */
-.stamp{display:inline-block;font-family:var(--font-display);font-weight:900;text-transform:uppercase;letter-spacing:.08em;font-size:30px;line-height:1;
-  padding:.28em .6em .2em;border:4px solid currentColor;border-radius:6px;transform:rotate(var(--rot,-6deg));color:var(--maroon);
-  box-shadow:inset 0 0 0 2px var(--paper-hi),inset 0 0 0 4px currentColor;background:transparent;filter:url(#rough)}
-.stamp.measured{color:var(--maroon)} .stamp.simulated{color:var(--olive)} .stamp.planned{color:var(--slate)} .stamp.fallback{color:var(--ochre)}
-.stamp.missed{color:var(--paper-hi);background:var(--brick);border-color:var(--ink);box-shadow:4px 4px 0 var(--ink)}
-.stamp.sm{font-size:20px}.stamp.lg{font-size:44px}
-
-/* ---- sticky note, speech bubble, tape image, underline doodles ---- */
-.note{--rot:-3deg;display:inline-block;background:#F6DC6E;color:var(--ink);padding:26px 18px 16px;width:220px;position:relative;transform:rotate(var(--rot));
-  box-shadow:5px 6px 0 rgba(19,17,14,.35);background-image:linear-gradient(to bottom,rgba(0,0,0,.07),transparent 20%);font-size:20px}
-.note::before{content:"";position:absolute;left:50%;top:-12px;width:80px;height:26px;transform:translateX(-50%) rotate(2deg);background:url("assets/paper/tape.webp") center/100% 100% no-repeat}
-.bubble{display:inline-block;position:relative;background:var(--sticker);color:var(--ink);border:3px solid var(--ink);border-radius:22px;padding:12px 18px;box-shadow:5px 5px 0 var(--ink);font-family:var(--font-body);transform:rotate(var(--rot,-2deg))}
-.bubble::after{content:"";position:absolute;left:30px;bottom:-22px;width:22px;height:22px;background:var(--ink);clip-path:polygon(0 0,100% 0,0 100%)}
-.bubble::before{content:"";position:absolute;left:33px;bottom:-14px;width:16px;height:16px;background:var(--sticker);clip-path:polygon(0 0,100% 0,0 100%);z-index:1}
-.tape-img{display:inline-block;width:110px;height:32px;background:url("assets/paper/tape.webp") center/100% 100% no-repeat;transform:rotate(var(--rot,-6deg))}
-.tape-img.corner{position:absolute;top:-12px;left:-26px;--rot:-38deg}
-.u-scribble{background:url("assets/stickers/svg/underline.svg") no-repeat 0 100%/100% .55em;padding-bottom:.35em}
-.u-squiggle{background:url("assets/stickers/svg/squiggle.svg") no-repeat 0 100%/100% .55em;padding-bottom:.35em}
-
-/* ---- sticker hover motion ---- */
-@keyframes stk-bounce{0%{transform:scale(1) rotate(var(--rot,0deg))}35%{transform:scale(1.18) rotate(calc(var(--rot,0deg) - 8deg))}65%{transform:scale(.96) rotate(calc(var(--rot,0deg) + 4deg))}100%{transform:scale(1) rotate(var(--rot,0deg))}}
-.stk-bounce:hover{animation:stk-bounce 480ms var(--ease-pop)}
+.pcb{--mask:#0C5634;--mask2:#0A4A2D;--mask-dk:#073D24;--silk:#F3F1E7;--silk-2:#C6DCCF;--gold:#E2B33F;--cu:#C77B3A;--trace:#167246;
+  --font-title:'Chakra Petch','Bahnschrift',sans-serif;--font-body:'B612','Segoe UI',sans-serif;--font-mono:'B612 Mono',Consolas,monospace;
+  background-color:var(--mask);color:var(--silk);font-family:var(--font-body);
+  background-image:radial-gradient(1300px 900px at 18% -5%,#16774A 0%,transparent 62%),radial-gradient(1000px 760px at 105% 110%,#073D24 0%,transparent 70%)}
+.pcb .display{color:var(--silk)}
+/* LED on a pad (provenance in scheme B) */
+.tag{display:inline-flex;align-items:center;gap:.6em;border:2.5px solid #F3F1E7;border-radius:9px;padding:.35em .75em .35em .5em;font:700 1em/1 'B612 Mono',monospace;color:#F3F1E7;white-space:nowrap}
+.tag i{position:relative;flex:none;width:2.2em;height:1.2em;border-radius:2px;background:linear-gradient(90deg,#E9C25B 0 24%,transparent 24% 76%,#E9C25B 76%)}
+.tag i::after{content:"";position:absolute;left:.6em;top:.1em;width:1em;height:1em;border-radius:.2em;background:radial-gradient(circle at 40% 35%,#fff 0 8%,var(--c) 40%,color-mix(in srgb,var(--c) 70%,#000));box-shadow:0 0 .8em .35em color-mix(in srgb,var(--c) 75%,transparent)}
+.tag.off{color:#9DBBA9;border-color:#5E9277;font-weight:400}
+.tag.off i::after{background:color-mix(in srgb,var(--c) 30%,#3B5A49);box-shadow:none}
+.tag.l-ill i::after{box-shadow:0 0 .6em .2em #E6EAEE88}
+.pcb .ref{background:var(--gold);color:#0A4A2D;border-radius:3px}
+.pcb .card,.pcb .tile{background:rgba(8,62,37,.92);border-color:var(--silk);border-radius:8px;color:var(--silk)}
