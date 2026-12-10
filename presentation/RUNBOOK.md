@@ -69,7 +69,103 @@ The simulation viewer is served by the same server; it needs nothing else.
 - The map shows every fixed node, none grey, with links between them, and the car and UGV with state VALID.
 - A STOP from any node shows the red banner naming that node, and it clears when `run_enable` returns.
 
-## Tabletop demo (bare boards)
+## Full demo: the car and the UGV
+
+The demo car drives its lane and asks the coordinator for the zone; the UGV, driven by its operator, is tracked by
+UWB on its own Jetson; the fixed nodes form a ring shown live on the map. The tabletop demo further down is the
+fallback.
+
+### Boards
+
+| Board | Firmware | Node | Role | `links` | Power | Where |
+|---|---|---:|---|---|---|---|
+| Glyph `AC:98` | `apps/node`, bridge | 1 | dashboard bridge (B) | `2,3` | laptop USB | at the laptop |
+| Glyph `AD:F0` | `apps/node`, relay | 2 | relay R1 | `1,7` | HW-465A | between the laptop and the zone |
+| spare Glyph | `apps/node`, relay | 3 | relay R2 | `1,4` | HW-465A | on the other side of the room |
+| spare Glyph | `apps/node`, relay, emergency button on | 4 | far node F | `3,7` | HW-465A | far corner, in view of the audience |
+| Glyph `AD:D4` | `apps/coordinator` | 7 | zone coordinator C | `2,4,6,30` | HW-465A | beside the zone |
+| Glyph `AC:90` | `apps/car` | 6 | demo car | `all` (default) | 3S pack | on the car |
+| the UGV's Glyph | UGV firmware, `glyph_mesh_zone` | 30 | UGV | none (its own firmware) | UGV | on the UGV |
+| Glyph `AC:B8` | UGV firmware, `glyph_mesh_zone_bench` | 30 | bench stand-in for the UGV | none | laptop USB | **off** whenever the UGV is on the mesh |
+| DWM3001CDK A1, A2, A3 | stock, anchor roles saved | | UWB anchors | | HW-465A | tables of one height, around the area |
+| DWM3001CDK tag | stock, tag role saved | | the UGV's position | | Jetson USB | on the UGV, antenna up, clear of metal |
+| BU03-Kit, `Role:1` | stock | | the car's ranging board | | car 5 V | on the car's mast |
+| BU03-Kit, `Role:0` | stock | | lane reference | | HW-465A | in line with the lane, past its end |
+
+- Find a Glyph's port by its MAC: `python -m serial.tools.list_ports -v` (the MAC is the `SER=` value).
+- Node app: `set node_id <n>`, `set role relay|bridge`, `reboot`; then `links <list>`, which applies at once and is
+  saved. The coordinator takes `links` on its console too. The ring and the reasons for it are in
+  [`apps/node/README.md`](../apps/node/README.md).
+- Emergency button: `set estop on` on F (stored; off by default on every other node). `estop fire` on its console
+  sends the same STOP as the button.
+- The two BU03-Kits look alike: `AT+GETCFG` on the TTL port answers `Role:1` for the car's board.
+- The bench stand-in and the UGV are both node 30: never power both on the mesh.
+
+### Floor layout
+
+- **Lane.** The car drives straight (it has no steering), so tape a straight lane: start mark (s = 0), request
+  point, stop line, the 0.8 m zone square, exit line, end. These positions are compiled into the coordinator
+  (`apps/coordinator/main/zone_config.h`) and the car (`apps/common/demo_registration.h`,
+  `apps/car/main/car_config.h`): measure the room first, set them, then build and flash both. The stop line must be
+  at least 0.69 m before the entry line (front length plus the largest position error, the X-02 check).
+- **UGV path.** The UGV crosses the square at right angles to the lane, like a crossroads.
+- **Anchors.** On three sides, so that the area is inside their triangle, each at least 1.5 m from the zone. Put
+  each at the table edge, antenna up, about 20 cm clear of metal, with a clear view down to the floor. Measure each
+  antenna's height and the tag's height on the UGV; the solver uses both.
+- **Lane reference.** The `Role:0` BU03-Kit in line with the lane past its end, at a measured height.
+- **Nodes.** B at the laptop, R1 and R2 on either side, C beside the zone, F in the far corner.
+
+### Setup, in this order
+
+1. Power the anchors, the lane reference, the nodes and the coordinator. Set the node IDs, roles and `links` (table
+   above).
+2. Start the dashboard with the tag on the laptop (section 3 above, with `--tag-port <tag port>` and
+   `--arena venue.json`).
+3. Anchors: `/calibrate`, Anchors (see [Venue geometry and calibration](#venue-geometry-and-calibration)). Save.
+4. Fixed nodes: `/calibrate?tab=nodes`. Put the tag antenna on each node's antenna, Capture for 5 s, check the spread
+   is at most 150 mm, Save ([`dashboard/README.md`](../dashboard/README.md)). Reload `/`: every node is placed, the
+   ring and the hop counts are drawn.
+5. Car lane reference: `/calibrate`, Car lane reference.
+6. UGV: move the tag to the UGV's Jetson and copy the saved anchor configuration there. The UGV's operator starts
+   `teleop_web.py --mesh-relay` (or `teleop.py --mesh-relay`); then start our runner as in "UGV on the Jetson" in
+   [`platform/ros2/proximesh_ros/README.md`](../platform/ros2/proximesh_ros/README.md). Check `valid n=3 filter=ok`,
+   `pos_fwd` rising and `status_age` under 1 s; the UGV moves on the map.
+7. Switch the coordinator off and on with both position sources running: FREE after its 9 s boot grace
+   (`UNCERTAIN`: hold its BOOT button for 2 s). Its status lines must end in `estop=0`: a stop latched at a
+   rehearsal is stored and survives the restart, so clear it with `resume` (or BOOT held for 2 s).
+8. Car on its start mark, `arm`.
+
+### Demo sequence
+
+Each step is the live counterpart of a simulated scenario; the deck then plays the large simulation of the same
+scenario.
+
+1. **Map.** Every node at its surveyed place with its role, the ring and the hop counts; both vehicles live.
+2. **Shared zone (crossroads).** The car runs its lane: request, GRANT, cross, release, CLEARANCE. Next pass, the
+   UGV drives into the square first: INTRUSION, and the car waits at the stop line. The UGV leaves: GRANT within
+   about a second.
+3. **Mesh failure.** Switch relay R1 off: within about 5 s the coordinator's traffic reaches the bridge through F
+   and R2, and its hop count goes from 2 to 3. Switch R1 on: the route comes back.
+4. **Emergency.** Press the far node's BOOT button: the STOP banner names node 4, and the car and the UGV stop
+   within 0.5 s. Resume: hold the coordinator's BOOT button for 2 s (or `resume` on its console), then `arm` the
+   car.
+5. **Coordinator lost.** With the car cruising, switch the coordinator off: the car stops as its `run_enable`
+   lapses, and the UGV is held. Switch it on: boot grace, then FREE.
+6. **Stuck in the zone (warehouse).** Only if it worked at the rehearsal: the car's motor kill switch while it
+   crosses, so it stops inside; its lease runs out (STUCK_IN_ZONE) and the zone stays reserved. Carry the car past
+   the exit line, then hold the coordinator's BOOT button for 2 s (operator clear).
+7. **Proximity share.** Simulation only (ILLUSTRATIVE).
+
+### Fallback ladder
+
+| Level | What runs | Use it when |
+|---|---|---|
+| Full | the car drives itself; the UGV is tracked on its Jetson | everything works |
+| Car and hand-held tag | the real car; the tag on the laptop stands in for the UGV through the bench Glyph (`proximesh_ros.bench --tag <tag port> --glyph <bench port>`), the UGV off | the UGV or its Jetson fails |
+| Tabletop | the section below: the no-wheels car image, stepped by the injector | the car fails |
+| Replay | the rehearsal recording | the mesh fails |
+
+## Fallback: tabletop demo (bare boards)
 
 For a room without the enclosures, the demo car or the UGV. Every board runs bare; the laptop stands in for the
 UGV's Jetson (same solver package) and steps the car controller along its lane.
@@ -78,7 +174,7 @@ UGV's Jetson (same solver package) and steps the car controller along its lane.
 |---|---|---|
 | Glyph, `apps/coordinator` | coordinator, node 7 | HW-465A |
 | Glyph, `apps/car` no-wheels image (`-DCAR_NO_WHEELS=1`), `uwb off` | car controller, node 6 | laptop USB |
-| Glyph, UGV firmware `glyph_mesh_zone` | the UGV's mesh link, node 30 | laptop USB |
+| Glyph `AC:B8`, UGV firmware `glyph_mesh_zone_bench` | stands in for the UGV's mesh link, node 30 | laptop USB |
 | Glyph, `apps/node`, role relay, node 1 | sends the car's progress (`pm_inject_pose.py`) | laptop USB |
 | Glyph, `apps/node`, role bridge | dashboard bridge | laptop USB |
 | DWM3001CDK anchors 1, 2, 3 | UWB anchors | HW-465A each |
