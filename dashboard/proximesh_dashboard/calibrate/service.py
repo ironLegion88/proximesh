@@ -1,5 +1,8 @@
 """Calibrator service and routes (`/calibrate`, `/api/cal/*`).
 
+Node survey (the "Nodes" tab) places fixed nodes on the map: the tag is held on a node, ranging blocks give fixes
+from the calibrated anchors, and the averaged position is saved into the venue file (`--arena`).
+
 Anchor calibration reuses `proximesh_ros.calibrate` (the fit, limits, config output) and `proximesh_ros.qorvo`
 unchanged; this module only adds the live tag reader, the capture steps and the HTTP surface. Serial ports are
 opened only on an explicit connect request, and every action that writes (connect, load or save files, car
@@ -20,8 +23,10 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel
 
+from .. import config as venue
 from ..commands import PinGate
 from . import car as carmod
+from . import survey as sv
 
 _ROS = Path(__file__).resolve().parents[3] / "platform" / "ros2" / "proximesh_ros"
 if str(_ROS) not in sys.path:
@@ -33,6 +38,7 @@ PAGE = Path(__file__).resolve().parent / "page.html"
 EXAMPLE_CFG = _ROS / "config" / "ugv_uwb.example.json"
 LIVE_WINDOW_S = 2.0
 MIN_SECS, MAX_SECS = 0.2, 30.0
+SURVEY_SECS = 5.0
 DEFAULT_CFG = {"frame_id": 1, "tag_z_m": 0.3, "anchors": [
     {"mac": "0x0001", "x": 0.0, "y": 0.0, "z": 1.0}, {"mac": "0x0002", "x": 4.0, "y": 0.0, "z": 1.0},
     {"mac": "0x0003", "x": 2.0, "y": 3.0, "z": 1.0}]}
@@ -108,6 +114,7 @@ class Body(BaseModel):
     cmd: Any = None
     arg: Any = None
     force: Any = None
+    node: Any = None
 
 
 class Calibrator:
@@ -126,6 +133,8 @@ class Calibrator:
         self.result: dict | None = None     # last solved config, ready to save
         self.solve_info: dict | None = None
         self.capturing: dict | None = None
+        self.survey_caps: dict[int, dict] = {}      # node id -> latest survey capture
+        self.surveying: dict | None = None
         self.tag = None     # {"port", "ser", "reader", "stop", "thread", "error"}
         self.car: carmod.CarLink | None = None
         self._lock = threading.Lock()
@@ -240,6 +249,106 @@ class Calibrator:
                 "counts": {f"0x{m:04x}": n for m, n in sorted(self.counts[name].items())},
                 "tag_error": t["error"]}
 
+    # ---- node survey ----
+    def survey_anchors(self) -> tuple[list[dict], str, float]:
+        """Anchors for the fixes: the solved fit when every anchor passed, else the loaded config (metres)."""
+        solved = self.result is not None and self.solve_info is not None and self.solve_info["all_ok"]
+        cfg = self.result if solved else self.cfg
+        anchors = []
+        for a in cfg["anchors"]:
+            try:
+                anchors.append({"mac": _mac(a["mac"]), "x": float(a.get("x", math.nan)), "y": float(a.get("y", math.nan)),
+                                "z": float(a["z"]), "bias": float(a.get("bias", 0.0))})
+            except (TypeError, ValueError):
+                continue
+        return anchors, "solved fit" if solved else "loaded config", float(cfg.get("tag_z_m", 0.0))
+
+    @staticmethod
+    def survey_nodes() -> list[dict]:
+        return [dict(n) for n in venue.ARENA.get("nodes") or [] if n["role"] not in venue.VEHICLE_ROLES]
+
+    def live_fix(self) -> dict | None:
+        """The fix from the newest ranging block of the last two seconds, to help place the tag."""
+        t = self.tag
+        if not t:
+            return None
+        rd = t["reader"]
+        now = rd.clock()
+        with rd._lock:
+            last = rd.blocks[-1] if rd.blocks else None
+        if not last or now - last[0] > LIVE_WINDOW_S:
+            return None
+        anchors, _src, tag_z = self.survey_anchors()
+        fixes, _ = sv.fixes_from_blocks([last], anchors, tag_z)
+        return {"x_mm": round(fixes[0][0] * 1000), "y_mm": round(fixes[0][1] * 1000)} if fixes else None
+
+    def survey_state(self) -> dict:
+        anchors, src, _ = self.survey_anchors()
+        path = venue.arena_path()
+        return {"nodes": self.survey_nodes(), "captures": {str(k): v for k, v in self.survey_caps.items()},
+                "venue_file": Path(path).name if path else None, "anchors_source": src,
+                "anchors": [{"mac": f"0x{a['mac']:04x}", "x_mm": a["x"] * 1000, "y_mm": a["y"] * 1000}
+                            for a in anchors if math.isfinite(a["x"]) and math.isfinite(a["y"])],
+                "capturing": self.surveying, "live_fix": self.live_fix(), "default_secs": SURVEY_SECS,
+                "limits": {"min_fixes": sv.MIN_FIXES, "max_spread_mm": sv.MAX_SPREAD_M * 1000},
+                "venue": {"width_mm": venue.ARENA.get("width_mm"), "height_mm": venue.ARENA.get("height_mm"),
+                          "anchors": venue.ARENA.get("anchors"), "route": (venue.ARENA.get("route") or {}).get("points")}}
+
+    def _survey_node(self, node) -> dict:
+        try:
+            nid = int(node)
+        except (TypeError, ValueError):
+            raise HTTPException(400, "choose a node") from None
+        n = next((n for n in self.survey_nodes() if n["id"] == nid), None)
+        if n is None:
+            raise HTTPException(400, f"node {nid} is not a fixed node in the venue file")
+        return n
+
+    async def do_survey_capture(self, node, secs: float) -> dict:
+        t = self.tag
+        if not t:
+            raise HTTPException(400, "connect the tag first")
+        if self.capturing or self.surveying:
+            raise HTTPException(409, "a capture is already running")
+        n = self._survey_node(node)
+        anchors, src, tag_z = self.survey_anchors()
+        if sum(1 for a in anchors if math.isfinite(a["x"]) and math.isfinite(a["y"])) < sv.MIN_ANCHORS:
+            raise HTTPException(400, f"need at least {sv.MIN_ANCHORS} anchors with x and y: load the calibrated config")
+        secs = min(max(float(secs), MIN_SECS), MAX_SECS)
+        rd = t["reader"]
+        t0 = rd.clock()
+        self.surveying = {"node": n["id"], "secs": secs, "settle_s": self.settle_s, "t0": time.time()}
+        try:
+            await asyncio.sleep(self.settle_s + secs + 0.1)
+        finally:
+            self.surveying = None
+        lo, hi = t0 + self.settle_s, t0 + self.settle_s + secs
+        with rd._lock:
+            blocks = [(ts, recs) for ts, recs in rd.blocks if lo <= ts < hi]
+        fixes, dropped = sv.fixes_from_blocks(blocks, anchors, tag_z)
+        cap = sv.summarize(fixes, len(blocks))
+        cap.update({"node": n["id"], "label": n["label"], "secs": secs, "dropped": dropped,
+                    "anchors_source": src, "time": time.strftime("%Y-%m-%dT%H:%M:%S"), "saved": False,
+                    "tag_error": t["error"]})
+        self.survey_caps[n["id"]] = cap
+        return cap
+
+    def save_survey(self, node, force: bool) -> dict:
+        n = self._survey_node(node)
+        cap = self.survey_caps.get(n["id"])
+        if cap is None or cap["x_mm"] is None:
+            raise HTTPException(400, "capture this node first")
+        if not cap["ok"] and not force:
+            raise HTTPException(409, f"{cap['reason']}; repeat the capture, or save with force")
+        try:
+            saved = venue.save_node_position(n["id"], cap["x_mm"], cap["y_mm"])
+        except ValueError as e:
+            raise HTTPException(400, str(e)) from None
+        except OSError as e:
+            raise HTTPException(400, f"cannot write the venue file: {e}") from None
+        cap["saved"] = True
+        return {"ok": True, "node": saved, "venue_file": Path(venue.arena_path()).name}
+
     # ---- solve ----
     def solve(self) -> dict:
         pts = [p for p in self.points if p["name"] in self.capture]
@@ -292,7 +401,7 @@ class Calibrator:
             "capturing": self.capturing, "solve": self.solve_info,
             "tag": {"connected": bool(t), "port": t["port"] if t else None, "error": t["error"] if t else "",
                     "ranges": self.live(), "settle_s": self.settle_s},
-            "car": self.car_state()}
+            "car": self.car_state(), "survey": self.survey_state()}
 
     # ---- car ----
     def car_state(self, last: int = 200) -> dict:
@@ -444,6 +553,29 @@ class Calibrator:
         def capture_download():
             return Response(json.dumps(me.capture_file(), indent=2) + "\n", media_type="application/json",
                             headers={"Content-Disposition": 'attachment; filename="capture.json"'})
+
+        @r.post("/api/cal/survey/capture")
+        async def survey_capture(b: Body):
+            guard()
+            try:
+                secs = float(b.secs if b.secs is not None else SURVEY_SECS)
+            except (TypeError, ValueError):
+                raise HTTPException(400, "secs must be a number") from None
+            return await me.do_survey_capture(b.node, secs)
+
+        @r.post("/api/cal/survey/save")
+        async def survey_save(b: Body):
+            guard()
+            await me._pin_async(b)
+            return me.save_survey(b.node, bool(b.force))
+
+        @r.post("/api/cal/survey/clear")
+        def survey_clear(b: Body):
+            if b.node is None:
+                me.survey_caps.clear()
+            else:
+                me.survey_caps.pop(me._survey_node(b.node)["id"], None)
+            return {"ok": True}
 
         @r.post("/api/cal/car/connect")
         async def car_connect(b: Body):
