@@ -86,8 +86,8 @@
   L.limits = (s, ctx) => `
     <div class="limits">
     ${title(s)}
-    <div class="l card torn a-left" style="--d:300ms"><h3>Limits</h3>${bullets(s.limits, ctx)}</div>
-    <div class="n card a-right" style="--d:450ms"><h3>Next</h3>${bullets(s.next, ctx)}</div>
+    <div class="l card torn a-left" style="--d:300ms"><h3>${esc(s.left_h || 'Limits')}</h3>${bullets(s.limits, ctx)}</div>
+    <div class="n card a-right" style="--d:450ms"><h3>${esc(s.right_h || 'Next')}</h3>${bullets(s.next, ctx)}</div>
     </div>${stk('cat-stopwatch', 200, 1100, 60, 6, 1400)}${stk('squiggle', 330, 1380, 120, 0, 1600)}${tags(s)}`;
 
   L.closing = (s, ctx) => `
