@@ -9,8 +9,13 @@ Every ProxiMesh in-house board is described by a `build.py` next to it, which ca
    first, kept on every retry, and count as part of their net's tree, so a board can place the lines whose order
    matters by hand and leave the rest to the router.
 3. Pour GND on B.Cu (0.4 mm clearance, 0.5 mm thermal spokes) and run KiCad's DRC with zones refilled.
-4. Write the fabrication files (mirrored copper, engrave and cut SVGs, 1:1 silkscreen PDF, Gerbers, drill, STEP)
-   and `netlist.md`.
+4. Write the fabrication files (mirrored copper, toner copper, engrave and cut SVGs, 1:1 silkscreen PDF, Gerbers,
+   drill, STEP) and `netlist.md`.
+
+The copper is on B.Cu, so the right copper print depends on the process. Laser work on the copper face uses the
+mirrored files (`-engrave.svg`, `-cut.svg`, and `-copper-mirrored.pdf` as the reference), which show the board as
+seen from the copper side. Toner transfer uses `-copper-toner.pdf`, which is not mirrored, because ironing the
+print onto the copper mirrors it once more; the mirrored print would give a mirrored board.
 
 Run a board with KiCad's bundled Python, for example:
 
