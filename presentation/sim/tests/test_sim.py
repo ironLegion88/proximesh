@@ -14,6 +14,8 @@ from proximesh_sim.trace import (AGENT_STATES, ZONE_STATES, NODE_STATES, EVENT_K
                                  Z_FREE, dumps)
 
 _RUNS = {}
+# The five scenarios of the first release; the large ones are covered in test_large.py, which reuses the shape check.
+BASE = ["crossroads", "warehouse", "mesh-failure", "emergency", "proximity-share"]
 
 
 def world(sid, seed=1):
@@ -26,7 +28,7 @@ def world(sid, seed=1):
 
 class Determinism(unittest.TestCase):
     def test_same_seed_same_bytes(self):
-        for sid in SCENARIOS:
+        for sid in BASE:
             with self.subTest(sid):
                 a = dumps(world(sid)[1])
                 b = dumps(module(sid).run(1).trace())
@@ -101,7 +103,7 @@ class Shape(unittest.TestCase):
         self.assertLess(len(dumps(tr).encode("utf-8")), 1_500_000)
 
     def test_all_scenarios(self):
-        for sid in SCENARIOS:
+        for sid in BASE:
             with self.subTest(sid):
                 tr = world(sid)[1]
                 self.assertEqual(tr["scenario"], sid)
@@ -118,7 +120,9 @@ class Shape(unittest.TestCase):
             with open(os.path.join(out, "proximity-share.json"), encoding="utf-8") as f:
                 self.assertEqual(json.load(f)["scenario"], "proximity-share")
             with open(os.path.join(data, "index.js"), encoding="utf-8") as f:
-                self.assertIn('PM_SIM.order = ["proximity-share"];', f.read())
+                index = f.read()
+            self.assertIn('PM_SIM.order = ["proximity-share"];', index)
+            self.assertIn('PM_SIM.titles = {"proximity-share": "Proximity share"};', index)
 
 
 class CoordinationSafety(unittest.TestCase):

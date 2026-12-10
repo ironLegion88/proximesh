@@ -1,2 +1,3 @@
 window.PM_SIM = window.PM_SIM || {order: [], traces: {}};
-PM_SIM.order = ["crossroads", "warehouse", "mesh-failure", "emergency", "proximity-share"];
+PM_SIM.order = ["crossroads", "warehouse", "mesh-failure", "emergency", "proximity-share", "crossroads-city", "warehouse-large", "mesh-failure-large", "emergency-large", "proximity-share-large"];
+PM_SIM.titles = {"crossroads": "Crossroads", "warehouse": "Warehouse", "mesh-failure": "Mesh failure", "emergency": "Emergency alert", "proximity-share": "Proximity share", "crossroads-city": "Crossroads city", "warehouse-large": "Warehouse large", "mesh-failure-large": "Mesh failure large", "emergency-large": "Emergency large", "proximity-share-large": "Proximity share large"};

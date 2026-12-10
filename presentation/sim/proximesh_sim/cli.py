@@ -7,7 +7,7 @@ import sys
 import time
 
 from . import core
-from .scenarios import SCENARIOS, run as run_scenario
+from .scenarios import SCENARIOS, module, run as run_scenario
 from .trace import write, write_index
 
 SIM_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -49,6 +49,6 @@ def main(argv=None):
             sid, tr["label"], a.seed, size / 1024.0, len(tr["events"]), len(tr["messages"]), time.time() - t0))
         for s in tr["metrics"]["summary"]:
             print("    %-44s %s" % (s["label"], s["value"]))
-    write_index(list(SCENARIOS), a.data)
+    write_index(list(SCENARIOS), a.data, {sid: module(sid).TITLE for sid in SCENARIOS})
     print(NOTE)
     return 0
