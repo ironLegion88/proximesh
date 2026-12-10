@@ -274,7 +274,6 @@
     const label = id => { const n = vn.find(q => String(q.id) === String(id)); return n ? n.label : id; };
     const gl = ((snap.graph && snap.graph.edges) || []).map(e => ({a: label(e.a), b: label(e.b), rssi_dbm: e.rssi_dbm, status: e.stale ? "STALE" : "FRESH"}));
     const allLinks = snap.links.concat(gl);
-    // topology: nodes on a circle, neighbour links between them
     const names = [...new Set([...snap.nodes.map(n => n.name), ...vn.map(n => n.label), ...allLinks.flatMap(l => [l.a, l.b])])];
     const byName = Object.fromEntries(snap.nodes.map(n => [n.name, n]));
     for (const n of vn) if (!byName[n.label]) byName[n.label] = {age_ms: n.age_ms == null ? 1e9 : n.age_ms, status: n.age_ms == null || n.stale ? "OFFLINE" : "ONLINE"};
@@ -296,7 +295,8 @@
   function renderLists() {
     $("alerts").innerHTML = snap.alerts.length ? snap.alerts.map(a =>
       `<li><span class="tag ${a.active ? esc(a.severity) : "cleared"}">${a.active ? "ACTIVE" : "cleared"}</span>${esc(a.code)} ${esc(a.text)}</li>`).join("") : `<li class="dim">none</li>`;
-    $("log").innerHTML = snap.log.slice(0, 14).map(l => `<li><span class="dim">${fmtAge(l.age_ms)}</span> <b>${esc(l.type)}</b> ${esc(l.text)}</li>`).join("") || `<li class="dim">no events yet</li>`;
+    const dbg = $("dbgToggle").checked;   // bridge debug: the bridge's own LOG text, off by default
+    $("log").innerHTML = (dbg ? snap.bridge_log || [] : snap.log).slice(0, 14).map(l => `<li><span class="dim">${fmtAge(l.age_ms)}</span> ${dbg ? "" : `<b>${esc(l.type)}</b> `}${esc(l.text)}</li>`).join("") || `<li class="dim">${dbg ? "no bridge log yet" : "no events yet"}</li>`;
     $("foot").textContent = `${snap.mode === "replay" ? "replay of " + snap.replay.file : "session " + snap.session_id} | events ${snap.events} | ` +
       (snap.mode === "replay" ? "playing at " + snap.replay.speed + "x in a loop" : "recording " + (snap.recording ?? "off")) + " | observer view: nothing is sent into the mesh except PIN-gated commands";
   }
@@ -382,6 +382,7 @@
     $("cmdLog").innerHTML = list.slice(0, 12).map(c =>
       `<li><span class="tag ${cls[c.status] || "warn"}">${esc((c.status || "?").replace("_", " "))}</span><b>${esc(c.cmd)}</b> ${esc(c.reply || "")} <span class="dim">${esc(c.id || "")} ${esc((c.t || "").slice(11, 19))}</span></li>`).join("") || `<li class="dim">no commands yet</li>`;
   }
+  $("dbgToggle").addEventListener("change", () => { $("logTitle").textContent = $("dbgToggle").checked ? "Bridge log" : "Events"; if (snap) renderLists(); });
   $("cmdBtn").addEventListener("click", () => { $("drawer").hidden = !$("drawer").hidden; });
   $("drawerClose").addEventListener("click", () => { $("drawer").hidden = true; });
   $("cmdSel").addEventListener("change", buildArgs);
