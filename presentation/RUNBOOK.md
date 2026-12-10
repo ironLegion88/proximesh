@@ -96,6 +96,8 @@ fallback.
 - Node app: `set node_id <n>`, `set role relay|bridge`, `reboot`; then `links <list>`, which applies at once and is
   saved. The coordinator takes `links` on its console too. The ring and the reasons for it are in
   [`apps/node/README.md`](../apps/node/README.md).
+- Emergency button: `set estop on` on F (stored; off by default on every other node). `estop fire` on its console
+  sends the same STOP as the button.
 - The two BU03-Kits look alike: `AT+GETCFG` on the TTL port answers `Role:1` for the car's board.
 - The bench stand-in and the UGV are both node 30: never power both on the mesh.
 
@@ -129,7 +131,8 @@ fallback.
    [`platform/ros2/proximesh_ros/README.md`](../platform/ros2/proximesh_ros/README.md). Check `valid n=3 filter=ok`,
    `pos_fwd` rising and `status_age` under 1 s; the UGV moves on the map.
 7. Switch the coordinator off and on with both position sources running: FREE after its 9 s boot grace
-   (`UNCERTAIN`: hold its BOOT button for 2 s).
+   (`UNCERTAIN`: hold its BOOT button for 2 s). Its status lines must end in `estop=0`: a stop latched at a
+   rehearsal is stored and survives the restart, so clear it with `resume` (or BOOT held for 2 s).
 8. Car on its start mark, `arm`.
 
 ### Demo sequence
