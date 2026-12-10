@@ -148,6 +148,10 @@ static int cmd_set(int argc, char **argv) {
 }
 #endif
 /* start <s_m>: declare the route progress at the start mark */
+#ifndef CAR_LINK_STUB
+static int cmd_links(int argc, char **argv) { return car_link_links(argc > 1 ? argv[1] : NULL); }
+#endif
+
 static int cmd_start(int argc, char **argv) { nav_set_start(argc > 1 ? (float)atof(argv[1]) : 0.0f); printf("progress set\n"); return 0; }
 static int cmd_range(int argc, char **argv) { if (argc > 1) nav_on_range_mm((uint32_t)atoi(argv[1])); return 0; }
 /* uwb | uwb raw [n] | uwb on|off */
@@ -192,6 +196,8 @@ void cli_start(void) {
         {.command = "ack", .help = "stub link: release acked 0|1", .func = cmd_ack},
 #else
         {.command = "set", .help = "set node_id <1-239> | set channel <1-13> (NVS, after reset)", .func = cmd_set},
+        {.command = "links", .help = "links [all|<node>,<node>,...]: accepted transmitters, saved and applied at once",
+         .func = cmd_links},
 #endif
         {.command = "start", .help = "set route progress s0 [m] at the start mark", .func = cmd_start},
         {.command = "range", .help = "inject a BU03 range <mm>", .func = cmd_range},
