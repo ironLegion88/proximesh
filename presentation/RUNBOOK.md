@@ -64,8 +64,65 @@ The simulation viewer is served by the same server; it needs nothing else.
 ### 6. Check before the audience arrives
 
 - Slide 9 shows the dashboard with **LINK OK**, and its provenance stamp is LIVE, not MOCK.
-- Slide 10 shows the calibrator; slides 7 and 11 play the simulations.
+- Slides 7 and 10 play the simulations.
 - The tablet shows the same live state as the laptop.
+
+## Tabletop demo (bare boards)
+
+For a room without the enclosures, the demo car or the UGV. Every board runs bare; the laptop stands in for the
+UGV's Jetson (same solver package) and steps the car controller along its lane.
+
+| Board | Role | Power |
+|---|---|---|
+| Glyph, `apps/coordinator` | coordinator, node 7 | HW-465A |
+| Glyph, `apps/car` no-wheels image (`-DCAR_NO_WHEELS=1`), `uwb off` | car controller, node 6 | laptop USB |
+| Glyph, UGV firmware `glyph_mesh_zone` | the UGV's mesh link, node 30 | laptop USB |
+| Glyph, `apps/node`, role relay, node 1 | sends the car's progress (`pm_inject_pose.py`) | laptop USB |
+| Glyph, `apps/node`, role bridge | dashboard bridge | laptop USB |
+| DWM3001CDK anchors 1, 2, 3 | UWB anchors | HW-465A each |
+| DWM3001CDK tag | the UGV, carried by hand | laptop USB |
+
+- **Power leads:** HW-465A OUT+ through a 1N4740A to 1N4756A (band toward the board) to the board's 5 V, OUT- to
+  GND. Glyph: VB (pin 10) and GND (pin 16). DWM3001CDK: J10 pin 2 (5 V) and pin 6 (GND). Measure about 4.1 V
+  before connecting.
+- **Drive light (optional):** an LED and 330 ohm from the car Glyph's A6 (nSLEEP, pin 5) to GND. It is lit while the
+  car's motor drivers would be enabled.
+- **Layout:** the coordinator's zone is x 2.6 to 3.4 m, y 1.1 to 1.9 m. Tape that 0.8 m square. Anchors 1 and 2 go
+  3.2 m apart on a line 1.1 m in front of the square, centred on it (x 1.4 and 4.6, y 0); anchor 3 goes 3.0 m out
+  from their midpoint (x 3.0, y 3.0). All anchors at one height. The anchor config (`ugv_uwb.json`) and the map
+  (`--arena`) both carry these numbers: change both if the room needs other positions. The map draws the car's
+  lane as an L ending through the zone; it is a drawing only.
+- **Tag cable:** the tag must reach the middle of the square and a spot about 1 m outside it.
+
+Start, each in its own terminal in the project venv (after the network steps below if the tablet is used):
+
+```
+cd dashboard
+python -m proximesh_dashboard --serial <bridge port> --pin <PIN> --record-dir <record folder> --arena <venue.json>
+
+cd platform/ros2/proximesh_ros
+$env:PM_LOC_LIB = "<folder>\libpmloc.dll"
+python -m proximesh_ros.bench --tag <tag port> --glyph <UGV Glyph port> --config <ugv_uwb.json>
+
+python apps/node/tools/pm_inject_pose.py <injector port> --s 1.0
+```
+
+Then on the car console, `status` shows node 6, channel 1 and the BU03 reader off. Switch the coordinator off and
+on with both position sources running: after its 9 s boot grace it shows FREE (`UNCERTAIN` means an estimate was
+missing: hold its BOOT button for 2 s). Then `arm` the car.
+
+Sequence (type the numbers into the injector):
+
+1. **Live position:** walk with the tag; the UGV follows on the map.
+2. **Clear pass:** `2.0`, `2.95`: the car requests and is granted. `3.5`, then `5.0`: it crosses, exits and
+   releases; the zone card shows GRANT, then CLEARANCE. `5.6` ends the pass.
+3. **Contested pass:** `0.5` starts a new pass. Stand in the square with the tag, then `2.95`: INTRUSION, and the
+   car waits at the line. Step out: GRANT within about a second. `3.5`, `5.0`, `5.6`.
+4. **Coordinator off:** with the car cruising (`1.5`), switch the coordinator off. The car's run_enable lapses
+   within 0.5 s. Switch it on: boot grace, then FREE.
+
+If the tag chain fails, stop `proximesh_ros.bench` and restart the injector with `--ugv 1.0,0.5` (then
+`ugv <x>,<y>` moves the UGV); say that the UGV position is stepped. If more fails, use Replay (below).
 
 ## Venue geometry and calibration
 
