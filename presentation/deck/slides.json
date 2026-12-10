@@ -350,7 +350,7 @@
    "fb_head": "Dashboard offline",
    "fb_text": "Could not reach localhost:8000. Start the dashboard, then Retry. ",
    "start_hint": "cd dashboard, then python -m proximesh_dashboard --mock (or --serial <bridge port>).",
-   "qualifier": "Live on the table: the coordinator and anchors run on batteries, the UGV's tag is carried by hand, and the car controller's progress along its lane is stepped from the laptop. The dashboard watches; it never moves a vehicle.",
+   "qualifier": "Live from the boards on the desk: the zone coordinator, the UGV's mesh link and a bridge Glyph on the ESP-NOW mesh. The dashboard watches; it never moves a vehicle.",
    "tags": [
     {
      "type": "live",
@@ -361,7 +361,7 @@
      "text": "RECORDED"
     }
    ],
-   "notes": "[4:00, 7:20-11:20, max 648 words] Now the system itself, on this table. [point at the boards] The coordinator and the three anchors run on 18650 cells, with nothing plugged into them. The car's controller board runs its real firmware; there is no chassis under it today, so I step its progress along the lane from the laptop, and the light on the board shows whether its motors would be allowed to run. The UGV is me: I carry its UWB tag, and the laptop stands in for the UGV's Jetson, running the same solver package. [walk with the tag] The dot on the map is my position, solved from three anchors. [beat 1, clear pass] The car comes up to the stop line. The zone is free, so the coordinator grants a lease; the car crosses, leaves and releases. The zone card shows the GRANT, then the CLEARANCE. [beat 2, contested] I walk into the zone. The coordinator raises an intrusion. The car reaches the line and waits: no lease, no motion, and its light goes out. I step out, and within about a second it is granted and crosses. [beat 3, fail-safe] Now I switch the coordinator off. The car's permission to move lapses by itself within half a second: silence stops it. The dashboard shows the heartbeat going stale. I switch it back on: a short grace period, then the zone is free again. [if anything misbehaves] Replay plays the rehearsal recording, and I will say so. Everything on this screen carries its stamp, and the dashboard never moves a vehicle: zone grants and motion are not on its command list."
+   "notes": "[4:00, 7:20-11:20, max 648 words] Now the system itself. [switch to the dashboard] This is live from the boards on my desk: the zone coordinator, the UGV's mesh link and a bridge Glyph, talking over the ESP-NOW mesh. The mesh panel shows each node and when it was last heard; the zone card shows the coordinator's heartbeat. [point at the zone] The zone reads UNCERTAIN, and that is the safe answer: no vehicle has reported a fresh position since the coordinator started, so it refuses to call the zone free. [unplug the coordinator] Now I unplug the coordinator. Its heartbeat goes stale, and on every vehicle the permission to move lapses by itself: silence stops motion. [plug it back in] It comes back, waits out its boot grace, and again will not declare the zone free without fresh positions. The dashboard only watches; zone grants and motion are not on its command list."
   },
   {
    "id": "applications",
