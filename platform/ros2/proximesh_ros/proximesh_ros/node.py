@@ -4,7 +4,8 @@ Publishes (standard message types; a proximesh_msgs package can replace the JSON
   /proximesh/pose          geometry_msgs/PoseWithCovarianceStamped, frame `proximesh_map`, position of the tag
                            antenna; heading is not observed (identity orientation, very large rotation variance);
                            stamp = acquisition time. Not published while the fix is LOST.
-  /proximesh/pose_status   std_msgs/String, JSON: validity (valid|degraded|lost), reasons, n_used, hdop, rms_m, age_ms
+  /proximesh/pose_status   std_msgs/String, JSON: validity (valid|degraded|lost), reasons, n_used, hdop, rms_m, age_ms,
+                           filter (init|ok|gated|lost|off), raw (the solver's x, y before filtering), vx, vy
   /proximesh/coordination  std_msgs/String, JSON: the UGV Glyph's mesh status (motion permit and hold, zone state,
                            holder, run_enable, lease), with its age
 
@@ -84,7 +85,9 @@ class UgvUwbNode(Node):
         self._pub_status.publish(String(data=json.dumps({
             "validity": f.validity_name, "reasons": f.reasons, "n_used": f.n_used, "used_mask": f.used_mask,
             "hdop": round(f.hdop, 2), "rms_m": round(f.rms_m, 3), "age_ms": age_ms, "seq": e.seq,
-            "frame_id": self._cfg.frame_id}, separators=(",", ":"))))
+            "frame_id": self._cfg.frame_id, "filter": e.filter_state,
+            "raw": {"x": round(e.raw.x, 3), "y": round(e.raw.y, 3)} if e.raw is not None else None,
+            "vx": round(e.vx, 3), "vy": round(e.vy, 3)}, separators=(",", ":"))))
         if f.validity == LOST:
             return
         m = PoseWithCovarianceStamped()
