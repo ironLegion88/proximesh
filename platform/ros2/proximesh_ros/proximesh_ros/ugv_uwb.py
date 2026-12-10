@@ -11,7 +11,7 @@ Configuration (JSON):
         ...                                         optional "bias": range bias in metres, subtracted
       ],                                            from every range (calibrate.py fits it)
       "bounds": [x_min, x_max, y_min, y_max],       optional arena, metres
-      "block_period_ms": 200,        the tag's ranging interval (stock one-to-many session: 200 ms)
+      "block_period_ms": 200,        the tag's ranging interval (INITF -BLOCK); 100 to 1000, default 200
       "filter": {                    smoothing of the position (smoothing.py); on by default
         "enable": true, "process_noise": 0.5, "gate": 3.5, "max_gap_s": 2.0
       }
@@ -28,6 +28,7 @@ from . import smoothing
 from .pmloc import DEGRADED, LOC_MAX_REFS, LOST, Fix, Locator
 from .qorvo import QorvoStream
 
+BLOCK_PERIOD_MS_RANGE = (100, 1000)  # accepted `block_period_ms`; only 200 has been run on the stock firmware
 
 
 def monotonic_ms() -> int:
@@ -61,6 +62,8 @@ class UwbConfig:
             raise ValueError(f"need 3 to {LOC_MAX_REFS} anchors, got {len(anchors)}")
         b = d.get("bounds")
         period = int(d.get("block_period_ms", 200))
+        if not BLOCK_PERIOD_MS_RANGE[0] <= period <= BLOCK_PERIOD_MS_RANGE[1]:
+            raise ValueError(f"block_period_ms {period} is outside {BLOCK_PERIOD_MS_RANGE[0]}..{BLOCK_PERIOD_MS_RANGE[1]}")
         return cls(int(d.get("frame_id", 1)), float(d.get("tag_z_m", 0.0)), anchors,
                    tuple(float(v) for v in b) if b else None, period, bias,
                    smoothing.FilterConfig.from_dict(d.get("filter")))

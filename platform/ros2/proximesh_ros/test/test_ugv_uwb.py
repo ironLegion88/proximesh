@@ -310,6 +310,15 @@ class FilterConfigInUwbConfig(unittest.TestCase):
         with self.assertRaises(ValueError):
             UwbConfig.from_dict({**CONFIG, "filter": {"gate": 0.1}})
 
+    def test_block_period_range(self):
+        from proximesh_ros.ugv_uwb import UwbConfig
+        for ok in (100, 200, 1000):
+            self.assertEqual(UwbConfig.from_dict({**CONFIG, "block_period_ms": ok}).block_period_ms, ok)
+        for bad in (0, 50, 99, 1001, 5000):
+            with self.assertRaises(ValueError, msg=bad):
+                UwbConfig.from_dict({**CONFIG, "block_period_ms": bad})
+        self.assertEqual(UwbConfig.from_dict(CONFIG).block_period_ms, 200)
+
 
 @unittest.skipUnless(lib_available(), "core/loc library not built (set PM_LOC_LIB)")
 class FilterInPipeline(unittest.TestCase):
