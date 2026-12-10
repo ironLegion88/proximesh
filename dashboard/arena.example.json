@@ -75,7 +75,7 @@
       "label": "Lane ref",
       "role": "lane_ref",
       "x_mm": 3000,
-      "y_mm": 500
+      "y_mm": 1200
     },
     {
       "id": 6,

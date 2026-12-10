@@ -33,7 +33,7 @@ ARENA = {
         {"id": 2, "label": "Relay 1", "role": "relay", "x_mm": 2000, "y_mm": 3500},
         {"id": 3, "label": "Relay 2", "role": "relay", "x_mm": 4000, "y_mm": 3500},
         {"id": 4, "label": "Far node", "role": "far", "x_mm": 5500, "y_mm": 3000},
-        {"id": 5, "label": "Lane ref", "role": "lane_ref", "x_mm": 3000, "y_mm": 500},
+        {"id": 5, "label": "Lane ref", "role": "lane_ref", "x_mm": 3000, "y_mm": 1200},
         {"id": 6, "label": "Car", "role": "car", "x_mm": None, "y_mm": None},
         {"id": 7, "label": "Coordinator", "role": "coordinator", "x_mm": 3000, "y_mm": 3500},
         {"id": 30, "label": "UGV", "role": "ugv", "x_mm": None, "y_mm": None},
