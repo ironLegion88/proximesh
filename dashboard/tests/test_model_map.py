@@ -66,6 +66,53 @@ def test_hops_to_bridge_come_from_the_frame_header_hop_count():
     b = nodes_by_id(s.snapshot(400))[1]
     assert (b["hops"], b["stale"]) == (0, False)                             # the bridge is the link in use
 
+def test_hops_show_the_shortest_copy_of_a_flooded_frame():
+    s = state()
+    for hc in (3, 1, 2):                                     # one frame reaching the bridge by three routes
+        s.ingest(ev("node.status", {"name": "c"}, 100, node=7, hop_count=hc))
+    assert nodes_by_id(s.snapshot(150))[7]["hops"] == 2
+    assert s.snapshot(150)["unlisted_nodes"] == []
+
+
+def test_hops_stay_steady_while_copies_alternate_and_move_cleanly_when_a_relay_fails():
+    s = state()
+    t = 0
+    for _ in range(8):                                       # healthy ring: 2 hops by R1, 3 by F and R2
+        for hc in (1, 2, 1):
+            s.ingest(ev("node.status", {"name": "c"}, t, node=7, hop_count=hc))
+        assert nodes_by_id(s.snapshot(t + 10))[7]["hops"] == 2
+        t += 250
+    seen = []
+    for _ in range(12):                                      # R1 off: only the long route is left
+        s.ingest(ev("node.status", {"name": "c"}, t, node=7, hop_count=2))
+        seen.append(nodes_by_id(s.snapshot(t + 10))[7]["hops"])
+        t += 250
+    assert seen[:5] == [2] * 5 and seen[-1] == 3 and set(seen) == {2, 3}   # one change, no flapping
+    assert seen == sorted(seen)
+    s.ingest(ev("node.status", {"name": "c"}, t, node=7, hop_count=1))      # R1 back
+    assert nodes_by_id(s.snapshot(t + 10))[7]["hops"] == 2
+
+
+def test_hops_come_out_the_same_from_a_recording():
+    from proximesh_dashboard.replay import ReplaySession
+    import json, tempfile, pathlib
+    hops = [1, 2, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]
+    events = [ev("node.status", {"name": "c"}, 250 * i, node=7, hop_count=h) for i, h in enumerate(hops)]
+    live = DashboardState()                                   # the replay uses the default venue, so does this
+    for e in events:
+        live.ingest(e)
+    with tempfile.TemporaryDirectory() as d:
+        path = pathlib.Path(d) / "run.jsonl"
+        path.write_text("".join(json.dumps(e) + chr(10) for e in events), encoding="utf-8")
+        now = [1000.0]
+        session = ReplaySession(path, loop=False, clock=lambda: now[0])
+        now[0] += 250 * (len(hops) - 1) / 1000
+        replayed = session.snapshot()
+    got = {n["id"]: n["hops"] for n in replayed["venue_nodes"]}[7]
+    live_hops = {n["id"]: n["hops"] for n in live.snapshot(250 * (len(hops) - 1))["venue_nodes"]}[7]
+    assert got == live_hops == 3
+
+
 
 def test_unplaced_and_unlisted_nodes_are_reported_not_drawn():
     s = state()
