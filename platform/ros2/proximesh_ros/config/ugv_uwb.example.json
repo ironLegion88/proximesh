@@ -6,5 +6,7 @@
     {"mac": "0x0002", "x": 4.00, "y": 0.00, "z": 1.00},
     {"mac": "0x0003", "x": 2.00, "y": 3.00, "z": 1.00}
   ],
-  "bounds": [-0.5, 6.0, -0.5, 4.0]
+  "bounds": [-0.5, 6.0, -0.5, 4.0],
+  "block_period_ms": 200,
+  "filter": {"enable": true, "process_noise": 0.8, "gate": 3.5, "max_gap_s": 2.0, "max_gated": 3}
 }

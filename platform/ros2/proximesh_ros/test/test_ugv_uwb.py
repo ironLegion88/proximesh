@@ -279,3 +279,154 @@ class BiasInPipeline(unittest.TestCase):
         with self.assertRaises(ValueError):
             UwbConfig.from_dict({"anchors": [{"mac": 1, "x": 0, "y": 0, "z": 1, "bias": 1.5},
                                              {"mac": 2, "x": 1, "y": 0, "z": 1}, {"mac": 3, "x": 0, "y": 1, "z": 1}]})
+
+
+def noisy_block(index, truth, rng, sigma=0.10, bias=None):
+    """One block of CLI output for a tag at `truth`, each range with Gaussian noise (and an optional extra error)."""
+    bias = bias or {}
+    lines = [f"SESSION_INFO_NTF: {{session_handle=1, sequence_number={index}, block_index={index}, "
+             f"n_measurements={len(ANCHORS)}"]
+    for i, (mac, (x, y, z)) in enumerate(sorted(ANCHORS.items())):
+        d = math.sqrt((truth[0] - x) ** 2 + (truth[1] - y) ** 2 + (TAG_Z - z) ** 2) + rng.gauss(0, sigma)
+        d += bias.get(mac, 0.0)
+        lines.append(f' [mac_address=0x{mac:04x}, status="SUCCESS", distance[cm]={round(d * 100)}]'
+                     + (";" if i < len(ANCHORS) - 1 else "}"))
+    return "\r\r\n\r".join(lines) + "\r\r\n\r"
+
+
+class FilterConfigInUwbConfig(unittest.TestCase):
+    def test_filter_is_on_by_default(self):
+        from proximesh_ros.ugv_uwb import UwbConfig
+        cfg = UwbConfig.from_dict(CONFIG)
+        self.assertTrue(cfg.filter.enable)
+        self.assertEqual((cfg.filter.process_noise, cfg.filter.gate, cfg.filter.max_gap_s), (0.8, 3.5, 2.0))
+
+    def test_filter_block_is_read_and_checked(self):
+        from proximesh_ros.ugv_uwb import UwbConfig
+        cfg = UwbConfig.from_dict({**CONFIG, "filter": {"enable": False, "process_noise": 0.8, "gate": 3.0,
+                                                        "max_gap_s": 1.5}})
+        self.assertEqual((cfg.filter.enable, cfg.filter.process_noise, cfg.filter.gate, cfg.filter.max_gap_s),
+                         (False, 0.8, 3.0, 1.5))
+        with self.assertRaises(ValueError):
+            UwbConfig.from_dict({**CONFIG, "filter": {"gate": 0.1}})
+
+    def test_block_period_range(self):
+        from proximesh_ros.ugv_uwb import UwbConfig
+        for ok in (100, 200, 1000):
+            self.assertEqual(UwbConfig.from_dict({**CONFIG, "block_period_ms": ok}).block_period_ms, ok)
+        for bad in (0, 50, 99, 1001, 5000):
+            with self.assertRaises(ValueError, msg=bad):
+                UwbConfig.from_dict({**CONFIG, "block_period_ms": bad})
+        self.assertEqual(UwbConfig.from_dict(CONFIG).block_period_ms, 200)
+
+
+@unittest.skipUnless(lib_available(), "core/loc library not built (set PM_LOC_LIB)")
+class FilterInPipeline(unittest.TestCase):
+    def run_track(self, filter_cfg, seed=1, period=200, n=60, outlier_every=0, outlier_m=0.0):
+        """Tag driven at 0.8 m/s from x = 0.6 m to 3.4 m inside the anchors, standing 3 s, and back (starts and
+        stops are instantaneous), through noisy ranges; returns the estimates and the truth by block."""
+        import random
+        from proximesh_ros.ugv_uwb import UwbConfig, UwbPipeline
+        cfg = UwbConfig.from_dict({**CONFIG, "block_period_ms": period, "filter": filter_cfg})
+        clock = FakeClock()
+        pipe = UwbPipeline(cfg, clock)
+        rng = random.Random(seed)
+        ests, truth = [], {}
+        for i in range(1, n + 1):
+            t = i * period / 1000.0
+            x = 0.6 + 0.8 * t if t < 3.5 else 3.4 if t < 6.5 else max(0.6, 3.4 - 0.8 * (t - 6.5))
+            pos = (x, 1.2)
+            truth[i] = pos
+            bias = {1: outlier_m, 2: -outlier_m} if outlier_every and i % outlier_every == 0 else None
+            clock.t += period
+            ests += pipe.feed(noisy_block(i, pos, rng, bias=bias))
+        return ests, truth
+
+    @staticmethod
+    def rms(ests, truth, raw):
+        se = 0.0
+        for e in ests:
+            f = e.raw if raw else e.fix
+            tx, ty = truth[e.block]
+            se += (f.x - tx) ** 2 + (f.y - ty) ** 2
+        return math.sqrt(se / len(ests))
+
+    def test_filtered_track_is_closer_to_the_truth_than_raw(self):
+        raw = filt = 0.0
+        for seed in range(10):
+            ests, truth = self.run_track({}, seed=seed)
+            self.assertTrue(all(e.filter_state in ("init", "ok", "gated") for e in ests))
+            raw += self.rms(ests[3:], truth, raw=True)
+            filt += self.rms(ests[3:], truth, raw=False)
+        print(f"\npipeline, 200 ms, noisy ranges: raw RMS {raw / 10:.3f} m, filtered {filt / 10:.3f} m")
+        self.assertLess(filt, 0.9 * raw)
+
+    def test_100_ms_blocks_are_filtered_too(self):
+        raw = filt = 0.0
+        for seed in range(10):
+            ests, truth = self.run_track({}, seed=seed, period=100, n=120)
+            raw += self.rms(ests[6:], truth, raw=True)
+            filt += self.rms(ests[6:], truth, raw=False)
+        print(f"pipeline, 100 ms, noisy ranges: raw RMS {raw / 10:.3f} m, filtered {filt / 10:.3f} m")
+        self.assertLess(filt, 0.9 * raw)
+
+    def test_raw_fix_is_kept_and_differs_from_the_published_one(self):
+        ests, _ = self.run_track({})
+        e = ests[-1]
+        self.assertIsNotNone(e.raw)
+        self.assertNotEqual((e.raw.x, e.raw.y), (e.fix.x, e.fix.y))
+        self.assertEqual((e.raw.n_used, e.raw.hdop, e.raw.rms_m), (e.fix.n_used, e.fix.hdop, e.fix.rms_m))
+        self.assertTrue(0.0 < e.fix.pxx < 1.0 and 0.0 < e.fix.pyy < 1.0)  # the filter's own covariance, m^2
+
+    def test_filter_off_publishes_the_raw_fix(self):
+        ests, _ = self.run_track({"enable": False})
+        for e in ests:
+            self.assertEqual(e.filter_state, "off")
+            self.assertEqual(e.fix, e.raw)
+            self.assertEqual((e.vx, e.vy), (0.0, 0.0))
+
+    def test_two_bad_ranges_are_refused_and_published_as_degraded_prediction(self):
+        ests, truth = self.run_track({}, outlier_every=7, outlier_m=0.5, n=60)
+        gated = [e for e in ests if e.filter_state == "gated"]
+        self.assertGreaterEqual(len(gated), 3)
+        err_pub = err_raw = 0.0
+        for e in gated:
+            self.assertLessEqual(e.fix.validity, DEGRADED)
+            tx, ty = truth[e.block]
+            err_pub += math.hypot(e.fix.x - tx, e.fix.y - ty)
+            err_raw += math.hypot(e.raw.x - tx, e.raw.y - ty)
+        self.assertLess(err_pub, 0.6 * err_raw)  # the prediction is published, not the bad fix
+
+    def test_lost_stays_lost(self):
+        from proximesh_ros.ugv_uwb import UwbPipeline, pos_fields, UwbConfig
+        clock = FakeClock()
+        pipe = UwbPipeline(UwbConfig.from_dict(CONFIG), clock)
+        import random
+        rng = random.Random(3)
+        got = []
+        for i in range(1, 12):
+            clock.t += 200
+            text = noisy_block(i, (1.5, 1.0), rng) if i < 8 else block_text(i, (1.5, 1.0), fail=(1, 2, 3))
+            got += pipe.feed(text)
+        self.assertEqual(got[-1].fix.validity, LOST)
+        self.assertEqual(got[-1].filter_state, "lost")
+        f = pos_fields(got[-1], clock.t, 1)
+        self.assertEqual((f["state"], f["x_mm"], f["y_mm"], f["cxx"]), (LOST, 0, 0, 0))
+
+    def test_pos_carries_the_filtered_position_and_covariance(self):
+        from proximesh_ros.ugv_uwb import pos_fields
+        ests, _ = self.run_track({})
+        e = ests[-1]
+        f = pos_fields(e, e.t_solve_ms, 1)
+        self.assertEqual((f["x_mm"], f["y_mm"]), (round(e.fix.x * 1000), round(e.fix.y * 1000)))
+        self.assertEqual(f["cxx"], round(e.fix.pxx * 1e6))
+        self.assertNotEqual(f["x_mm"], round(e.raw.x * 1000))
+
+    def test_covariance_fits_the_relay_int32_range(self):
+        from dataclasses import replace
+        from proximesh_ros.ugv_uwb import pos_fields
+        ests, _ = self.run_track({})
+        e = ests[-1]
+        huge = replace(e, fix=replace(e.fix, pxx=1e6, pyy=1e6, pxy=-1e6))
+        f = pos_fields(huge, e.t_solve_ms, 1)
+        self.assertEqual((f["cxx"], f["cyy"], f["cxy"]), (0x7FFFFFFF, 0x7FFFFFFF, -0x7FFFFFFF - 1 + 0))
