@@ -1,11 +1,13 @@
 /* ProxiMesh node: ESP-NOW mesh relay, optionally bridging every received frame to the host.
- * Role, node ID and Wi-Fi channel come from NVS (see node_cfg.h and the USB CLI). */
+ * Role, node ID and Wi-Fi channel come from NVS (see node_cfg.h and the USB CLI).
+ * With NVS "estop" on, BOOT is an emergency-stop button (estop.h). */
 #include <stdint.h>
 #include <string.h>
 
 #include "esp_log.h"
 #include "esp_random.h"
 #include "esp_timer.h"
+#include "estop.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "host_link.h"
@@ -80,6 +82,7 @@ void app_main(void) {
     nc.fw_version = NODE_FW_VERSION;
     pm_net_io io = { io_send, io_random, io_deliver, NULL, io_cmd_done, NULL };
     ESP_ERROR_CHECK(pm_net_init(&s_net, &nc, &io, now_ms()) == 0 ? ESP_OK : ESP_FAIL);
+    estop_init(&s_net, s_cfg.estop);
 
     node_cli_ctx cc = { &s_cfg, &s_net };
     node_cli_init(&cc);
@@ -95,6 +98,7 @@ void app_main(void) {
             got = pm_espnow_recv(&rx, 0);
         }
         pm_net_tick(&s_net, now_ms());
+        estop_poll(now_ms());
         hl_poll(node_cli_handle);
         uint32_t t = now_ms();
         if ((int32_t)(t - next_telemetry) >= 0) {

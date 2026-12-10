@@ -20,12 +20,14 @@ void node_cfg_load(node_cfg_t *c) {
     c->net_id = 1;
     c->epoch = 0;
     c->provisioned = 0;
+    c->estop = 0;
     if (nvs_open(PM_ESPNOW_NVS_NAMESPACE, NVS_READWRITE, &h) == ESP_OK) {
         found = 1;
         uint8_t id = get_u8(h, "node_id", 0, &found);
         if (found && id >= 1 && id <= 239) { c->node_id = id; c->provisioned = 1; }
         c->role = get_u8(h, "role", NODE_ROLE_RELAY, NULL) == NODE_ROLE_BRIDGE ? NODE_ROLE_BRIDGE : NODE_ROLE_RELAY;
         c->net_id = get_u8(h, "net_id", 1, NULL);
+        c->estop = get_u8(h, "estop", 0, NULL) == 1;
         c->epoch = (uint8_t)(get_u8(h, "epoch", 0, NULL) + 1);
         nvs_set_u8(h, "epoch", c->epoch);
         nvs_commit(h);

@@ -6,6 +6,7 @@
 
 #include "esp_system.h"
 #include "esp_timer.h"
+#include "estop.h"
 #include "host_link.h"
 #include "pm_espnow.h"
 
@@ -22,17 +23,21 @@ void node_cli_status(void) {
     for (size_t i = 0; i < n && off + 6 < sizeof list; i++)
         off += (size_t)snprintf(list + off, sizeof list - off, "%s%u", i ? "," : "", (unsigned)nb[i].node_id);
     const pm_net_stats *st = pm_net_get_stats(s_ctx.net);
-    hl_print("status id=%u role=%s ch=%u net=%u epoch=%u up=%lus nbrs=%u[%s] rx=%lu dup=%lu dlv=%lu fwd=%lu tx=%lu drop=%lu",
+    char es[64];
+    estop_describe(es, sizeof es);
+    hl_print("status id=%u role=%s ch=%u net=%u epoch=%u up=%lus nbrs=%u[%s] rx=%lu dup=%lu dlv=%lu fwd=%lu tx=%lu drop=%lu"
+             " estop=%s",
              (unsigned)s_ctx.cfg->node_id, node_role_name(s_ctx.cfg->role), (unsigned)pm_espnow_channel(),
              (unsigned)s_ctx.cfg->net_id, (unsigned)s_ctx.cfg->epoch, (unsigned long)(now_ms() / 1000), (unsigned)n, list,
              (unsigned long)st->rx_frames, (unsigned long)st->rx_dup, (unsigned long)st->delivered,
-             (unsigned long)st->fwd_sent, (unsigned long)st->tx_sent, (unsigned long)pm_espnow_rx_dropped());
+             (unsigned long)st->fwd_sent, (unsigned long)st->tx_sent, (unsigned long)pm_espnow_rx_dropped(), es);
 }
 
 static void help(void) {
     hl_print("commands: help | status | neighbors | set node_id <1-239> | set role relay|bridge | set channel <1-13>");
     hl_print("          set net_id <1-255> | reboot | ping <node> | flood [hop_limit]");
     hl_print("          tx <type> <dst> <hex payload>  (bench injection, silent unless it fails)");
+    hl_print("          set estop on|off  (BOOT = emergency stop, applies now) | estop | estop fire");
     hl_print("settings are saved in NVS and take effect after 'reboot'; node_id %s",
              s_ctx.cfg->provisioned ? "is provisioned" : "is NOT provisioned (derived from MAC): run 'set node_id'");
 }
@@ -99,6 +104,17 @@ void node_cli_handle(char *line) {
             hl_print("  node %u role=0x%02x rssi=%d pdr=%u%% hellos=%lu age=%lums", (unsigned)nb[i].node_id,
                      (unsigned)nb[i].role_bitmap, (int)nb[i].rssi_dbm, (unsigned)nb[i].pdr_pct,
                      (unsigned long)nb[i].hello_count, (unsigned long)(now_ms() - nb[i].last_heard_ms));
+    } else if (!strcmp(c, "set") && n == 3 && !strcmp(tok[1], "estop")) {
+        bool on = !strcmp(tok[2], "on");
+        if (!on && strcmp(tok[2], "off")) hl_print("error: estop must be on or off");
+        else if (estop_set(on) == 0) hl_print("ok estop=%s (now and after reboot)", on ? "on" : "off");
+        else hl_print("error: nvs write failed; estop=%s until reboot", on ? "on" : "off");
+    } else if (!strcmp(c, "estop") && n == 1) {
+        char es[64];
+        estop_describe(es, sizeof es);
+        hl_print("estop %s%s", es, estop_enabled() ? " (BOOT or 'estop fire' sends STOP to every node)" : "");
+    } else if (!strcmp(c, "estop") && n == 2 && !strcmp(tok[1], "fire")) {
+        if (!estop_fire("console")) hl_print("error: estop is off ('set estop on' first)");
     } else if (!strcmp(c, "set") && n == 3) {
         if (!strcmp(tok[1], "node_id")) set_u8("node_id", parse_range(tok[2], 1, 239));
         else if (!strcmp(tok[1], "net_id")) set_u8("net_id", parse_range(tok[2], 1, 255));
