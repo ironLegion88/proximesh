@@ -8,6 +8,7 @@ if (EMBED) document.body.classList.add('embed');
 var SPRITE_DIR = '../assets/stickers/svg/';
 var HOP = 0.35, FADE = 1.2;                       // visual seconds per message hop and fade-out (sim time)
 var SPEEDS = [1, 2, 4, 8];
+var MAX_MSG = 90;                                 // messages drawn at once on a large scenario
 var C = { paper: '#F2DAAE', hi: '#F6E0B4', lo: '#E4CCA4', crease: '#D9BE92', maroon: '#662121', ink: '#13110E', brick: '#8E2D1F', ochre: '#7A5410', olive: '#4B5A28', slate: '#3E4A56', sticker: '#FBE4C8', brown: '#C49C7C' };
 var MSG_COL = { request: C.slate, grant: C.olive, wait: C.ochre, renew: C.maroon, release: C.slate, status: C.ink, alert: C.brick, data: C.maroon, ack: C.olive };
 var EV_COL = { fault: C.brick, alert: C.brick, expire: C.brick, drop: C.brick, recover: C.olive, grant: C.olive, deliver: C.olive, wait: C.ochre, release: C.slate, info: C.slate };
@@ -31,7 +32,7 @@ function fmt(t) { return t.toFixed(1); }
 
 /* ---------- state ---------- */
 var S = { id: null, tr: null, P: null, t: 0, playing: false, speed: 1 };
-var ids = [], K = 1, DPR = 1, dirty = true, lastTs = 0, imgs = {}, tints = {}, hatches = {};
+var ids = [], K = 1, DPR = 1, dirty = true, lastTs = 0, lastPulse = 0, imgs = {}, tints = {}, hatches = {};
 var stage = $('#stage'), map = $('#map'), mctx = map.getContext('2d'), sc = $('#scrubc'), sctx = sc.getContext('2d');
 var geo = { sc: 1, ox: 0, oy: 0 };
 
@@ -39,6 +40,7 @@ var geo = { sc: 1, ox: 0, oy: 0 };
 function loadScript(src) {
   return new Promise(function (res) { var s = document.createElement('script'); s.src = src; s.onload = function () { res(true); }; s.onerror = function () { res(false); }; document.head.appendChild(s); });
 }
+// The tabs come from PM_SIM.order; a trace file is loaded when its scenario is first selected (the large ones are over 1 MB).
 function loadAll() {
   ids = (window.PM_SIM && PM_SIM.order || []).slice();
   if (!ids.length) return loadScript('data/_sample.js').then(function () { ids = PM_SIM.traces._sample ? ['_sample'] : []; });
@@ -67,6 +69,8 @@ function prepare(tr) {
   P.events = (tr.events || []).slice().sort(function (a, b) { return a.t - b.t; });
   P.zones.forEach(function (z) { var f = tr.frames.zones && tr.frames.zones[z.id], mx = 0; if (f && f.lease_ms) f.lease_ms.forEach(function (v) { if (v > mx) mx = v; }); P.lease[z.id] = mx || 2000; });
   P.dur = tr.duration_s || tr.frames.t[P.n - 1] || 1;
+  // large scenarios (many nodes or agents) draw with less detail so playback stays smooth in the deck's iframe
+  P.bigNodes = P.nodeList.length > 40; P.bigAgents = P.agentList.length > 35; P.big = P.bigNodes || P.bigAgents;
   return P;
 }
 // positions in metres; a step larger than JUMP_M between frames is a teleport (e.g. a vehicle re-entering its lane), not motion
@@ -117,11 +121,11 @@ function tinted(kind, color, w, h) {
 }
 
 /* ---------- map ---------- */
-function drawMap(now) {
-  var ctx = mctx, W = map._w, H = map._h, tr = S.tr, P = S.P, w = tr.world; ctx.clearRect(0, 0, W, H);
-  var pad = 26; geo.sc = Math.min((W - 2 * pad) / w.w, (H - 2 * pad) / w.h); geo.ox = (W - w.w * geo.sc) / 2; geo.oy = (H - w.h * geo.sc) / 2;
-  var f = clamp(geo.sc / 52, .75, 1.35), fi = S.t / P.dt, t = S.t;
-  // areas
+// Areas, their labels, the dashed paths and the scale bar never change during a run: they are drawn once into an
+// offscreen canvas (rebuilt on resize or scenario change) and copied each frame.
+var stat = { c: null, key: '' };
+function drawStatic(ctx, W, H, tr, f) {
+  var w = tr.world;
   (w.areas || []).forEach(function (a) {
     ctx.save(); poly(ctx, a.poly);
     switch (a.kind) {
@@ -141,6 +145,22 @@ function drawMap(now) {
   ctx.save(); ctx.setLineDash([10, 8]); ctx.strokeStyle = 'rgba(102,33,33,.8)'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
   (w.paths || []).forEach(function (p) { ctx.beginPath(); p.pts.forEach(function (q, i) { i ? ctx.lineTo(wx(q[0]), wy(q[1])) : ctx.moveTo(wx(q[0]), wy(q[1])); }); ctx.stroke(); });
   ctx.restore();
+  // scale bar
+  var m5 = Math.max(1, w.w >= 20 ? 5 : 2), bx = geo.ox + 6, by = H - 14; ctx.strokeStyle = C.maroon; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(bx, by - 5); ctx.lineTo(bx, by); ctx.lineTo(bx + m5 * geo.sc, by); ctx.lineTo(bx + m5 * geo.sc, by - 5); ctx.stroke();
+  text(ctx, m5 + ' m', bx + m5 * geo.sc / 2, by - 12, 15, {});
+}
+function drawMap(now) {
+  var ctx = mctx, W = map._w, H = map._h, tr = S.tr, P = S.P, w = tr.world; ctx.clearRect(0, 0, W, H);
+  var pad = 26; geo.sc = Math.min((W - 2 * pad) / w.w, (H - 2 * pad) / w.h); geo.ox = (W - w.w * geo.sc) / 2; geo.oy = (H - w.h * geo.sc) / 2;
+  var f = clamp(geo.sc / 52, .75, 1.35), fi = S.t / P.dt, t = S.t;
+  // sprites and node shapes shrink with the world on a large floor (the labels keep their size)
+  var fs = P.big ? clamp(geo.sc / 52, .55, 1.35) : f;
+  var key = S.id + '|' + map.width + 'x' + map.height + '|' + K;
+  if (!stat.c) stat.c = document.createElement('canvas');
+  if (stat.key !== key) {
+    stat.c.width = map.width; stat.c.height = map.height; var sx = stat.c.getContext('2d'); sx.setTransform(map._r, 0, 0, map._r, 0, 0); drawStatic(sx, W, H, tr, f); stat.key = key;
+  }
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(stat.c, 0, 0); ctx.restore();
   // zones
   (P.zones).forEach(function (z) {
     var zf = tr.frames.zones && tr.frames.zones[z.id], zs = zf ? at(zf.s, fi) : 0, nm = tr.states.zone[zs] || 'FREE', col = nm === 'HELD' ? C.brick : nm === 'NO_COORDINATOR' ? C.ochre : C.olive;
@@ -163,30 +183,30 @@ function drawMap(now) {
     ctx.strokeStyle = C.ink; ctx.lineWidth = 8; ctx.stroke(); ctx.strokeStyle = C.hi; ctx.lineWidth = 3.5; ctx.setLineDash([7, 7]); ctx.stroke(); ctx.restore();
   });
   // nodes
-  P.nodeList.forEach(function (n) { drawNode(ctx, n, f, fi, now); });
+  P.nodeList.forEach(function (n) { drawNode(ctx, n, f, fs, fi, now); });
   // messages (under agents so sprites stay readable)
   drawMessages(ctx, t, f);
   // agents
-  var order = P.agentList.slice().sort(function (a, b) { var A = tr.frames.agents[a.id], B = tr.frames.agents[b.id]; return (A ? sample(A.y, fi) : 0) - (B ? sample(B.y, fi) : 0); });
-  order.forEach(function (a) { drawAgent(ctx, a, f, fi); });
-  // scale bar
-  var m5 = Math.max(1, w.w >= 20 ? 5 : 2), bx = geo.ox + 6, by = H - 14; ctx.strokeStyle = C.maroon; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(bx, by - 5); ctx.lineTo(bx, by); ctx.lineTo(bx + m5 * geo.sc, by); ctx.lineTo(bx + m5 * geo.sc, by - 5); ctx.stroke();
-  text(ctx, m5 + ' m', bx + m5 * geo.sc / 2, by - 12, 15, {});
+  var order = P.agentList.map(function (a) { var A = tr.frames.agents[a.id]; return { a: a, y: A ? sample(A.y, fi) : 0 }; }).sort(function (p, q) { return p.y - q.y; });
+  order.forEach(function (o) { drawAgent(ctx, o.a, f, fs, fi); });
 }
 
-function drawNode(ctx, n, f, fi, now) {
+// On a floor with many nodes only the nodes that matter are labelled: the bridge, coordinators, anchors, named sensors, failed nodes.
+var GENERIC = /^[A-Z]{1,2}\d+$/;
+function drawNode(ctx, n, f, fs, fi, now) {
   var P = S.P, nf = S.tr.frames.nodes && S.tr.frames.nodes[n.id], si = nf ? at(nf.s, fi) : P.stateIdx.node.UP, nm = S.tr.states.node[si] || 'UP';
-  var x = wx(n.x), y = wy(n.y), r = 14 * f, down = nm === 'DOWN', alert = nm === 'ALERT';
+  var x = wx(n.x), y = wy(n.y), big = P.bigNodes, r = big ? 13 * Math.max(fs, .6) : 14 * f, down = nm === 'DOWN', alert = nm === 'ALERT';
   var fill = down ? C.lo : alert ? C.brick : (n.kind === 'coordinator' ? C.maroon : C.maroon);
   ctx.save();
-  if (alert) { var p = (now / 700) % 1; ctx.strokeStyle = C.brick; ctx.globalAlpha = 1 - p; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y, r + 6 + p * 22, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
+  if (alert) { var p = (now / 700) % 1; ctx.strokeStyle = C.brick; ctx.globalAlpha = 1 - p; ctx.lineWidth = big ? 2.5 : 4; ctx.beginPath(); ctx.arc(x, y, r + 4 + p * (big ? 12 : 22), 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
   if (n.kind === 'anchor') {
     var w = 34 * f, h = 42 * f, im = tinted('sim-anchor', down ? C.lo : alert ? C.brick : null, Math.round(w), Math.round(h));
     ctx.shadowColor = C.ink; ctx.shadowOffsetX = ctx.shadowOffsetY = 2; ctx.shadowBlur = 0; if (down) ctx.globalAlpha = .55;
     if (im) ctx.drawImage(im, x - w / 2, y - h * 0.8, w, h);
     ctx.restore(); text(ctx, n.label || n.id, x, y + 14 * f, 14 * f); if (down) crossOut(ctx, x, y - h * .35, 11 * f); return;
   }
-  ctx.shadowColor = C.ink; ctx.shadowOffsetX = ctx.shadowOffsetY = 2; ctx.shadowBlur = 0; ctx.fillStyle = fill; ctx.strokeStyle = C.sticker; ctx.lineWidth = 3;
+  if (!big) { ctx.shadowColor = C.ink; ctx.shadowOffsetX = ctx.shadowOffsetY = 2; ctx.shadowBlur = 0; }
+  ctx.fillStyle = fill; ctx.strokeStyle = C.sticker; ctx.lineWidth = big ? 2 : 3;
   ctx.beginPath();
   if (n.kind === 'coordinator') { var s = r * 1.15; ctx.rect(x - s, y - s, 2 * s, 2 * s); }
   else if (n.kind === 'bridge') { var d = r * 1.3; ctx.moveTo(x, y - d); ctx.lineTo(x + d, y); ctx.lineTo(x, y + d); ctx.lineTo(x - d, y); ctx.closePath(); }
@@ -200,14 +220,14 @@ function drawNode(ctx, n, f, fi, now) {
   else if (n.kind === 'relay') { ctx.save(); ctx.strokeStyle = down ? C.maroon : C.hi; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y + 3 * f, 3 * f, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke(); ctx.beginPath(); ctx.arc(x, y + 3 * f, 7 * f, Math.PI * 1.2, Math.PI * 1.8); ctx.stroke(); ctx.restore(); }
   else if (n.kind === 'bridge' || n.kind === 'gateway') text(ctx, n.kind === 'bridge' ? 'B' : 'G', x, y + 1, 17 * f, { color: down ? C.maroon : C.hi, halo: false });
   if (down) crossOut(ctx, x, y, r * .9);
-  text(ctx, n.label || n.id, x, y + r + 13 * f, 14 * f);
+  if (!big || down || n.kind === 'coordinator' || n.kind === 'bridge' || n.kind === 'gateway' || !GENERIC.test(n.label || n.id)) text(ctx, n.label || n.id, x, y + r + 13 * f, 14 * f);
 }
 function crossOut(ctx, x, y, s) { ctx.save(); ctx.strokeStyle = C.ink; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - s, y - s); ctx.lineTo(x + s, y + s); ctx.moveTo(x + s, y - s); ctx.lineTo(x - s, y + s); ctx.stroke(); ctx.restore(); }
 
-function drawAgent(ctx, a, f, fi) {
+function drawAgent(ctx, a, f, fs, fi) {
   var F = S.tr.frames.agents[a.id]; if (!F) return; var x = sample(F.x, fi), y = sample(F.y, fi); if (x == null || y == null) return;
   var h = sampleAng(F.h, fi), si = F.s ? at(F.s, fi) : 0, nm = S.tr.states.agent[si] || 'MOVING', col = AG_COL[nm] || null, sp = SPR[a.kind] || SPR.car;
-  var w = Math.round(sp[1] * f), hh = Math.round(sp[2] * f), px = wx(x), py = wy(y), im = tinted(a.kind in SPR ? a.kind : 'car', col, w, hh);
+  var g = S.P.bigAgents ? fs : f, w = Math.round(sp[1] * g), hh = Math.round(sp[2] * g), px = wx(x), py = wy(y), im = tinted(a.kind in SPR ? a.kind : 'car', col, w, hh);
   ctx.save();
   if (col && nm !== 'DONE') { ctx.strokeStyle = col; ctx.lineWidth = 3.5; ctx.setLineDash(nm === 'FAULT' ? [3, 4] : []); ctx.beginPath(); ctx.arc(px, py, Math.max(w, hh) * .66, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
   ctx.translate(px, py); ctx.rotate(h); if (nm === 'DONE') ctx.globalAlpha = .6;
@@ -215,14 +235,18 @@ function drawAgent(ctx, a, f, fi) {
   if (im) ctx.drawImage(im, -w / 2, -hh / 2, w, hh); else { ctx.fillStyle = C.sticker; ctx.strokeStyle = C.maroon; ctx.lineWidth = 3; ctx.fillRect(-w / 2, -hh / 2, w, hh); ctx.strokeRect(-w / 2, -hh / 2, w, hh); }
   ctx.restore();
   if (nm === 'FAULT') crossOut(ctx, px, py, 8 * f);
-  text(ctx, a.label || a.id, px, py - Math.max(w, hh) * .66 - 8 * f, 15 * f, { color: col && nm !== 'DONE' ? col : C.maroon });
+  if (!S.P.bigAgents || (col && nm !== 'DONE' && nm !== 'WAITING')) text(ctx, a.label || a.id, px, py - Math.max(w, hh) * .66 - 8 * f, 15 * f, { color: col && nm !== 'DONE' ? col : C.maroon });
 }
 
 function bez(p0, c, p1, u) { var a = (1 - u) * (1 - u), b = 2 * (1 - u) * u, d = u * u; return [a * p0[0] + b * c[0] + d * p1[0], a * p0[1] + b * c[1] + d * p1[1]]; }
 function drawMessages(ctx, t, f) {
   var P = S.P, ms = P.msgs, lo = 0, hi = ms.length, from = t - P.maxMsgDur;
   while (lo < hi) { var mid = (lo + hi) >> 1; if (ms[mid].t < from) lo = mid + 1; else hi = mid; }
+  // at most about MAX_MSG messages are drawn at once on a large scenario: every stride-th one
+  var stride = 1, segs = P.big ? 8 : 14;
+  if (P.big) { var cnt = 0; for (var j = lo; j < ms.length && ms[j].t <= t; j++) cnt++; stride = Math.max(1, Math.ceil(cnt / MAX_MSG)); }
   for (var i = lo; i < ms.length && ms[i].t <= t; i++) {
+    if (stride > 1 && i % stride) continue;
     var m = ms[i], H = m.path.length - 1; if (H < 1) continue;
     var el_ = t - m.t, done = H * HOP, alpha = el_ <= done ? 1 : clamp(1 - (el_ - done) / FADE, 0, 1); if (alpha <= 0) continue;
     var col = MSG_COL[m.kind] || C.maroon, side = (i & 1) ? 1 : -1;
@@ -232,7 +256,7 @@ function drawMessages(ctx, t, f) {
       var ta = m.t + h * HOP, tb = m.t + (h + 1) * HOP, A = pointOf(m.path[h], Math.min(ta, t)), B = pointOf(m.path[h + 1], Math.min(tb, t)); if (!A || !B) continue;
       var a = [wx(A[0]), wy(A[1])], b = [wx(B[0]), wy(B[1])], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, bulge = side * L * .2, c = [(a[0] + b[0]) / 2 - dy / L * bulge, (a[1] + b[1]) / 2 + dx / L * bulge];
       var lost = !m.ok && h === H - 1, end = lost ? Math.min(u, .8) : u;
-      ctx.beginPath(); for (var k = 0; k <= 14; k++) { var q = bez(a, c, b, end * k / 14); k ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); } ctx.stroke();
+      ctx.beginPath(); for (var k = 0; k <= segs; k++) { var q = bez(a, c, b, end * k / segs); k ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); } ctx.stroke();
       if (u < 1 && !lost || (lost && u < 1)) { var hd = bez(a, c, b, end); ctx.setLineDash([]); ctx.fillStyle = col; ctx.strokeStyle = C.hi; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(hd[0], hd[1], 5 * f, 0, 7); ctx.fill(); ctx.stroke(); ctx.strokeStyle = col; ctx.lineWidth = 2.6; ctx.setLineDash([7, 6]); }
       if (lost && u >= 1) { var xe = bez(a, c, b, .8), s = 6 * f; ctx.setLineDash([]); ctx.strokeStyle = C.hi; ctx.lineWidth = 6; ctxX(ctx, xe, s); ctx.strokeStyle = col; ctx.lineWidth = 3; ctxX(ctx, xe, s); }
     }
@@ -242,8 +266,18 @@ function drawMessages(ctx, t, f) {
 function ctxX(ctx, p, s) { ctx.beginPath(); ctx.moveTo(p[0] - s, p[1] - s); ctx.lineTo(p[0] + s, p[1] + s); ctx.moveTo(p[0] + s, p[1] - s); ctx.lineTo(p[0] - s, p[1] + s); ctx.stroke(); }
 
 /* ---------- scrub bar ---------- */
+// The sparkline, axis and event markers are drawn once per scenario and size; each frame copies them and draws the playhead.
+var scrubC = { c: null, key: '' };
 function drawScrub() {
-  var ctx = sctx, W = sc._w, H = sc._h, P = S.P, dur = P.dur; ctx.clearRect(0, 0, W, H);
+  var ctx = sctx, W = sc._w, H = sc._h, P = S.P, dur = P.dur, key = S.id + '|' + sc.width + 'x' + sc.height;
+  if (!scrubC.c) scrubC.c = document.createElement('canvas');
+  if (scrubC.key !== key) { scrubC.c.width = sc.width; scrubC.c.height = sc.height; var bx = scrubC.c.getContext('2d'); bx.setTransform(sc._r, 0, 0, sc._r, 0, 0); drawScrubBase(bx, W, H); scrubC.key = key; }
+  ctx.clearRect(0, 0, W, H); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(scrubC.c, 0, 0); ctx.restore();
+  var x0 = 10, x1 = W - 10, px = x0 + (x1 - x0) * clamp(S.t / dur, 0, 1);
+  ctx.fillStyle = C.ink; ctx.fillRect(px - 2, 4, 4, H - 20); ctx.beginPath(); ctx.moveTo(px - 9, 2); ctx.lineTo(px + 9, 2); ctx.lineTo(px, 16); ctx.closePath(); ctx.fillStyle = C.maroon; ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.stroke();
+}
+function drawScrubBase(ctx, W, H) {
+  var P = S.P, dur = P.dur;
   var x0 = 10, x1 = W - 10, X = function (t) { return x0 + (x1 - x0) * clamp(t / dur, 0, 1); }, base = H - 22;
   // series sparkline (first series), drawn as a flat filled shape
   var ser = S.tr.metrics && S.tr.metrics.series && S.tr.metrics.series[0];
@@ -258,12 +292,14 @@ function drawScrub() {
   var step = dur > 200 ? 50 : dur > 80 ? 20 : dur > 30 ? 10 : 5; ctx.font = "400 15px 'Londrina Solid',sans-serif"; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillStyle = C.maroon;
   for (var t = 0; t <= dur + 1e-6; t += step) { ctx.beginPath(); ctx.moveTo(X(t), base); ctx.lineTo(X(t), base + 5); ctx.stroke(); ctx.fillText(t + 's', X(t), base + 6); }
   // event markers
+  // with many events (large scenarios) the routine kinds are thinned to one marker per 8 px
+  var many = P.events.length > 120, lastX = -99;
   P.events.forEach(function (e) {
-    var x = X(e.t), y = base - 9, s = 7; ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x + s, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s, y); ctx.closePath();
+    var x = X(e.t), y = base - 9, s = 7;
+    if (many && (e.kind === 'grant' || e.kind === 'info' || e.kind === 'release' || e.kind === 'wait')) { if (x - lastX < 8) return; lastX = x; }
+    ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x + s, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s, y); ctx.closePath();
     ctx.fillStyle = EV_COL[e.kind] || C.slate; ctx.fill(); ctx.strokeStyle = C.hi; ctx.lineWidth = 2; ctx.stroke();
   });
-  // playhead
-  var px = X(S.t); ctx.fillStyle = C.ink; ctx.fillRect(px - 2, 4, 4, H - 20); ctx.beginPath(); ctx.moveTo(px - 9, 2); ctx.lineTo(px + 9, 2); ctx.lineTo(px, 16); ctx.closePath(); ctx.fillStyle = C.maroon; ctx.fill(); ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.stroke();
 }
 
 /* ---------- DOM: HUD, log ---------- */
@@ -392,8 +428,10 @@ function frame(ts) {
   if (S.P) {
     if (S.playing) { S.t += dt * S.speed; if (S.t >= S.P.dur) { S.t = S.P.dur; setPlaying(false); } $('#seek').value = Math.round(S.t / S.P.dur * 1000); dirty = true; }
     // alert pulses need continuous redraw
-    var needs = dirty || S.P.nodeList.length;
-    if (needs) { drawMap(ts); drawScrub(); liveHud(); renderLog(); $('#clock').textContent = fmt(S.t) + ' / ' + fmt(S.P.dur) + ' s'; dirty = false; document.documentElement.setAttribute('data-ready', '1'); }
+    // (on a floor with many nodes the pulse is redrawn at about 15 fps while paused)
+    var needs = dirty || (S.P.nodeList.length && (!S.P.bigNodes || ts - lastPulse > 66));
+    if (needs) {
+      lastPulse = ts; drawMap(ts); drawScrub(); liveHud(); renderLog(); $('#clock').textContent = fmt(S.t) + ' / ' + fmt(S.P.dur) + ' s'; dirty = false; document.documentElement.setAttribute('data-ready', '1'); }
   }
   requestAnimationFrame(frame);
 }
@@ -410,6 +448,7 @@ loadAll().then(function () {
     return (document.fonts && document.fonts.ready || Promise.resolve()).then(function () { fit(); });
   });
 });
-window.PMViewer = { state: S, seek: seekTo, play: function (v) { setPlaying(v !== false); }, select: select };
+window.PMViewer = { state: S, seek: seekTo, play: function (v) { setPlaying(v !== false); }, select: select,
+  redraw: function () { drawMap(performance.now()); drawScrub(); liveHud(); renderLog(); } };
 requestAnimationFrame(frame);
 })();

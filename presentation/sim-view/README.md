@@ -38,6 +38,19 @@ URL parameters: `scenario=<id>`, `t=<seconds>`, `speed=<n>`, `autoplay=1`, `embe
 and also `speed` and `seek`. ArrowLeft, ArrowRight, PageUp, PageDown, Home, End, Escape, `o` and `f` are forwarded to the
 parent as `{type: 'proximesh-key', key}` so a clicker keeps working while the embed has focus.
 
+## Large scenarios
+
+A trace with more than 40 nodes or more than 35 agents is drawn with less detail so it stays smooth in the deck's iframe:
+node shapes and sprites shrink with the world (the text does not), node shadows are dropped, only the bridge,
+coordinators, anchors, named nodes and failed nodes are labelled, an agent is labelled only while waiting, stopped, in a
+zone or faulty (waiting agents are labelled when there are at most 35), at most about 90 messages are drawn at once (every
+n-th), and the alert pulse of a paused view is redrawn at about 15 frames per second. Every scenario benefits from two
+caches: the areas, paths and scale bar are drawn once per size, and the timeline (sparkline, axis, event markers) is drawn
+once per size and copied each frame with the playhead. With more than 120 events the routine markers (grant, info, release,
+wait) are thinned to one per 8 px of the timeline.
+
+`PMViewer.redraw()` draws one frame (used to time the rendering).
+
 ## Sprites
 
 Original SVG sprites live in `../assets/stickers/svg/` (`sim-car`, `sim-ugv`, `sim-robot`, `sim-person`, `sim-handheld`,
