@@ -96,5 +96,44 @@ class CrossroadsCity(Large, unittest.TestCase):
         self.assertGreaterEqual(max(stopped[at(tr, t_off):at(tr, t_on)]), 1)
 
 
+class WarehouseLarge(Large, unittest.TestCase):
+    sid = "warehouse-large"
+    simulated = True
+
+    def test_invariants(self):
+        w, tr = world(self.sid)
+        _safety.common(w)
+        self.assertEqual(len(w.robots), 40)
+        self.assertEqual(len(w.coords), 12)
+
+    def test_registration(self):
+        w, tr = world(self.sid)
+        for z, node in w.coords.items():
+            self.assertLessEqual(node.geom.n_mobiles, core.MAX_MOBILES)
+            self.assertEqual(node.geom.n_mobiles, len([r for r in w.robots if z in r.clients]))
+        for r in w.robots:
+            self.assertEqual(len(r.clients), 4)
+
+    def test_two_failures_and_clears(self):
+        w, tr = world(self.sid)
+        self.assertEqual(len(w.failures), 2)
+        t_fail = [(f.fault_t - w.t0) / 1000.0 for f in w.failures]
+        self.assertLess(t_fail[0] + 10.0, t_fail[1])         # at different times
+        self.assertNotEqual(w.failures[0].zone, w.failures[1].zone)
+        clears = [e["t"] for e in events(tr, text="operator CLEAR accepted")]
+        self.assertEqual(len(clears), 2)
+        self.assertEqual(len(events(tr, "alert", "STUCK_IN_ZONE")), 2)
+        ts, zones = tr["frames"]["t"], tr["frames"]["zones"]
+        for f, t0 in zip(w.failures, t_fail):
+            self.assertTrue(f.cleared)
+            t_clear = min(c for c in clears if c > t0)
+            held = [s for t, s in zip(ts, zones[str(f.zone)]["s"]) if t0 <= t < t_clear]
+            self.assertTrue(held and Z_FREE not in held, "aisle A%d was freed before its operator CLEAR" % f.zone)
+            others = [e for e in events(tr, "grant", "GRANT lease") if t0 < e["t"] < t_clear
+                      and not e["text"].startswith("A%d:" % f.zone)]
+            self.assertGreaterEqual(len(others), 3, "other aisles kept granting")
+        self.assertTrue([e for e in events(tr, "expire")])
+
+
 if __name__ == "__main__":
     unittest.main()
