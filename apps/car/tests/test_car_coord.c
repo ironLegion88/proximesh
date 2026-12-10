@@ -56,6 +56,49 @@ static void pose(uint32_t now, uint8_t target, uint8_t frame_id, uint8_t mode, u
     car_coord_on_frame(&k, now, &h, 0, p, (size_t)n, &a);
 }
 
+static void command(uint32_t now, uint8_t origin, uint8_t epoch, uint16_t id, uint8_t target, uint8_t opcode,
+                    uint8_t reason) {
+    pm_command c;
+    memset(&c, 0, sizeof c);
+    c.command_id = id; c.target = target; c.opcode = opcode; c.args_len = 1; c.args[0] = reason;
+    uint8_t p[PM_MAX_PAYLOAD];
+    int n = pm_command_encode(&c, p, sizeof p);
+    pm_header h = hdr(PM_T_COMMAND, origin, PM_NODE_BROADCAST, 2, 30);
+    h.origin_epoch = epoch;
+    car_coord_on_frame(&k, now, &h, 0, p, (size_t)n, &a);
+}
+
+/* COMMAND STOP from the e-stop node: once per command, for every node or for the car. */
+static void test_estop(void) {
+    setup();
+    status(100, COORD, 3, 1, 1, 0, 0, 0, 0, 0);
+    CHECK(a.feed_run && a.estop == PM_STOP_NONE);
+    command(200, 21, 5, 0x100, PM_CMD_TARGET_ALL, PM_OP_STOP, PM_STOP_EMERGENCY_BUTTON);
+    CHECK(a.estop == PM_STOP_NEW && a.stop.origin == 21 && a.stop.command_id == 0x100 &&
+          a.stop.reason == PM_STOP_EMERGENCY_BUTTON && a.stop.hop_count == 2 && !a.feed_run && !a.stop_run);
+    CHECK(k.n_foreign == 0); /* any origin may send it */
+    command(350, 21, 5, 0x100, PM_CMD_TARGET_ALL, PM_OP_STOP, PM_STOP_EMERGENCY_BUTTON);
+    CHECK(a.estop == PM_STOP_REPEAT);
+    command(500, 21, 5, 0x100, PM_CMD_TARGET_ALL, PM_OP_STOP, PM_STOP_EMERGENCY_BUTTON);
+    CHECK(a.estop == PM_STOP_REPEAT);
+    command(600, 21, 5, 0x101, CAR, PM_OP_STOP, PM_STOP_OPERATOR);
+    CHECK(a.estop == PM_STOP_NEW && a.stop.reason == PM_STOP_OPERATOR && a.stop.target == CAR);
+    command(700, 21, 5, 0x102, COORD, PM_OP_STOP, PM_STOP_EMERGENCY_BUTTON);
+    CHECK(a.estop == PM_STOP_NONE); /* for the coordinator only */
+    command(700, 21, 5, 0x103, PM_NODE_COORDINATOR, PM_OP_STOP, PM_STOP_EMERGENCY_BUTTON);
+    CHECK(a.estop == PM_STOP_NONE);
+    command(700, 21, 5, 0x104, OTHER, PM_OP_STOP, PM_STOP_EMERGENCY_BUTTON);
+    CHECK(a.estop == PM_STOP_NONE);
+    command(700, 21, 5, 0x105, PM_CMD_TARGET_ALL, 2, 0);
+    CHECK(a.estop == PM_STOP_NONE); /* another opcode */
+    command(800, 21, 6, 0x100, PM_CMD_TARGET_ALL, PM_OP_STOP, PM_STOP_EMERGENCY_BUTTON);
+    CHECK(a.estop == PM_STOP_NEW); /* the node restarted: new epoch, new command */
+    CHECK(k.stop.n_new == 3 && k.stop.n_repeat == 2 && k.stop.n_other == 4);
+    /* the zone link is untouched */
+    status(900, COORD, 3, 2, 1, 0, 0, 0, 0, 0);
+    CHECK(a.feed_run && a.estop == PM_STOP_NONE);
+}
+
 static void test_run_enable(void) {
     setup();
     /* from another node: never feeds */
@@ -231,6 +274,7 @@ int main(void) {
     test_position();
     test_self_position();
     test_entry_and_release();
+    test_estop();
     printf("%d checks, %d failed\n", g_run, g_fail);
     return g_fail ? 1 : 0;
 }

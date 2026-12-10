@@ -10,6 +10,7 @@ void car_coord_init(car_coord_t *k, const pm_zone_timing_t *t, const car_coord_c
     /* One registered route: entry and exit arms 0; eta and dwell are hints the coordinator ignores. */
     pm_client_cfg_t cc = {cfg->car_id, cfg->zone_id, 0, 0, 0, t->t_cross_max_ms};
     pm_client_init(&k->cl, t, &cc, nonce, now_ms);
+    pm_stop_rx_init(&k->stop, cfg->car_id, 0);
 }
 
 static void on_position(car_coord_t *k, uint32_t now, const pm_rx_t *rx, const uint8_t *p, size_t n,
@@ -51,6 +52,9 @@ void car_coord_on_frame(car_coord_t *k, uint32_t now_ms, const pm_header *h, uin
     pm_rx_t rx = {h->origin, h->hop_count, (uint16_t)(wire > 0xFFFFu ? 0xFFFFu : wire)};
     switch (h->type) {
     case PM_T_POSITION_EST: on_position(k, now_ms, &rx, payload, len, act); return;
+    case PM_T_COMMAND: /* from any node: the e-stop button sits on a fixed node */
+        act->estop = pm_stop_rx_frame(&k->stop, now_ms, h, payload, len, &act->stop);
+        return;
     case PM_T_ZONE_STATUS:
     case PM_T_ZONE_GRANT_WAIT:
     case PM_T_ZONE_CLEARANCE:
