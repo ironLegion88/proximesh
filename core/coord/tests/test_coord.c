@@ -1248,6 +1248,139 @@ static void test_e2e_stale_release(void) {
     CHECK(pm_client_may_enter(&car.c, car.now), "car still enters under L2 alone (S1 holds)");
 }
 
+/* ------------------------------------------------- emergency stop tests */
+
+static int count_kind(const H *h, uint8_t kind) {
+    int n = 0;
+    for (int i = 0; i < h->n; i++) n += h->o[i].kind == kind;
+    return n;
+}
+/* Every ZONE_STATUS in the last outputs carries run_enable = want (and there is at least one). */
+static bool all_status_run(const H *h, uint8_t want) {
+    int n = 0;
+    for (int i = 0; i < h->n; i++) {
+        if (h->o[i].kind != PM_CO_STATUS) continue;
+        n++;
+        if (h->o[i].u.status.run_enable != want) return false;
+    }
+    return n > 0;
+}
+static void h_estop(H *h, bool on) {
+    h_clear(h);
+    pm_coord_set_estop(&h->c, h->now, on);
+    h_drain(h);
+}
+
+static void test_estop_free(void) {
+    H h;
+    h_to_free(&h);
+    uint16_t hb = h.c.hb_seq;
+    h_estop(&h, true);
+    const pm_coord_out_t *s = h_last(&h, PM_CO_STATUS);
+    CHECK(s && s->u.status.run_enable == 0 && s->u.status.hb_seq == hb + 1 && count_kind(&h, PM_CO_STATUS) == 1,
+          "latch sends one heartbeat with run_enable 0 at once");
+    CHECK(h.c.state == PM_ZS_FREE && !h_event(&h, PM_EV_STATE), "the stop changes no zone state");
+    h_estop(&h, true);
+    CHECK(h.n == 0, "latching again sends nothing more");
+    h_run(&h, 1000, CAR_OUT, UGV_OUT);
+    CHECK(all_status_run(&h, 0) && count_kind(&h, PM_CO_STATUS) >= 6, "every heartbeat carries run_enable 0");
+    h_request(&h, CAR, 0x2000, NONE, pose_car(0));
+    CHECK(!h_last(&h, PM_CO_GRANT) && wait_reason(&h) == PM_WAIT_OCCUPANCY_UNCERTAIN && h.c.state == PM_ZS_FREE &&
+              h.c.rec.holder == 0 && h.nvs.holder == 0 && !pm_coord_persist_pending(&h.c, NULL),
+          "REQUEST in FREE gets WAIT, no lease and no record");
+    h_request(&h, UGV, 0x2001, NONE, pose_ugv(0));
+    CHECK(!h_last(&h, PM_CO_GRANT) && wait_reason(&h) == PM_WAIT_OCCUPANCY_UNCERTAIN, "UGV gets WAIT too");
+    h_renew(&h, CAR, 0x2002, 0x30001, pose_car(0));
+    CHECK(!h_last(&h, PM_CO_GRANT) && h_last(&h, PM_CO_WAIT), "RENEW gets WAIT");
+    h_estop(&h, false);
+    CHECK(h.n == 0, "clearing queues nothing by itself");
+    h_run(&h, 200, CAR_OUT, UGV_OUT);
+    CHECK(all_status_run(&h, 1), "run_enable back after the clear");
+    h_request(&h, CAR, 0x2003, NONE, pose_car(0));
+    CHECK(h_last(&h, PM_CO_GRANT) && h.c.state == PM_ZS_GRANTED, "grants resume after the clear");
+    /* The operator run_enable flag is independent of the stop. */
+    pm_coord_set_run_enable(&h.c, false);
+    h_estop(&h, true);
+    h_estop(&h, false);
+    h_run(&h, 200, CAR_OUT, UGV_OUT);
+    CHECK(all_status_run(&h, 0), "clearing the stop keeps an operator run_enable = 0");
+}
+
+static void test_estop_holder(void) {
+    H h;
+    uint32_t l1 = h_car_granted(&h, 0x2100);
+    h_run(&h, 1000, &car_in_e, UGV_OUT);
+    h_estop(&h, true);
+    CHECK(h.c.state == PM_ZS_GRANTED && h.c.rec.cur == l1 && h.nvs.cur == l1 &&
+              h_last(&h, PM_CO_STATUS)->u.status.run_enable == 0,
+          "a stop inside the zone keeps the lease and the record");
+    uint32_t end = h.c.lease_end_ms;
+    h_renew(&h, CAR, 0x2101, l1, pose_car(2500));
+    CHECK(!h_last(&h, PM_CO_GRANT) && wait_reason(&h) == PM_WAIT_OCCUPANCY_UNCERTAIN && h.c.lease_end_ms == end,
+          "renewal refused, lease not extended");
+    h_request(&h, CAR, 0x2100, NONE, pose_car(2500));
+    CHECK(!h_last(&h, PM_CO_GRANT) && !h_event(&h, PM_EV_GRANT_RESEND) &&
+              wait_reason(&h) == PM_WAIT_OCCUPANCY_UNCERTAIN,
+          "duplicate REQUEST of the outstanding lease gets WAIT, not the GRANT");
+    h_request(&h, UGV, 0x2102, NONE, pose_ugv(0));
+    CHECK(!h_last(&h, PM_CO_GRANT) && h_last(&h, PM_CO_WAIT), "other mobile waits");
+    /* S8: the stop runs into lease expiry; the zone goes UNCERTAIN, never FREE. */
+    h_run(&h, T.lease_ms + T.drift_ms, &car_in_e, UGV_OUT);
+    CHECK(h.c.state == PM_ZS_UNCERTAIN && h_alert(&h, PM_ALERT_STUCK_IN_ZONE) && !h_last(&h, PM_CO_CLEARANCE) &&
+              all_status_run(&h, 0),
+          "expiry under the stop: UNCERTAIN, no clearance, run_enable still 0");
+    h_renew(&h, CAR, 0x2103, l1, pose_car(2500));
+    CHECK(!h_last(&h, PM_CO_GRANT) && wait_reason(&h) == PM_WAIT_OCCUPANCY_UNCERTAIN, "no evacuation by RENEW");
+    h_request(&h, CAR, 0x2104, l1, pose_car(2500));
+    CHECK(!h_last(&h, PM_CO_GRANT) && wait_reason(&h) == PM_WAIT_OCCUPANCY_UNCERTAIN && h.c.rec.cur == l1,
+          "no evacuation by REQUEST, record unchanged");
+    h_estop(&h, false);
+    h_renew(&h, CAR, 0x2105, l1, pose_car(2500));
+    const pm_coord_out_t *g = h_last(&h, PM_CO_GRANT);
+    CHECK(g && g->u.grant.lease_id != l1 && h_event(&h, PM_EV_GRANT_EVAC) && h.nvs.prev == l1,
+          "after the clear the holder evacuates (S2b)");
+}
+
+static void test_estop_release_and_clear(void) {
+    H h;
+    uint32_t l1 = h_car_granted(&h, 0x2200);
+    h_run(&h, 1000, &car_in_e, UGV_OUT);
+    h_estop(&h, true);
+    h_release(&h, CAR, l1 + 1, pose_car(3300));
+    CHECK(ack_status(&h) == PM_ACK_IGNORED && h.c.state == PM_ZS_GRANTED, "X-01: only the current lease releases");
+    h_release(&h, CAR, l1, pose_car(3300));
+    CHECK(ack_status(&h) == PM_ACK_OK && h.c.state == PM_ZS_CLEARING, "RELEASE of the current lease still acts");
+    h_run(&h, 600, &car_beyond_e, UGV_OUT);
+    CHECK(h.c.state == PM_ZS_FREE && clr_basis(&h) == PM_CLR_RELEASE_POSITION && h.nvs.holder == 0 &&
+              all_status_run(&h, 0),
+          "confirmed clearance frees the zone; run_enable stays 0");
+    h_request(&h, UGV, 0x2201, NONE, pose_ugv(0));
+    CHECK(!h_last(&h, PM_CO_GRANT), "still no grant in FREE");
+    /* OPERATOR_CLEAR in UNCERTAIN is unaffected by the stop at the kernel. */
+    l1 = h_car_granted(&h, 0x2210);
+    h_estop(&h, true);
+    h_run(&h, T.lease_ms + T.drift_ms + 100, &car_in_e, UGV_OUT);
+    CHECK(h.c.state == PM_ZS_UNCERTAIN, "stuck under the stop");
+    h_run(&h, 200, CAR_OUT, UGV_OUT);
+    h_opclear(&h);
+    CHECK(h.c.state == PM_ZS_FREE && clr_basis(&h) == PM_CLR_OPERATOR && h.c.estop, "operator clear frees, stop stays");
+    h_request(&h, CAR, 0x2211, NONE, pose_car(0));
+    CHECK(!h_last(&h, PM_CO_GRANT), "no grant until the stop is cleared");
+}
+
+static void test_estop_boot(void) {
+    H h;
+    memset(&h, 0, sizeof h);
+    h.nvs_epoch = 4;
+    h_boot(&h, 1000);
+    h_estop(&h, true); /* restored by the caller right after init */
+    CHECK(all_status_run(&h, 0), "restored stop: first heartbeat already carries run_enable 0");
+    h_run(&h, T.t_grace_ms + 200, CAR_OUT, UGV_OUT);
+    CHECK(h.c.state == PM_ZS_FREE && all_status_run(&h, 0), "BOOT_GRACE -> FREE, run_enable 0 throughout");
+    h_request(&h, CAR, 0x2300, NONE, pose_car(0));
+    CHECK(!h_last(&h, PM_CO_GRANT) && wait_reason(&h) == PM_WAIT_OCCUPANCY_UNCERTAIN, "no grant after grace");
+}
+
 int main(void) {
     setvbuf(stdout, NULL, _IONBF, 0);
     setup();
@@ -1282,6 +1415,10 @@ int main(void) {
     test_client_expiry_and_evacuation();
     test_client_orphan_and_wait();
     test_e2e_stale_release();
+    test_estop_free();
+    test_estop_holder();
+    test_estop_release_and_clear();
+    test_estop_boot();
     printf("%d checks, %d failures\n", g_checks, g_fail);
     return g_fail ? 1 : 0;
 }
