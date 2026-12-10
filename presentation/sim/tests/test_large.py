@@ -165,5 +165,38 @@ class MeshFailureLarge(Large, unittest.TestCase):
         self.assertEqual(late, [])
 
 
+class EmergencyLarge(Large, unittest.TestCase):
+    sid = "emergency-large"
+
+    def test_two_hazards_and_reactions(self):
+        w, tr = world(self.sid)
+        self.assertEqual(len(tr["world"]["nodes"]), 80)
+        self.assertEqual(len(events(tr, "alert")), 2)        # one detection per hazard
+        self.assertEqual(len([a for a in tr["world"]["areas"] if a["id"].startswith("hazard-")]), 2)
+        nodes = tr["frames"]["nodes"]
+        up = NODE_STATES.index("UP")
+        alert = NODE_STATES.index("ALERT")
+        self.assertTrue(all(c["s"][0] == up for c in nodes.values()))
+        self.assertTrue(all(c["s"][-1] == alert for c in nodes.values()))   # the flood reaches every node
+        self.assertEqual(len(events(tr, text="Every node has the")), 2)
+        self.assertGreaterEqual(len(events(tr, text="brakes short")) + len(events(tr, text="drives out")), 3)
+        self.assertGreaterEqual(len(events(tr, text="detours")), 3)
+        kinds = {a["id"]: a["kind"] for a in tr["agents"]}
+        persons = [i for i, k in kinds.items() if k == "person"]
+        self.assertEqual(len(persons), 12)
+        done = AGENT_STATES.index("DONE")
+        agents = tr["frames"]["agents"]
+        self.assertTrue(all(agents[i]["s"][-1] == done for i in persons))   # everyone reached an assembly point
+        self.assertEqual(series(tr, "near")[-1], 0)
+
+    def test_flood_is_hop_by_hop(self):
+        w, tr = world(self.sid)
+        for h in range(2):
+            ta = sorted(w.alert_at[h].values())
+            self.assertEqual(len(ta), 80)
+            self.assertGreater(ta[-1] - ta[0], 800)           # ms: spread over many backoff periods, not instantaneous
+            self.assertGreaterEqual(max(w.hops[h].values()), 6)
+
+
 if __name__ == "__main__":
     unittest.main()
