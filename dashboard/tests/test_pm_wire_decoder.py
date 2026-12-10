@@ -84,7 +84,7 @@ class PmWireDecoderTests(unittest.TestCase):
         d = self.one(frame("zone_wait"))
         self.assertEqual(d["type"], "zone.deny")
         self.assertEqual(d["payload"]["mobile"], "7")
-        self.assertEqual(d["payload"]["reason"], "OCCUPANCY_UNCERTAIN")  # wire reason 2
+        self.assertEqual(d["payload"]["reason"], "REQUESTER_POSE_INVALID")  # wire reason 2 (protocol/README.md)
         self.assertEqual((d["payload"]["queue_pos"], d["payload"]["retry_after_ms"]), (1, 500))
 
     def test_release_takes_mobile_from_the_grant_of_its_lease(self):
@@ -212,6 +212,13 @@ class SerialLinkTests(unittest.TestCase):
 
     def test_valid_mesh_frame_is_decoded_as_ifwire(self):
         drafts = self.dec.decode(body_of(pw.serial_encode(pw.LINK_MESH_FRAME, 0, self.hello).hex()))
+        self.assertEqual([d["type"] for d in drafts], ["node.status"])
+        self.assertEqual(drafts[0]["payload"]["node_id"], 254)
+
+    def test_bridge_envelope_is_unwrapped(self):
+        # IF-WIRE 4.7: rx time u32, queue delay u16, MAC 6, RSSI i8, channel u8, frame length u8, then the frame.
+        env = (1234).to_bytes(4, "little") + (65).to_bytes(2, "little") + bytes(6) + bytes([0xD6, 1, len(self.hello)])
+        drafts = self.dec.decode(body_of(pw.serial_encode(pw.LINK_MESH_FRAME, 0, env + self.hello).hex()))
         self.assertEqual([d["type"] for d in drafts], ["node.status"])
         self.assertEqual(drafts[0]["payload"]["node_id"], 254)
 
