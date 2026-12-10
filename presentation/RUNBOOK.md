@@ -133,7 +133,9 @@ fallback.
 7. Switch the coordinator off and on with both position sources running: FREE after its 9 s boot grace
    (`UNCERTAIN`: hold its BOOT button for 2 s). Its status lines must end in `estop=0`: a stop latched at a
    rehearsal is stored and survives the restart, so clear it with `resume` (or BOOT held for 2 s).
-8. Car on its start mark, `arm`.
+8. Car on its start mark: arm it with a short press of its Glyph's BOOT button (or `arm` on its console; SW1 on
+   the car controller is optional). Holding BOOT for 1.5 s disarms. Never hold BOOT while switching the car on: the
+   Glyph then starts in download mode instead of the car firmware.
 
 ### Demo sequence
 
@@ -147,8 +149,8 @@ scenario.
 3. **Mesh failure.** Switch relay R1 off: within about 5 s the coordinator's traffic reaches the bridge through F
    and R2, and its hop count goes from 2 to 3. Switch R1 on: the route comes back.
 4. **Emergency.** Press the far node's BOOT button: the STOP banner names node 4, and the car and the UGV stop
-   within 0.5 s. Resume: hold the coordinator's BOOT button for 2 s (or `resume` on its console), then `arm` the
-   car.
+   within 0.5 s. Resume: hold the coordinator's BOOT button for 2 s (or `resume` on its console), then arm the
+   car with a short press of its BOOT button (or `arm`).
 5. **Coordinator lost.** With the car cruising, switch the coordinator off: the car stops as its `run_enable`
    lapses, and the UGV is held. Switch it on: boot grace, then FREE.
 6. **Stuck in the zone (warehouse).** Only if it worked at the rehearsal: the car's motor kill switch while it
@@ -207,7 +209,7 @@ python apps/node/tools/pm_inject_pose.py <injector port> --s 1.0
 
 Then on the car console, `status` shows node 6, channel 1 and the BU03 reader off. Switch the coordinator off and
 on with both position sources running: after its 9 s boot grace it shows FREE (`UNCERTAIN` means an estimate was
-missing: hold its BOOT button for 2 s). Then `arm` the car.
+missing: hold its BOOT button for 2 s). Then arm the car: `arm`, or a short press of its BOOT button.
 
 Sequence (type the numbers into the injector):
 
@@ -222,7 +224,8 @@ Sequence (type the numbers into the injector):
    works, before the injector takes its port). With the car cruising, press that board's BOOT button: the car
    logs `EMERGENCY STOP`, drops its drivers and disarms; the coordinator logs `ESTOP LATCH` and sends run_enable 0,
    which holds the UGV. To resume: hold the coordinator's BOOT button for 2 s (or type `resume` on its console),
-   then `arm` the car. The latch survives a coordinator restart; no message clears it.
+   then arm the car (`arm`, or a short press of its BOOT button). The latch survives a coordinator restart; no
+   message clears it.
 
 If the tag chain fails, stop `proximesh_ros.bench` and restart the injector with `--ugv 1.0,0.5` (then
 `ugv <x>,<y>` moves the UGV); say that the UGV position is stepped. If more fails, use Replay (below).
