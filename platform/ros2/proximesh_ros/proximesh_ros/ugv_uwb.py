@@ -164,7 +164,7 @@ def pos_fields(est: Estimate, now_ms: int, frame_id: int) -> dict:
     with no position."""
     f = est.fix
     age = max(0, now_ms - est.t_solve_ms) + int(f.oldest_age_ms)
-    clamp_u = lambda v: max(0, min(int(round(v * 1e6)), 0xFFFFFFFF))  # m^2 -> mm^2
+    clamp_u = lambda v: max(0, min(int(round(v * 1e6)), 0x7FFFFFFF))  # m^2 -> mm^2; int32 range, as the relay requires
     clamp_i = lambda v: max(-0x80000000, min(int(round(v * 1e6)), 0x7FFFFFFF))
     lost = f.validity == LOST
     return {"x_mm": 0 if lost else int(round(f.x * 1000)), "y_mm": 0 if lost else int(round(f.y * 1000)),

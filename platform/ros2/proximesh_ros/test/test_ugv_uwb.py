@@ -421,3 +421,12 @@ class FilterInPipeline(unittest.TestCase):
         self.assertEqual((f["x_mm"], f["y_mm"]), (round(e.fix.x * 1000), round(e.fix.y * 1000)))
         self.assertEqual(f["cxx"], round(e.fix.pxx * 1e6))
         self.assertNotEqual(f["x_mm"], round(e.raw.x * 1000))
+
+    def test_covariance_fits_the_relay_int32_range(self):
+        from dataclasses import replace
+        from proximesh_ros.ugv_uwb import pos_fields
+        ests, _ = self.run_track({})
+        e = ests[-1]
+        huge = replace(e, fix=replace(e.fix, pxx=1e6, pyy=1e6, pxy=-1e6))
+        f = pos_fields(huge, e.t_solve_ms, 1)
+        self.assertEqual((f["cxx"], f["cyy"], f["cxy"]), (0x7FFFFFFF, 0x7FFFFFFF, -0x7FFFFFFF - 1 + 0))
