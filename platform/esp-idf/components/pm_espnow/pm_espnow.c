@@ -36,6 +36,28 @@ esp_err_t pm_espnow_nvs_set_channel(uint8_t channel) {
     return e;
 }
 
+esp_err_t pm_espnow_nvs_get_links(char *out, size_t cap) {
+    nvs_handle_t h;
+    size_t n = cap;
+    if (!out || cap < 4) return ESP_ERR_INVALID_ARG;
+    memcpy(out, "all", 4);
+    if (nvs_open(PM_ESPNOW_NVS_NAMESPACE, NVS_READONLY, &h) != ESP_OK) return ESP_OK;
+    if (nvs_get_str(h, PM_ESPNOW_NVS_KEY_LINKS, out, &n) != ESP_OK) memcpy(out, "all", 4);
+    nvs_close(h);
+    return ESP_OK;
+}
+
+esp_err_t pm_espnow_nvs_set_links(const char *text) {
+    nvs_handle_t h;
+    if (!text || strlen(text) >= PM_ESPNOW_LINKS_MAX) return ESP_ERR_INVALID_ARG;
+    esp_err_t e = nvs_open(PM_ESPNOW_NVS_NAMESPACE, NVS_READWRITE, &h);
+    if (e != ESP_OK) return e;
+    e = nvs_set_str(h, PM_ESPNOW_NVS_KEY_LINKS, text);
+    if (e == ESP_OK) e = nvs_commit(h);
+    nvs_close(h);
+    return e;
+}
+
 static void on_recv(const esp_now_recv_info_t *info, const uint8_t *data, int len) {
     pm_espnow_rx rx;
     if (len <= 0 || len > PM_ESPNOW_MAX_FRAME || !info) return;

@@ -21,6 +21,8 @@ extern "C" {
 #define PM_ESPNOW_NVS_NAMESPACE "proximesh"
 #define PM_ESPNOW_NVS_KEY_CHANNEL "channel"
 #define PM_ESPNOW_DEFAULT_CHANNEL 1
+#define PM_ESPNOW_NVS_KEY_LINKS "links"
+#define PM_ESPNOW_LINKS_MAX 65 /* "links" text including the terminator; equals PM_NET_LINKS_TEXT_MAX */
 #define PM_ESPNOW_MAX_FRAME 250
 #define PM_ESPNOW_RX_DEPTH 32 /* IF-WIRE 4.8 Q_RADIO_RX: drop newest, count */
 
@@ -36,6 +38,12 @@ typedef struct {
 /* NVS must already be initialised. Returns the stored channel or the default. */
 uint8_t pm_espnow_nvs_get_channel(void);
 esp_err_t pm_espnow_nvs_set_channel(uint8_t channel); /* 1..13 */
+
+/* Allowed-link list (pm_net_set_links), stored as text: "all" or comma-separated node ids.
+ * get writes the stored text, or "all" when unset. set stores the text as given; the caller
+ * validates it with pm_net_links_parse first. */
+esp_err_t pm_espnow_nvs_get_links(char *out, size_t cap);
+esp_err_t pm_espnow_nvs_set_links(const char *text);
 
 /* Start Wi-Fi (station, no connection), pin the channel and bring up ESP-NOW with a broadcast peer. */
 esp_err_t pm_espnow_init(uint8_t channel);
