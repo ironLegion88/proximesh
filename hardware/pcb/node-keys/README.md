@@ -40,9 +40,9 @@ and take the nearest step.
 
 ## Fabrication files and checks
 
-Same set as the node carrier: mirrored copper PDF/SVG, engrave SVG, cut SVG, 1:1 silkscreen PDF, Gerbers with drill
-and map, and a zip of them, in [`fab/`](fab/). DRC: 0 violations and 0 unconnected items with zones refilled
-([`drc.txt`](drc.txt)).
+Same set as the node carrier: mirrored copper PDF/SVG, toner copper PDF, engrave SVG, cut SVG, 1:1 silkscreen PDF,
+Gerbers with drill and map, and a zip of them, in [`fab/`](fab/). DRC: 0 violations and 0 unconnected items with
+zones refilled ([`drc.txt`](drc.txt)).
 
 ## Measure
 

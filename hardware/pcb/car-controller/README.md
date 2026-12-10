@@ -187,7 +187,8 @@ Do not etch until the DRV8833 and MP1584 holes match the 1:1 print.
 
 | File | Use |
 |---|---|
-| `fab/car-controller-copper-mirrored.pdf`, `.svg` | Mirrored copper, black on white, 1:1. For toner or laser transfer |
+| `fab/car-controller-copper-mirrored.pdf`, `.svg` | Copper as seen from the copper side (mirrored), black on white, 1:1. What the copper must look like after laser work on the copper face. Not for toner transfer |
+| `fab/car-controller-copper-toner.pdf` | Copper as seen from the component side (not mirrored), black on white, 1:1. For toner transfer: ironing the print onto the copper mirrors it into place |
 | `fab/car-controller-engrave.svg` | Mirrored laser engrave file: black is copper to remove, white is copper to keep |
 | `fab/car-controller-cut.svg` | Mirrored laser cut file: outline and every hole as red hairlines |
 | `fab/car-controller-silkscreen-1to1.pdf` | Component side at 1:1, to lay the parts on before etching |
