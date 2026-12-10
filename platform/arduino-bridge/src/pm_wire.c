@@ -296,6 +296,32 @@ int pm_ack_decode(const uint8_t *in, size_t len, pm_ack *m) {
     return rend(&r);
 }
 
+/* ---- NEIGHBOR_REPORT: [count u8][count x {node u8, rssi i8, pdr_q8 u8, age_ms u16, hops u8}] ---- */
+int pm_neighbor_report_encode(const pm_neighbor_report *m, uint8_t *out, size_t cap) {
+    W w = {out, cap, 0, 0};
+    if (m->count > PM_NR_MAX) return PM_E_FIELD;
+    w8(&w, m->count);
+    for (unsigned i = 0; i < m->count; i++) {
+        const pm_nbr_entry *x = &m->entry[i];
+        w8(&w, x->node); w8(&w, (uint8_t)x->rssi_ewma_dbm); w8(&w, x->pdr_q8);
+        w16(&w, x->age_ms); w8(&w, x->hops);
+    }
+    return wend(&w);
+}
+int pm_neighbor_report_decode(const uint8_t *in, size_t len, pm_neighbor_report *m) {
+    R r = {in, len, 0, 0};
+    m->count = (uint8_t)r8(&r);
+    if (r.err) return r.err;
+    if (m->count > PM_NR_MAX) return PM_E_FIELD;
+    for (unsigned i = 0; i < m->count; i++) {
+        pm_nbr_entry *x = &m->entry[i];
+        x->node = (uint8_t)r8(&r); x->rssi_ewma_dbm = (int8_t)r8(&r);
+        x->pdr_q8 = (uint8_t)r8(&r); x->age_ms = (uint16_t)r16(&r);
+        x->hops = (uint8_t)r8(&r);
+    }
+    return rend(&r);
+}
+
 /* ---- CRC-16/CCITT-FALSE ---- */
 uint16_t pm_crc16(const uint8_t *d, size_t n) {
     uint16_t crc = 0xFFFF;

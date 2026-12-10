@@ -51,6 +51,8 @@ static uint32_t s_rx_delay_ms;
 static volatile uint32_t s_feeds, s_feed_late, s_withdrawn, s_send_fail, s_nbrs;
 static volatile uint32_t s_pos_tx, s_pos_fail;
 static uint8_t s_pos_seq;
+static int s_links_pend = -1; /* pm_net is owned by the mesh task: a new link list waits here (under lock) */
+static uint8_t s_links_pend_ids[PM_NET_MAX_LINKS];
 
 static uint32_t now_ms(void) { return (uint32_t)(esp_timer_get_time() / 1000); }
 static void lock(void) { xSemaphoreTake(s_mx, portMAX_DELAY); }
@@ -156,10 +158,31 @@ static void publish_own(uint32_t now) {
         s_pos_tx++;
 }
 
+/* Applies the allowed-link list stored in NVS. Call only where nothing else touches pm_net. */
+static void links_apply_stored(void) {
+    char text[PM_ESPNOW_LINKS_MAX];
+    uint8_t ids[PM_NET_MAX_LINKS];
+    pm_espnow_nvs_get_links(text, sizeof text);
+    int k = pm_net_links_parse(text, ids, PM_NET_MAX_LINKS);
+    if (k < 0 || pm_net_set_links(&s_net, ids, (size_t)k) != 0)
+        ESP_LOGW(TAG, "stored links '%s' invalid, accepting all transmitters", text);
+}
+
+static void links_apply_pending(void) {
+    uint8_t ids[PM_NET_MAX_LINKS];
+    int k;
+    lock();
+    k = s_links_pend;
+    if (k >= 0) memcpy(ids, s_links_pend_ids, sizeof ids);
+    s_links_pend = -1;
+    unlock();
+    if (k >= 0) pm_net_set_links(&s_net, ids, (size_t)k);
+}
+
 static void mesh_task(void *arg) {
     (void)arg;
     bool wdt = esp_task_wdt_add(NULL) == ESP_OK; /* a hung link resets the chip; nSLEEP stays low */
-    uint32_t next_nbrs = 0, next_pos = 0;
+    uint32_t next_nbrs = 0, next_pos = 0, next_report = now_ms() + PM_NET_REPORT_PERIOD_MS;
     pm_espnow_rx rx;
     for (;;) {
         int got = pm_espnow_recv(&rx, pdMS_TO_TICKS(2));
@@ -170,8 +193,13 @@ static void mesh_task(void *arg) {
             got = pm_espnow_recv(&rx, 0);
         }
         uint32_t t = now_ms();
+        links_apply_pending();
         pm_net_tick(&s_net, t);
         flush(t);
+        if (pm_time_ge(t, next_report)) {
+            next_report = t + PM_NET_REPORT_PERIOD_MS;
+            pm_net_send_neighbor_report(&s_net, t, PM_NET_REPORT_HOP_LIMIT); /* the dashboard draws the topology from these */
+        }
         if (pm_time_ge(t, next_nbrs)) {
             next_nbrs = t + 500u;
             s_nbrs = (uint32_t)pm_net_neighbor_count(&s_net, t);
@@ -221,10 +249,37 @@ void car_link_init(void) {
         ESP_LOGE(TAG, "pm_net init failed (node_id %u): no coordinator link", (unsigned)s_node_id);
         return;
     }
+    links_apply_stored();
     s_up = xTaskCreatePinnedToCore(mesh_task, "mesh", 6144, NULL, 10, NULL, 0) == pdPASS;
     ESP_LOGI(TAG, "mesh %s: node %u net %u ch %u epoch %u, coordinator %u", s_up ? "up" : "task failed",
              (unsigned)s_node_id, (unsigned)s_net_id, (unsigned)nc.channel, (unsigned)s_epoch,
              (unsigned)DEMO_COORD_NODE_ID);
+}
+
+int car_link_links(const char *text) {
+    char stored[PM_NET_LINKS_TEXT_MAX];
+    uint8_t ids[PM_NET_MAX_LINKS];
+    if (text) {
+        int k = pm_net_links_parse(text, ids, PM_NET_MAX_LINKS);
+        if (k < 0) {
+            printf("error: links all | <node>[,<node>...] with nodes 1-239, at most %d\n", PM_NET_MAX_LINKS);
+            return -1;
+        }
+        pm_net_links_format(ids, (size_t)k, stored, sizeof stored);
+        if (pm_espnow_nvs_set_links(stored) != ESP_OK) {
+            printf("error: nvs write failed\n");
+            return -1;
+        }
+        if (s_up) {
+            lock();
+            memcpy(s_links_pend_ids, ids, sizeof ids);
+            s_links_pend = k;
+            unlock();
+        }
+    }
+    pm_espnow_nvs_get_links(stored, sizeof stored);
+    printf("links=%s (%s)\n", stored, stored[0] == 'a' ? "every transmitter accepted" : "only these transmitters accepted");
+    return 0;
 }
 
 void car_link_poll(car_link_status_t *st) {

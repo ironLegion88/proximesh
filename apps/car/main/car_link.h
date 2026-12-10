@@ -47,5 +47,9 @@ void car_link_stub_ack(bool acked);
 #else
 /* Mesh settings in NVS, applied after a reset: "node_id" 1..239, "channel" 1..13. Returns 0 or -1. */
 int car_link_cfg_set(const char *key, long value);
+/* Allowed-link list (accepted transmitters), NVS "links": text "all" or "2,3". NULL shows it.
+ * A new list is saved and handed to the mesh task, which applies it within a few ms. Prints the
+ * stored list; returns 0, or -1 for a malformed list or a failed save. */
+int car_link_links(const char *text);
 #endif
 #endif
