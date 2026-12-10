@@ -30,8 +30,8 @@ places the parts, lays the tracks and GND pour, runs DRC and writes every fabric
 | Ref | Part | Where | Notes |
 |---|---|---|---|
 | U1 | Glyph S3 on two female sockets | front, centre | Cut the sockets to **1x10** (pins 1-10) and **1x15** (pins 14-28). EN, BAT and RST (pins 11-13) hang free |
-| U2 | DRV8833 module, 16-pin, right side | right side, beside the Glyph | Input row faces the Glyph. Bridge A drives the front right motor, bridge B the rear right |
-| U3 | DRV8833 module, 16-pin, left side | left side, behind the Glyph | Input row faces the front. Same wiring for the left side |
+| U2 | DRV8833 module, 16-pin, right side, on female sockets | right side, beside the Glyph | Input row faces the Glyph. Bridge A drives the front right motor, bridge B the rear right |
+| U3 | DRV8833 module, 16-pin, left side, on female sockets | left side, behind the Glyph | Input row faces the front. Same wiring for the left side |
 | U4 | MP1584 buck, 5 V | rear, top | VBAT in. 5 V out to the Glyph (through D1) and to the BU03 port. **Set to 5.0 V before fitting** |
 | U5 | MP1584 buck, right motor rail | rear, middle | VMOT in (after the kill switch), VM_R out to U2. **Set to 10.0 V before fitting** |
 | U6 | MP1584 buck, left motor rail | rear, bottom | VMOT in, VM_L out to U3. **Set to 10.0 V before fitting** |
@@ -82,8 +82,12 @@ ULT or nFAULT pin, and no resistors: only the VM capacitors.
 - STBY is the chip's nSLEEP.
 - On the board, AIN1 is joined to BIN1 and AIN2 to BIN2 under the module, so one input pair drives both motors of
   a side.
-- **Fit an 8-pin header on the output row and a 7-pin header on the input row.** Leave out the NC pin after AIN2.
-  The footprint has no pad there, because a track runs under it.
+- **Each module plugs into female sockets: 1x8 on the output row and 1x7 on the input row.** A driver that fails in
+  bring-up can then be swapped without desoldering.
+  - On the module, fit male pins but leave out (or cut off) the NC pin after AIN2. The footprint has no pad there,
+    because a track runs under it.
+  - A module turned 180 degrees still plugs in, with VM on its GND pin. Mark the VM corner of each module and the
+    board beside each VM pad, and match the marks every time a module goes in.
 
 ## Pin map
 
@@ -196,13 +200,16 @@ Do not etch until the DRV8833 and MP1584 holes match the 1:1 print.
 2. JP1: solid 0.6 mm wire on the top side, flat against the board. Then D1 (band toward the Glyph), R1, R3, R6,
    D2 (flat side to the square pad) and SW1.
 3. Headers J4-J12 and J8, then J2, J3 and J1.
-4. Female sockets: 1x10 for Glyph pins 1-10 and 1x15 for pins 14-28.
+4. Female sockets: 1x10 for Glyph pins 1-10 and 1x15 for pins 14-28. For each driver, 1x8 on the output row and 1x7
+   on the input row. Mark the board beside the VM pad of U2 and of U3.
 5. Set the bucks on the bench, unloaded, with a multimeter. Feed each module 12 V from a supply with a 0.3 A
-   current limit. Set U4 to 5.0 V, and U5 and U6 to 10.0 V. Recheck at 12.6 V in, then fit all three.
-6. First power-up: supply on J1 (12 V, 0.3 A limit), no Glyph and no driver modules.
+   current limit. Set U4 to 5.0 V, and U5 and U6 to 10.0 V. Recheck at 12.6 V in, then solder all three on male
+   pins, with no sockets: a buck turned 180 degrees also fits and puts the battery on its output, so it is oriented
+   once, against the IN/OUT labels, and stays.
+6. First power-up: supply on J1 (12 V, 0.3 A limit), no Glyph and the driver sockets empty.
    - Main switch on: 5.0 V on J8 pin 1, and about 4.7 V on the VB socket (about 4.1 V with a 1N47xx in D1).
-   - Kill switch on: 10.0 V on the VM pad of U2 and of U3. Kill switch off: 0 V on both.
-7. Fit both driver modules (7-pin header on the input row, see above), then the Glyph.
+   - Kill switch on: 10.0 V on the VM socket contact of U2 and of U3. Kill switch off: 0 V on both.
+7. Plug in both driver modules, VM mark to VM mark (no NC pin after AIN2, see above), then the Glyph.
 
 ## Checks
 
