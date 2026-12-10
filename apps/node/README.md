@@ -37,6 +37,29 @@ last 16 periods, 255 = 1.0, 0 = unknown), `age_ms` since the neighbour was last 
 direct neighbour, 2 or more for a routing-table entry. The bridge does not hear its own transmissions, so it
 copies its own report to the host. The dashboard draws the live topology from these reports.
 
+## Emergency-stop button
+
+Any node can be the e-stop node. With the button on, a press of BOOT (GPIO0) sends a `COMMAND` STOP (type 0x34,
+opcode 1, reason EMERGENCY_BUTTON) to every node (dst and target 255) with `hop_limit` 6, lifetime 2 s, CONTROL
+class, three copies 150 ms apart carrying one `command_id`. The press fires once it has read pressed for 30 ms;
+holding it longer sends nothing more, and a button held at boot or when the feature is switched on fires only
+after a release.
+
+| Command | Effect |
+|---|---|
+| `set estop on` / `set estop off` | switches the button on or off at once and saves it (NVS key `estop`, default off) |
+| `estop` | shows on/off and the firings, copies sent and send failures since boot |
+| `estop fire` | sends exactly the same STOP as a press, logged the same way; refused while the button is off |
+
+Each firing logs `estop: FIRED by BOOT button|console ...` and each copy `estop: STOP cmd <id> copy <n>/3 sent ...`
+on the USB link (LOG records in the bridge role) and on UART0; the status line ends with `estop=on|off`.
+
+Receivers act on one command once. The coordinator (`apps/coordinator`) latches a hold: every ZONE_STATUS
+carries `run_enable` 0 and no GRANT leaves until it is cleared on the coordinator itself (BOOT held 2 s, or
+`resume` on its console; `estop` there shows the latch). The latch survives a coordinator restart. The car
+(`apps/car`) stops, latches FAULT_ESTOP and disarms; it moves again after `arm` and a fresh `run_enable`. The UGV
+holds while `run_enable` is 0. No message clears a stop.
+
 ## Recommended demonstration topology: a ring
 
 With the node IDs below (the fixed nodes are assigned freely; 6, 7 and 30 follow

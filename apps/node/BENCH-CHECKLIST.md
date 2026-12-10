@@ -101,7 +101,7 @@ needs a release. A button held at boot or when `set estop on` is typed fires onl
 On a bridge board the same lines arrive as LOG records. With a coordinator on the mesh, its console
 shows `D <ms> ESTOP LATCH origin=<this node> ... reason=EMERGENCY_BUTTON` and then `ESTOP COPY` for
 the other copies; clear it on the coordinator (BOOT held 2 s or `resume`). The `status` line ends
-with `estop=on fired=... sent=... fail=...`.
+with `estop=on`; `estop` shows the firings, copies sent and send failures.
 
 ## 6. Record
 
