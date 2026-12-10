@@ -9,6 +9,7 @@ SCENARIOS = {
     "mesh-failure": ("mesh_failure", "ILLUSTRATIVE: 20 fixed nodes send telemetry to a bridge; two relays fail, routes recover"),
     "emergency": ("emergency", "ILLUSTRATIVE: a hazard alert floods the mesh; nearby vehicles stop or avoid the area"),
     "proximity-share": ("proximity_share", "ILLUSTRATIVE: handhelds share files only within 2 m on fresh UWB ranges"),
+    "crossroads-city": ("crossroads_city", "SIMULATED: 40 vehicles on a 3 x 3 grid of intersection zones; the centre coordinator is unplugged and restarted"),
 }
 
 
