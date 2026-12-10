@@ -1,7 +1,8 @@
 """Build a single-sided in-house PCB from a Python description.
 
 Placement, nets, a grid maze router on B.Cu, a GND pour, DRC and the fabrication outputs used by the lab's
-laser-etch process (mirrored copper, engrave and cut SVGs, 1:1 silkscreen, Gerbers and drill).
+laser-etch process (mirrored copper, engrave and cut SVGs, an unmirrored copper print for toner transfer, 1:1
+silkscreen, Gerbers and drill).
 
 Run with KiCad's bundled Python, which provides ``pcbnew``::
 
@@ -611,6 +612,9 @@ def fab_outputs(spec, pcb_path, outdir):
           "-o", os.path.join(fab, f"{n}-engrave.svg"), pcb_path])
     _run([KICAD_CLI, "pcb", "export", "pdf", "-l", "B.Cu,Edge.Cuts", "--mirror", "--black-and-white",
           "--mode-single", "-o", os.path.join(fab, f"{n}-copper-mirrored.pdf"), pcb_path])
+    # Toner transfer mirrors the print once more when it is ironed on, so B.Cu goes out as seen from the front.
+    _run([KICAD_CLI, "pcb", "export", "pdf", "-l", "B.Cu,Edge.Cuts", "--black-and-white",
+          "--mode-single", "-o", os.path.join(fab, f"{n}-copper-toner.pdf"), pcb_path])
     _run([KICAD_CLI, "pcb", "export", "pdf", "-l", "F.Silkscreen,F.Fab,Edge.Cuts", "--black-and-white",
           "--mode-single", "-o", os.path.join(fab, f"{n}-silkscreen-1to1.pdf"), pcb_path])
     _run([KICAD_CLI, "pcb", "export", "gerbers", "-l", "B.Cu,B.Mask,F.Silkscreen,Edge.Cuts", "--no-protel-ext",
