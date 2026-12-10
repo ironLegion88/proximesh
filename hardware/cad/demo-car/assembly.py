@@ -2,7 +2,7 @@
 
 import math
 
-from build123d import Compound, Color, Plane, mirror
+from build123d import Compound, Color, Plane, Pos, mirror
 
 import body
 import cover
@@ -172,3 +172,63 @@ def assembly_compound(items):
         shape.color = Color(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255)
         children.append(shape)
     return Compound(label="proximesh_demo_car", children=children)
+
+
+# --- exploded presentation view -----------------------------------------------------------------------------------
+# Not part of the normal assembly output: build_all.py does not use it. render_exploded.py draws it.
+
+MODULE_COLOURS = {
+    "glyph": (140, 80, 180),
+    "drv8833": (205, 55, 55),
+    "mp1584": (30, 165, 175),
+    "sockets": (45, 45, 50),
+}
+BOARD_LIFT = 92.0     # board, its sockets and the switches' deck above it travel together
+MODULE_LIFT = 30.0    # modules above their sockets, on top of the board lift
+# (dx, dy, dz) per part in mm, each along the part's mounting axis. Layers from the bottom: body; battery and BMS,
+# motors and clamps out of the tub; spacer; deck; board with its sockets; modules; cover. Wheels slide off the
+# shafts sideways; the mast and the BU03-Kit come off the rear wall backwards.
+EXPLODE_Z = {"battery": 20.0, "bms": 38.0, "deck_spacer": 62.0, "deck": 76.0, "toggle": 76.0, "toggle_main": 76.0,
+             "cover": 180.0}
+EXPLODE_Z_PREFIX = {"motor_": 14.0, "clamp_": 40.0, "board": BOARD_LIFT, "sockets_": BOARD_LIFT,
+                    "glyph": BOARD_LIFT + MODULE_LIFT, "drv8833": BOARD_LIFT + MODULE_LIFT,
+                    "mp1584": BOARD_LIFT + MODULE_LIFT}
+WHEEL_OUT = 72.0
+MOTOR_OUT = 45.0     # motors and their clamps also slide out along the shaft, so the rear ones clear the stack
+MAST_BACK = 45.0
+BU03_BACK = 100.0
+EXPLODE_HIDDEN = ("usb_c_plug_keepout", "bu03_usb_plug_", "bu03_leads_keepout", "board_parts_envelope",
+                  "board_leads_envelope")
+
+
+def standin_parts():
+    """Stand-in solids for what the model leaves as an envelope: Glyph, DRV8833 x2, MP1584 x3, sockets."""
+    pcb_parts = [("glyph_s3", refs.glyph_s3(), MODULE_COLOURS["glyph"], False)]
+    pcb_parts += [(n, s, MODULE_COLOURS["drv8833"], False) for n, s in refs.drv8833_modules()]
+    pcb_parts += [(n, s, MODULE_COLOURS["mp1584"], False) for n, s in refs.mp1584_modules()]
+    pcb_parts += [(n, s, MODULE_COLOURS["sockets"], False) for n, s in refs.board_sockets()]
+    return pcb_parts
+
+
+def explode_offset(name):
+    """(dx, dy, dz) of a part in the exploded view."""
+    if name.startswith("wheel_"):
+        return (0.0, WHEEL_OUT * CORNERS[name[-2:]][1], 0.0)
+    if name.startswith(("motor_", "clamp_")):
+        return (0.0, MOTOR_OUT * CORNERS[name[-2:]][1], EXPLODE_Z_PREFIX[name[:6]])
+    if name == "mast":
+        return (-MAST_BACK, 0.0, 0.0)
+    if name.startswith("bu03"):
+        return (-BU03_BACK, 0.0, 0.0)
+    if name in EXPLODE_Z:
+        return (0.0, 0.0, EXPLODE_Z[name])
+    for prefix, dz in EXPLODE_Z_PREFIX.items():
+        if name.startswith(prefix):
+            return (0.0, 0.0, dz)
+    return (0.0, 0.0, 0.0)
+
+
+def exploded_parts():
+    """Like build_parts() plus the stand-in modules, without the keep-out solids, every part moved by explode_offset."""
+    items = [i for i in build_parts() if not i[0].startswith(EXPLODE_HIDDEN)] + standin_parts()
+    return [(n, Pos(*explode_offset(n)) * s, rgb, printed) for n, s, rgb, printed in items]
