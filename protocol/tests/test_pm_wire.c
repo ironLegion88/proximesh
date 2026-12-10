@@ -234,10 +234,25 @@ ARRMSG(pm_range_obs, range_obs)
 ARRMSG(pm_position_est, position_est)
 ARRMSG(pm_zone_status, zone_status)
 
+/* COMMAND: args are a list of ints in the vectors. */
+static int command_fields(Ctx *c, pm_command *m) {
+    U16("command_id", m->command_id); U8("target", m->target); U8("opcode", m->opcode);
+    int a = arr_len(c, "args", &m->args_len, PM_CMD_MAX_ARGS);
+    if (a < 0) return -1;
+    for (int i = 0; i < m->args_len; i++) {
+        int e = idx(a, i);
+        if (c->load) m->args[i] = (uint8_t)N[e].num;
+        else CHECK(m->args[i] == N[e].num, "args[%d]", i);
+    }
+    return 0;
+}
+ARRMSG(pm_command, command)
+
 static const struct { const char *name; int (*enc)(Ctx *, uint8_t *, size_t); int (*dec)(Ctx *, const uint8_t *, size_t); } MSGS[] = {
 #define M(n) {#n, n##_enc, n##_dec}
     M(hello), M(range_obs), M(position_est), M(zone_request), M(zone_grant), M(zone_wait),
     M(zone_renew), M(zone_release), M(zone_clearance), M(zone_status), M(ack),
+    {"COMMAND", command_enc, command_dec},
 };
 
 static void test_messages(const char *dir) {
@@ -356,6 +371,9 @@ static void test_enums(const char *dir) {
         {"health", "LOST", PM_HEALTH_LOST}, {"health", "DEGRADED", PM_HEALTH_DEGRADED},
         {"health", "VALID", PM_HEALTH_VALID},
         {"ack_status", "OK", PM_ACK_OK}, {"ack_status", "IGNORED", PM_ACK_IGNORED},
+        {"command_opcode", "STOP", PM_OP_STOP},
+        {"stop_reason", "EMERGENCY_BUTTON", PM_STOP_EMERGENCY_BUTTON},
+        {"stop_reason", "OPERATOR", PM_STOP_OPERATOR},
     };
     int root = load(dir, "enums.json"), total = 0;
     for (int g = N[root].child; g >= 0; g = N[g].next) total += count(g);
@@ -367,9 +385,37 @@ static void test_enums(const char *dir) {
     }
 }
 
+/* COMMAND bounds and layout beyond the vectors. */
+static void test_command(void) {
+    pm_command m, d;
+    uint8_t b[256];
+    memset(&m, 0, sizeof m);
+    m.command_id = 0x1234; m.target = PM_CMD_TARGET_ALL; m.opcode = PM_OP_STOP;
+    m.args_len = 1; m.args[0] = PM_STOP_EMERGENCY_BUTTON;
+    static const uint8_t stop[] = {0x34, 0x12, 0xFF, 0x01, 0x01, 0x01};
+    int n = pm_command_encode(&m, b, sizeof b);
+    CHECK(n == 6 && !memcmp(b, stop, 6), "STOP layout");
+    CHECK(pm_command_decode(stop, 6, &d) == PM_OK && d.command_id == 0x1234 && d.target == 255 &&
+          d.opcode == PM_OP_STOP && d.args_len == 1 && d.args[0] == 1, "STOP decode");
+    CHECK(pm_command_encode(&m, b, 5) == PM_E_SHORT, "encode into a short buffer");
+    m.args_len = PM_CMD_MAX_ARGS;
+    CHECK(pm_command_encode(&m, b, sizeof b) == 5 + (int)PM_CMD_MAX_ARGS, "200 args fit");
+    m.args_len = PM_CMD_MAX_ARGS + 1;
+    CHECK(pm_command_encode(&m, b, sizeof b) == PM_E_FIELD, "201 args refused");
+    memset(b, 0, sizeof b);
+    b[4] = PM_CMD_MAX_ARGS + 1;
+    CHECK(pm_command_decode(b, 5 + PM_CMD_MAX_ARGS + 1, &d) == PM_E_FIELD, "args_len 201 rejected");
+    static const uint8_t trunc[] = {0x01, 0x00, 0xFF, 0x01, 0x02, 0x01};
+    CHECK(pm_command_decode(trunc, sizeof trunc, &d) != PM_OK, "args shorter than args_len");
+    CHECK(pm_command_decode(trunc, 4, &d) == PM_E_SHORT, "no args_len byte");
+    static const uint8_t empty[] = {0x01, 0x00, 0x07, 0x01, 0x00};
+    CHECK(pm_command_decode(empty, sizeof empty, &d) == PM_OK && d.args_len == 0, "STOP with no args decodes");
+}
+
 int main(int argc, char **argv) {
     const char *dir = argc > 1 ? argv[1] : "protocol/vectors";
     test_messages(dir); test_frames(dir); test_serial(dir); test_errors(dir); test_enums(dir); test_cobs_roundtrip();
+    test_command();
     printf("%d checks, %d failures\n", g_checks, g_fail);
     return g_fail ? 1 : 0;
 }

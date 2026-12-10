@@ -221,6 +221,47 @@ MESSAGES = {
 }
 
 
+# ---- COMMAND (0x34, CONTROL class; IF-WIRE 4.2, 4.6) ----
+# command_id u16, target u8 (node ID, 255 = all), opcode u8, args_len u8, args (<= 200 bytes).
+# Identity is (header origin, origin_epoch, command_id); a receiver acts on each at most once.
+# Opcode 1 STOP: args = reason u8. Other opcodes are unassigned. `args` is bytes when decoded;
+# encoding also takes a list of ints.
+T_COMMAND = 0x34
+CMD_MAX_ARGS = 200
+CMD_TARGET_ALL = 255
+OP_STOP = 1
+STOP_EMERGENCY_BUTTON, STOP_OPERATOR = 1, 2
+ENUMS["command_opcode"] = {"STOP": OP_STOP}
+ENUMS["stop_reason"] = {"EMERGENCY_BUTTON": STOP_EMERGENCY_BUTTON, "OPERATOR": STOP_OPERATOR}
+
+
+def _command_enc(m):
+    try:
+        args = bytes(m["args"])
+    except (ValueError, TypeError) as e:
+        raise WireError(str(e))
+    if len(args) > CMD_MAX_ARGS:
+        raise WireError("too many args")
+    try:
+        return struct.pack("<HBBB", m["command_id"], m["target"], m["opcode"], len(args)) + args
+    except struct.error as e:
+        raise WireError(str(e))
+
+
+def _command_dec(b):
+    if len(b) < 5:
+        raise WireError("short")
+    cid, target, opcode, n = struct.unpack_from("<HBBB", b)
+    if n > CMD_MAX_ARGS:
+        raise WireError("too many args")
+    if len(b) != 5 + n:
+        raise WireError("bad length")
+    return {"command_id": cid, "target": target, "opcode": opcode, "args": bytes(b[5:])}
+
+
+MESSAGES["COMMAND"] = (T_COMMAND, _command_enc, _command_dec)
+
+
 def encode_message(name, fields):
     return MESSAGES[name][1](fields)
 
