@@ -198,5 +198,35 @@ class EmergencyLarge(Large, unittest.TestCase):
             self.assertGreaterEqual(max(w.hops[h].values()), 6)
 
 
+class ProximityShareLarge(Large, unittest.TestCase):
+    sid = "proximity-share-large"
+
+    def test_rule_holds_for_every_chunk(self):
+        w, tr = world(self.sid)
+        self.assertEqual(len(tr["agents"]), 30)
+        self.assertTrue(w.chunk_checks)
+        for t, rng_m, age in w.chunk_checks:
+            self.assertLessEqual(rng_m, 2.0, "chunk at %d ms sent on a range of %.2f m" % (t, rng_m))
+            self.assertLessEqual(age, 1600, "chunk at %d ms sent on a %d ms old range" % (t, age))
+        for e in events(tr, "info", "allowed at"):
+            self.assertLessEqual(float(re.search(r"allowed at ([0-9.]+) m", e["text"]).group(1)), 2.0)
+
+    def test_every_outcome_occurs(self):
+        w, tr = world(self.sid)
+        res = w.results
+        self.assertGreaterEqual(len(res), 25)
+        self.assertGreaterEqual(sum(1 for k, _ in res if k == "delivered"), 5)
+        self.assertGreaterEqual(sum(1 for k, why in res if k == "refused" and why == "OUT_OF_RANGE"), 1)
+        self.assertGreaterEqual(sum(1 for k, why in res if k == "refused" and why == "STALE"), 1)
+        self.assertGreaterEqual(sum(1 for k, _ in res if k == "aborted"), 1)
+        self.assertGreaterEqual(w.peak, 3)                   # several transfers at once
+        for e in events(tr, "drop", "refused, range"):
+            self.assertGreater(float(re.search(r"range ([0-9.]+) m", e["text"]).group(1)), 2.0)
+        for e in events(tr, "drop", "aborted"):
+            self.assertIn("delete", e["text"])
+        self.assertEqual(tr["frames"]["zones"], {})
+
+
+
 if __name__ == "__main__":
     unittest.main()

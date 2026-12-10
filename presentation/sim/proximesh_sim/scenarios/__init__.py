@@ -13,6 +13,7 @@ SCENARIOS = {
     "warehouse-large": ("warehouse_large", "SIMULATED: 40 robots, 12 aisles in two bands with a coordinator each; two robots fail, operators clear the aisles"),
     "mesh-failure-large": ("mesh_failure_large", "ILLUSTRATIVE: about 120 fixed nodes; relays fail, one failure partitions the mesh and it heals"),
     "emergency-large": ("emergency_large", "ILLUSTRATIVE: an 80-node factory floor with two hazards; alerts flood the mesh, vehicles stop or detour, workers evacuate"),
+    "proximity-share-large": ("proximity_share_large", "ILLUSTRATIVE: 30 handhelds in a hall share files only within 2 m on fresh UWB ranges; refusals, deliveries, aborts"),
 }
 
 
