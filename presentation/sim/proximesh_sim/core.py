@@ -23,9 +23,10 @@ SHIM = os.path.join(SIM_DIR, "csrc", "pmsim_abi.c")
 CORE_SOURCES = ["core/coord/pm_zone.h", "core/coord/pm_zone.c", "core/coord/pm_coord.h", "core/coord/pm_coord.c",
                 "core/coord/pm_client.h", "core/coord/pm_client.c", "protocol/pm_wire/include/pm_wire.h"]
 CORE_UNITS = ["core/coord pm_zone", "core/coord pm_coord", "core/coord pm_client"]
-# The kernels register at most 4 mobiles per zone (sized for the car and the UGV). The scenarios
-# register 8 and 10, so the simulator build raises the table size; no logic changes.
-MAX_MOBILES = 12
+# The kernels register at most 4 mobiles per zone (sized for the car and the UGV). The scenarios register
+# up to 14 per zone (crossroads-city and warehouse-large cap a zone there), so the simulator build raises
+# the table size; no logic changes.
+MAX_MOBILES = 14
 MAX_MOBILES_CORE = 4
 
 if sys.platform == "win32":
