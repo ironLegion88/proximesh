@@ -118,6 +118,10 @@ class DashboardState:
             # The bridge logs every frame it hears; shown only behind the page's bridge-debug toggle.
             self.bridge_log.appendleft({"t_ms": t, "text": str(p.get("text") or "").strip()})
             return
+        if typ == "ingest.unknown" and p.get("link") == "HOST_TELEMETRY":
+            # The bridge's own periodic telemetry: kept with its LOG text, out of the event log.
+            self.bridge_log.appendleft({"t_ms": t, "text": _summary(typ, p)})
+            return
         self.log.appendleft({"t_ms": t, "type": typ, "text": _summary(typ, p)})
 
     def _on_node_status(self, e, p, t):

@@ -58,3 +58,13 @@ def test_log_record_without_text_is_not_an_empty_event_line():
     feed(s, [{"type": "ingest.unknown", "payload": {"link": "LOG", "len": 0}}])
     snap = s.snapshot(10)
     assert snap["log"] == [] and snap["bridge_log"][0]["text"] == ""
+
+
+def test_bridge_host_telemetry_stays_out_of_the_event_log():
+    drafts = PmWireDecoder().decode(link_frame(pw.LINK_HOST_TELEMETRY, bytes(32)))
+    assert drafts[0]["type"] == "ingest.unknown" and drafts[0]["payload"]["link"] == "HOST_TELEMETRY"
+    s = DashboardState()
+    feed(s, drafts * 20)
+    snap = s.snapshot(100)
+    assert snap["log"] == []
+    assert len(snap["bridge_log"]) == 20 and snap["bridge_log"][0]["text"] == "link=HOST_TELEMETRY len=32"
