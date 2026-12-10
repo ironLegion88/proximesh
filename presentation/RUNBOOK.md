@@ -120,6 +120,11 @@ Sequence (type the numbers into the injector):
    car waits at the line. Step out: GRANT within about a second. `3.5`, `5.0`, `5.6`.
 4. **Coordinator off:** with the car cruising (`1.5`), switch the coordinator off. The car's run_enable lapses
    within 0.5 s. Switch it on: boot grace, then FREE.
+5. **Emergency stop:** before the demo, type `set estop on` on one `apps/node` board (stored; the relay node 1
+   works, before the injector takes its port). With the car cruising, press that board's BOOT button: the car
+   logs `EMERGENCY STOP`, drops its drivers and disarms; the coordinator logs `ESTOP LATCH` and sends run_enable 0,
+   which holds the UGV. To resume: hold the coordinator's BOOT button for 2 s (or type `resume` on its console),
+   then `arm` the car. The latch survives a coordinator restart; no message clears it.
 
 If the tag chain fails, stop `proximesh_ros.bench` and restart the injector with `--ugv 1.0,0.5` (then
 `ugv <x>,<y>` moves the UGV); say that the UGV position is stepped. If more fails, use Replay (below).
