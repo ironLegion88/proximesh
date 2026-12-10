@@ -12,6 +12,7 @@ against the firmware before the dashboard is trusted on hardware.
 from __future__ import annotations
 
 import math
+import struct
 import sys
 from collections import OrderedDict
 from pathlib import Path
@@ -30,6 +31,29 @@ ZONE_STATES = ("BOOT_GRACE", "FREE", "GRANTED", "CLEARING", "UNCERTAIN")
 WAIT_REASONS = {v: k for k, v in pw.ENUMS["wait_reason"].items()}
 RELEASE_REASONS = {1: "EXITED", 2: "ABORTED_BEFORE_ENTRY"}
 CLEARANCE_BASIS = {1: "RELEASE+POSITION", 2: "RESTART+POSITION", 3: "OPERATOR"}
+
+# NEIGHBOR_REPORT (0x02) and COMMAND (0x34), IF-WIRE 4.2. The codec's NEIGHBOR_REPORT support may not be in the
+# protocol directory yet; until it is, the fixed layout below is parsed here (same result as the codec's
+# {"records": [...]} shape). Entries: node u8, rssi_ewma_dbm i8 (-128 unknown), pdr_q8 u8 (0 unknown),
+# age_ms u16, hops u8 (1 direct neighbour, 2+ routing-table entry).
+T_NEIGHBOR_REPORT = getattr(pw, "T_NEIGHBOR_REPORT", 0x02)
+T_COMMAND = getattr(pw, "T_COMMAND", 0x34)
+RSSI_UNKNOWN = -128
+OP_STOP = 1
+_NBR_ENTRY = struct.Struct("<BbBHB")
+
+
+def _neighbor_records(body: bytes) -> list[dict]:
+    if "NEIGHBOR_REPORT" in getattr(pw, "MESSAGES", {}):
+        return pw.decode_message("NEIGHBOR_REPORT", body)["records"]
+    if not body:
+        raise pw.WireError("short")
+    n = body[0]
+    if n > 16 or len(body) != 1 + n * _NBR_ENTRY.size:
+        raise pw.WireError("bad length")
+    return [dict(zip(("node", "rssi_ewma_dbm", "pdr_q8", "age_ms", "hops"),
+                     _NBR_ENTRY.unpack_from(body, 1 + i * _NBR_ENTRY.size))) for i in range(n)]
+
 
 _MEMORY = 64  # bound on the req_id -> mobile and lease_id -> mobile maps
 # The bridge wraps each heard frame in the IF-WIRE 4.7 envelope: rx time (u32 us), queue delay (u16 us), sender MAC
@@ -133,7 +157,11 @@ class PmWireDecoder:
 
     def _map(self, header: dict, body: bytes) -> list[dict]:
         t, origin = header["type"], header["origin"]
-        src = {"node_id": origin, "role": None}
+        src = {"node_id": origin, "role": None, "hop_count": header["hop_count"]}
+        if t == T_NEIGHBOR_REPORT:
+            return [self._neighbors(origin, _neighbor_records(body), src)]
+        if t == T_COMMAND and "COMMAND" in getattr(pw, "MESSAGES", {}):
+            return [self._command(origin, pw.decode_message("COMMAND", body), src)]
         if t == pw.T_HELLO:
             m = pw.decode_message("hello", body)
             fw = m["fw_version"]
@@ -178,6 +206,23 @@ class PmWireDecoder:
             return [self._status(pw.decode_message("zone_status", body), src)]
         return [{"type": "ingest.unknown", "source": src,
                  "payload": {"type": t, "raw_hex": body.hex(), "len": len(body)}}]
+
+    @staticmethod
+    def _neighbors(origin: int, records: list[dict], src: dict) -> dict:
+        return {"type": "node.neighbors", "source": src, "payload": {
+            "node": str(origin),
+            "entries": [{"node": str(r["node"]),
+                         "rssi_dbm": None if r["rssi_ewma_dbm"] == RSSI_UNKNOWN else r["rssi_ewma_dbm"],
+                         "pdr": round(r["pdr_q8"] / 255, 3) if r["pdr_q8"] else None,
+                         "age_ms": r["age_ms"], "hops": r["hops"]} for r in records]}}
+
+    @staticmethod
+    def _command(origin: int, m: dict, src: dict) -> dict:
+        args = m.get("args", b"")
+        return {"type": "node.command", "source": src, "payload": {
+            "origin": str(origin), "command_id": m["command_id"], "target": str(m["target"]),
+            "opcode": m["opcode"], "stop": m["opcode"] == OP_STOP,
+            "args_hex": bytes(args).hex() if isinstance(args, (bytes, bytearray, list, tuple)) else None}}
 
     def _pose(self, r: dict, src: dict) -> dict:
         route = r["mode"] == ROUTE_1D

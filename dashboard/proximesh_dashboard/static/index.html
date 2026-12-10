@@ -25,14 +25,16 @@
    <div id="conn" class="wait"><i></i><span>connecting</span></div>
   </div>
  </header>
+ <div id="stop" role="alert" hidden><b id="stopTitle">STOP</b><span id="stopText"></span></div>
 
  <main id="grid">
   <div id="colL">
    <section class="tile" id="mapTile" aria-label="Arena map">
     <i class="tape-img corner"></i>
     <div class="th"><span class="label">Arena</span>
-     <span class="legend"><span><svg width="16" height="14"><path d="M8 1L15 13H1z" fill="#13110E"/></svg>anchor</span><span><i class="hatch"></i>zone</span><span><i class="dash"></i>car route</span><span><i class="dot"></i>UGV</span><span><i class="box"></i>car</span></span></div>
-    <svg id="map" role="img" aria-label="Arena map with anchors, zone, route and positions"></svg>
+     <span class="legend"><span><svg width="16" height="14"><path d="M8 1L15 13H1z" fill="#13110E"/></svg>anchor</span><span><i class="hatch"></i>zone</span><span><i class="dash"></i>car route</span><span><i class="dot"></i>UGV</span><span><i class="box"></i>car</span><span><svg width="18" height="14"><circle cx="9" cy="7" r="6" fill="#4B5A28" stroke="#13110E" stroke-width="2"/></svg>fixed node</span><span><svg width="18" height="14"><circle cx="9" cy="7" r="6" fill="#B9B2A3" stroke="#3E4A56" stroke-width="2" stroke-dasharray="3 2"/></svg>silent 5 s</span><span><i class="lk"></i>link, by RSSI</span></span></div>
+    <svg id="map" role="img" aria-label="Arena map with anchors, fixed nodes, links, zone, route and positions"></svg>
+    <p class="nt" id="mapNote">Fixed nodes have no UWB radio: their positions were placed by UWB survey. Vehicles are tracked live. Links limited in firmware to fit the room.</p>
    </section>
    <section class="tile" id="poseTile">
     <div class="th"><span class="label">Positions</span></div>
@@ -50,7 +52,7 @@
    </section>
    <div id="lower">
     <section class="tile" id="alertTile"><div class="th"><span class="label">Alerts</span></div><ul id="alerts" class="list"></ul></section>
-    <section class="tile" id="logTile"><div class="th"><span class="label">Events</span></div><ul id="log" class="list"></ul></section>
+    <section class="tile" id="logTile"><div class="th"><span class="label" id="logTitle">Events</span><label class="nt"><input id="dbgToggle" type="checkbox" style="width:auto"> bridge debug</label></div><ul id="log" class="list"></ul></section>
    </div>
   </div>
   <footer id="foot"></footer>
