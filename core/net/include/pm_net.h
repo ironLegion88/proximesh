@@ -247,6 +247,21 @@ size_t pm_net_get_links(const pm_net *n, uint8_t *out, size_t max);
 /* Non-zero if a frame transmitted by tx_node would be accepted. */
 int pm_net_link_allowed(const pm_net *n, uint8_t tx_node);
 
+/* Text form of the list, as stored in NVS and typed on a console: "all" (or empty) for no
+ * filter, otherwise comma-separated decimal node ids such as "2,3". Parsing returns the
+ * number of ids written to ids (max entries at most; 0 for "all") or PM_NET_E_ARG for a
+ * malformed or out-of-range item, a duplicate-free overflow, or more than max ids. Spaces
+ * around items are ignored. Formatting needs PM_NET_LINKS_TEXT_MAX bytes at most and returns
+ * the string length or PM_NET_E_LEN if cap is too small. */
+#define PM_NET_LINKS_TEXT_MAX (PM_NET_MAX_LINKS * 4 + 1)
+int pm_net_links_parse(const char *text, uint8_t *ids, size_t max);
+int pm_net_links_format(const uint8_t *ids, size_t count, char *out, size_t cap);
+
+/* Apps send a NEIGHBOR_REPORT every PM_NET_REPORT_PERIOD_MS with this hop limit, so a
+ * report from any node reaches the bridge through relays. */
+#define PM_NET_REPORT_PERIOD_MS 2000u
+#define PM_NET_REPORT_HOP_LIMIT 4u
+
 /* Fill a NEIGHBOR_REPORT: live neighbours first (hops 1, smoothed RSSI, PDR from the
  * HELLO window as q8 with 0 = unknown, age since last heard), then routing-table
  * entries for other reachable nodes (hops >= 2, RSSI and PDR unknown), up to

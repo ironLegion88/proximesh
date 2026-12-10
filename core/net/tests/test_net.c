@@ -356,6 +356,33 @@ static void test_link_filter_unit(void) {
     CHECK(pm_net_get_links(&n, got, sizeof got) == 0);                    /* a rejected list changes nothing */
 }
 
+static void test_links_text(void) {
+    uint8_t ids[PM_NET_MAX_LINKS];
+    char txt[PM_NET_LINKS_TEXT_MAX];
+    CHECK(pm_net_links_parse("all", ids, sizeof ids) == 0);
+    CHECK(pm_net_links_parse(" ALL ", ids, sizeof ids) == 0);
+    CHECK(pm_net_links_parse("", ids, sizeof ids) == 0);
+    CHECK(pm_net_links_parse("2,3", ids, sizeof ids) == 2 && ids[0] == 2 && ids[1] == 3);
+    CHECK(pm_net_links_parse(" 2 , 30,239 ", ids, sizeof ids) == 3 && ids[1] == 30 && ids[2] == 239);
+    CHECK(pm_net_links_parse("4,4,4", ids, sizeof ids) == 1);
+    CHECK(pm_net_links_parse("0", ids, sizeof ids) == PM_NET_E_ARG);
+    CHECK(pm_net_links_parse("240", ids, sizeof ids) == PM_NET_E_ARG);
+    CHECK(pm_net_links_parse("2,,3", ids, sizeof ids) == PM_NET_E_ARG);
+    CHECK(pm_net_links_parse("2,", ids, sizeof ids) == PM_NET_E_ARG);
+    CHECK(pm_net_links_parse("2 3", ids, sizeof ids) == PM_NET_E_ARG);
+    CHECK(pm_net_links_parse("all,2", ids, sizeof ids) == PM_NET_E_ARG);
+    CHECK(pm_net_links_parse("x", ids, sizeof ids) == PM_NET_E_ARG);
+    CHECK(pm_net_links_parse("1,2,3", ids, 2) == PM_NET_E_ARG);              /* more than max */
+    CHECK(pm_net_links_parse("00000002", ids, sizeof ids) == PM_NET_E_ARG);   /* over-long number */
+    CHECK(pm_net_links_format(ids, 0, txt, sizeof txt) == 3 && !strcmp(txt, "all"));
+    ids[0] = 2; ids[1] = 30; ids[2] = 239;
+    CHECK(pm_net_links_format(ids, 3, txt, sizeof txt) == 8 && !strcmp(txt, "2,30,239"));
+    CHECK(pm_net_links_format(ids, 3, txt, 8) == PM_NET_E_LEN);
+    CHECK(pm_net_links_format(ids, 3, txt, 9) == 8);
+    for (int i = 0; i < PM_NET_MAX_LINKS; i++) ids[i] = (uint8_t)(224 + i);
+    CHECK(pm_net_links_format(ids, PM_NET_MAX_LINKS, txt, sizeof txt) == PM_NET_MAX_LINKS * 4 - 1);   /* longest form fits */
+}
+
 static void test_neighbor_report_unit(void) {
     pm_net n; rig_t r; rig_init(&n, &r, 1, 1, 0);
     pm_neighbor_report rep;
@@ -570,7 +597,7 @@ int main(void) {
     test_line_relay_and_hop_limit(); test_no_duplicate_delivery(); test_neighbor_table(); test_pdr_with_loss();
     test_command_ack_line(); test_command_lossy_exactly_once(); test_lost_ack_reacked_not_redelivered();
     test_command_expiry_and_backoff(); test_recovery_diamond(); test_recovery_line(); test_policy_in_sim();
-    test_link_filter_unit(); test_neighbor_report_unit(); test_neighbor_report_capacity();
+    test_link_filter_unit(); test_links_text(); test_neighbor_report_unit(); test_neighbor_report_capacity();
     test_ring_links_and_reroute(); test_ring_changed_at_runtime();
     test_bridge_helpers();
     printf("pm_net: %d checks, %d failed\n", g_checks, g_fail);

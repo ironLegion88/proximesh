@@ -219,6 +219,58 @@ int pm_net_set_links(pm_net *n, const uint8_t *ids, size_t count) {
     return 0;
 }
 
+int pm_net_links_parse(const char *text, uint8_t *ids, size_t max) {
+    size_t k = 0;
+    const char *p = text;
+    while (*p == ' ' || *p == '\t') p++;
+    if (*p == 0) return 0;
+    if ((p[0] | 0x20) == 'a' && (p[1] | 0x20) == 'l' && (p[2] | 0x20) == 'l') {
+        p += 3;
+        while (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n') p++;
+        return *p == 0 ? 0 : PM_NET_E_ARG;
+    }
+    for (;;) {
+        unsigned v = 0, digits = 0;
+        while (*p == ' ' || *p == '\t') p++;
+        while (*p >= '0' && *p <= '9' && digits < 4) { v = v * 10u + (unsigned)(*p - '0'); p++; digits++; }
+        if (digits == 0 || v < 1 || v > 239) return PM_NET_E_ARG;
+        int dup = 0;
+        for (size_t j = 0; j < k; j++) dup |= ids[j] == v;
+        if (!dup) {
+            if (k >= max) return PM_NET_E_ARG;
+            ids[k++] = (uint8_t)v;
+        }
+        while (*p == ' ' || *p == '\t') p++;
+        if (*p == ',') { p++; continue; }
+        if (*p == 0 || *p == '\r' || *p == '\n') break;
+        return PM_NET_E_ARG;
+    }
+    return (int)k;
+}
+
+int pm_net_links_format(const uint8_t *ids, size_t count, char *out, size_t cap) {
+    size_t o = 0;
+    if (count == 0) {
+        if (cap < 4) return PM_NET_E_LEN;
+        memcpy(out, "all", 4);
+        return 3;
+    }
+    for (size_t i = 0; i < count; i++) {
+        char t[5];
+        size_t l = 0;
+        unsigned v = ids[i];
+        if (i) t[l++] = ',';
+        if (v >= 100) t[l++] = (char)('0' + v / 100u);
+        if (v >= 10) t[l++] = (char)('0' + (v / 10u) % 10u);
+        t[l++] = (char)('0' + v % 10u);
+        if (o + l + 1 > cap) return PM_NET_E_LEN;
+        memcpy(out + o, t, l);
+        o += l;
+    }
+    out[o] = 0;
+    return (int)o;
+}
+
 size_t pm_net_get_links(const pm_net *n, uint8_t *out, size_t max) {
     for (size_t i = 0; i < n->link_n && i < max; i++) out[i] = n->links[i];
     return n->link_n;
