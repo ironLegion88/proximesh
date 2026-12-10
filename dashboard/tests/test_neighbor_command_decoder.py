@@ -86,3 +86,17 @@ def test_command_without_a_codec_entry_stays_visible(monkeypatch):
     monkeypatch.delitem(pw.MESSAGES, "COMMAND", raising=False)
     (d,) = PmWireDecoder().decode(frame(b"\x01\x00\xff\x01", type=0x34))
     assert d["type"] == "ingest.unknown" and d["payload"]["type"] == 0x34
+
+
+def test_command_stop_with_the_shared_codec():
+    payload = pw.encode_message("COMMAND", {"command_id": 0x2A51, "target": pw.CMD_TARGET_ALL, "opcode": pw.OP_STOP,
+                                            "args": bytes([pw.STOP_EMERGENCY_BUTTON])})
+    (d,) = PmWireDecoder().decode(frame(payload, type=pw.T_COMMAND, origin=2, hop_count=1))
+    assert d["type"] == "node.command"
+    assert d["payload"] == {"origin": "2", "command_id": 0x2A51, "target": "255", "opcode": 1, "stop": True,
+                            "args_hex": "01"}
+
+
+def test_malformed_command_with_the_shared_codec_is_kept_as_invalid():
+    (d,) = PmWireDecoder().decode(frame(b"\x01\x00\xff\x01\x02\x01", type=pw.T_COMMAND))  # args_len 2, one byte
+    assert d["type"] == "ingest.invalid"

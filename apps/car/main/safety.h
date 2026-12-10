@@ -5,8 +5,11 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-/* Latched faults: nSLEEP low and the car disarmed; the next arm clears them. */
-typedef enum { FAULT_NONE = 0, FAULT_STALL = 1, FAULT_ENCODER = 2, FAULT_MANUAL = 4, FAULT_DRIVER = 8 } car_fault_t;
+/* Latched faults: nSLEEP low and the car disarmed; the next arm clears them.
+ * FAULT_ESTOP: a COMMAND STOP (emergency stop) was received over the mesh. */
+typedef enum {
+    FAULT_NONE = 0, FAULT_STALL = 1, FAULT_ENCODER = 2, FAULT_MANUAL = 4, FAULT_DRIVER = 8, FAULT_ESTOP = 16
+} car_fault_t;
 
 typedef struct {
     int64_t t_expiry_us;     /* scheduled (or forced) expiry instant */

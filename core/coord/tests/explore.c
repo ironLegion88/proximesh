@@ -9,6 +9,9 @@
  * through sending; coordinator down time; vehicle controller reboots; a careful
  * operator (CLEAR only with no vehicle inside, moves stuck vehicles out); and, in
  * some walks, a non-compliant UGV that enters without permission.
+ * In some walks an emergency stop is latched at random times and resumed after a
+ * random time; the latch survives coordinator crashes (the firmware stores it in NVS).
+ * Its random draws use a separate stream, so walks without an e-stop are unchanged.
  *
  * Checked at every step: S1 (at most one locally valid lease), S3 (CLEARANCE
  * between grants to different holders), S4 (no grant within T_grace of start),
@@ -17,7 +20,9 @@
  * time, a heartbeat younger than T_cl and run_enable younger than T_ctl in real
  * time), S8 (expiry never frees the zone; every FREE emits CLEARANCE), and, with
  * compliant vehicles, physical exclusion and S2 (every grant made with the other
- * vehicle physically outside).
+ * vehicle physically outside). While an e-stop is latched: no GRANT leaves, every
+ * ZONE_STATUS carries run_enable = 0, and no compliant vehicle moves later than
+ * T_ctl (+ one step) after the latch.
  *
  * Usage: coord_explore [walks] [seconds_per_walk] [seed] [-v]
  */
@@ -49,6 +54,15 @@ static uint64_t rnd(void) {
 static uint32_t rr(uint32_t n) { return n ? (uint32_t)(rnd() % n) : 0; }
 static int chance(uint32_t per_mille) { return rr(1000) < per_mille; }
 
+/* E-stop decisions draw from their own stream. */
+static uint64_t rs2;
+static uint32_t rr2(uint32_t n) {
+    rs2 ^= rs2 << 13;
+    rs2 ^= rs2 >> 7;
+    rs2 ^= rs2 << 17;
+    return n ? (uint32_t)(rs2 % n) : 0;
+}
+
 static pm_zone_timing_t T;
 static pm_zone_geom_t G;
 
@@ -79,6 +93,7 @@ typedef struct {
     int32_t ppm;
     uint16_t nvs_epoch;
     pm_holder_rec_t nvs;
+    bool nvs_estop;           /* the latched e-stop, restored at boot */
     uint32_t uncertain_since;
 } coord_t;
 
@@ -106,7 +121,9 @@ static uint32_t now_real;
 static struct {
     uint32_t loss, dup, delay, deliver, coord_crash, call_crash, reboot, replay;
     bool noncompliant;
+    uint32_t estop; /* latches per 10000 steps while not latched */
 } P;
+static uint32_t estop_since, estop_until; /* real times of the latch and the planned resume */
 
 /* Monitors. */
 static uint8_t mon_last_holder;
@@ -121,6 +138,7 @@ static struct {
     uint64_t ev[16], trans[5][5], alerts[4];
     uint64_t crash_mode[4], reboots, op_clear, op_move, entries, crossings[NV], stopped_in_zone;
     uint64_t x01_stale_release, dup_dropped, resend, release_decl;
+    uint64_t estops, estop_resumes, estop_restored, estop_waits;
 } K;
 
 #define HSET_BITS 22
@@ -218,6 +236,11 @@ static void coord_monitor(uint32_t lnow) {
     for (int i = 0; i < C.k.out_n; i++) {
         const pm_coord_out_t *o = &C.k.out[(C.k.out_head + i) % PM_COORD_OUTBOX];
         if (o->kind == PM_CO_GRANT && lnow - C.k.start_ms < T.t_grace_ms) fail("S4 grant within T_grace");
+        if (C.k.estop) {
+            if (o->kind == PM_CO_GRANT) fail("E-stop: GRANT while latched");
+            if (o->kind == PM_CO_STATUS && o->u.status.run_enable) fail("E-stop: run_enable 1 while latched");
+            if (o->kind == PM_CO_WAIT) K.estop_waits++;
+        }
         if (o->kind == PM_CO_CLEARANCE) { clears++; mon_cleared = true; }
         if (o->kind == PM_CO_ALERT && o->u.alert.code < 4) K.alerts[o->u.alert.code]++;
         if (o->kind != PM_CO_EVENT) continue;
@@ -303,8 +326,12 @@ static void coord_boot(void) {
     C.boot_real = now_real;
     C.uncertain_since = 0;
     pm_coord_init(&C.k, &T, &G, C.nvs_epoch, &C.nvs, c_now());
-    tr("coordinator boot epoch %u record %u/%08x/%08x", C.nvs_epoch, C.nvs.holder, (unsigned)C.nvs.prev,
-       (unsigned)C.nvs.cur);
+    if (C.nvs_estop) { /* restored before the first heartbeat, as the firmware does */
+        pm_coord_set_estop(&C.k, c_now(), true);
+        K.estop_restored++;
+    }
+    tr("coordinator boot epoch %u record %u/%08x/%08x%s", C.nvs_epoch, C.nvs.holder, (unsigned)C.nvs.prev,
+       (unsigned)C.nvs.cur, C.nvs_estop ? " e-stop restored" : "");
     coord_after_call();
 }
 
@@ -415,6 +442,8 @@ static void veh_control(int v) {
             x->laps++;
         }
     }
+    if (moved && !x->noncompliant && C.nvs_estop && now_real - estop_since > T.t_ctl_ms + DT)
+        fail("E-stop: vehicle moved more than T_ctl after the latch");
     if (moved || !x->committed || x->exited_called) x->stuck_since = now_real;
     if (pm_client_phase(c) == PM_CL_STOPPED_IN_ZONE) K.stopped_in_zone++;
 }
@@ -501,6 +530,7 @@ static uint64_t abstract_state(void) {
     h = h * 2 + (C.k.rec.prev == C.k.rec.cur);
     h = h * 2 + C.k.release_seen;
     h = h * 2 + C.k.intrusion;
+    h = h * 2 + C.nvs_estop;
     h = h * 4 + (C.k.queue_n > 3 ? 3 : C.k.queue_n);
     for (int v = 0; v < NV; v++) {
         veh_t *x = &V[v];
@@ -567,6 +597,10 @@ static void walk(uint64_t seed, uint32_t seconds) {
     P.reboot = chance(500) ? 1 : 0;
     P.replay = chance(500) ? 5 : 0;
     P.noncompliant = chance(150);
+    rs2 = seed * 0xD1B54A32D192ED03ull + 0x8CB92BA72F3D8DD7ull;
+    if (!rs2) rs2 = 1;
+    static const uint32_t estop[] = {0, 0, 2, 6};
+    P.estop = estop[rr2(4)];
     memset(V, 0, sizeof V);
     memset(&C, 0, sizeof C);
     nnet = nreplay = replay_i = 0;
@@ -594,6 +628,22 @@ static void walk(uint64_t seed, uint32_t seconds) {
     for (uint32_t steps = seconds * 1000u / DT; steps && !violated; steps--) {
         now_real += DT;
         K.steps++;
+        /* Emergency stop: latched at the coordinator (when it is up to hear it), resumed later. */
+        if (P.estop && C.alive && !C.nvs_estop && rr2(10000) < P.estop) {
+            C.nvs_estop = true;
+            estop_since = now_real;
+            estop_until = now_real + 300 + rr2(12000);
+            K.estops++;
+            tr("e-stop latched");
+            pm_coord_set_estop(&C.k, c_now(), true);
+            coord_after_call();
+        } else if (C.nvs_estop && C.alive && now_real >= estop_until) {
+            C.nvs_estop = false;
+            K.estop_resumes++;
+            tr("e-stop resumed");
+            pm_coord_set_estop(&C.k, c_now(), false);
+            coord_after_call();
+        }
         /* Restarts and faults. */
         if (!C.alive && now_real >= C.down_until) coord_boot();
         else if (C.alive && rr(2000) < P.coord_crash) coord_crash(3);
@@ -728,6 +778,9 @@ int main(int argc, char **argv) {
            " stuck %" PRIu64 "\n",
            K.entries, K.crossings[0], K.crossings[1], K.op_clear, K.op_move, K.alerts[PM_ALERT_INTRUSION],
            K.alerts[PM_ALERT_HOLDER_LOST], K.alerts[PM_ALERT_STUCK_IN_ZONE]);
+    printf("e-stops %" PRIu64 ", resumes %" PRIu64 ", restored after a coordinator restart %" PRIu64
+           ", WAITs while latched %" PRIu64 "\n",
+           K.estops, K.estop_resumes, K.estop_restored, K.estop_waits);
     printf("transitions:");
     for (int a = 0; a < 5; a++)
         for (int b = 0; b < 5; b++)

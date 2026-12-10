@@ -292,7 +292,7 @@ static uint8_t others_outside(const pm_coord_t *c, int i, uint32_t now) {
 
 /* S2a, for a new holder in FREE. Returns WAIT_OK or a WAIT reason. */
 static uint8_t safety_predicate(const pm_coord_t *c, int i, uint32_t now) {
-    if (c->state != PM_ZS_FREE || !c->inputs_healthy) return PM_WAIT_OCCUPANCY_UNCERTAIN;
+    if (c->state != PM_ZS_FREE || !c->inputs_healthy || c->estop) return PM_WAIT_OCCUPANCY_UNCERTAIN;
     if (occ_now(c, i, now) == PM_OCC_UNKNOWN || c->mob[i].e.state != PM_STATE_VALID)
         return PM_WAIT_REQUESTER_POSE_INVALID;
     if (c->intrusion) return PM_WAIT_INTRUSION;
@@ -302,7 +302,7 @@ static uint8_t safety_predicate(const pm_coord_t *c, int i, uint32_t now) {
 /* S2b, renewal and evacuation for the current or last holder. */
 static uint8_t holder_predicate(const pm_coord_t *c, int i, uint32_t presented, uint32_t now) {
     if (c->state == PM_ZS_BOOT_GRACE) return PM_WAIT_BOOT_GRACE;
-    if (!c->inputs_healthy) return PM_WAIT_OCCUPANCY_UNCERTAIN;
+    if (!c->inputs_healthy || c->estop) return PM_WAIT_OCCUPANCY_UNCERTAIN;
     if (c->rec.holder != c->g.mobile[i].id || presented == PM_LEASE_NONE ||
         (presented != c->rec.prev && presented != c->rec.cur))
         return PM_WAIT_OCCUPANCY_UNCERTAIN; /* a NONE slot never matches */
@@ -423,6 +423,10 @@ void pm_coord_on_request(pm_coord_t *c, uint32_t now_ms, const pm_rx_t *rx,
         if (!q->used || q->src != rx->src || q->req_id != m->req_id) continue;
         if (!q->ended && c->state == PM_ZS_GRANTED && c->rec.holder == rx->src &&
             c->rec.cur == q->grant.lease_id) {
+            if (c->estop) { /* no GRANT leaves under an emergency stop, not even a re-send */
+                send_wait(c, now_ms, rx->src, m->req_id, PM_WAIT_OCCUPANCY_UNCERTAIN);
+                return;
+            }
             ev(c, now_ms, PM_EV_GRANT_RESEND, rx->src, 0, 0, q->grant.lease_id, m->req_id);
             send_grant(c, now_ms, rx->src, &q->grant); /* unchanged: same lease_id and lease_ms */
         } else {
@@ -578,7 +582,7 @@ static void send_status(pm_coord_t *c, uint32_t now) {
     s->lease_id = c->rec.cur;
     s->lease_remaining_ms =
         (c->state == PM_ZS_GRANTED && !pm_time_ge(now, c->lease_end_ms)) ? c->lease_end_ms - now : 0;
-    s->run_enable = (c->run_enable && c->inputs_healthy) ? 1 : 0;
+    s->run_enable = (c->run_enable && c->inputs_healthy && !c->estop) ? 1 : 0;
     s->queue_n = c->queue_n;
     for (uint8_t i = 0; i < c->queue_n; i++) s->queue[i] = c->queue_id[i];
     s->health_n = c->g.n_mobiles;
@@ -587,6 +591,16 @@ static void send_status(pm_coord_t *c, uint32_t now) {
         s->health[i].health = occ_now(c, i, now) == PM_OCC_UNKNOWN ? PM_HEALTH_LOST : c->mob[i].e.state;
     }
     push(c, &o);
+}
+
+void pm_coord_set_estop(pm_coord_t *c, uint32_t now_ms, bool on) {
+    bool was = c->estop;
+    c->estop = on;
+    if (on && !was) { /* withdraw run_enable now rather than at the next heartbeat */
+        advance(c, now_ms);
+        send_status(c, now_ms);
+        c->next_hb_ms = now_ms + c->t.hb_ms;
+    }
 }
 
 void pm_coord_tick(pm_coord_t *c, uint32_t now_ms) {

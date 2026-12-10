@@ -80,6 +80,10 @@ nested `pose` struct in C and flat `pose_*` keys in Python and the vectors.
   lease_id), acked_type = 0x35. Any RELEASE copy is therefore acknowledged by the same ACK. It is
   broadcast (dst 255), so a mesh layer that matches unicast ACKs against its own pending commands
   by (epoch, seq) never consumes or mismatches it; clients filter on acked_origin.
+- COMMAND (0x34): command_id u16, target u8 (255 = every node), opcode u8, args_len u8 (0..200),
+  args. The payload is exactly 5 + args_len bytes. Opcode 1 STOP carries one argument, the reason
+  u8. Receivers act on a command once per (header origin, origin_epoch, command_id) (IF-WIRE 4.6);
+  `core/coord/pm_stop.h` is the STOP receiver of the coordinator and the car.
 
 ## Zone enumerations (normative)
 
@@ -94,6 +98,8 @@ Defined as `PM_*` constants in `pm_wire.h`, as module constants and the `ENUMS` 
 | ZONE_CLEARANCE `basis` | 1 RELEASE+POSITION, 2 RESTART+POSITION, 3 OPERATOR |
 | ZONE_STATUS health entry `health` | 0 LOST, 1 DEGRADED, 2 VALID (coordinator's view of the mobile's estimate; stale reports LOST) |
 | ACK `status` | 0 OK, 1 IGNORED (received, deliberately not acted on, e.g. a RELEASE for a lease that is not current) |
+| COMMAND `opcode` | 1 STOP |
+| STOP reason (`args[0]`) | 1 EMERGENCY_BUTTON, 2 OPERATOR |
 - Serial framing: `COBS([link_type u8][flags u8][len u16][payload][crc16]) 0x00`. CRC-16/CCITT-FALSE
   (poly 0x1021, init 0xFFFF; check value 0x29B1 for "123456789") over link_type..payload, stored
   little-endian. Link types: 1 MESH_FRAME, 2 BRIDGE_STATUS, 3 HOST_CMD, 4 HOST_TELEMETRY, 5 LOG.
@@ -101,5 +107,6 @@ Defined as `PM_*` constants in `pm_wire.h`, as module constants and the `ENUMS` 
 
 ## Not yet covered
 
-REFERENCE_INFO, ROUTE_INFO, HEALTH, TIME_BEACON, INTENT, COMMAND, ZONE_ALERT,
-GATED_MESSAGE, FRAGMENT, TRACE_EVENT and the bridge envelope.
+REFERENCE_INFO, ROUTE_INFO, HEALTH, TIME_BEACON, INTENT, ZONE_ALERT,
+GATED_MESSAGE, FRAGMENT, TRACE_EVENT and the bridge envelope. COMMAND opcodes other than STOP are
+encoded and decoded but have no defined arguments.

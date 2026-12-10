@@ -58,7 +58,8 @@ nSLEEP (GPIO6, wired to the STBY pin of both DRV8833 modules) is the hardware cu
 - The ISR path is IRAM-only (register writes for nSLEEP, `run_wd` linked into IRAM by `main/linker.lf`), so it also runs while the flash cache is off during NVS writes.
 - Driver fault: on a board that brings nFAULT out (`CAR_PIN_NFAULT`), a falling edge on it while the drivers are awake drops nSLEEP from a GPIO ISR and latches FAULT_DRIVER, and the control task also latches on nFAULT held low while awake. The 16-pin DRV8833 modules on the car controller board have no nFAULT pin, so `CAR_PIN_NFAULT` is -1 and the input is off: a driver that shuts a bridge down for over-current or over-temperature is not reported as such, and the stalled wheels latch FAULT_STALL instead.
 - Stall: a wheel of a side driven at 30 % duty or more that does not turn in the commanded direction for 1 s, or a side below 20 % of its closed-loop target for 1 s, latches FAULT_STALL. Every wheel is checked on its own, so a blocked wheel, a motor wired backwards or a dead encoder cannot hide behind the side mean.
-- A latched fault (stall or driver) drops nSLEEP and disarms; the next arm clears it.
+- A latched fault (stall, driver or e-stop) drops nSLEEP and disarms; the next arm clears it.
+- Emergency stop: a COMMAND STOP for every node (target 255) or for the car's node ID, from any node, is taken once per command (copies of one press are ignored). The mesh task expires run_enable and drops nSLEEP at once, latches FAULT_ESTOP, sets STOP (the state machine goes to STOPPED, or STOPPED_IN_ZONE inside the zone) and disarms. The car moves again only after an operator `arm` (CLI or ARM button), which clears the fault and STOP, and a fresh run_enable: the coordinator holds run_enable at 0 until its own e-stop latch is cleared on the coordinator. `report` times the halt from the STOP; `status` shows `faults=0x10 estop` and the last STOP in the link block.
 - The task watchdog resets the chip if the control task hangs; a reset leaves nSLEEP low.
 - Brown-out detection is on; a brown-out reset leaves nSLEEP low.
 
@@ -113,7 +114,7 @@ GPIO37 drives the LED through 330 ohm to GND:
 | short flash every 2 s | disarmed, arming possible |
 | 1 Hz blink | disarmed, arming refused (rail off, battery low, sense not running, nFAULT low) |
 | on | armed |
-| 5 Hz blink | latched stall or driver fault (disarmed; arm to clear) |
+| 5 Hz blink | latched stall, driver or e-stop fault (disarmed; arm to clear) |
 
 `CAR_STATUS_LED 0` leaves the pin unused.
 
@@ -144,6 +145,7 @@ The car joins the ESP-NOW mesh as a leaf (`pm_net`, role CAR, no relaying) and r
 - **Position (own, `uwb on`)**: the car is its own estimator (see BU03 on the car). Received records about the car are dropped, so the coordinator never sees two sources for one vehicle; it keeps the newest of any.
 - **Entry (X-01)**: before entry the lease counts only while the client's `may_enter` holds (the latest ZONE_STATUS names this car as holder of its own lease_id, enough lease time, fresh coordinator) and the latest own position is VALID and younger than t_occ. A stale, DEGRADED or missing position keeps the car at the line.
 - **Lease**: the client retransmits, renews at half the lease while inside, asks for an evacuation lease when it stops in the zone, and retransmits RELEASE until the broadcast ACK. The state machine reports entering (CROSSING) and giving up before entry (stopped from APPROACH or WAIT_AT_LINE).
+- **Emergency stop**: a COMMAND STOP (target 255 or the car) from any node stops and disarms the car (see Safety design). It does not depend on the coordinator: the car acts on it directly, and the coordinator's run_enable = 0 hold comes in addition.
 - **Settings** (NVS namespace `proximesh`, applied after a reset): `set node_id <1-239>` (default 6, the car ID the coordinator registers) and `set channel <1-13>` (default 1, the same on every node). `status` prints the link block: coordinator heartbeat, client phase, lease, position age and counters.
 
 ## BU03 on the car

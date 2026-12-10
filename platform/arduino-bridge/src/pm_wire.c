@@ -406,3 +406,21 @@ int pm_serial_decode(const uint8_t *in, size_t n, uint8_t *link_type,
     if (len) memcpy(payload, raw + 4, len);
     return (int)len;
 }
+
+/* ---- COMMAND: [command_id u16][target u8][opcode u8][args_len u8][args] ---- */
+int pm_command_encode(const pm_command *m, uint8_t *out, size_t cap) {
+    W w = {out, cap, 0, 0};
+    if (m->args_len > PM_CMD_MAX_ARGS) return PM_E_FIELD;
+    w16(&w, m->command_id); w8(&w, m->target); w8(&w, m->opcode); w8(&w, m->args_len);
+    for (unsigned i = 0; i < m->args_len; i++) w8(&w, m->args[i]);
+    return wend(&w);
+}
+int pm_command_decode(const uint8_t *in, size_t len, pm_command *m) {
+    R r = {in, len, 0, 0};
+    m->command_id = (uint16_t)r16(&r); m->target = (uint8_t)r8(&r);
+    m->opcode = (uint8_t)r8(&r); m->args_len = (uint8_t)r8(&r);
+    if (r.err) return r.err;
+    if (m->args_len > PM_CMD_MAX_ARGS) return PM_E_FIELD;
+    for (unsigned i = 0; i < m->args_len; i++) m->args[i] = (uint8_t)r8(&r);
+    return rend(&r);
+}

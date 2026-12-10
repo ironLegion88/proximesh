@@ -8,6 +8,9 @@
  * state machine events; a mutex serialises access to the client.
  * When the car is its own position estimator (uwb.h), the task also hands nav's ROUTE_1D
  * estimate to the client every CAR_POS_PERIOD_MS and broadcasts it as POSITION_EST.
+ * A COMMAND STOP for every node or for the car (emergency stop) drops nSLEEP and expires
+ * run_enable from this task at once, latches FAULT_ESTOP, sets STOP and disarms: the car
+ * moves again only after an operator `arm` and a fresh run_enable from the coordinator.
  *
  * NVS namespace "proximesh" (shared with pm_espnow and the node app): node_id (default
  * DEMO_CAR_ID), channel (default 1), net_id (default 1), epoch (incremented at boot).
@@ -19,6 +22,7 @@
 
 #include "car_config.h"
 #include "car_coord.h"
+#include "car_ctl.h"
 #include "car_link.h"
 #include "demo_registration.h"
 #include "esp_log.h"
@@ -51,6 +55,8 @@ static uint32_t s_rx_delay_ms;
 static volatile uint32_t s_feeds, s_feed_late, s_withdrawn, s_send_fail, s_nbrs;
 static volatile uint32_t s_pos_tx, s_pos_fail;
 static uint8_t s_pos_seq;
+static pm_stop_t s_last_stop; /* the latest STOP taken; written by the mesh task only */
+static volatile uint32_t s_last_stop_ms;
 static int s_links_pend = -1; /* pm_net is owned by the mesh task: a new link list waits here (under lock) */
 static uint8_t s_links_pend_ids[PM_NET_MAX_LINKS];
 
@@ -95,12 +101,30 @@ int car_link_cfg_set(const char *key, long v) {
 static int io_send(void *ctx, const uint8_t *f, size_t n) { (void)ctx; return pm_espnow_send(f, n); }
 static uint32_t io_random(void *ctx) { (void)ctx; return esp_random(); }
 
+/* Emergency stop: drivers off and run_enable gone before anything else, then the latch. */
+static void estop(const pm_stop_t *st, uint32_t now) {
+    safety_expire_now();       /* nSLEEP low now; 'report' times the halt from here */
+    safety_fault(FAULT_ESTOP); /* no driver enable until an arm clears it */
+    g_ctl.stop_cmd = true;     /* state machine: STOPPED, or STOPPED_IN_ZONE inside the zone */
+    car_disarm();
+    s_last_stop = *st;
+    s_last_stop_ms = now;
+    ESP_LOGW(TAG, "EMERGENCY STOP from node %u (cmd %04x, reason %s, %u hops, age %u ms): drivers off, disarmed; "
+             "'arm' after the coordinator resumes", (unsigned)st->origin, (unsigned)st->command_id,
+             pm_stop_reason_name(st->reason), (unsigned)st->hop_count, (unsigned)st->age_ms);
+}
+
 static void io_deliver(void *ctx, const pm_header *h, const uint8_t *p, size_t n) {
     (void)ctx;
     car_coord_act_t a;
+    uint32_t now = now_ms();
     lock();
-    car_coord_on_frame(&s_k, now_ms(), h, s_rx_delay_ms, p, n, &a);
+    car_coord_on_frame(&s_k, now, h, s_rx_delay_ms, p, n, &a);
     unlock();
+    if (a.estop == PM_STOP_NEW) {
+        estop(&a.stop, now);
+        return;
+    }
     if (a.feed_run) {
         if (safety_feed_run_enable(CAR_T_CTL_MS, a.wire_age_ms, a.u_ms)) s_feeds++;
         else s_feed_late++; /* age + u >= T_ctl: run_enable expired instead */
@@ -355,4 +379,10 @@ void car_link_print(void) {
     printf("  run_enable: fed=%" PRIu32 " late=%" PRIu32 " withdrawn=%" PRIu32 "; foreign=%" PRIu32 " sendfail=%" PRIu32
            " rx=%" PRIu32 " txfail=%" PRIu32 " radiodrop=%" PRIu32 "\n", s_feeds, s_feed_late, s_withdrawn,
            k.n_foreign, s_send_fail, ns->rx_frames, ns->tx_fail, pm_espnow_rx_dropped());
+    if (k.stop.n_new)
+        printf("  e-stop: taken=%" PRIu32 " copies=%" PRIu32 " other=%" PRIu32 "; last from node %u cmd %04x reason %s"
+               " %" PRIu32 " ms ago\n", k.stop.n_new, k.stop.n_repeat, k.stop.n_other, (unsigned)s_last_stop.origin,
+               (unsigned)s_last_stop.command_id, pm_stop_reason_name(s_last_stop.reason), now - s_last_stop_ms);
+    else
+        printf("  e-stop: none taken (other COMMANDs %" PRIu32 ")\n", k.stop.n_other);
 }

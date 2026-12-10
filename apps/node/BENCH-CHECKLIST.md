@@ -80,7 +80,30 @@ the `flood`/`ping` traffic started on other boards) with `type`, `origin`, `tx_n
 
 Unplug and replug the USB cable: the node keeps relaying while no host is attached.
 
-## 5. Record
+## 5. Emergency-stop button
+
+Any node can be the e-stop node: its BOOT button then sends a COMMAND STOP to every node. It is off by
+default. On the chosen board's USB console:
+
+    set estop on         (applies at once and is stored; `set estop off` turns it off)
+    estop                (shows on/off and the firings since boot)
+
+A short press of BOOT (or `estop fire` on the console, which sends exactly the same STOP and refuses
+while the button is off) logs on the host link:
+
+    estop: FIRED by BOOT button t=... ms: STOP to every node, cmd 2a51, 3 copies 150 ms apart, hop limit 6
+    estop: STOP cmd 2a51 copy 1/3 sent t=... ms seq=...
+    estop: STOP cmd 2a51 copy 2/3 sent ...
+    estop: STOP cmd 2a51 copy 3/3 sent ...
+
+The press fires once it has been held 30 ms; holding it longer sends nothing more, and the next press
+needs a release. A button held at boot or when `set estop on` is typed fires only after a release.
+On a bridge board the same lines arrive as LOG records. With a coordinator on the mesh, its console
+shows `D <ms> ESTOP LATCH origin=<this node> ... reason=EMERGENCY_BUTTON` and then `ESTOP COPY` for
+the other copies; clear it on the coordinator (BOOT held 2 s or `resume`). The `status` line ends
+with `estop=on`; `estop` shows the firings, copies sent and send failures.
+
+## 6. Record
 
 Note board IDs, positions, hop counts and counts of `rx` lines per flood, and the `status` output
 of each board at the end. Report any board whose `dlv` is not equal to the number of floods sent.

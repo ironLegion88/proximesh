@@ -15,6 +15,8 @@
  *    holds (the latest ZONE_STATUS names this car as holder of its own lease_id) and the
  *    latest own position is VALID and younger than t_occ. Stale or missing positions keep
  *    the car at the line.
+ *  - Emergency stop: a COMMAND STOP from any node for every node (target 255) or for this car
+ *    is reported once per command (pm_stop.h); the caller stops the car and disarms it.
  */
 #ifndef CAR_COORD_H
 #define CAR_COORD_H
@@ -24,6 +26,7 @@
 #include <stdint.h>
 
 #include "pm_client.h"
+#include "pm_stop.h"
 
 typedef struct {
     uint8_t car_id;      /* own node ID: REQUEST vehicle, POSITION_EST target */
@@ -41,6 +44,7 @@ typedef struct {
     int32_t pos_s_mm;
     uint32_t pos_acq_ms; /* local time the estimate was taken (receipt - age bound) */
     uint32_t n_status, n_pos, n_pos_drop, n_foreign;
+    pm_stop_rx_t stop;
 } car_coord_t;
 
 /* What the caller does after a frame. */
@@ -52,6 +56,8 @@ typedef struct {
     bool pos;             /* new own route position for nav */
     float pos_s_m;
     uint32_t pos_age_ms;  /* age bound of the estimate at receipt */
+    int estop;            /* PM_STOP_NEW: stop and disarm now; PM_STOP_REPEAT: a copy of one taken */
+    pm_stop_t stop;       /* what the STOP carried, with estop set */
 } car_coord_act_t;
 
 /* Inputs of the car state machine that come from the link (car_link_status_t). */

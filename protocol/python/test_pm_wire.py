@@ -14,6 +14,11 @@ def load(name):
         return json.load(f)
 
 
+def as_json(fields):
+    """Decoded fields as the vectors hold them: bytes values (COMMAND args) become lists of ints."""
+    return {k: list(v) if isinstance(v, (bytes, bytearray)) else v for k, v in fields.items()}
+
+
 class MessageVectors(unittest.TestCase):
     def test_messages(self):
         vecs = load("messages.json")
@@ -23,7 +28,7 @@ class MessageVectors(unittest.TestCase):
                 payload = bytes.fromhex(v["payload_hex"])
                 self.assertEqual(w.MESSAGES[v["msg"]][0], v["type"])
                 self.assertEqual(w.encode_message(v["msg"], v["fields"]), payload)
-                self.assertEqual(w.decode_message(v["msg"], payload), v["fields"])
+                self.assertEqual(as_json(w.decode_message(v["msg"], payload)), v["fields"])
 
     def test_wrong_length_rejected(self):
         for v in load("messages.json"):
@@ -77,6 +82,47 @@ class NeighborReport(unittest.TestCase):
                  lifetime_ms=w.NR_LIFETIME_MS, origin_epoch=0)
         h2, p2 = w.decode_frame(w.encode_frame(h, p))
         self.assertEqual((h2["type"], h2["hop_limit"], p2), (0x02, 4, p))
+class CommandMessage(unittest.TestCase):
+    def test_stop_layout(self):
+        p = w.encode_message("COMMAND", dict(command_id=0x1234, target=w.CMD_TARGET_ALL, opcode=w.OP_STOP,
+                                             args=bytes([w.STOP_EMERGENCY_BUTTON])))
+        self.assertEqual(p, bytes([0x34, 0x12, 0xFF, 0x01, 0x01, 0x01]))
+        m = w.decode_message("COMMAND", p)
+        self.assertEqual(m, dict(command_id=0x1234, target=255, opcode=1, args=b"\x01"))
+        self.assertEqual(w.MESSAGES["COMMAND"][0], 0x34)
+
+    def test_vectors_present(self):
+        names = {v["name"] for v in load("messages.json") if v["msg"] == "COMMAND"}
+        self.assertTrue({"command_stop_all", "command_no_args", "command_max_args"} <= names)
+        self.assertIn("frame_command_stop_all", {f["name"] for f in load("frames.json")})
+
+    def test_args_bound(self):
+        base = dict(command_id=1, target=7, opcode=w.OP_STOP)
+        self.assertEqual(len(w.encode_message("COMMAND", dict(base, args=bytes(200)))), 205)
+        with self.assertRaises(w.WireError):
+            w.encode_message("COMMAND", dict(base, args=bytes(201)))
+        too_long = bytes([1, 0, 7, 1, 201]) + bytes(201)
+        with self.assertRaises(w.WireError):
+            w.decode_message("COMMAND", too_long)
+
+    def test_args_len_must_match(self):
+        p = bytes([1, 0, 255, 1, 2, 1])  # args_len 2, one byte present
+        with self.assertRaises(w.WireError):
+            w.decode_message("COMMAND", p)
+        with self.assertRaises(w.WireError):
+            w.decode_message("COMMAND", bytes([1, 0, 255, 1]))  # no args_len byte
+        self.assertEqual(w.decode_message("COMMAND", bytes([1, 0, 255, 1, 0]))["args"], b"")
+
+    def test_bad_fields(self):
+        for bad in (dict(command_id=70000, target=1, opcode=1, args=b""),
+                    dict(command_id=1, target=256, opcode=1, args=b""),
+                    dict(command_id=1, target=1, opcode=1, args=[300])):
+            with self.assertRaises(w.WireError):
+                w.encode_message("COMMAND", bad)
+
+    def test_enums(self):
+        self.assertEqual(w.ENUMS["command_opcode"], {"STOP": 1})
+        self.assertEqual(w.ENUMS["stop_reason"], {"EMERGENCY_BUTTON": 1, "OPERATOR": 2})
 
 
 class FrameVectors(unittest.TestCase):
