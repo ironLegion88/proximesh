@@ -26,13 +26,15 @@ POSE_QUALITY = {0: "LOST", 1: "DEGRADED", 2: "VALID"}
 ROUTE_1D = 3
 # ASSUMED numbering (listing order of protocol/IF-COORDINATION): zone_state 0..4.
 ZONE_STATES = ("BOOT_GRACE", "FREE", "GRANTED", "CLEARING", "UNCERTAIN")
-# ASSUMED numbering (listing order of IF-COORDINATION WAIT reasons): 1..6.
-WAIT_REASONS = {1: "GRANTED_OTHER", 2: "OCCUPANCY_UNCERTAIN", 3: "REQUESTER_POSE_INVALID",
-                4: "BOOT_GRACE", 5: "INTRUSION", 6: "QUEUE"}
+# WAIT reasons as numbered in protocol/README.md and pm_wire.ENUMS (0..5).
+WAIT_REASONS = {v: k for k, v in pw.ENUMS["wait_reason"].items()}
 RELEASE_REASONS = {1: "EXITED", 2: "ABORTED_BEFORE_ENTRY"}
 CLEARANCE_BASIS = {1: "RELEASE+POSITION", 2: "RESTART+POSITION", 3: "OPERATOR"}
 
 _MEMORY = 64  # bound on the req_id -> mobile and lease_id -> mobile maps
+# The bridge wraps each heard frame in the IF-WIRE 4.7 envelope: rx time (u32 us), queue delay (u16 us), sender MAC
+# (6), RSSI (i8), channel (u8) and the frame length (u8), then the frame (apps/node/tools/pm_bridge_dump.py reads it).
+_ENVELOPE = 15
 MAGIC_BYTES = pw.MAGIC.to_bytes(2, "little")
 LINK_NAMES = {pw.LINK_MESH_FRAME: "MESH_FRAME", pw.LINK_BRIDGE_STATUS: "BRIDGE_STATUS",
               pw.LINK_HOST_CMD: "HOST_CMD", pw.LINK_HOST_TELEMETRY: "HOST_TELEMETRY",
@@ -101,7 +103,7 @@ class PmWireDecoder:
     def _decode_serial(self, raw: bytes) -> list[dict]:
         link_type, _flags, body = _link_body(raw)
         if link_type == pw.LINK_MESH_FRAME:
-            return self._decode_frame(body)
+            return self._decode_frame(self._unwrap(body))
         if link_type == pw.LINK_BRIDGE_STATUS or link_type == pw.LINK_HOST_TELEMETRY:
             # No payload layout is defined for these link types yet; keep them visible, unparsed.
             return [{"type": "ingest.unknown", "payload": {
@@ -113,6 +115,14 @@ class PmWireDecoder:
         return [{"type": "ingest.unknown", "payload": {
             "link_type": link_type, "link": LINK_NAMES.get(link_type, f"LINK_{link_type}"),
             "raw_hex": body.hex(), "len": len(body)}}]
+
+    @staticmethod
+    def _unwrap(body: bytes) -> bytes:
+        """The frame inside a bridge envelope; a body that is already a bare frame is returned as it is."""
+        if (len(body) > _ENVELOPE and body[_ENVELOPE - 1] == len(body) - _ENVELOPE
+                and body[_ENVELOPE:_ENVELOPE + 2] == MAGIC_BYTES):
+            return body[_ENVELOPE:]
+        return body
 
     def _decode_frame(self, payload: bytes) -> list[dict]:
         try:
