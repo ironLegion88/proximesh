@@ -17,7 +17,7 @@ from build123d import export_step, export_stl
 import checks
 import params as P
 import render
-from assembly import ROLE, box_items, full_items, to_compound
+from assembly import ROLE, box_items, exploded_box_items, exploded_items, full_items, to_compound
 from clamp_tab import build_tab
 from clamp_tab import print_pose as tab_pose
 from layout import BoxLayout, stand_stack
@@ -95,6 +95,13 @@ def main(argv: list[str]) -> None:
             render.render([(s, colours[c]) for n, s, c in box if n != "lid"] + [(lay.rf_keepout(), "keepout", 0.25)],
                           OUT / "preview" / f"kit_box_{variant}_rf_keepout.png", view=(15, -75),
                           title=f"kit box {variant}: antenna keep-out (red)", size=(7, 7))
+            # exploded views, seen from the UWB board's side (the DWM box is mirrored)
+            render.render([(s, colours[c]) for _, s, c in exploded_box_items(variant, label)],
+                          OUT / "preview" / f"kit_box_{variant}_exploded.png", view=(22, -125 if variant == "dwm" else -55),
+                          title=f"kit box {variant}, exploded", size=(8, 8))
+            ex, _ = exploded_items(variant, label, TARGET[variant])
+            render.render([(s, colours[c]) for _, s, c in ex], OUT / "preview" / f"{ROLE[variant]}_{label}_exploded.png",
+                          view=(15, -125 if variant == "dwm" else -55), title=f"{ROLE[variant]} {label}, exploded", size=(8, 11))
         print(f"{time.time() - t0:6.1f} s  assembly {variant}")
 
     result = checks.run()

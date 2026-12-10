@@ -87,6 +87,13 @@ eSUN PETG+ (white) on the Creality K1C, stock 0.4 mm nozzle:
 
 ## Assembly
 
+| Anchor box (DWM3001CDK), exploded | Lane box (BU03-Kit), exploded |
+|---|---|
+| ![Anchor box exploded](out/preview/kit_box_dwm_exploded.png) | ![Lane box exploded](out/preview/kit_box_bu03_exploded.png) |
+
+Whole stations: [`anchor_A1_exploded.png`](out/preview/anchor_A1_exploded.png) and
+[`lane_LANE_exploded.png`](out/preview/lane_LANE_exploded.png); assembled: `anchor_A1_assembly.png`, `lane_LANE_assembly.png`.
+
 1. Remove brims. Press the heat-set inserts with the soldering iron (about 230 C for PETG, straight, let
    them cool before loading): four M3 x 4 into the tray's lid ears (from the open front), two M3 x 4 into the
    tray's bottom from below (they sit in the pads inside the bottom wall), two M4 x 6 into each spigot (segments and heads).
@@ -153,7 +160,9 @@ eSUN PETG+ (white) on the Creality K1C, stock 0.4 mm nozzle:
   standoff height) stops the board tipping back. L fences outside the outline locate it at the top corners and
   along the long edges, none along the USB edge. The 22 mm behind the board is the Dupont keep-out: the header
   plastic, the pins and the housings on any back pin are modelled and checked against the printed parts.
-- The lid captures the UPS.
+- The HW-465A has no screws. It sits on four 5 mm corner pads on the back wall, with L fences 0.5 mm outside its
+  outline at each corner that stop it sliding sideways or along its length (USB-C plug in or out). The lid's
+  inner face is 1 mm above the 18650 holders, so once the lid is on, the board cannot leave the pads.
 - The lid is 0.44 mm thin over the UWB board's LEDs (`led_window`), so they show through the white PETG.
 - The lid screws go into ears outside the side walls, so no screw boss takes room inside the box.
 - Windows in the back wall behind both boards: air for the UPS while charging and less to print.

@@ -79,6 +79,32 @@ def full_items(variant: str, label: str, target: float, switch: str = "toggle"):
     return stand + [(n, move * s, c) for n, s, c in box_items(variant, label, switch)], st
 
 
+# Exploded views: box items move towards the front (-y) by name prefix; stand pieces move apart along z
+EXPLODE_Y = (("lid", -120.0), ("clamp_tab", -80.0), ("uwb_", -50.0), ("ups", -22.0), ("cell", -22.0))
+STAND_GAP = 45.0
+
+
+def explode_offset(name: str) -> float:
+    for prefix, dy in EXPLODE_Y:
+        if name.startswith(prefix):
+            return dy
+    return 0.0
+
+
+def exploded_box_items(variant: str, label: str, switch: str = "toggle"):
+    """Box items in the box frame, pulled apart towards the front: tray and switch, UPS with its cell, UWB board,
+    clamp tabs, lid."""
+    return [(n, Pos(0, explode_offset(n), 0) * s, c) for n, s, c in box_items(variant, label, switch)]
+
+
+def exploded_items(variant: str, label: str, target: float, switch: str = "toggle"):
+    """The whole station in the world frame with the stand pieces apart along z and the box exploded above them."""
+    stand, st = stand_items(variant, target)
+    out = [(n, Pos(0, 0, i * STAND_GAP) * s, c) for i, (n, s, c) in enumerate(stand)]
+    move = Pos(0, 0, len(stand) * STAND_GAP) * box_to_world(variant, st)
+    return out + [(n, move * s, c) for n, s, c in exploded_box_items(variant, label, switch)], st
+
+
 def to_compound(items, label: str) -> Compound:
     children = []
     for name, shape, colour in items:
