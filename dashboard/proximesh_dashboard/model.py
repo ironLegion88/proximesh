@@ -73,6 +73,7 @@ class DashboardState:
         self.zone = Zone()
         self.alerts: list[dict] = []
         self.log: deque = deque(maxlen=40)
+        self.bridge_log: deque = deque(maxlen=60)   # the bridge's own LOG text, kept apart from the event log
         self.provenance: dict = {"origin": None, "replay": None}
         self.event_count = 0
         self.heard: dict[str, dict] = {}        # node id -> {rx_ms, hop_count} from frames it originated
@@ -113,6 +114,10 @@ class DashboardState:
     def _log(self, t, typ, p):
         if typ in ("pose.est", "node.status", "zone.state", "link.neighbor", "node.neighbors"):
             return  # periodic traffic stays out of the event log
+        if typ == "ingest.unknown" and p.get("link") == "LOG":
+            # The bridge logs every frame it hears; shown only behind the page's bridge-debug toggle.
+            self.bridge_log.appendleft({"t_ms": t, "text": str(p.get("text") or "").strip()})
+            return
         self.log.appendleft({"t_ms": t, "type": typ, "text": _summary(typ, p)})
 
     def _on_node_status(self, e, p, t):
@@ -355,9 +360,19 @@ class DashboardState:
                 "venue_nodes": venue_nodes, "unlisted_nodes": unlisted, "graph": graph,
                 "stop": self.stop_view(now_ms),
                 "alerts": list(reversed(self.alerts))[:12],
-                "log": [{**l, "age_ms": round(now_ms - l["t_ms"])} for l in self.log]}
+                "log": [{**l, "age_ms": round(now_ms - l["t_ms"])} for l in self.log],
+                "bridge_log": [{**l, "age_ms": round(now_ms - l["t_ms"])} for l in self.bridge_log]}
 
 
 def _summary(typ, p):
+    """One line for the event log; never empty, so an unrecognised frame still says what it was."""
     keys = ("mobile", "zone_id", "lease_id", "reason", "code", "basis", "detail", "queue_pos")
-    return " ".join(f"{k}={p[k]}" for k in keys if p.get(k) is not None)
+    text = " ".join(f"{k}={p[k]}" for k in keys if p.get(k) is not None)
+    if text:
+        return text
+    if typ == "ingest.unknown":
+        what = f"link={p['link']}" if p.get("link") else f"type=0x{p['type']:02x}" if isinstance(p.get("type"), int) else "unknown"
+        return f"{what} len={p.get('len', '?')}"
+    if typ == "ingest.invalid":
+        return f"{p.get('reason', 'invalid')} len={p.get('len', '?')}"
+    return ""
