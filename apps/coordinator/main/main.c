@@ -18,10 +18,12 @@
  * coordinator anycast latches a hold (pm_coord_set_estop): every ZONE_STATUS carries
  * run_enable = 0 and no GRANT leaves; leases stay as they are. Copies of the same command
  * (origin, epoch, command_id) act once. The latch is stored in NVS and restored at boot,
- * and clears only on this board: BOOT held 2 s. No message clears it.
+ * and clears only on this board: BOOT held 2 s or `resume` on the console. No message
+ * clears it.
  *
  * Console input (one line): `links` shows, `links all|<node>,<node>,...` sets the allowed-link
  * list (accepted transmitters) at once and saves it in NVS namespace "proximesh", key "links".
+ * `resume` clears a latched emergency stop; `estop` prints the e-stop state.
  * Every 2 s the coordinator broadcasts a NEIGHBOR_REPORT with hop_limit 4.
  *
  * NVS namespace "pm_coord": "epoch" (u16, incremented and stored at every boot before
@@ -221,14 +223,25 @@ static void links_apply_stored(uint32_t now) {
     links_print(now);
 }
 
+static void estop_clear(uint32_t now, const char *by);
+static void estop_print(uint32_t now);
+
 static void console_line(char *line, uint32_t now) {
     char *cmd = strtok(line, " \t");
     char *arg = cmd ? strtok(NULL, " \t") : NULL;
     uint8_t ids[PM_NET_MAX_LINKS];
     char text[PM_NET_LINKS_TEXT_MAX];
     if (!cmd) return;
+    if (!strcmp(cmd, "resume") && !arg) {
+        estop_clear(now, "console");
+        return;
+    }
+    if (!strcmp(cmd, "estop") && !arg) {
+        estop_print(now);
+        return;
+    }
     if (strcmp(cmd, "links") != 0) {
-        printf("E %" PRIu32 " commands: links [all|<node>,<node>,...]\n", now);
+        printf("E %" PRIu32 " commands: links [all|<node>,<node>,...] | resume | estop\n", now);
         return;
     }
     if (arg) {
@@ -445,6 +458,19 @@ static void estop_sync(uint32_t now) {
     }
     s_es.store_pending = false;
     printf("D %" PRIu32 " ESTOP %s\n", now, on ? "STORED" : "ERASED");
+}
+
+/* Console `estop`: one D line with the latch state and the receiver counters. */
+static void estop_print(uint32_t now) {
+    if (!s_es.on) {
+        printf("D %" PRIu32 " ESTOP STATE off taken=%" PRIu32 " copies=%" PRIu32 " other=%" PRIu32 "\n", now,
+               s_stop_rx.n_new, s_stop_rx.n_repeat, s_stop_rx.n_other);
+        return;
+    }
+    printf("D %" PRIu32 " ESTOP STATE LATCHED latched_ms=%" PRIu32 " origin=%u cmd=%04x reason=%s stored=%u taken=%" PRIu32
+           " copies=%" PRIu32 " other=%" PRIu32 " (clear: resume, or BOOT held 2 s)\n", now, now - s_es.since_ms,
+           (unsigned)s_es.st.origin, (unsigned)s_es.st.command_id, pm_stop_reason_name(s_es.st.reason),
+           (unsigned)!s_es.store_pending, s_stop_rx.n_new, s_stop_rx.n_repeat, s_stop_rx.n_other);
 }
 
 /* ---------------------------------------------------------------- input */
