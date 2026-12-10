@@ -66,6 +66,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   <div class="tabs">
     <button class="btn on" data-tab="anchors">Anchors</button>
     <button class="btn ghost" data-tab="car">Car lane reference</button>
+    <button class="btn ghost" data-tab="nodes">Nodes</button>
   </div>
 
   <section id="tab-anchors" class="cols">
@@ -140,6 +141,42 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
       <div class="tile"><h2>Car output</h2><pre id="console"></pre></div>
     </div>
   </section>
+
+  <section id="tab-nodes" class="cols hide">
+    <div>
+      <div class="tile"><h2>Tag and anchors</h2>
+        <div class="hint">The fixed nodes have no UWB radio. Their map positions are placed by holding the tag on each node. The fixes come from the calibrated anchors of the Anchors tab: solve there, or load the calibrated config under Config and files.</div>
+        <div class="row">
+          <input id="nTagPort" class="grow" list="ports" placeholder="tag serial port" aria-label="tag serial port">
+          <button class="btn sm" id="nTagBtn">Connect</button>
+        </div>
+        <div class="hint" id="nTagNote"></div>
+        <div class="hint" id="nAnchors"></div>
+      </div>
+      <div class="tile"><h2>Survey a node</h2>
+        <div class="hint">Pick the node, put the tag on it (tag antenna over the node's antenna), keep it still and press Capture. The first second is skipped, then the position fixes of the following seconds are averaged.</div>
+        <div class="row"><select id="svNode" class="grow" aria-label="node to survey"></select>
+          <label>Seconds <input id="svSecs" type="number" min="1" max="30" step="1" value="5"></label>
+          <button class="btn" id="svCapture" disabled>Capture</button></div>
+        <div class="kv" id="svResult"></div>
+        <div class="hint" id="svReason" style="margin-top:6px"></div>
+        <div class="row"><span id="svChip"></span><span class="grow"></span>
+          <label class="hint"><input id="svForce" type="checkbox" style="min-height:0;width:auto"> save even if the check failed</label>
+          <button class="btn" id="svSave" disabled>Save</button></div>
+        <div class="hint" id="svFile"></div>
+      </div>
+    </div>
+    <div>
+      <div class="tile"><h2>Map</h2>
+        <svg id="svMap" viewBox="0 0 640 420" role="img" aria-label="venue map with fixed nodes and the captured position" style="width:100%;height:auto;background:var(--paper-hi);border:3px solid var(--maroon);box-shadow:6px 6px 0 var(--maroon);display:block"></svg>
+        <div class="legend" style="margin-top:8px"><span><i style="background:var(--olive)"></i>surveyed node</span><span><i style="background:var(--brick)"></i>captured, not saved</span><span><i style="background:var(--ink)"></i>tag now</span></div>
+      </div>
+      <div class="tile"><h2>Nodes</h2>
+        <div style="overflow-x:auto"><table class="scrap" id="svTable"><thead><tr><th>Node</th><th>Role</th><th>x (m)</th><th>y (m)</th><th>State</th></tr></thead><tbody></tbody></table></div>
+        <div class="hint">Tap a row to select it. Vehicles are not listed: the car and the UGV are tracked live.</div>
+      </div>
+    </div>
+  </section>
 </div>
 <datalist id="ports"></datalist>
 <div id="msg"></div>
@@ -176,8 +213,7 @@ function armed(btn,go){
 }
 // ---- tabs ----
 document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){
-  document.querySelectorAll('.tabs button').forEach(function(x){x.className='btn '+(x===b?'on':'ghost')});
-  $('tab-anchors').classList.toggle('hide',b.dataset.tab!=='anchors');$('tab-car').classList.toggle('hide',b.dataset.tab!=='car');}});
+  document.querySelectorAll('.tabs button').forEach(function(x){x.className='btn '+(x===b?'on':'ghost');$('tab-'+x.dataset.tab).classList.toggle('hide',x!==b)})}});
 // ---- ports ----
 function ports(){return api('/api/cal/ports').then(function(r){$('ports').innerHTML=r.ports.map(function(p){return '<option value="'+esc(p.device)+'">'+esc(p.description)+'</option>'}).join('')}).catch(function(){})}
 $('refreshPorts').onclick=function(){ports().then(function(){msg('Ports refreshed')})};
@@ -278,6 +314,60 @@ function renderCar(){
   if(ref)kv.push(['In use',ref.source],['Ref x, y (m)',f(ref.x,2)+', '+f(ref.y,2)]);
   $('carKv').innerHTML=kv.length?kv.map(function(k){return '<div><b>'+esc(k[0])+'</b><span>'+esc(k[1])+'</span></div>'}).join(''):'<div><b>Nothing yet</b><span>-</span></div>';
 }
+// ---- node survey ----
+var svSel=null,lastSv='';
+function nodeLabel(n){return n.label+' (#'+n.id+', '+n.role+')'}
+$('nTagBtn').onclick=function(){
+  if(S&&S.tag.connected)return act(function(){return api('/api/cal/tag/disconnect',{})},'Tag disconnected').then(poll);
+  act(function(){return api('/api/cal/tag/connect',{port:$('nTagPort').value,pin:pin()})},'Tag connected').then(poll)};
+$('svNode').onchange=function(){svSel=parseInt(this.value,10);lastSv='';renderSurvey()};
+$('svCapture').onclick=function(){
+  if(svSel==null)return;busy=true;
+  act(function(){return api('/api/cal/survey/capture',{node:svSel,secs:parseFloat($('svSecs').value)||5})},'Captured').then(function(r){busy=false;if(r&&!r.ok)msg(r.reason,'bad');poll()})};
+$('svSave').onclick=function(){var b=this;armed(b,function(){
+  act(function(){return api('/api/cal/survey/save',{node:svSel,pin:pin(),force:$('svForce').checked})}).then(function(r){if(r)msg('Saved to '+r.venue_file+'. The map shows it now.','ok');poll()})})};
+function renderSurvey(){
+  var v=S.survey,t=S.tag,cap=v.captures[String(svSel)],node=v.nodes.filter(function(n){return n.id===svSel})[0];
+  if(svSel==null||!node){svSel=v.nodes.length?v.nodes[0].id:null;node=v.nodes[0]||null;cap=node?v.captures[String(svSel)]:null}
+  var key=JSON.stringify([v.nodes,svSel,v.capturing]);
+  if(key!==lastSv&&document.activeElement!==$('svNode')){lastSv=key;
+    $('svNode').innerHTML=v.nodes.map(function(n){return '<option value="'+n.id+'"'+(n.id===svSel?' selected':'')+'>'+esc(nodeLabel(n))+(n.x_mm==null?' - not surveyed':'')+'</option>'}).join('')}
+  if(!$('nTagPort').value&&S.defaults.tag_port)$('nTagPort').value=S.defaults.tag_port;
+  $('nTagBtn').textContent=t.connected?'Disconnect':'Connect';
+  $('nTagNote').textContent=t.connected?('Tag connected to '+t.port+(t.error?'. Error: '+t.error:'.')):'Not connected. The port opens only when you press Connect.';
+  $('nAnchors').textContent='Anchors for the fixes: '+v.anchors.length+' ('+v.anchors_source+')'+(v.anchors.length<3?'. At least 3 with positions are needed.':'.');
+  $('svCapture').disabled=!t.connected||!!v.capturing||!!S.capturing||svSel==null||v.anchors.length<3;
+  $('svCapture').textContent=v.capturing?'Hold still...':'Capture';
+  var kv=[];
+  if(cap&&cap.x_mm!=null)kv.push(['x (m)',f(cap.x_mm/1000,3)],['y (m)',f(cap.y_mm/1000,3)],['Spread (mm)',f(cap.spread_mm,0)],['sd x, y (mm)',f(cap.sd_x_mm,0)+', '+f(cap.sd_y_mm,0)],['Fixes',cap.n_fixes+' of '+cap.n_blocks+' blocks']);
+  else if(cap)kv.push(['Fixes','0 of '+cap.n_blocks+' blocks']);
+  else if(v.live_fix)kv.push(['Tag now x, y (m)',f(v.live_fix.x_mm/1000,2)+', '+f(v.live_fix.y_mm/1000,2)]);
+  $('svResult').innerHTML=kv.length?kv.map(function(k){return '<div><b>'+esc(k[0])+'</b><span>'+esc(k[1])+'</span></div>'}).join(''):'<div><b>Nothing yet</b><span>-</span></div>';
+  $('svReason').textContent=cap&&cap.reason?cap.reason:'';
+  $('svChip').innerHTML=cap?(cap.saved?'<span class="chip ok">saved</span>':cap.ok?'<span class="chip ok">check passed</span>':'<span class="chip bad">check failed</span>'):'<span class="chip off">not captured</span>';
+  $('svSave').disabled=!cap||cap.x_mm==null||cap.saved||!v.venue_file;
+  $('svFile').textContent=v.venue_file?'Saves into '+v.venue_file+' on this host: only this node\'s x_mm and y_mm change. Limits: at least '+v.limits.min_fixes+' fixes, spread at most '+v.limits.max_spread_mm+' mm.':'The dashboard was started without --arena <venue file>: positions cannot be saved. Restart it with --arena venue.json.';
+  $('svTable').querySelector('tbody').innerHTML=v.nodes.map(function(n){var c=v.captures[String(n.id)];
+    var st=c?(c.saved?'<span class="chip ok">saved</span>':'<span class="chip bad">captured</span>'):(n.x_mm==null?'<span class="chip off">not surveyed</span>':'<span class="chip ok">surveyed</span>');
+    return '<tr data-node="'+n.id+'"'+(n.id===svSel?' style="outline:3px solid var(--maroon)"':'')+'><td><b>'+esc(n.label)+'</b> #'+n.id+'</td><td>'+esc(n.role)+'</td><td class="num">'+(n.x_mm==null?'-':f(n.x_mm/1000,3))+'</td><td class="num">'+(n.y_mm==null?'-':f(n.y_mm/1000,3))+'</td><td>'+st+'</td></tr>'}).join('');
+  document.querySelectorAll('#svTable [data-node]').forEach(function(tr){tr.onclick=function(){svSel=parseInt(tr.dataset.node,10);lastSv='';renderSurvey()}});
+  renderSvMap(v,cap);
+}
+function renderSvMap(v,cap){
+  var svg=$('svMap'),V=v.venue,W=V.width_mm||5000,H=V.height_mm||3000,m=34,sc=Math.min((640-2*m)/W,(420-2*m)/H);
+  function X(x){return m+x*sc}function Y(y){return 420-m-y*sc}
+  var g='<rect x="'+X(0)+'" y="'+Y(H)+'" width="'+W*sc+'" height="'+H*sc+'" fill="#F6E0B4" stroke="#662121" stroke-width="3"/>',i;
+  for(i=1000;i<W;i+=1000)g+='<line x1="'+X(i)+'" y1="'+Y(0)+'" x2="'+X(i)+'" y2="'+Y(H)+'" stroke="#662121" stroke-opacity=".2" stroke-dasharray="4 5"/><text x="'+X(i)+'" y="'+(Y(0)+16)+'" font-size="13" text-anchor="middle">'+i/1000+'</text>';
+  for(i=1000;i<H;i+=1000)g+='<line x1="'+X(0)+'" y1="'+Y(i)+'" x2="'+X(W)+'" y2="'+Y(i)+'" stroke="#662121" stroke-opacity=".2" stroke-dasharray="4 5"/><text x="'+(X(0)-6)+'" y="'+(Y(i)+4)+'" font-size="13" text-anchor="end">'+i/1000+'</text>';
+  if(V.route&&V.route.length>1)g+='<polyline fill="none" stroke="#662121" stroke-opacity=".5" stroke-width="3" stroke-dasharray="8 6" points="'+V.route.map(function(p){return X(p[0])+','+Y(p[1])}).join(' ')+'"/>';
+  (V.anchors||[]).forEach(function(a){g+='<path d="M'+X(a.x_mm)+' '+(Y(a.y_mm)-9)+'L'+(X(a.x_mm)+8)+' '+(Y(a.y_mm)+6)+'L'+(X(a.x_mm)-8)+' '+(Y(a.y_mm)+6)+'z" fill="#662121"/>'});
+  v.nodes.forEach(function(n){if(n.x_mm==null)return;var sel=n.id===svSel,c=v.captures[String(n.id)];
+    g+='<rect x="'+(X(n.x_mm)-8)+'" y="'+(Y(n.y_mm)-8)+'" width="16" height="16" fill="#4B5A28" stroke="#13110E" stroke-width="'+(sel?5:3)+'"/><text x="'+(X(n.x_mm)+12)+'" y="'+(Y(n.y_mm)-10)+'" font-size="15"'+(sel?' font-weight="bold"':'')+'>'+esc(n.label)+'</text>'});
+  v.nodes.forEach(function(n){var c=v.captures[String(n.id)];if(!c||c.x_mm==null||c.saved)return;
+    g+='<circle cx="'+X(c.x_mm)+'" cy="'+Y(c.y_mm)+'" r="'+Math.max(6,(c.spread_mm||0)*sc)+'" fill="#8E2D1F" fill-opacity=".25" stroke="#8E2D1F" stroke-width="2"/><rect x="'+(X(c.x_mm)-7)+'" y="'+(Y(c.y_mm)-7)+'" width="14" height="14" fill="#8E2D1F" stroke="#13110E" stroke-width="3"/><text x="'+(X(c.x_mm)+12)+'" y="'+(Y(c.y_mm)+18)+'" font-size="15">'+esc(c.label)+' ?</text>'});
+  if(v.live_fix)g+='<circle cx="'+X(v.live_fix.x_mm)+'" cy="'+Y(v.live_fix.y_mm)+'" r="7" fill="#13110E" stroke="#FBE4C8" stroke-width="2"/>';
+  svg.innerHTML=g;
+}
 function apply(s){
   S=s;
   $('pinChip').textContent=s.pin_configured?'PIN needed to connect, save, send':'No PIN set on the server: writes are off';
@@ -286,7 +376,7 @@ function apply(s){
   if(!$('tagPort').value&&s.defaults.tag_port)$('tagPort').value=s.defaults.tag_port;
   if(!$('carPort').value&&s.defaults.car_port)$('carPort').value=s.defaults.car_port;
   var ck=JSON.stringify(s.config);if(ck!==lastCfg&&document.activeElement!==$('cfg')){lastCfg=ck;$('cfg').value=JSON.stringify(s.config,null,2)}
-  renderLive();renderPts();renderFit();renderMap();renderCar();
+  renderLive();renderPts();renderFit();renderMap();renderCar();renderSurvey();
 }
 function poll(){return api('/api/cal/state').then(apply).catch(function(){})}
 // ---- car ----
@@ -297,7 +387,7 @@ function carSend(cmd,arg){return act(function(){return api('/api/cal/car/cmd',{c
 document.querySelectorAll('[data-car]').forEach(function(b){b.onclick=function(){
   if(b.dataset.arm)armed(b,function(){carSend(b.dataset.car)});else carSend(b.dataset.car)}});
 $('markBtn').onclick=function(){carSend('cal mark',parseFloat($('markS').value))};
-var tb=Q.get('tab')==='car'?document.querySelector('[data-tab=car]'):null;if(tb)tb.onclick();
+var tb=document.querySelector('[data-tab='+({car:'car',nodes:'nodes'}[Q.get('tab')]||'anchors')+']');if(tb)tb.onclick();
 ports();poll();setInterval(function(){if(!busy||true)poll()},600);
 // ---- deck messages: accepted and ignored (nothing to play or pause here) ----
 window.addEventListener('message',function(){});
