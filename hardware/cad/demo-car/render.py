@@ -167,11 +167,8 @@ def render(items, path, azimuth=-60, elevation=25, size=(1200, 900), title=None,
 def write_anchor_json(path, image, info, descriptions, view):
     """Write the image size and, per named component, its description and arrow-tip pixel (x, y) next to a render."""
     import json
-    parts = []
-    for name, p in info["anchors"].items():
-        entry = {"name": name, "what": descriptions[name]}
-        entry.update(p if p else {"x": None, "y": None})
-        parts.append(entry)
+    parts = [{"name": n, "what": descriptions[n], **p} for n, p in info["anchors"].items() if p]
+    hidden = [n for n, p in info["anchors"].items() if not p]
     with open(path, "w", encoding="utf-8") as fh:
         json.dump({"image": image, "width": info["size"][0], "height": info["size"][1], "view": view,
-                   "components": parts}, fh, indent=1)
+                   "components": parts, "not_visible": hidden}, fh, indent=1)
