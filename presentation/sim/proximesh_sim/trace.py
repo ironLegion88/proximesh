@@ -145,6 +145,37 @@ class Recorder:
         }
 
 
+class SparseRecorder(Recorder):
+    """Recorder for the large SIMULATED scenarios: routine kernel traffic is counted but not listed.
+
+    Events dropped: lease renewals, accepted releases and the FREE/GRANTED/CLEARING round trip of a normal
+    crossing (grants, expiries, UNCERTAIN, boots, waits other than the routine ones and alerts stay).
+    Messages dropped: a REQUEST or WAIT repeated for the same pair within RETRY_S of the last one listed.
+    """
+
+    ROUTINE = ("renewed for", "RELEASE of lease", "FREE -> GRANTED (grant)", "GRANTED -> CLEARING (release)",
+               "CLEARING -> FREE (confirmed_outside)")
+    RETRY_S = 2.0
+
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k)
+        self._last = {}
+
+    def event(self, t, kind, who, text):
+        if kind in ("grant", "release", "info") and any(p in text for p in self.ROUTINE):
+            return
+        super().event(t, kind, who, text)
+
+    def message(self, t, kind, path, ok=True):
+        if kind in ("request", "wait"):
+            key = (kind, path[0], path[-1])
+            last = self._last.get(key)
+            if last is not None and t - last < self.RETRY_S:
+                return {"t": t, "kind": kind, "path": list(path), "ok": bool(ok)}   # not listed
+            self._last[key] = t
+        return super().message(t, kind, path, ok)
+
+
 def dumps(trace):
     return json.dumps(trace, separators=(",", ":"), ensure_ascii=False)
 

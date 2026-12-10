@@ -488,3 +488,23 @@ class CoordWorld:
     def deliver_due(self, t):
         for m in self.radio.due(t):
             self.deliver(t, m)
+
+
+class ScaledCoordWorld(CoordWorld):
+    """CoordWorld for the large scenarios: the monitor computes each footprint once per step instead of
+    once per zone, which gives the same checks with many zones and mobiles."""
+
+    def monitor(self, t):
+        boxes = {z: self.zone_box(z) for z in self.coords}
+        prints = [(m, m.footprint()) for m in self.mobs]
+        for z, node in self.coords.items():
+            b = boxes[z]
+            inside = [m for m, f in prints if f[2] > b[0] and f[0] < b[2] and f[3] > b[1] and f[1] < b[3]]
+            n = len(inside)
+            if n > self.max_in_zone[z]:
+                self.max_in_zone[z] = n
+            if n > 1:
+                self.violation(t, "two vehicles in %s: %s" % (node.label, ", ".join(m.label for m in inside)))
+            holders = [m for m in self.mobs if m.radio_on and z in m.clients and m.clients[z].lease_valid(m.local(t))]
+            if len(holders) > 1:
+                self.violation(t, "S1: two valid leases for %s" % node.label)
