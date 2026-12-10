@@ -5,10 +5,9 @@ position and its 2x2 covariance (core/loc: sigma_r^2 (J'J)^-1, so it already ref
 
 Model. Between blocks the vehicle moves with constant velocity; the unmodelled acceleration is white noise with
 standard deviation `process_noise` (discrete white-noise acceleration model, Q = sigma_a^2 [[dt^4/4, dt^3/2],
-[dt^3/2, dt^2]] per axis). A small ground vehicle at up to about 1 m/s that starts, stops and turns within a second
-or two has accelerations of a few tenths of m/s^2 (for example 1 m/s reached in 2 s is 0.5 m/s^2), hence the
-0.5 m/s^2 default. A lower value smooths more and lags more in turns; a higher one follows the raw fixes more
-closely.
+[dt^3/2, dt^2]] per axis). A small ground vehicle at up to about 1 m/s starts, stops and turns within a second, so
+accelerations of the order of 1 m/s^2 occur; the 0.8 m/s^2 default follows them. A lower value smooths more and
+lags more at starts, stops and turns; a higher one follows the raw fixes more closely.
 
 Gating. The innovation y = z - H x is tested against its covariance S = H P H' + R: a fix with y' S^-1 y above
 gate^2 is an outlier and is not used (the filter coasts on its prediction). `gate` is a distance in standard
@@ -47,7 +46,7 @@ OFF = "off"  # filter disabled: output is the raw fix
 @dataclass(frozen=True)
 class FilterConfig:
     enable: bool = True
-    process_noise: float = 0.5  # m/s^2, standard deviation of the unmodelled acceleration
+    process_noise: float = 0.8  # m/s^2, standard deviation of the unmodelled acceleration
     gate: float = 3.5  # Mahalanobis distance of the innovation above which a fix is an outlier
     max_gap_s: float = 2.0  # seconds without an accepted fix after which the filter restarts
     max_gated: int = 3  # consecutive refused fixes after which the filter restarts from the latest fix

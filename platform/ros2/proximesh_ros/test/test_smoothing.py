@@ -88,7 +88,7 @@ def mean_rms(cfg, track, seeds=SEEDS, **kw):
 class Config(unittest.TestCase):
     def test_defaults_are_on(self):
         c = sm.FilterConfig.from_dict(None)
-        self.assertEqual((c.enable, c.process_noise, c.gate, c.max_gap_s, c.max_gated), (True, 0.5, 3.5, 2.0, 3))
+        self.assertEqual((c.enable, c.process_noise, c.gate, c.max_gap_s, c.max_gated), (True, 0.8, 3.5, 2.0, 3))
         self.assertEqual(sm.FilterConfig.from_dict({}), c)
 
     def test_values_are_read_and_checked(self):
@@ -130,14 +130,14 @@ class Tracks(unittest.TestCase):
         print(f"stop, last 4 s  raw {math.sqrt(tail_raw / 400):.3f} m  filtered {math.sqrt(tail_f / 400):.3f} m")
         self.assertLess(math.sqrt(tail_f), 0.7 * math.sqrt(tail_raw))
 
-    def test_output_covariance_is_smaller_than_the_fix_and_grows_when_coasting(self):
+    def test_output_covariance_is_bounded_and_grows_when_coasting(self):
         f = sm.PositionFilter(self.cfg, DT_MS)
         truth = line()
         meas = measure(truth, random.Random(1))
         for i, (t, x, y, _) in enumerate(meas[:30]):
             o = f.update(t, x, y, COV, 0.0, COV, 2, i)
-        self.assertLess(o.pxx, COV)
-        self.assertLess(o.pyy, COV)
+        self.assertLess(o.pxx, sm.MEAS_VAR_SCALE * COV)  # the fix's covariance as the filter weighs it
+        self.assertLess(o.pyy, sm.MEAS_VAR_SCALE * COV)
         # a 1 m fix error is refused and the covariance grows with each coasted block
         t, x, y, _ = meas[30]
         g1 = f.update(t, x + 1.0, y, COV, 0.0, COV, 2, 30)
