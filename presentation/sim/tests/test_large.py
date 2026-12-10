@@ -135,5 +135,35 @@ class WarehouseLarge(Large, unittest.TestCase):
         self.assertTrue([e for e in events(tr, "expire")])
 
 
+class MeshFailureLarge(Large, unittest.TestCase):
+    sid = "mesh-failure-large"
+
+    def test_size_and_partition(self):
+        w, tr = world(self.sid)
+        self.assertGreaterEqual(len(tr["world"]["nodes"]), 100)
+        self.assertEqual(tr["core_in_loop"], [])
+        self.assertGreaterEqual(len(w.failed), 4)
+        self.assertIsNotNone(w.partition_start)
+        self.assertIsNotNone(w.partition_end)
+        self.assertLess(w.partition_start, w.partition_end)
+        self.assertTrue(events(tr, "alert", "Mesh partitioned"))
+        self.assertTrue(events(tr, "recover", "Partition healed"))
+        delivery, hops, broken = series(tr, "delivery"), series(tr, "hops"), series(tr, "broken")
+        a, b = at(tr, w.partition_start + 3.0), at(tr, w.partition_end)
+        self.assertLess(max(delivery[a:b]), 0.7)             # about half the nodes cannot reach the bridge
+        self.assertGreaterEqual(max(broken[a:b]), 50)
+        self.assertGreaterEqual(min(delivery[at(tr, w.partition_end + 12.0):]), 0.9)   # healed
+        self.assertGreater(max(hops), 8)                     # many hops on a large floor
+        self.assertEqual(broken[-1], 0)
+
+    def test_cut_nodes_deliver_nothing(self):
+        w, tr = world(self.sid)
+        x = {n["id"]: n["x"] for n in tr["world"]["nodes"]}
+        cut = {n for n in x if x[n] > 52.0 and n != "W"}
+        lo, hi = w.partition_start + 1.0, w.partition_end - 0.0
+        late = [m for m in tr["messages"] if lo <= m["t"] < hi and m["path"][0] in cut and m["ok"]]
+        self.assertEqual(late, [])
+
+
 if __name__ == "__main__":
     unittest.main()

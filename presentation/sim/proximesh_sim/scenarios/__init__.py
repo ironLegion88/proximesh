@@ -11,6 +11,7 @@ SCENARIOS = {
     "proximity-share": ("proximity_share", "ILLUSTRATIVE: handhelds share files only within 2 m on fresh UWB ranges"),
     "crossroads-city": ("crossroads_city", "SIMULATED: 40 vehicles on a 3 x 3 grid of intersection zones; the centre coordinator is unplugged and restarted"),
     "warehouse-large": ("warehouse_large", "SIMULATED: 40 robots, 12 aisles in two bands with a coordinator each; two robots fail, operators clear the aisles"),
+    "mesh-failure-large": ("mesh_failure_large", "ILLUSTRATIVE: about 120 fixed nodes; relays fail, one failure partitions the mesh and it heals"),
 }
 
 
