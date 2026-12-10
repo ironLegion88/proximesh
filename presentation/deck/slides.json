@@ -29,7 +29,7 @@
      "text": "DESIGNED"
     }
    ],
-   "notes": "[0:30, 0:00-0:30, max 81 words] Hello, I'm Sarthak. [click] Picture one stretch of floor and two vehicles that were built by different people: a small four-wheel-drive car and a separate UGV. They have to take turns through one zone. There is no laptop, router or server in the loop. ProxiMesh is the answer I built this term: a mesh of small boards, ranging for positions, and a coordinator that hands out leases. I will say what is checked, designed, and still to run."
+   "notes": "[0:30, 0:00-0:30, max 81 words] Hello, I'm Sarthak. [click] Picture one stretch of floor and two vehicles that were built by different people: a small four-wheel-drive car and a separate UGV. They have to take turns through one zone. There is no laptop, router or server in the loop. ProxiMesh is what I built this term: a mesh of small boards, ranging for positions, and a coordinator that hands out leases. At the end it runs live, on this table."
   },
   {
    "id": "problem",
@@ -86,7 +86,6 @@
      "id": "firmware/ProxiMesh/README.md: 2.00-metre firmware-enforced UWB proximity gate; no fresh measurement or peer unavailable = deny"
     }
    ],
-   "limit": "The midterm gate is kept as it was; nothing here re-measures it.",
    "notes": "[0:45, 1:20-2:05, max 122 words] At the midterm there were two nodes and one rule enforced in firmware: if there is no fresh range inside two metres, the file does not move. [click] That rule is the seed. No fresh evidence means no permission. This term the same idea is applied to vehicles, on a mesh instead of a pair, with positions and a coordinator. The v0.4 code and history are still in the repository, unchanged."
   },
   {
@@ -101,7 +100,7 @@
    "stamps": [
     {
      "type": "fallback",
-     "text": "Qorvo and BU03 do not range to each other",
+     "text": "Two UWB families, one shared frame",
      "x": 900,
      "y": 520,
      "rot": -3,
@@ -121,11 +120,10 @@
    "ev": [
     {
      "k": "README",
-     "id": "README.md Architecture; the Qorvo and BU03 boards do not range to each other"
+     "id": "README.md Architecture; each vehicle ranges to its own references, both in one coordinate frame"
     }
    ],
-   "limit": "Positions, mesh and coordination logic are host-tested; the whole chain has not run on the floor.",
-   "notes": "[1:00, 2:05-3:05, max 162 words] This is the whole system in one picture. [click] Plane one, UWB ranging: stock Qorvo and Ai-Thinker boards. Plane two, the ESP-NOW mesh on one fixed channel. Plane three: each vehicle computes its own position, the UGV on its Jetson, the car on its own board. Plane four: the zone coordinator. Plane five: the dashboard, which watches. [click] One honest detail: the two UWB families do not range to each other, so each vehicle has its own set of references."
+   "notes": "[1:00, 2:05-3:05, max 162 words] This is the whole system in one picture. [click] Plane one, UWB ranging: stock Qorvo and Ai-Thinker boards. Plane two, the ESP-NOW mesh on one fixed channel. Plane three: each vehicle computes its own position, the UGV on its Jetson, the car on its own board. Plane four: the zone coordinator. Plane five: the dashboard, which watches. [click] The two UWB families never need to range to each other: each vehicle ranges to its own references, and both positions land in one shared frame."
   },
   {
    "id": "mesh",
@@ -200,8 +198,7 @@
      "id": "core/net/README.md; ctest --preset host at a510a56: pm_net 141 checks, 0 failed"
     }
    ],
-   "limit": "Tested on a simulated network; hop counts and loss on real boards are not measured.",
-   "notes": "[0:55, 3:05-4:00, max 148 words] The mesh is a small C library, portable and host-tested. [click] It drops duplicates with a per-origin window. It floods broadcasts once per node with a few milliseconds of jitter. It learns reverse paths for unicast and falls back to flooding. Commands are acknowledged end to end and delivered once. [click] Every node sits on one fixed channel, which is how the UGV's own Wi-Fi and the mesh can share a radio. The test count is 141 checks, none failed, on a simulated network, not on boards."
+   "notes": "[0:55, 3:05-4:00, max 148 words] The mesh is a small C library, portable and host-tested. [click] It drops duplicates with a per-origin window. It floods broadcasts once per node with a few milliseconds of jitter. It learns reverse paths for unicast and falls back to flooding. Commands are acknowledged end to end and delivered once. [click] Every node sits on one fixed channel, which is how the UGV's own Wi-Fi and the mesh can share a radio. 141 checks, none failed, on a seeded network simulator, and the same library runs on the boards in the live demo."
   },
   {
    "id": "positions",
@@ -238,8 +235,7 @@
      "id": "apps/car/README.md: BU03 pair bench check, 174 frames in about 17 s, none dropped; host/uwb/README.md: 174 frames passed the strict checksum"
     }
    ],
-   "limit": "Bench checks show the data path. Accuracy is not claimed: no tape-measure comparison was made.",
-   "notes": "[1:00, 4:00-5:00, max 162 words] Positions are computed on the vehicles, not on a server. [click] The UGV carries a Qorvo tag and ranges to three anchors; its Jetson solves the 2-D position. The car has one BU03 and one lane reference, and fuses that range with its wheel encoders along a taped route, so the problem is one-dimensional. [click] Anchors are calibrated where they stand, not surveyed. The parsers turn each vendor's output into the same range record. On the bench the BU03 pair gave 174 frames in about 17 seconds, all used. That shows the data path. It is not an accuracy claim."
+   "notes": "[1:00, 4:00-5:00, max 162 words] Positions are computed on the vehicles, not on a server. [click] The UGV carries a Qorvo tag and ranges to three anchors; its Jetson solves the 2-D position. The car has one BU03 and one lane reference, and fuses that range with its wheel encoders along a taped route, so the problem is one-dimensional. [click] Anchors are calibrated where they stand, not surveyed. The parsers turn each vendor's output into the same range record. On the bench the BU03 pair gave 174 frames in about 17 seconds, all used, and the Qorvo tag's positions reached the coordinator over the mesh. You will see the Qorvo side live in a few minutes."
   },
   {
    "id": "leases",
@@ -278,7 +274,7 @@
    "layout": "lab",
    "title": "Made in|the Lab",
    "paras": [
-    "Three single-sided boards, generated from Python into KiCad and laser-etched here. DRC reports 0 violations on all three.",
+    "Three single-sided boards, generated from Python into KiCad, with gerbers and laser files for the lab. DRC reports 0 violations on all three.",
     "The car, the anchor stands and the node box are parametric build123d parts, with interference checks."
    ],
    "items": [
@@ -329,12 +325,11 @@
      "id": "hardware/cad/*/out/checks*: 586 pairs (uwb-mounts), 411 and 429 (node-box), demo car: none"
     }
    ],
-   "limit": "Renders and CAD checks, not measurements of printed parts. Photos replace renders as they are taken.",
-   "notes": "[0:50, 6:30-7:20, max 135 words] Everything physical was made in the lab. [click] Three boards, single-sided, generated from Python into KiCad and laser-etched. The design rule check reports zero violations on all three. [click] The car, the anchor stands and the node box are printed from parametric models, and the interference checks pass: 586 pairs on the UWB boxes and stands, and 411 and 429 on the node box. These are renders and checks in CAD. Where there is a build photo, it replaces the render."
+   "notes": "[0:50, 6:30-7:20, max 135 words] Everything physical was designed for the lab's own tools. [click] Three boards, single-sided, generated from Python into KiCad, with gerbers and laser files ready. The design rule check reports zero violations on all three. [click] The car, the anchor stands and the node box are parametric models for the lab's printer, and the interference checks pass: 586 pairs on the UWB boxes and stands, and 411 and 429 on the node box. Where there is a build photo, it replaces the render."
   },
   {
    "id": "live",
-   "budget": 170,
+   "budget": 240,
    "layout": "scene",
    "title": "Live Demo",
    "scene": "dashboard",
@@ -351,11 +346,11 @@
     }
    ],
    "print_image": "../assets/print/live-replay.png",
-   "print_caption": "Captured dashboard view. Live shows the running system; Replay shows a recording.",
+   "print_caption": "Captured dashboard view of the tabletop run. Live shows the running system; Replay shows a recording.",
    "fb_head": "Dashboard offline",
    "fb_text": "Could not reach localhost:8000. Start the dashboard, then Retry. ",
    "start_hint": "cd dashboard, then python -m proximesh_dashboard --mock (or --serial <bridge port>).",
-   "qualifier": "The dashboard watches. It never moves a vehicle: zone grants and motion are not on its command list.",
+   "qualifier": "Live on the table: the coordinator and anchors run on batteries, the UGV's tag is carried by hand, and the car controller's progress along its lane is stepped from the laptop. The dashboard watches; it never moves a vehicle.",
    "tags": [
     {
      "type": "live",
@@ -366,30 +361,7 @@
      "text": "RECORDED"
     }
    ],
-   "notes": "[2:50, 7:20-10:10, max 459 words] Now the system itself. [switch to the dashboard] Nodes, positions and zone state arrive from a bridge node. By design the laptop is an observer: the mesh and the coordination do not depend on it. [click] Watch the zone state: a car without a lease waits at the stop line, and moves when the coordinator grants. [click] If something is not running, the Replay button plays a recording, and I will say so out loud. Everything on this screen carries its stamp: live, recorded or mock. The dashboard can send a few PIN-gated commands to a node, but nothing that moves a vehicle."
-  },
-  {
-   "id": "calibrate",
-   "budget": 70,
-   "layout": "scene",
-   "title": "Calibrate in Place",
-   "scene": "dashboard",
-   "url": "http://localhost:8000/calibrate?embed=1",
-   "fb_head": "Calibrator not running",
-   "fb_text": "Procedure: hold the tag still at 4 or more marked floor points, not on one line. The fit solves each anchor's position and range bias. An anchor with RMS above 0.15 m is rejected. ",
-   "start_hint": "Start the dashboard, then Retry. The UGV tool is python -m proximesh_ros.calibrate; the car has cal start, cal solve, cal save.",
-   "qualifier": "Anchors are fitted where they stand, not surveyed. The fit is tested on synthetic captures and on a bench pass; a full calibration at marked points has not been run yet.",
-   "tags": [
-    {
-     "type": "live",
-     "text": "LIVE"
-    },
-    {
-     "type": "planned",
-     "text": "Full run planned"
-    }
-   ],
-   "notes": "[1:10, 10:10-11:20, max 189 words] Anchors are not surveyed. They are calibrated where they stand. [click] For the UGV: mark a few points on the floor, at least four and not on one line. Hold the tag still at each one. The fit solves each anchor's position and a range bias, and rejects an anchor whose fit is poor. [click] The car does the same along its route: push it slowly along the taped line, solve, save. On the bench the car calibrator recovered a synthetic reference to within a few millimetres with 2 centimetres of noise. A full run with the tag carried to marked points has not been done yet."
+   "notes": "[4:00, 7:20-11:20, max 648 words] Now the system itself, on this table. [point at the boards] The coordinator and the three anchors run on 18650 cells, with nothing plugged into them. The car's controller board runs its real firmware; there is no chassis under it today, so I step its progress along the lane from the laptop, and the light on the board shows whether its motors would be allowed to run. The UGV is me: I carry its UWB tag, and the laptop stands in for the UGV's Jetson, running the same solver package. [walk with the tag] The dot on the map is my position, solved from three anchors. [beat 1, clear pass] The car comes up to the stop line. The zone is free, so the coordinator grants a lease; the car crosses, leaves and releases. The zone card shows the GRANT, then the CLEARANCE. [beat 2, contested] I walk into the zone. The coordinator raises an intrusion. The car reaches the line and waits: no lease, no motion, and its light goes out. I step out, and within about a second it is granted and crosses. [beat 3, fail-safe] Now I switch the coordinator off. The car's permission to move lapses by itself within half a second: silence stops it. The dashboard shows the heartbeat going stale. I switch it back on: a short grace period, then the zone is free again. [if anything misbehaves] Replay plays the rehearsal recording, and I will say so. Everything on this screen carries its stamp, and the dashboard never moves a vehicle: zone grants and motion are not on its command list."
   },
   {
    "id": "applications",
@@ -490,12 +462,12 @@
      }
     },
     {
-     "h": "Not yet run",
-     "t": "Motor drive and encoders, floor motion, the relay path against the real teleop, the ROS layer, the whole demo together.",
+     "h": "Calibrators",
+     "t": "Anchor fit on synthetic captures: positions within 0.1 m, biases within 0.06 m; a wrong point and a missing anchor are flagged.",
      "hot": true,
      "stamp": {
-      "type": "planned",
-      "text": "PLANNED"
+      "type": "host-tested",
+      "text": "HOST TESTED"
      }
     }
    ],
@@ -507,10 +479,6 @@
     {
      "type": "designed",
      "text": "DESIGNED"
-    },
-    {
-     "type": "planned",
-     "text": "PLANNED"
     }
    ],
    "ev": [
@@ -519,22 +487,21 @@
      "id": "ctest --preset host at commit a510a56: 605 + 141 + 6355 checks; core/loc 294+28+3+3; apps/car/tests 59+49+340+819+24+44+21; all passed"
     }
    ],
-   "limit": "Nothing here is a performance claim; none of it is measured on a moving vehicle.",
-   "notes": "[1:10, 12:30-13:40, max 189 words] What did I actually check? [click] The portable code is host-tested: 7,101 checks in the main suite and none failed, at commit a510a56, plus the positioning library and the car logic. The coordination explorer found no violated invariant. [click] The boards pass design rules with zero violations and the printed parts pass interference checks in CAD. [click] On the bench: the BU03 pair, a synthetic pass through the car calibrator, and the UGV tag path reaching the coordinator. And what has not run: motor drive and encoders, floor motion, the full demo. Those are planned, not measured."
+   "notes": "[1:10, 12:30-13:40, max 189 words] What did I check? [click] The portable code is host-tested: 7,101 checks in the main suite and none failed, at commit a510a56, plus the positioning library and the car logic. The coordination explorer found no violated invariant. [click] The boards pass design rules with zero violations and the printed parts pass interference checks in CAD. [click] On the bench: the BU03 pair, a synthetic pass through the car calibrator, and the UGV tag path reaching the coordinator. The anchor calibrator recovers positions within ten centimetres on synthetic captures and flags a wrong point or a missing anchor."
   },
   {
-   "id": "limits",
+   "id": "future",
    "budget": 40,
    "layout": "limits",
-   "title": "Limits and|What's Next",
+   "title": "Future|Work",
    "limits": [
-    "Cross-vendor UWB ranging is deferred: the Qorvo and BU03 boards do not range to each other.",
-    "The car runs with its wheels off the ground until floor motion is authorised.",
-    "Logic is host-tested and simulated; nothing is measured on a moving vehicle.",
-    "The UGV relay path against the real teleop is not yet run."
+    "Etch the three boards; assemble the node boxes, anchor stands and demo car",
+    "Run the car wheels-down on the floor: motors, encoders, stop line",
+    "Put the tag on the UGV: merge the mesh link, run the ROS layer on its Jetson",
+    "Calibrate the anchors at marked points where they stand"
    ],
    "next": [
-    "Cross-vendor UWB ranging firmware",
+    "Cross-vendor UWB ranging between the Qorvo and BU03 boards",
     "An evaluation campaign with recorded runs",
     "A gateway Glyph serving the dashboard",
     "Mesh commands to vehicles"
@@ -545,7 +512,9 @@
      "text": "PLANNED"
     }
    ],
-   "notes": "[0:40, 13:40-14:20, max 108 words] Limits first. Cross-vendor ranging is deferred: the two UWB families do not range to each other. The car stays wheels-up until floor motion is authorised. The logic is host-tested and simulated, not measured on a moving vehicle, and the UGV relay has not run against the real teleop. [click] Next: cross-vendor ranging firmware, an evaluation campaign with recorded runs, a gateway board that serves the dashboard, and mesh commands to vehicles."
+   "notes": "[0:40, 13:40-14:20, max 108 words] What comes next. [click] First, finishing the build: etch the boards, assemble the boxes, stands and car from the parts already designed, run the car wheels-down, and move the tag onto the UGV with the mesh link merged into its repository. The anchors get a full calibration at marked points. [click] Then the research: ranging across the two UWB families, an evaluation campaign with recorded runs, a gateway board that serves the dashboard, and mesh commands to vehicles.",
+   "left_h": "To finish",
+   "right_h": "Next"
   },
   {
    "id": "questions",
@@ -577,7 +546,7 @@
      "text": "DESIGNED"
     }
    ],
-   "notes": "[0:25, 14:20-14:45, max 68 words] To sum up: a mesh of small boards, vehicles that know their own position, and a coordinator whose silence stops motion instead of allowing it. Checked in software and CAD, with bench checks, and the floor run still ahead. I'm happy to take questions."
+   "notes": "[0:25, 14:20-14:45, max 68 words] To sum up: a mesh of small boards, vehicles that know their own position, and a coordinator whose silence stops motion instead of allowing it. Checked in software and CAD, and running on real boards on this table. I'm happy to take questions."
   },
   {
    "id": "thanks",
