@@ -168,3 +168,94 @@ def switches():
     out.append(("rocker" if P.MAIN_SW_TYPE == "rocker" else "toggle_main", main))
     out.append(("toggle", _toggle(*P.KILL_SW_POS)))
     return out
+
+
+# --- stand-in modules on the car controller board (exploded presentation view only) --------------------------------
+
+def _bbox(xb0, xb1, yb0, yb1, z0, z1):
+    """Box between two board-coordinate rectangle corners (xb right, yb down) and two heights."""
+    x0, y0 = P.board_to_car(xb0, yb0)
+    x1, y1 = P.board_to_car(xb1, yb1)
+    return box(x0, x1, y0, y1, z0, z1)
+
+
+def _socket_strip(xb0, xb1, yb0, yb1):
+    """Female socket strip on the board between pin centres (board coordinates), half a pitch around them."""
+    h = 1.27
+    return _bbox(min(xb0, xb1) - h, max(xb0, xb1) + h, min(yb0, yb1) - h, max(yb0, yb1) + h,
+                 P.BOARD_Z1, P.BOARD_Z1 + P.GLYPH_SOCKET_H)
+
+
+def board_sockets():
+    """(name, solid) of the female sockets the Glyph and the two drivers plug into (on the board, with it)."""
+    out = []
+    rows = [("sockets_glyph_top", P.GLYPH_TOP_ROW_X, P.GLYPH_ROW_Y[0]),
+            ("sockets_glyph_bottom", P.GLYPH_BOT_ROW_X, P.GLYPH_ROW_Y[1])]
+    glyph = [_socket_strip(x0, x1, y, y) for _, (x0, x1), y in rows]
+    out.append(("sockets_glyph", glyph[0] + glyph[1]))
+    rx0, r_in, r_out = P.DRV_RIGHT
+    right = [_socket_strip(rx0, rx0 + 6 * 2.54, y, y) for y in (r_in,)]          # input row: 1x7
+    right.append(_socket_strip(rx0, rx0 + 7 * 2.54, r_out, r_out))               # output row: 1x8
+    out.append(("sockets_drv_right", right[0] + right[1]))
+    l_in, ly0, l_out = P.DRV_LEFT
+    left = [_socket_strip(l_in, l_in, ly0, ly0 + 6 * 2.54),
+            _socket_strip(l_out, l_out, ly0, ly0 + 7 * 2.54)]
+    out.append(("sockets_drv_left", left[0] + left[1]))
+    return out
+
+
+def glyph_s3():
+    """Glyph (ESP32-S3) module on its sockets: PCB, male header plastic, USB-C receptacle, top parts.
+
+    The 50.8 x 22.9 x 1.6 mm outline, the 11 mm of socket plus pin plastic under the PCB, the 6.5 mm tallest
+    part and the receptacle are measured (node box); the top-parts block is a plain box between the receptacle
+    and the PCB antenna.
+    """
+    x0, x1, y0, y1 = P.GLYPH_BOARD_XY
+    z0 = P.BOARD_Z1 + P.GLYPH_SOCKET_H + P.GLYPH_PIN_PLASTIC
+    z1 = z0 + P.GLYPH_PCB_T
+    g = _bbox(x0, x1, y0, y1, z0, z1)
+    for (a, b), y in zip((P.GLYPH_TOP_ROW_X, P.GLYPH_BOT_ROW_X), P.GLYPH_ROW_Y):
+        g += _bbox(a - 1.27, b + 1.27, y - 1.27, y + 1.27, z0 - P.GLYPH_PIN_PLASTIC, z0)
+    w, h, depth, over = P.GLYPH_USBC
+    yc = (y0 + y1) / 2
+    g += _bbox(-over, depth - over, yc - w / 2, yc + w / 2, z1, z1 + h)
+    g += _bbox(8.0, x1 - P.GLYPH_ANT_L - 1.0, y0 + 1.5, y1 - 1.5, z1, z0 + P.GLYPH_PCB_T + P.GLYPH_TOP_PARTS)
+    return g
+
+
+def drv8833_modules():
+    """(name, solid) for the right (U2) and left (U3) DRV8833 modules on the board's sockets."""
+    z0 = P.BOARD_Z1 + P.GLYPH_SOCKET_H + P.GLYPH_PIN_PLASTIC   # same socket and pin plastic as the Glyph
+    z1 = z0 + P.DRV_PCB_T
+    length, across = P.DRV_BODY
+    out = []
+    rx0, r_in, r_out = P.DRV_RIGHT
+    cx, cy = rx0 + 3.5 * 2.54, (r_in + r_out) / 2
+    m = _bbox(cx - length / 2, cx + length / 2, cy - across / 2, cy + across / 2, z0, z1)
+    m += _bbox(rx0 - 1.27, rx0 + 6 * 2.54 + 1.27, r_in - 1.27, r_in + 1.27, z0 - P.GLYPH_PIN_PLASTIC, z0)
+    m += _bbox(rx0 - 1.27, rx0 + 7 * 2.54 + 1.27, r_out - 1.27, r_out + 1.27, z0 - P.GLYPH_PIN_PLASTIC, z0)
+    m += _bbox(cx - 5, cx + 5, cy - 4, cy + 4, z1, z1 + P.DRV_PARTS_H)
+    out.append(("drv8833_right", m))
+    l_in, ly0, l_out = P.DRV_LEFT
+    cx, cy = (l_in + l_out) / 2, ly0 + 3.5 * 2.54
+    m = _bbox(cx - across / 2, cx + across / 2, cy - length / 2, cy + length / 2, z0, z1)
+    m += _bbox(l_in - 1.27, l_in + 1.27, ly0 - 1.27, ly0 + 6 * 2.54 + 1.27, z0 - P.GLYPH_PIN_PLASTIC, z0)
+    m += _bbox(l_out - 1.27, l_out + 1.27, ly0 - 1.27, ly0 + 7 * 2.54 + 1.27, z0 - P.GLYPH_PIN_PLASTIC, z0)
+    m += _bbox(cx - 4, cx + 4, cy - 5, cy + 5, z1, z1 + P.DRV_PARTS_H)
+    out.append(("drv8833_left", m))
+    return out
+
+
+def mp1584_modules():
+    """(name, solid) for the three MP1584 buck modules (5 V, right and left motor rails)."""
+    z0 = P.BOARD_Z1 + P.BUCK_GAP
+    z1 = z0 + P.BUCK_PCB_T
+    w, h = P.BUCK_BODY
+    cw, ch, cz = P.BUCK_COIL
+    out = []
+    for name, (cx, cy) in zip(("mp1584_5v", "mp1584_motor_right", "mp1584_motor_left"), P.BUCK_CENTRES):
+        m = _bbox(cx - w / 2, cx + w / 2, cy - h / 2, cy + h / 2, z0, z1)
+        m += _bbox(cx - cw / 2, cx + cw / 2, cy - ch / 2, cy + ch / 2, z1, z1 + cz)
+        out.append((name, m))
+    return out
