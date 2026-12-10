@@ -8,13 +8,21 @@
  *
  * USB Serial/JTAG console, one line each:
  *   D <ms> ...  decision log (received zone messages, kernel events, every message sent
- *               except ZONE_STATUS, alerts, operator actions, record writes)
+ *               except ZONE_STATUS, alerts, operator actions, record writes, e-stop)
  *   S <ms> ...  status once per second
  *   E <ms> ...  errors
- * BOOT button (GPIO0) held 2 s: OPERATOR_CLEAR (the kernel acts on it only in UNCERTAIN).
+ * BOOT button (GPIO0) held 2 s: clears a latched emergency stop if there is one, otherwise
+ * OPERATOR_CLEAR (the kernel acts on it only in UNCERTAIN).
+ *
+ * Emergency stop: a COMMAND STOP for every node (target 255), for this node or for the
+ * coordinator anycast latches a hold (pm_coord_set_estop): every ZONE_STATUS carries
+ * run_enable = 0 and no GRANT leaves; leases stay as they are. Copies of the same command
+ * (origin, epoch, command_id) act once. The latch is stored in NVS and restored at boot,
+ * and clears only on this board: BOOT held 2 s. No message clears it.
  *
  * NVS namespace "pm_coord": "epoch" (u16, incremented and stored at every boot before
- * the kernel starts) and "rec" (holder record, 9 bytes: holder, prev LE, cur LE).
+ * the kernel starts), "rec" (holder record, 9 bytes: holder, prev LE, cur LE) and, while
+ * an e-stop is latched, "estop" (5 bytes: origin, origin_epoch, command_id LE, reason).
  * Erase them only with every mobile stopped outside the zone.
  */
 #include <inttypes.h>
@@ -34,13 +42,17 @@
 #include "pm_coord.h"
 #include "pm_espnow.h"
 #include "pm_net.h"
+#include "pm_stop.h"
 #include "pm_wire.h"
 #include "zone_config.h"
 
 #define NVS_NS "pm_coord"
 #define NVS_KEY_EPOCH "epoch"
 #define NVS_KEY_REC "rec"
+#define NVS_KEY_ESTOP "estop"
 #define REC_BLOB_LEN 9
+#define ESTOP_BLOB_LEN 5
+#define ESTOP_STORE_RETRY_MS 1000u
 #define ZONE_HOP_LIMIT 6 /* IF-WIRE 4.2: zone messages */
 
 static pm_coord_t s_coord;
@@ -52,6 +64,17 @@ static uint32_t s_persist_fail;
 static uint32_t s_est_rx;       /* POSITION_EST records fed to the kernel */
 static uint32_t s_send_fail;
 static uint32_t s_next_status_log;
+
+/* Emergency stop latch. Only the main task touches it. */
+static pm_stop_rx_t s_stop_rx;
+static struct {
+    bool on;
+    pm_stop_t st;       /* the STOP that latched it */
+    uint32_t since_ms;
+    bool store_pending; /* NVS does not match `on` yet */
+    uint32_t next_store_ms;
+    uint32_t store_fail;
+} s_es;
 
 static uint32_t now_ms(void) { return (uint32_t)(esp_timer_get_time() / 1000); }
 
@@ -129,6 +152,49 @@ static uint8_t nvs_net_id(void) {
     return v;
 }
 
+/* Stores a latched stop, or erases it when cleared. */
+static esp_err_t estop_store(bool on, const pm_stop_t *st) {
+    nvs_handle_t h;
+    esp_err_t e = nvs_open(NVS_NS, NVS_READWRITE, &h);
+    if (e != ESP_OK) return e;
+    if (on) {
+        uint8_t b[ESTOP_BLOB_LEN] = { st->origin, st->epoch, (uint8_t)st->command_id, (uint8_t)(st->command_id >> 8),
+                                      st->reason };
+        e = nvs_set_blob(h, NVS_KEY_ESTOP, b, sizeof b);
+    } else {
+        e = nvs_erase_key(h, NVS_KEY_ESTOP);
+        if (e == ESP_ERR_NVS_NOT_FOUND) e = ESP_OK;
+    }
+    if (e == ESP_OK) e = nvs_commit(h);
+    nvs_close(h);
+    return e;
+}
+
+/* A stop latched before the restart. Only a clean "not stored" means no stop: an unreadable
+ * entry counts as latched (fail closed), the operator clears it on this board. */
+static bool estop_load(pm_stop_t *st, esp_err_t *err) {
+    nvs_handle_t h;
+    uint8_t b[ESTOP_BLOB_LEN];
+    size_t n = sizeof b;
+    memset(st, 0, sizeof *st);
+    esp_err_t e = nvs_open(NVS_NS, NVS_READONLY, &h);
+    if (e == ESP_OK) {
+        e = nvs_get_blob(h, NVS_KEY_ESTOP, b, &n);
+        if (e == ESP_OK && n != sizeof b) e = ESP_ERR_INVALID_SIZE;
+        nvs_close(h);
+    }
+    *err = e;
+    if (e == ESP_ERR_NVS_NOT_FOUND) return false;
+    if (e == ESP_OK) {
+        st->origin = b[0];
+        st->epoch = b[1];
+        st->command_id = (uint16_t)(b[2] | (b[3] << 8));
+        st->reason = b[4];
+        st->target = PM_CMD_TARGET_ALL;
+    }
+    return true;
+}
+
 /* --------------------------------------------------------------- output */
 
 static const char *alert_name(uint8_t code) {
@@ -157,8 +223,9 @@ static void log_status(const pm_zone_status *s, uint32_t now) {
     for (unsigned i = 0; i < s->health_n; i++)
         printf(" h%u=%u", (unsigned)s->health[i].node, (unsigned)s->health[i].health);
     printf(" est=%" PRIu32 " nbrs=%u rx=%" PRIu32 " dup=%" PRIu32 " txfail=%" PRIu32 " radiodrop=%" PRIu32
-           " sendfail=%" PRIu32 " outdrop=%" PRIu32 "\n", s_est_rx, (unsigned)pm_net_neighbor_count(&s_net, now),
-           st->rx_frames, st->rx_dup, st->tx_fail, pm_espnow_rx_dropped(), s_send_fail, s_coord.out_dropped);
+           " sendfail=%" PRIu32 " outdrop=%" PRIu32 " estop=%u\n", s_est_rx, (unsigned)pm_net_neighbor_count(&s_net, now),
+           st->rx_frames, st->rx_dup, st->tx_fail, pm_espnow_rx_dropped(), s_send_fail, s_coord.out_dropped,
+           (unsigned)s_es.on);
 }
 
 static void log_output(const pm_coord_out_t *o) {
@@ -255,6 +322,59 @@ static void flush(uint32_t now) {
     }
 }
 
+/* ------------------------------------------------------- emergency stop */
+
+/* Latches on a new STOP. The kernel queues a run_enable = 0 heartbeat at once; the main
+ * loop sends it (flush) before the latch is written to NVS (estop_sync). */
+static void estop_latch(uint32_t now, const pm_stop_t *st) {
+    if (s_es.on) {
+        printf("D %" PRIu32 " ESTOP STOP origin=%u epoch=%u cmd=%04x reason=%s hops=%u age=%u while latched\n", now,
+               (unsigned)st->origin, (unsigned)st->epoch, (unsigned)st->command_id, pm_stop_reason_name(st->reason),
+               (unsigned)st->hop_count, (unsigned)st->age_ms);
+        return;
+    }
+    s_es.on = true;
+    s_es.st = *st;
+    s_es.since_ms = now;
+    pm_coord_set_estop(&s_coord, now, true);
+    printf("D %" PRIu32 " ESTOP LATCH origin=%u epoch=%u cmd=%04x reason=%s target=%u hops=%u age=%u state=%s"
+           " holder=%u\n", now, (unsigned)st->origin, (unsigned)st->epoch, (unsigned)st->command_id,
+           pm_stop_reason_name(st->reason), (unsigned)st->target, (unsigned)st->hop_count, (unsigned)st->age_ms,
+           pm_zone_state_name(s_coord.state), (unsigned)s_coord.rec.holder);
+    s_es.store_pending = true;
+    s_es.next_store_ms = now;
+}
+
+static void estop_clear(uint32_t now, const char *by) {
+    if (!s_es.on) {
+        printf("D %" PRIu32 " ESTOP CLEAR by=%s ignored: no stop latched\n", now, by);
+        return;
+    }
+    s_es.on = false;
+    pm_coord_set_estop(&s_coord, now, false);
+    printf("D %" PRIu32 " ESTOP CLEAR by=%s latched_ms=%" PRIu32 " origin=%u cmd=%04x reason=%s state=%s holder=%u\n",
+           now, by, now - s_es.since_ms, (unsigned)s_es.st.origin, (unsigned)s_es.st.command_id,
+           pm_stop_reason_name(s_es.st.reason), pm_zone_state_name(s_coord.state), (unsigned)s_coord.rec.holder);
+    s_es.store_pending = true;
+    s_es.next_store_ms = now;
+}
+
+/* Brings NVS in line with the latch, retrying once a second. A failed write of a latch
+ * leaves it held until a restart; a failed erase only keeps a stale latch (fail closed). */
+static void estop_sync(uint32_t now) {
+    if (!s_es.store_pending || !pm_time_ge(now, s_es.next_store_ms)) return;
+    bool on = s_es.on;
+    esp_err_t e = estop_store(on, &s_es.st);
+    if (e != ESP_OK) {
+        s_es.next_store_ms = now + ESTOP_STORE_RETRY_MS;
+        if ((s_es.store_fail++ % 10) == 0)
+            printf("E %" PRIu32 " e-stop %s failed: %s (retrying)\n", now, on ? "store" : "erase", esp_err_to_name(e));
+        return;
+    }
+    s_es.store_pending = false;
+    printf("D %" PRIu32 " ESTOP %s\n", now, on ? "STORED" : "ERASED");
+}
+
 /* ---------------------------------------------------------------- input */
 
 static void io_deliver(void *ctx, const pm_header *h, const uint8_t *p, size_t n) {
@@ -302,6 +422,16 @@ static void io_deliver(void *ctx, const pm_header *h, const uint8_t *p, size_t n
         pm_coord_on_release(&s_coord, now, &rx, &m);
         break;
     }
+    case PM_T_COMMAND: {
+        pm_stop_t st;
+        int r = pm_stop_rx_frame(&s_stop_rx, now, h, p, n, &st);
+        if (r == PM_STOP_NEW)
+            estop_latch(now, &st);
+        else if (r == PM_STOP_REPEAT)
+            printf("D %" PRIu32 " ESTOP COPY origin=%u cmd=%04x hops=%u age=%u\n", now, (unsigned)st.origin,
+                   (unsigned)st.command_id, (unsigned)st.hop_count, (unsigned)st.age_ms);
+        break;
+    }
     default:
         return;
     }
@@ -318,7 +448,8 @@ static uint32_t io_random(void *ctx) {
     return esp_random();
 }
 
-/* OPERATOR_CLEAR on the BOOT button held for ZC_CLEAR_HOLD_MS; once per press. */
+/* BOOT button held for ZC_CLEAR_HOLD_MS, once per press: clears a latched emergency stop
+ * (not one that latched during this press), otherwise OPERATOR_CLEAR. */
 static void button_poll(uint32_t now) {
     static bool down, fired;
     static uint32_t since;
@@ -333,6 +464,13 @@ static void button_poll(uint32_t now) {
     }
     if (!fired && now - since >= ZC_CLEAR_HOLD_MS) {
         fired = true;
+        if (s_es.on) {
+            if (pm_time_ge(s_es.since_ms, since))
+                printf("D %" PRIu32 " ESTOP CLEAR by=button ignored: the stop latched during this press\n", now);
+            else
+                estop_clear(now, "button");
+            return;
+        }
         printf("D %" PRIu32 " OPERATOR_CLEAR button held %" PRIu32 " ms in %s\n", now, now - since,
                pm_zone_state_name(s_coord.state));
         pm_coord_operator_clear(&s_coord, now);
@@ -406,11 +544,27 @@ void app_main(void) {
     pm_net_io nio = { io_send, io_random, io_deliver, NULL, NULL, NULL };
     if (pm_net_init(&s_net, &nc, &nio, now_ms()) != 0) halt("pm_net_init failed");
 
+    pm_stop_t est;
+    esp_err_t est_err;
+    bool est_on = estop_load(&est, &est_err);
+    pm_stop_rx_init(&s_stop_rx, ZC_COORD_NODE_ID, PM_NODE_COORDINATOR);
+
     uint32_t t0 = now_ms();
     pm_coord_init(&s_coord, &s_t, &s_g, epoch, have_rec ? &rec : NULL, t0);
+    if (est_on) { /* before the first heartbeat leaves */
+        s_es.on = true;
+        s_es.st = est;
+        s_es.since_ms = t0;
+        pm_coord_set_estop(&s_coord, t0, true);
+        if (est_err != ESP_OK) s_es.store_pending = true; /* rewrite the unreadable entry */
+    }
     printf("D %" PRIu32 " BOOT epoch=%u net=%u ch=%u record holder=%u prev=%08" PRIx32 " cur=%08" PRIx32
            " grace=%" PRIu32 " ms\n", t0, (unsigned)epoch, (unsigned)nc.net_id, (unsigned)nc.channel,
            (unsigned)rec.holder, rec.prev, rec.cur, s_t.t_grace_ms);
+    if (est_on)
+        printf("D %" PRIu32 " ESTOP RESTORED origin=%u epoch=%u cmd=%04x reason=%s%s%s\n", t0, (unsigned)est.origin,
+               (unsigned)est.epoch, (unsigned)est.command_id, pm_stop_reason_name(est.reason),
+               est_err == ESP_OK ? "" : " unreadable entry: ", est_err == ESP_OK ? "" : esp_err_to_name(est_err));
     s_next_status_log = t0;
 
     bool wdt = esp_task_wdt_add(NULL) == ESP_OK;
@@ -422,6 +576,7 @@ void app_main(void) {
             s_rx_delay_ms = (d_us + 999u) / 1000u;
             pm_net_rx(&s_net, now_ms(), rx.data, rx.len, rx.rssi_dbm);
             flush(now_ms());
+            estop_sync(now_ms());
             got = pm_espnow_recv(&rx, 0);
         }
         uint32_t t = now_ms();
@@ -429,6 +584,7 @@ void app_main(void) {
         button_poll(t);
         pm_coord_tick(&s_coord, t);
         flush(t);
+        estop_sync(t);
         if (wdt) esp_task_wdt_reset();
     }
 }
