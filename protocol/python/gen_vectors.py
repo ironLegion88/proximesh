@@ -57,6 +57,17 @@ MESSAGES = [
              hops=1 + i % 3) for i in range(16)])),
 ]
 
+# COMMAND. args are lists of ints in the vectors (JSON has no bytes); the codec decodes them to bytes.
+MESSAGES += [
+    ("command_stop_all", "COMMAND", dict(command_id=0x2A51, target=w.CMD_TARGET_ALL, opcode=w.OP_STOP,
+        args=[w.STOP_EMERGENCY_BUTTON])),
+    ("command_stop_car_operator", "COMMAND", dict(command_id=0xFFFF, target=6, opcode=w.OP_STOP,
+        args=[w.STOP_OPERATOR])),
+    ("command_no_args", "COMMAND", dict(command_id=0, target=7, opcode=0x80, args=[])),
+    ("command_max_args", "COMMAND", dict(command_id=0x0102, target=200, opcode=0xFE,
+        args=[(7 * i) % 256 for i in range(w.CMD_MAX_ARGS)])),
+]
+
 HEADER = dict(net_id=1, type=0x37, flags=0x10, origin=254, dst=255, tx_node=254,
               next_hop=255, hop_count=0, hop_limit=6, seq=0xBEEF, age_ms=12,
               lifetime_ms=500, origin_epoch=4)
@@ -89,7 +100,8 @@ def main():
     dump("messages.json", msgs)
 
     for name, kind, fields in [m for m in MESSAGES if m[0] in
-                               ("hello_basic", "zone_status_busy", "ack", "zone_grant")]:
+                               ("hello_basic", "zone_status_busy", "ack", "zone_grant",
+                                "command_stop_all")]:
         t, p = w.MESSAGES[kind][0], w.encode_message(kind, fields)
         h = dict(HEADER, type=t, seq=0x1000 + len(frames))
         frames.append(dict(name="frame_" + name, header=h, payload_hex=hx(p),

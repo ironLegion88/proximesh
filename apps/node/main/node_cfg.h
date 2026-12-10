@@ -18,6 +18,7 @@ typedef struct {
     uint8_t net_id;   /* NVS "net_id", default 1 */
     uint8_t epoch;    /* NVS "epoch", incremented at every boot */
     uint8_t provisioned; /* 0 if node_id came from the MAC */
+    uint8_t estop;    /* NVS "estop": 1 = BOOT is an emergency-stop button (estop.h), default 0 */
 } node_cfg_t;
 
 /* Loads the configuration and bumps the boot epoch. NVS must be initialised. */

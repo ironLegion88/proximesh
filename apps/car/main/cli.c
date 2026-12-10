@@ -20,9 +20,10 @@ static int cmd_status(int argc, char **argv) {
     nav_state_t n; nav_get(&n);
     if (CAR_NO_WHEELS) printf("NO-WHEELS bench image: stall check OFF\n");
     uint32_t f = safety_faults();
-    printf("mode=%s armed=%d stop=%d faults=0x%x%s%s run_enable=%d nsleep=%d nfault=%s (latched %" PRIu32 ")\n",
+    printf("mode=%s armed=%d stop=%d faults=0x%x%s%s%s run_enable=%d nsleep=%d nfault=%s (latched %" PRIu32 ")\n",
            g_ctl.bench ? "BENCH" : "AUTO", g_ctl.armed, g_ctl.stop_cmd, (unsigned)f, (f & FAULT_STALL) ? " stall" : "",
-           (f & FAULT_DRIVER) ? " driver" : "", safety_run_enable_valid(), (int)motor_nsleep_is_high(),
+           (f & FAULT_DRIVER) ? " driver" : "", (f & FAULT_ESTOP) ? " estop" : "", safety_run_enable_valid(),
+           (int)motor_nsleep_is_high(),
            CAR_PIN_NFAULT < 0 ? "none" : (safety_nfault_low() ? "LOW" : "high"), safety_nfault_events());
     printf("v_l=%.3f v_r=%.3f m/s  s=%.3f m (odo %.3f) known=%d fusion=%d sigma=%.3f\n", (double)n.v_l, (double)n.v_r,
            (double)n.s_m, (double)n.s_odo_m, n.progress_known, n.fusion, (double)n.sigma_s_m);

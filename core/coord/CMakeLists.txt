@@ -1,14 +1,15 @@
-# core/coord: zone coordinator and vehicle client kernels (C99, no allocation, no I/O).
+# core/coord: zone coordinator and vehicle client kernels and the COMMAND STOP receiver
+# (C99, no allocation, no I/O).
 # Under ESP-IDF this directory is the component `coord` (add it to EXTRA_COMPONENT_DIRS);
 # on the host it builds the library `pm_coord` and its tests.
 if(ESP_PLATFORM)
-  idf_component_register(SRCS pm_zone.c pm_coord.c pm_client.c
+  idf_component_register(SRCS pm_zone.c pm_coord.c pm_client.c pm_stop.c
                          INCLUDE_DIRS .
                          REQUIRES pm_wire)
   return()
 endif()
 
-add_library(pm_coord STATIC pm_zone.c pm_coord.c pm_client.c)
+add_library(pm_coord STATIC pm_zone.c pm_coord.c pm_client.c pm_stop.c)
 target_include_directories(pm_coord PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(pm_coord PUBLIC pm_wire)
 set_target_properties(pm_coord PROPERTIES C_STANDARD 99 C_STANDARD_REQUIRED ON C_EXTENSIONS OFF)

@@ -28,6 +28,8 @@
  *     T_req after their lease ends and late duplicates are dropped.
  *   - Lease expiry never frees the zone (S8); every path to FREE emits CLEARANCE
  *     and erases the record; no grant within T_grace of init (S4).
+ *   - Emergency stop (pm_coord_set_estop): while it is on, every ZONE_STATUS
+ *     carries run_enable = 0 and no GRANT leaves; it frees nothing.
  */
 #ifndef PM_COORD_H
 #define PM_COORD_H
@@ -140,6 +142,7 @@ typedef struct {
     bool intrusion;
     bool inputs_healthy;
     bool run_enable;
+    bool estop;            /* emergency stop on: run_enable 0, no GRANT */
     uint16_t hb_seq;
     uint32_t next_hb_ms;
     pm_coord_mob_t mob[PM_ZONE_MAX_MOBILES];
@@ -168,6 +171,16 @@ void pm_coord_operator_clear(pm_coord_t *c, uint32_t now_ms);
 void pm_coord_set_inputs_healthy(pm_coord_t *c, bool healthy);
 /* Operator stop: false publishes run_enable = 0 in every heartbeat. */
 void pm_coord_set_run_enable(pm_coord_t *c, bool on);
+/* Emergency stop (COMMAND STOP). The latch, its origin and its clearing belong to the caller,
+ * which must restore it after a restart. While on:
+ *   - every ZONE_STATUS carries run_enable = 0; turning it on queues one at once;
+ *   - no GRANT leaves: REQUEST and RENEW, a holder's renewal or evacuation included, get WAIT
+ *     OCCUPANCY_UNCERTAIN, and a duplicate REQUEST of an outstanding lease gets that WAIT instead
+ *     of the original GRANT;
+ *   - nothing else changes: leases keep their expiry (GRANTED -> UNCERTAIN, never FREE, S8),
+ *     RELEASE (current lease only), clearance, the holder record and OPERATOR_CLEAR work as usual.
+ * Turning it off restores normal answers from the next request and heartbeat on. */
+void pm_coord_set_estop(pm_coord_t *c, uint32_t now_ms, bool on);
 void pm_coord_tick(pm_coord_t *c, uint32_t now_ms);
 
 bool pm_coord_persist_pending(const pm_coord_t *c, pm_holder_rec_t *rec);

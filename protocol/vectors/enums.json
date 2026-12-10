@@ -31,5 +31,12 @@
  "ack_status": {
   "OK": 0,
   "IGNORED": 1
+ },
+ "command_opcode": {
+  "STOP": 1
+ },
+ "stop_reason": {
+  "EMERGENCY_BUTTON": 1,
+  "OPERATOR": 2
  }
 }

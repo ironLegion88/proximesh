@@ -291,6 +291,31 @@ int pm_serial_encode(uint8_t link_type, uint8_t flags, const uint8_t *payload,
 int pm_serial_decode(const uint8_t *in, size_t n, uint8_t *link_type,
                      uint8_t *flags, uint8_t *payload, size_t cap);
 
+/* ---- COMMAND (0x34, CONTROL class; IF-WIRE 4.2, 4.6) ----
+ * Payload: command_id u16, target u8 (node ID; 255 = all), opcode u8, args_len u8,
+ * args[args_len] with args_len <= 200. A command's identity is (header origin,
+ * origin_epoch, command_id); copies of one command carry the same command_id and a
+ * receiver acts on each identity at most once. Opcode 1 STOP: args = reason u8.
+ * Other opcodes are unassigned. */
+#define PM_T_COMMAND 0x34u
+#define PM_CMD_MAX_ARGS 200u
+#define PM_CMD_TARGET_ALL PM_NODE_BROADCAST
+
+#define PM_OP_STOP 1u
+/* STOP reason (args[0]) */
+#define PM_STOP_EMERGENCY_BUTTON 1u
+#define PM_STOP_OPERATOR 2u
+
+typedef struct {
+    uint16_t command_id;
+    uint8_t target;   /* node ID, PM_CMD_TARGET_ALL (255) = every node */
+    uint8_t opcode;
+    uint8_t args_len; /* 0..PM_CMD_MAX_ARGS */
+    uint8_t args[PM_CMD_MAX_ARGS];
+} pm_command;
+
+PM_DECL(pm_command, command);
+
 #ifdef __cplusplus
 }
 #endif

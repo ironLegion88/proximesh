@@ -8,7 +8,7 @@ add_library(car_logic STATIC ../logic/car_sm.c ../logic/speed_pi.c ../logic/run_
 target_include_directories(car_logic PUBLIC ../logic)
 # car_coord drives the zone client kernel (core/coord) and decodes with protocol/pm_wire.
 add_library(car_coord STATIC ../logic/car_coord.c ${ROOT}/core/coord/pm_client.c ${ROOT}/core/coord/pm_zone.c
-            ${ROOT}/protocol/pm_wire/src/pm_wire.c)
+            ${ROOT}/core/coord/pm_stop.c ${ROOT}/protocol/pm_wire/src/pm_wire.c)
 target_include_directories(car_coord PUBLIC ../logic ${ROOT}/core/coord ${ROOT}/protocol/pm_wire/include)
 if(NOT MSVC)
   target_compile_options(car_logic PRIVATE -Wall -Wextra)

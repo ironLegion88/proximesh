@@ -80,6 +80,26 @@
   "frame_hex": "585002013f10fefffeff000603100c00f4010406070234123500"
  },
  {
+  "name": "frame_command_stop_all",
+  "header": {
+   "net_id": 1,
+   "type": 52,
+   "flags": 16,
+   "origin": 254,
+   "dst": 255,
+   "tx_node": 254,
+   "next_hop": 255,
+   "hop_count": 0,
+   "hop_limit": 6,
+   "seq": 4100,
+   "age_ms": 12,
+   "lifetime_ms": 500,
+   "origin_epoch": 4
+  },
+  "payload_hex": "512aff010101",
+  "frame_hex": "585002013410fefffeff000604100c00f4010406512aff010101"
+ },
+ {
   "name": "frame_empty_payload",
   "header": {
    "net_id": 1,
