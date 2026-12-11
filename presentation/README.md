@@ -6,25 +6,18 @@ runs in one browser tab. Simulated and illustrative content is labelled as such.
 
 | Path | Content |
 |---|---|
-| `tokens.css`, `fonts.css`, `STYLE.md` | "Red Bold Scrapbook" tokens, bundled fonts, style spec (shared with the FleetMesh deck) |
-| `assets/` | Fonts (OFL, Apache 2.0), original SVG stickers, tape and torn-edge textures |
+| `tokens.css`, `fonts.css`, `STYLE.md` | Style tokens and components for the two schemes (datasheet, PCB), bundled fonts, style spec |
+| `assets/` | Fonts (OFL), CAD renders for the hardware slides (`renders/`), simulation viewer sprites |
 | `deck/` | The talk: `slides.json`, engine, presenter window, `serve.py` |
 | `sim/` | Scenario simulator; trace format in `sim/SCHEMA.md` |
 | `sim-view/` | Canvas viewer for the simulator's traces |
-| `tools/` | Contrast audit, deck screenshots, SVG sticker generator, local asset fetch |
+| `tools/` | Contrast audit, deck screenshots |
 | `RUNBOOK.md` | Demo-day start order, tablet access, rehearsal recording and fallbacks |
 
-## Local-only assets
+## Assets
 
-The halftone cat stickers and the crumpled paper tiles come from a Canva template, so they are git-ignored. Copy
-them from a FleetMesh checkout before presenting:
-
-```
-python presentation/tools/fetch_local_assets.py <FleetMesh presentation folder>
-```
-
-Without them everything still renders, with plain paper and without the cats. Build photos for the deck go in
-`assets/photos/` (also git-ignored).
+Everything the deck, the dashboard and the simulation viewer need is in the repository, and nothing loads from the
+network at run time. Build photos for the deck go in `assets/photos/` (git-ignored until chosen).
 
 ## Ports and pages
 
@@ -52,7 +45,8 @@ Commands follow the 2026-12-09 amendment to WS01 and WS11: bridge-local only, PI
 - The PIN comes from `--pin` or `PROXIMESH_PIN`; commands are off when neither is set.
 - Never on the allow-list: zone grants, run_enable, positions, or anything that moves a vehicle (class C3).
 
-## Provenance stamps
+## Provenance LEDs
 
-LIVE, RECORDED, MOCK, SIMULATED, ILLUSTRATIVE, HOST-TESTED, DESIGNED, PLANNED. Every slide, dashboard view and
-simulation carries the stamp for what it shows.
+LIVE (green), RECORDED (amber), MOCK (pink), SIMULATED (blue), ILLUSTRATIVE (grey), HOST-TESTED (cyan), DESIGNED
+(violet), PLANNED (unlit). Every slide, dashboard view and simulation carries the LED for what it shows; the colour is
+in the LED and the label stays in ink, so it reads without colour too.
