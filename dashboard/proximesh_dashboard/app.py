@@ -100,17 +100,22 @@ def create_app(source, factory: EventFactory, recorder=None, state: DashboardSta
     def fonts():
         return FileResponse(presentation_dir / "fonts.css", media_type="text/css")
 
+    def open_replay(rec, speed):
+        path = catalog.resolve(rec) if rec else catalog.default()
+        if path is None:
+            raise ValueError("no such recording")
+        return ReplaySession(path, speed=speed)
+
     @app.websocket("/ws")
     async def ws(sock: WebSocket):
         await sock.accept()
         try:
             if sock.query_params.get("mode") == "replay":   # this client only; live ingest is untouched
-                path = catalog.resolve(sock.query_params.get("rec")) if sock.query_params.get("rec") else catalog.default()
                 try:
-                    if path is None:
-                        raise ValueError("no such recording")
                     speed = float(sock.query_params.get("speed") or 1)
-                    session = ReplaySession(path, speed=min(max(speed, 0.1), 8.0))
+                    # Parsing a large recording takes seconds: off the event loop, so live serving continues.
+                    session = await asyncio.to_thread(open_replay, sock.query_params.get("rec"),
+                                                      min(max(speed, 0.1), 8.0))
                 except ValueError as exc:
                     await sock.send_json({"replay_error": str(exc)})
                 else:

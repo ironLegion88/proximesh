@@ -144,16 +144,25 @@ scenario.
 2. **Shared zone (crossroads).** The car runs its lane: request, GRANT, cross, release, CLEARANCE. Next pass, the
    UGV drives into the square first: INTRUSION, and the car waits at the stop line. The UGV leaves: GRANT within
    about a second.
-3. **Mesh failure.** Switch relay R1 off: within about 5 s the coordinator's traffic reaches the bridge through F
-   and R2, and its hop count goes from 2 to 3. Switch R1 on: the route comes back.
+3. **Mesh failure.** Switch relay R1 off (power). The coordinator's traffic reroutes through F and R2 in about 1 s
+   (measured), and the dashboard's hop count for it goes from 2 to 3. R1 turns grey after 5 s. Switch R1 on: the
+   route comes back and the hop count returns to 2.
 4. **Emergency.** Press the far node's BOOT button: the STOP banner names node 4, and the car and the UGV stop
    within 0.5 s. Resume: hold the coordinator's BOOT button for 2 s (or `resume` on its console), then `arm` the
    car.
 5. **Coordinator lost.** With the car cruising, switch the coordinator off: the car stops as its `run_enable`
    lapses, and the UGV is held. Switch it on: boot grace, then FREE.
-6. **Stuck in the zone (warehouse).** Only if it worked at the rehearsal: the car's motor kill switch while it
-   crosses, so it stops inside; its lease runs out (STUCK_IN_ZONE) and the zone stays reserved. Carry the car past
-   the exit line, then hold the coordinator's BOOT button for 2 s (operator clear).
+6. **Stuck in the zone (warehouse).** Only if it worked at the rehearsal. Cutting the car's motors does not make it
+   stuck: a stopped car keeps renewing its lease (RENEW every 4 s) and the coordinator keeps granting. The car's
+   position has to go away, so switch the whole car off (main switch) while it is inside the zone. Its lease runs
+   out, the coordinator raises STUCK_IN_ZONE and keeps the zone reserved, and other requests are refused. The
+   dashboard shows a CRIT alert "STUCK_IN_ZONE: node 6 lost inside the zone; zone stays reserved" in the alerts
+   panel and the event log, with the zone card at UNCERTAIN, holder 6 and no lease time. Switching the car back on
+   does not free the zone: a restarted car holds no lease (it keeps it in RAM only), so the coordinator answers its
+   request with WAIT and the zone stays reserved. Carry the car past the exit line, then hold the coordinator's BOOT
+   button for 2 s (operator clear): the zone goes FREE and the alert closes. There is no console command for it.
+   A car whose position drops out and comes back without restarting is given an evacuation GRANT (GRANT_EVAC)
+   instead.
 7. **Proximity share.** Simulation only (ILLUSTRATIVE).
 
 ### Fallback ladder
@@ -209,13 +218,21 @@ Then on the car console, `status` shows node 6, channel 1 and the BU03 reader of
 on with both position sources running: after its 9 s boot grace it shows FREE (`UNCERTAIN` means an estimate was
 missing: hold its BOOT button for 2 s). Then `arm` the car.
 
+Before the sequence, type `uwb off` on the car's console and reset it (stored; the default is off). With `uwb on`
+the no-wheels car publishes its own LOST position, which fights the injector. After the tabletop, on the real car
+type `uwb on` and reset it again, so it is its own position source for the full demo.
+
+The car's lane lines are at s = 3.0 m (stop line), 3.8 m (entry) and 4.6 m (exit), from `DEMO_ROUTE_STOP_MM`,
+`DEMO_ROUTE_ENTRY_MM` and `DEMO_ROUTE_EXIT_MM` in `apps/common/demo_registration.h`.
+
 Sequence (type the numbers into the injector):
 
 1. **Live position:** walk with the tag; the UGV follows on the map.
-2. **Clear pass:** `2.0`, `2.95`: the car requests and is granted. `3.5`, then `5.0`: it crosses, exits and
-   releases; the zone card shows GRANT, then CLEARANCE. `5.6` ends the pass.
+2. **Clear pass:** `2.0` (approaching), `2.95` (at the stop line): the car requests and is granted. `4.2` (inside
+   the zone), then `5.0` (past the exit): it crosses, exits and releases; the zone card shows GRANT, then CLEARANCE.
+   `5.6` ends the pass.
 3. **Contested pass:** `0.5` starts a new pass. Stand in the square with the tag, then `2.95`: INTRUSION, and the
-   car waits at the line. Step out: GRANT within about a second. `3.5`, `5.0`, `5.6`.
+   car waits at the line. Step out: GRANT within about a second. `4.2`, `5.0`, `5.6`.
 4. **Coordinator off:** with the car cruising (`1.5`), switch the coordinator off. The car's run_enable lapses
    within 0.5 s. Switch it on: boot grace, then FREE.
 5. **Emergency stop:** before the demo, type `set estop on` on one `apps/node` board (stored; the relay node 1
@@ -223,6 +240,13 @@ Sequence (type the numbers into the injector):
    logs `EMERGENCY STOP`, drops its drivers and disarms; the coordinator logs `ESTOP LATCH` and sends run_enable 0,
    which holds the UGV. To resume: hold the coordinator's BOOT button for 2 s (or type `resume` on its console),
    then `arm` the car. The latch survives a coordinator restart; no message clears it.
+6. **Stuck in the zone:** only if it worked at the rehearsal. `0.5`, `2.95`, then `4.2`: the car is granted and
+   inside the zone. Unplug the car Glyph's USB lead (it renews nothing while off; `uwb off` is stored, so it comes
+   back the same). Its lease runs out: the alerts panel shows STUCK_IN_ZONE for node 6 and the zone card stays
+   UNCERTAIN with holder 6; a request from the UGV is refused. Plugging it back in does not free the zone: a
+   restarted car holds no lease. Type `5.0` (past the exit), then hold the coordinator's BOOT button for 2 s
+   (operator clear): the zone goes FREE. A car whose position pauses and returns without restarting is given an
+   evacuation GRANT instead.
 
 If the tag chain fails, stop `proximesh_ros.bench` and restart the injector with `--ugv 1.0,0.5` (then
 `ugv <x>,<y>` moves the UGV); say that the UGV position is stepped. If more fails, use Replay (below).
