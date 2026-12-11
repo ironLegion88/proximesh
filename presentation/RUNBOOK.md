@@ -136,7 +136,9 @@ fallback.
 7. Switch the coordinator off and on with both position sources running: FREE after its 9 s boot grace
    (`UNCERTAIN`: hold its BOOT button for 2 s). Its status lines must end in `estop=0`: a stop latched at a
    rehearsal is stored and survives the restart, so clear it with `resume` (or BOOT held for 2 s).
-8. Car on its start mark, `arm`.
+8. Car on its start mark: arm it with a short press of its Glyph's BOOT button (or `arm` on its console; SW1 on
+   the car controller is optional). Holding BOOT for 1.5 s disarms. Never hold BOOT while switching the car on: the
+   Glyph then starts in download mode instead of the car firmware.
 
 ### Demo sequence
 
@@ -151,8 +153,8 @@ scenario.
    (measured), and the dashboard's hop count for it goes from 2 to 3. R1 turns grey after 5 s. Switch R1 on: the
    route comes back and the hop count returns to 2.
 4. **Emergency.** Press the far node's BOOT button: the STOP banner names node 4, and the car and the UGV stop
-   within 0.5 s. Resume: hold the coordinator's BOOT button for 2 s (or `resume` on its console), then `arm` the
-   car.
+   within 0.5 s. Resume: hold the coordinator's BOOT button for 2 s (or `resume` on its console), then arm the
+   car with a short press of its BOOT button (or `arm`).
 5. **Coordinator lost.** With the car cruising, switch the coordinator off: the car stops as its `run_enable`
    lapses, and the UGV is held. Switch it on: boot grace, then FREE.
 6. **Stuck in the zone (warehouse).** Only if it worked at the rehearsal. Cutting the car's motors does not make it
@@ -219,7 +221,7 @@ python apps/node/tools/pm_inject_pose.py <injector port> --s 1.0
 
 Then on the car console, `status` shows node 6, channel 1 and the BU03 reader off. Switch the coordinator off and
 on with both position sources running: after its 9 s boot grace it shows FREE (`UNCERTAIN` means an estimate was
-missing: hold its BOOT button for 2 s). Then `arm` the car.
+missing: hold its BOOT button for 2 s). Then arm the car: `arm`, or a short press of its BOOT button.
 
 Before the sequence, type `uwb off` on the car's console and reset it (stored; the default is off). With `uwb on`
 the no-wheels car publishes its own LOST position, which fights the injector. After the tabletop, on the real car
@@ -242,7 +244,8 @@ Sequence (type the numbers into the injector):
    works, before the injector takes its port). With the car cruising, press that board's BOOT button: the car
    logs `EMERGENCY STOP`, drops its drivers and disarms; the coordinator logs `ESTOP LATCH` and sends run_enable 0,
    which holds the UGV. To resume: hold the coordinator's BOOT button for 2 s (or type `resume` on its console),
-   then `arm` the car. The latch survives a coordinator restart; no message clears it.
+   then arm the car (`arm`, or a short press of its BOOT button). The latch survives a coordinator restart; no
+   message clears it.
 6. **Stuck in the zone:** only if it worked at the rehearsal. `0.5`, `2.95`, then `4.2`: the car is granted and
    inside the zone. Unplug the car Glyph's USB lead (it renews nothing while off; `uwb off` is stored, so it comes
    back the same). Its lease runs out: the alerts panel shows STUCK_IN_ZONE for node 6 and the zone card stays

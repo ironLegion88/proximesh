@@ -2,7 +2,7 @@
 
 Goal: show that the drivers are off by default and on every fault, measure T_stop (nSLEEP low, at most 100 ms after run_enable expiry) and T_halt (wheels stationary, at most 300 ms), 20 of 20 trials. No floor motion until the G16 authorisation record exists.
 
-This is the checklist for the 4WD car on the car controller board: two 16-pin DRV8833 modules (one per side, each on its own 10 V buck, STBY on GPIO6, no nFAULT pin), four N20 encoder motors, the motor kill switch, battery sense and the ARM button. None of these steps has been run yet with this firmware.
+This is the checklist for the 4WD car on the car controller board: two 16-pin DRV8833 modules (one per side, each on its own 10 V buck, STBY on GPIO6, no nFAULT pin), four N20 encoder motors, the motor kill switch, battery sense and the ARM button (the Glyph's BOOT button; SW1 on the board is optional). None of these steps has been run yet with this firmware.
 
 ## Before connecting a DRV8833
 
@@ -16,7 +16,7 @@ With no DRV8833 module in its socket and no motor connected:
 ## Wiring
 
 1. Mount the car on a stand with the wheels clear of the table. Keep fingers and cables away from the wheels.
-2. Car controller board per `main/car_pins.h` (README pin table): left DRV8833 IN1/IN2 on GPIO 44/43, right on 2/9, nSLEEP (STBY) 6, kill switch sense 5, battery sense 4, encoders FR 13/14, FL 15/16, RR 17/18, RL 35/36, ARM button 7, status LED 37, BU03 A2 into 8.
+2. Car controller board per `main/car_pins.h` (README pin table): left DRV8833 IN1/IN2 on GPIO 44/43, right on 2/9, nSLEEP (STBY) 6, kill switch sense 5, battery sense 4, encoders FR 13/14, FL 15/16, RR 17/18, RL 35/36, ARM button SW1 7 (optional; BOOT on GPIO0 arms as well), status LED 37, BU03 A2 into 8.
 3. Motors: each side's front motor on its module's A outputs and its rear motor on the B outputs. Encoders on 3V3 from the controller (verify the encoder works at 3.3 V first).
 4. Connect the Glyph to the PC by USB-C for the CLI. Do not toggle DTR/RTS from host tools on this port (reset risk).
 
@@ -33,7 +33,7 @@ Steps 1 to 19 use the stub link, which feeds run_enable from the CLI: build it w
 
 1. **Default off.** Power up with the motor rail on. Measure nSLEEP (GPIO6): 0 V. `status`: `nsleep=0`. Press reset several times; nSLEEP stays low, the wheels do not move. Measure nSLEEP during the first 500 ms after reset with the scope.
 2. **Arming gate.** Kill switch off: `status` shows the rail OFF, the LED blinks at 1 Hz and `arm` is refused ("motor rail off"). Kill switch on: the LED flashes briefly every 2 s, `arm` succeeds and the LED stays on.
-3. **ARM button.** Disarmed, a short press arms on its release (log "ARM button: armed"). Holding it 1.5 s disarms while it is still held; the release then does not arm. With the kill switch off a short press is refused and the log names the reason.
+3. **ARM button.** With the Glyph's BOOT button, and again with SW1 where it is fitted. Disarmed, a short press arms on its release (log "ARM button: armed"). Holding it 1.5 s disarms while it is still held; the release then does not arm. With the kill switch off a short press is refused and the log names the reason. BOOT is a strapping pin: held while the Glyph powers up or resets, it starts the ROM download mode instead of the firmware (no firmware log, nSLEEP stays low); release it and reset.
 4. **No motion without arm.** `bench on`, `disarm`, then `spin 100`: refused. `arm`, then `spin 100`: the wheels spin at about 0.1 m/s (`status` shows v_l, v_r and the four wheel speeds).
 5. **Motor direction, per wheel.** `duty 25 2000` (below the 30 % stall threshold): all four wheels turn forward. If one wheel of a side turns backwards, swap that motor's M1 and M2 at its connector; the firmware cannot reverse one motor of a side, since both share the inputs. If both wheels of a side turn backwards, flip `CAR_MOTOR_L_INVERT` or `CAR_MOTOR_R_INVERT`. If the wheels do not turn at 25 %, use `duty 35 2000`: a wheel turning the wrong way, or not at all, then latches a stall fault that names it.
 6. **Encoders, per wheel.** Motors off, turn each wheel forward by hand: in `status` only that wheel's count rises. If it falls, flip its `CAR_ENC_xx_INVERT`; if another wheel's count moves, the encoder leads of two wheels are swapped.
@@ -42,7 +42,7 @@ Steps 1 to 19 use the stub link, which feeds run_enable from the CLI: build it w
 9. **T_stop and T_halt by expiry.** `spin 150 1500`: the run_enable lapses by itself after 1.5 s. Read the `[G15]` line or `report`: T_stop must be at most 100 ms, T_halt at most 300 ms. Repeat 20 times; log each.
 10. **T_stop by command.** `spin 150`, then `loserun`; `report`.
 11. **Independent measurement.** Scope nSLEEP (GPIO6, and STBY at one module) against a GPIO or an LED that marks the expiry instant, and an encoder trace, to confirm the firmware timestamps. Record the scope capture with the log.
-12. **STOP and disarm.** `spin 150`, `stop`: drivers off immediately. `disarm` likewise, and a long press of the ARM button likewise.
+12. **STOP and disarm.** `spin 150`, `stop`: drivers off immediately. `disarm` likewise, and holding BOOT (or SW1) for 1.5 s likewise.
 13. **Controller reset while spinning.** `spin 150`, press the Glyph reset: wheels coast to stop, nSLEEP low, no motion afterwards until `arm`.
 14. **Kill switch while spinning.** `spin 150`, switch the motor rail off: the wheels stop, `status` shows the rail OFF and `armed=0`, the log says "disarmed: motor rail off". Switch it on again: no motion; `arm` (and run_enable) is needed.
 15. **Stall, one wheel at a time.** Current limit on, low speed: hold one wheel with a gloved hand or a block, `spin 100`. Within about 1 s the stall fault latches, the log names the wheel, nSLEEP goes low, the car disarms and the LED blinks at 5 Hz; that side's disagreement count in `status` has gone up. `arm` clears the fault. Repeat for each wheel. Record the stall current from the bench supply.

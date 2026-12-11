@@ -57,11 +57,15 @@ void safety_expire_now(void) {
     esp_timer_stop(s_timer);
     run_wd_expire(&s_wd);
     motor_nsleep_low();
-    if (!s_trace.pending || s_trace.nsleep_done || s_trace.t_expiry_us > now) {
-        s_trace.t_expiry_us = now; s_trace.nsleep_done = false; s_trace.halt_done = false;
+    /* Stop trace (G15): only the first expiry after the latest grant is measured; one forced before the scheduled
+     * instant is timed from now. Once nSLEEP is low that stop is measured, so a repeated withdrawal while stopped
+     * (run_enable = 0 in every heartbeat during an emergency stop) or one before any grant leaves the trace, and its
+     * single [G15] line, alone. */
+    if (s_trace.pending && !s_trace.nsleep_done) {
+        if (s_trace.t_expiry_us > now) s_trace.t_expiry_us = now;
+        s_trace.t_nsleep_low_us = esp_timer_get_time();
+        s_trace.nsleep_done = true;
     }
-    s_trace.pending = true;
-    if (!s_trace.nsleep_done) { s_trace.t_nsleep_low_us = esp_timer_get_time(); s_trace.nsleep_done = true; }
     portEXIT_CRITICAL(&s_lock);
 }
 

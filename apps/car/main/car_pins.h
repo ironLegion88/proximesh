@@ -1,6 +1,7 @@
 /* Every GPIO assignment of the car controller lives here: the car controller board
  * (hardware/pcb/car-controller), Glyph S3 pads as printed on the module.
- * Not used: strapping pins 0/3/45/46, USB 19/20, GPIO1 (the Glyph's own battery sense). */
+ * Not used: strapping pins 3/45/46 (GPIO0 is only read, as the BOOT button), USB 19/20, GPIO1 (the Glyph's own
+ * battery sense). */
 #ifndef CAR_PINS_H
 #define CAR_PINS_H
 
@@ -37,8 +38,13 @@
 #define CAR_PIN_ENC_RL_A 35  /* pad SCK */
 #define CAR_PIN_ENC_RL_B 36  /* pad MO */
 
-/* Momentary ARM button to GND, internal pull-up. The motor kill switch cuts the motor supply in hardware. */
+/* Momentary ARM button (SW1, optional) to GND, internal pull-up. The motor kill switch cuts the motor supply in
+ * hardware. */
 #define CAR_PIN_ARM_BTN 7  /* pad A7 */
+/* The Glyph's BOOT button (to GND, active low) is a second ARM button, read in parallel with SW1, so a board
+ * without SW1 arms from BOOT. GPIO0 is a strapping pin: held down at power-up or reset, it starts the ROM download
+ * mode instead of the firmware, and the board's pull-down keeps nSLEEP low meanwhile. */
+#define CAR_PIN_BOOT_BTN 0
 
 /* Status LED to GND through 330 ohm. */
 #define CAR_PIN_STATUS_LED 37  /* pad MI */
