@@ -252,14 +252,27 @@ body{font-size:32px;line-height:1.35}
 .sb .co .rd{flex:none;font:700 18px var(--font-mono);color:#0A4A2D;background:var(--gold);padding:3px 7px;border-radius:3px}
 .sb .co p{margin:0;font:400 19px/1.36 var(--font-body);color:#E4EEE8}
 .hwbox{position:absolute;inset:0}
-.hwbox img.rend{position:absolute;max-width:none;filter:drop-shadow(14px 16px 0 rgba(4,40,23,.55));pointer-events:none}
+.hwbox img.rend{position:absolute;max-width:none;pointer-events:none}
+.sb .hwbox img.rend{filter:drop-shadow(14px 16px 0 rgba(4,40,23,.55))}
 .hwbox svg.ld{position:absolute;inset:0;width:1920px;height:1080px;overflow:visible;pointer-events:none;z-index:4}
 .sb .ld path{fill:none;stroke:var(--silk);stroke-width:3}
 .sb .ld .dot{fill:#0A3A23;stroke:var(--gold);stroke-width:6}
 .sb .ld .ring{fill:none;stroke:var(--silk);stroke-width:2.5}
 .sb .rlab{position:absolute;font:700 26px var(--font-title);display:flex;gap:12px;align-items:center}
 .sb .rlab .ref{font-size:18px}
-.sb .rstamp{position:absolute;transform:translateX(-100%);font-size:16px;z-index:2}
+.rstamp{position:absolute;transform:translateX(-100%);font-size:16px;z-index:2}
+/* hw layout in scheme A: a render on paper, datasheet callout boxes, ink leader lines */
+.sa .hwbox img.rend{filter:drop-shadow(0 8px 10px color-mix(in srgb,var(--ink) 22%,transparent))}
+.sa .note{position:absolute;left:128px;bottom:58px;margin:0;font:500 17px/1.3 var(--font-mono);letter-spacing:.03em;color:var(--grey);max-width:1000px}
+.sa .co{position:absolute;background:var(--paper-hi);border:2.5px solid var(--ink);padding:9px 14px 11px;z-index:3}
+.sa .co h4{margin:0 0 5px;display:flex;align-items:center;gap:10px;font:700 25px/1.15 var(--font-title)}
+.sa .co .rd{flex:none;font:600 18px var(--font-mono);background:var(--ink);color:var(--paper);padding:2px 7px 3px}
+.sa .co p{margin:0;font:400 19px/1.34 var(--font-body);color:var(--ink-2)}
+.sa .ld path{fill:none;stroke:var(--ink);stroke-width:2.4}
+.sa .ld .dot{fill:var(--ink);stroke:var(--paper-hi);stroke-width:3}
+.sa .ld .ring{fill:none;stroke:var(--ink);stroke-width:2.2}
+.sa .rlab{position:absolute;font:700 26px var(--font-title);display:flex;gap:12px;align-items:center}
+.sa .rlab .ref{font-size:18px}
 /* made in the lab */
 .lab-col{position:absolute;left:128px;top:236px;width:520px}
 .lab-col p{margin:0 0 22px;font:400 26px/1.38 var(--font-body)}
