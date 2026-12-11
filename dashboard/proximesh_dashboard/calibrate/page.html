@@ -4,61 +4,64 @@
 <title>ProxiMesh calibrate</title>
 <link rel="stylesheet" href="/tokens.css">
 <style>
+/* scheme A "Datasheet and logic analyzer" (presentation/tokens.css): grid paper, ink rules, mono numbers, no shadows */
 html,body{margin:0;min-height:100%}
 body{font-size:19px}
 #wrap{max-width:1180px;margin:0 auto;padding:14px 22px 90px}
 body.embed #hdr .ttl{display:none}
-#hdr{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:12px}
-#hdr h1{font-size:62px;margin:0}
+#hdr{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:10px;border-bottom:2.5px solid var(--ink)}
+#hdr h1{font-size:56px;margin:0}
 #hdr .grow{flex:1}
+#modeStamp{font-size:20px;border:2.5px solid var(--ink);background:var(--paper-hi);padding:.32em .7em .32em .5em;text-transform:uppercase}
 .pin{display:flex;align-items:center;gap:8px}
-input,select,textarea{font:inherit;color:var(--maroon);background:var(--paper-hi);border:3px solid var(--maroon);padding:6px 10px;min-height:46px;min-width:0}
-input:focus,select:focus,textarea:focus{outline:4px solid var(--ink);outline-offset:1px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--paper-hi);border:2.5px solid var(--ink);padding:6px 10px;min-height:46px;min-width:0}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--dat);outline-offset:1px}
+input[type=number],input.pt,input.nm,#pin{font-family:var(--font-mono)}
 input[type=number]{width:100px}
 input.pt{width:78px}input.nm{width:70px}
-textarea{width:100%;font-family:Consolas,monospace;font-size:15px;min-height:150px;resize:vertical}
-.tabs{display:flex;gap:12px;margin:6px 0 16px}
-.tabs button{min-height:54px;font-size:26px}
+textarea{width:100%;font-family:var(--font-mono);font-size:15px;min-height:150px;resize:vertical}
+.tabs{display:flex;gap:0;margin:6px 0 18px}
+.tabs button{min-height:54px;font-size:24px;margin:0}
+.tabs button+button{border-left-width:0}
 .tabs button.on{background:var(--ink)}
 .cols{display:grid;grid-template-columns:1.05fr 1fr;gap:22px;align-items:start}
 .cols>div{display:grid;gap:20px;min-width:0}
 @media (max-width:1000px){.cols{grid-template-columns:1fr}}
-.tile h2{margin:0 0 8px;font-family:var(--font-display);font-weight:900;font-size:30px;text-transform:uppercase;line-height:1}
+.tile h2{margin:0 -16px 10px;padding:0 16px 8px;border-bottom:2px solid var(--ink);font-family:var(--font-title);font-weight:700;font-size:26px;text-transform:uppercase;letter-spacing:.01em;line-height:1}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0}
 .row .grow{flex:1;min-width:120px}
-.hint{font-size:16px;line-height:1.3}
+.hint{font-size:16px;line-height:1.3;color:var(--ink-2)}
 .btn{min-height:50px;padding:6px 16px}
+a.btn,label.btn{text-decoration:none}
 .btn.sm{min-height:44px;font-size:17px;padding:4px 12px}
 .btn[disabled]{opacity:.45;pointer-events:none}
-.btn.armed{background:var(--brick)}
-.chip{display:inline-block;font-family:var(--font-label);text-transform:uppercase;letter-spacing:.05em;border:3px solid var(--maroon);padding:0 10px;font-size:18px;background:var(--sticker)}
-.chip.ok{background:var(--olive);color:var(--paper-hi);border-color:var(--ink)}
-.chip.bad{background:var(--brick);color:var(--paper-hi);border-color:var(--ink)}
-.chip.off{opacity:.6;border-style:dashed}
+.btn.armed{background:var(--bad);border-color:var(--bad);color:#ffffff}
+.chip{text-transform:uppercase;font-size:15px;padding:2px 8px}
 table.scrap{font-size:17px}
 table.scrap td,table.scrap th{padding:4px 8px;vertical-align:middle}
-td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.bar{display:inline-block;height:12px;background:var(--maroon);vertical-align:middle;min-width:2px}
-.res{font-size:15px}
-#map{width:100%;height:auto;background:var(--paper-hi);border:3px solid var(--maroon);box-shadow:6px 6px 0 var(--maroon);display:block}
-#map text{font-family:var(--font-body);fill:var(--maroon)}
-#msg{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px 22px;font-family:var(--font-label);font-size:22px;letter-spacing:.04em;text-transform:uppercase;background:var(--maroon);color:var(--paper-hi);display:none}
-#msg.bad{background:var(--brick)}#msg.ok{background:var(--olive)}
-#console{background:var(--ink);color:#F6E0B4;font-family:Consolas,monospace;font-size:14px;line-height:1.35;height:260px;overflow:auto;padding:8px 10px;white-space:pre-wrap;border:3px solid var(--maroon);margin:0}
-#console .sent{color:#e8b66a}
+td.num{text-align:right;font-family:var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{display:inline-block;height:12px;background:var(--dat);vertical-align:middle;min-width:2px}
+.res{font-size:14px;font-family:var(--font-mono)}
+#map,#svMap{width:100%;height:auto;background:var(--paper-hi);border:2.5px solid var(--ink);display:block}
+#map text,#svMap text{font-family:var(--font-title);font-weight:500;fill:var(--ink)}
+#msg{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:12px 22px;font:600 20px/1.2 var(--font-mono);letter-spacing:.03em;text-transform:uppercase;background:var(--ink);color:var(--paper-hi);border-top:2.5px solid var(--ink);display:none}
+#msg.bad{background:var(--bad);color:#ffffff}#msg.ok{background:var(--ok);color:#ffffff}
+/* car output: a dark logic-analyzer panel */
+#console{background:#111418;color:#DDE3E8;font-family:var(--font-mono);font-size:14px;line-height:1.4;height:260px;overflow:auto;padding:8px 12px;white-space:pre-wrap;border:2.5px solid var(--ink);border-top:22px solid #1E242B;margin:0}
+#console .sent{color:#FFC22E;background:#111418}
 .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
-.kv div{background:var(--sticker);border:3px solid var(--maroon);padding:4px 10px}
-.kv b{display:block;font-family:var(--font-label);font-weight:400;text-transform:uppercase;font-size:14px;letter-spacing:.06em}
-.kv span{font-family:var(--font-display);font-weight:900;font-size:28px;line-height:1.1}
+.kv div{background:var(--paper);border:2px solid var(--ink);padding:4px 10px 6px}
+.kv b{display:block;font-family:var(--font-mono);font-weight:500;text-transform:uppercase;font-size:13px;letter-spacing:.04em;color:var(--grey)}
+.kv span{font-family:var(--font-mono);font-weight:600;font-size:24px;line-height:1.15;font-variant-numeric:tabular-nums}
 .cmds{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.cmds .btn{margin:0}
 .hide{display:none!important}
 </style></head>
 <body class="paper">
-<svg width="0" height="0" style="position:absolute"><filter id="rough"><feTurbulence baseFrequency=".04" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter></svg>
 <div id="wrap">
   <div id="hdr">
     <h1 class="display ttl">Calibrate</h1>
-    <span class="stamp sm measured" id="modeStamp">LIVE</span>
+    <span class="led l-live" id="modeStamp">LIVE</span>
     <span class="grow"></span>
     <label class="pin label">PIN <input id="pin" type="password" inputmode="numeric" autocomplete="off" size="8" aria-label="operator PIN"></label>
     <span class="chip off" id="pinChip">PIN needed to connect, save, send</span>
@@ -97,7 +100,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     <div>
       <div class="tile"><h2>Map</h2>
         <svg id="map" viewBox="0 0 640 400" role="img" aria-label="anchors and points"></svg>
-        <div class="legend" style="margin-top:8px"><span><i style="background:var(--maroon)"></i>fitted anchor</span><span><i style="background:var(--olive)"></i>captured point</span><span><i style="background:var(--paper-hi)"></i>point not captured</span></div>
+        <div class="legend" style="margin-top:8px"><span><i style="background:var(--ink)"></i>fitted anchor</span><span><i style="background:var(--ok)"></i>captured point</span><span><i style="background:var(--paper-hi)"></i>point not captured</span></div>
       </div>
       <div class="tile"><h2>Fit</h2>
         <div class="row"><button class="btn" id="solve">Solve</button><span id="solveChip"></span><span class="grow"></span>
@@ -168,8 +171,8 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     </div>
     <div>
       <div class="tile"><h2>Map</h2>
-        <svg id="svMap" viewBox="0 0 640 420" role="img" aria-label="venue map with fixed nodes and the captured position" style="width:100%;height:auto;background:var(--paper-hi);border:3px solid var(--maroon);box-shadow:6px 6px 0 var(--maroon);display:block"></svg>
-        <div class="legend" style="margin-top:8px"><span><i style="background:var(--olive)"></i>surveyed node</span><span><i style="background:var(--brick)"></i>captured, not saved</span><span><i style="background:var(--ink)"></i>tag now</span></div>
+        <svg id="svMap" viewBox="0 0 640 420" role="img" aria-label="venue map with fixed nodes and the captured position"></svg>
+        <div class="legend" style="margin-top:8px"><span><i style="background:var(--ok)"></i>surveyed node</span><span><i style="background:var(--bad)"></i>captured, not saved</span><span><i style="background:var(--ink)"></i>tag now</span></div>
       </div>
       <div class="tile"><h2>Nodes</h2>
         <div style="overflow-x:auto"><table class="scrap" id="svTable"><thead><tr><th>Node</th><th>Role</th><th>x (m)</th><th>y (m)</th><th>State</th></tr></thead><tbody></tbody></table></div>
@@ -290,12 +293,12 @@ function renderMap(){
   var W=640,H=400,sc=Math.min((W-40)/(x1-x0),(H-40)/(y1-y0)),ox=(W-sc*(x1-x0))/2,oy=(H-sc*(y1-y0))/2;
   function X(x){return ox+(x-x0)*sc}function Y(y){return H-oy-(y-y0)*sc}
   var g='',i;
-  for(i=Math.ceil(x0);i<=x1;i++)g+='<line x1="'+X(i)+'" y1="14" x2="'+X(i)+'" y2="'+(H-14)+'" stroke="#662121" stroke-opacity=".2" stroke-dasharray="4 5"/><text x="'+X(i)+'" y="'+(H-2)+'" font-size="13" text-anchor="middle">'+i+'</text>';
-  for(i=Math.ceil(y0);i<=y1;i++)g+='<line x1="14" y1="'+Y(i)+'" x2="'+(W-14)+'" y2="'+Y(i)+'" stroke="#662121" stroke-opacity=".2" stroke-dasharray="4 5"/><text x="4" y="'+(Y(i)+4)+'" font-size="13">'+i+'</text>';
+  for(i=Math.ceil(x0);i<=x1;i++)g+='<line x1="'+X(i)+'" y1="14" x2="'+X(i)+'" y2="'+(H-14)+'" stroke="#17191C" stroke-opacity=".2" stroke-dasharray="4 5"/><text x="'+X(i)+'" y="'+(H-2)+'" font-size="13" text-anchor="middle">'+i+'</text>';
+  for(i=Math.ceil(y0);i<=y1;i++)g+='<line x1="14" y1="'+Y(i)+'" x2="'+(W-14)+'" y2="'+Y(i)+'" stroke="#17191C" stroke-opacity=".2" stroke-dasharray="4 5"/><text x="4" y="'+(Y(i)+4)+'" font-size="13">'+i+'</text>';
   pts.forEach(function(p){var c=S.captured[p.name];
-    g+='<rect x="'+(X(p.x)-8)+'" y="'+(Y(p.y)-8)+'" width="16" height="16" fill="'+(c?'#4B5A28':'#F6E0B4')+'" stroke="#13110E" stroke-width="3"/><text x="'+(X(p.x)+11)+'" y="'+(Y(p.y)-9)+'" font-size="16">'+esc(p.name)+'</text>'});
+    g+='<rect x="'+(X(p.x)-8)+'" y="'+(Y(p.y)-8)+'" width="16" height="16" fill="'+(c?'#1D7A3A':'#FFFEFA')+'" stroke="#17191C" stroke-width="3"/><text x="'+(X(p.x)+11)+'" y="'+(Y(p.y)-9)+'" font-size="16">'+esc(p.name)+'</text>'});
   an.forEach(function(a){
-    g+='<circle cx="'+(X(a.x)+2)+'" cy="'+(Y(a.y)+2)+'" r="11" fill="#13110E"/><circle cx="'+X(a.x)+'" cy="'+Y(a.y)+'" r="11" fill="'+(a.ok?'#662121':'#8E2D1F')+'" stroke="#FBE4C8" stroke-width="3"/><text x="'+(X(a.x)+15)+'" y="'+(Y(a.y)+5)+'" font-size="17" font-weight="bold">'+esc(a.mac)+'</text>'});
+    g+='<circle cx="'+X(a.x)+'" cy="'+Y(a.y)+'" r="11" fill="'+(a.ok?'#17191C':'#B8231C')+'" stroke="#FFFEFA" stroke-width="3"/><text x="'+(X(a.x)+15)+'" y="'+(Y(a.y)+5)+'" font-size="17" font-weight="bold">'+esc(a.mac)+'</text>'});
   svg.innerHTML=g;
 }
 function renderCar(){
@@ -349,30 +352,30 @@ function renderSurvey(){
   $('svFile').textContent=v.venue_file?'Saves into '+v.venue_file+' on this host: only this node\'s x_mm and y_mm change. Limits: at least '+v.limits.min_fixes+' fixes, spread at most '+v.limits.max_spread_mm+' mm.':'The dashboard was started without --arena <venue file>: positions cannot be saved. Restart it with --arena venue.json.';
   $('svTable').querySelector('tbody').innerHTML=v.nodes.map(function(n){var c=v.captures[String(n.id)];
     var st=c?(c.saved?'<span class="chip ok">saved</span>':'<span class="chip bad">captured</span>'):(n.x_mm==null?'<span class="chip off">not surveyed</span>':'<span class="chip ok">surveyed</span>');
-    return '<tr data-node="'+n.id+'"'+(n.id===svSel?' style="outline:3px solid var(--maroon)"':'')+'><td><b>'+esc(n.label)+'</b> #'+n.id+'</td><td>'+esc(n.role)+'</td><td class="num">'+(n.x_mm==null?'-':f(n.x_mm/1000,3))+'</td><td class="num">'+(n.y_mm==null?'-':f(n.y_mm/1000,3))+'</td><td>'+st+'</td></tr>'}).join('');
+    return '<tr data-node="'+n.id+'"'+(n.id===svSel?' style="outline:3px solid var(--dat);outline-offset:-3px"':'')+'><td><b>'+esc(n.label)+'</b> #'+n.id+'</td><td>'+esc(n.role)+'</td><td class="num">'+(n.x_mm==null?'-':f(n.x_mm/1000,3))+'</td><td class="num">'+(n.y_mm==null?'-':f(n.y_mm/1000,3))+'</td><td>'+st+'</td></tr>'}).join('');
   document.querySelectorAll('#svTable [data-node]').forEach(function(tr){tr.onclick=function(){svSel=parseInt(tr.dataset.node,10);lastSv='';renderSurvey()}});
   renderSvMap(v,cap);
 }
 function renderSvMap(v,cap){
   var svg=$('svMap'),V=v.venue,W=V.width_mm||5000,H=V.height_mm||3000,m=34,sc=Math.min((640-2*m)/W,(420-2*m)/H);
   function X(x){return m+x*sc}function Y(y){return 420-m-y*sc}
-  var g='<rect x="'+X(0)+'" y="'+Y(H)+'" width="'+W*sc+'" height="'+H*sc+'" fill="#F6E0B4" stroke="#662121" stroke-width="3"/>',i;
-  for(i=1000;i<W;i+=1000)g+='<line x1="'+X(i)+'" y1="'+Y(0)+'" x2="'+X(i)+'" y2="'+Y(H)+'" stroke="#662121" stroke-opacity=".2" stroke-dasharray="4 5"/><text x="'+X(i)+'" y="'+(Y(0)+16)+'" font-size="13" text-anchor="middle">'+i/1000+'</text>';
-  for(i=1000;i<H;i+=1000)g+='<line x1="'+X(0)+'" y1="'+Y(i)+'" x2="'+X(W)+'" y2="'+Y(i)+'" stroke="#662121" stroke-opacity=".2" stroke-dasharray="4 5"/><text x="'+(X(0)-6)+'" y="'+(Y(i)+4)+'" font-size="13" text-anchor="end">'+i/1000+'</text>';
-  if(V.route&&V.route.length>1)g+='<polyline fill="none" stroke="#662121" stroke-opacity=".5" stroke-width="3" stroke-dasharray="8 6" points="'+V.route.map(function(p){return X(p[0])+','+Y(p[1])}).join(' ')+'"/>';
-  (V.anchors||[]).forEach(function(a){g+='<path d="M'+X(a.x_mm)+' '+(Y(a.y_mm)-9)+'L'+(X(a.x_mm)+8)+' '+(Y(a.y_mm)+6)+'L'+(X(a.x_mm)-8)+' '+(Y(a.y_mm)+6)+'z" fill="#662121"/>'});
+  var g='<rect x="'+X(0)+'" y="'+Y(H)+'" width="'+W*sc+'" height="'+H*sc+'" fill="#F6F4EC" stroke="#17191C" stroke-width="3"/>',i;
+  for(i=1000;i<W;i+=1000)g+='<line x1="'+X(i)+'" y1="'+Y(0)+'" x2="'+X(i)+'" y2="'+Y(H)+'" stroke="#17191C" stroke-opacity=".2" stroke-dasharray="4 5"/><text x="'+X(i)+'" y="'+(Y(0)+16)+'" font-size="13" text-anchor="middle">'+i/1000+'</text>';
+  for(i=1000;i<H;i+=1000)g+='<line x1="'+X(0)+'" y1="'+Y(i)+'" x2="'+X(W)+'" y2="'+Y(i)+'" stroke="#17191C" stroke-opacity=".2" stroke-dasharray="4 5"/><text x="'+(X(0)-6)+'" y="'+(Y(i)+4)+'" font-size="13" text-anchor="end">'+i/1000+'</text>';
+  if(V.route&&V.route.length>1)g+='<polyline fill="none" stroke="#3C4044" stroke-opacity=".6" stroke-width="3" stroke-dasharray="8 6" points="'+V.route.map(function(p){return X(p[0])+','+Y(p[1])}).join(' ')+'"/>';
+  (V.anchors||[]).forEach(function(a){g+='<path d="M'+X(a.x_mm)+' '+(Y(a.y_mm)-9)+'L'+(X(a.x_mm)+8)+' '+(Y(a.y_mm)+6)+'L'+(X(a.x_mm)-8)+' '+(Y(a.y_mm)+6)+'z" fill="#17191C"/>'});
   v.nodes.forEach(function(n){if(n.x_mm==null)return;var sel=n.id===svSel,c=v.captures[String(n.id)];
-    g+='<rect x="'+(X(n.x_mm)-8)+'" y="'+(Y(n.y_mm)-8)+'" width="16" height="16" fill="#4B5A28" stroke="#13110E" stroke-width="'+(sel?5:3)+'"/><text x="'+(X(n.x_mm)+12)+'" y="'+(Y(n.y_mm)-10)+'" font-size="15"'+(sel?' font-weight="bold"':'')+'>'+esc(n.label)+'</text>'});
+    g+='<rect x="'+(X(n.x_mm)-8)+'" y="'+(Y(n.y_mm)-8)+'" width="16" height="16" fill="#1D7A3A" stroke="#17191C" stroke-width="'+(sel?5:3)+'"/><text x="'+(X(n.x_mm)+12)+'" y="'+(Y(n.y_mm)-10)+'" font-size="15"'+(sel?' font-weight="bold"':'')+'>'+esc(n.label)+'</text>'});
   v.nodes.forEach(function(n){var c=v.captures[String(n.id)];if(!c||c.x_mm==null||c.saved)return;
-    g+='<circle cx="'+X(c.x_mm)+'" cy="'+Y(c.y_mm)+'" r="'+Math.max(6,(c.spread_mm||0)*sc)+'" fill="#8E2D1F" fill-opacity=".25" stroke="#8E2D1F" stroke-width="2"/><rect x="'+(X(c.x_mm)-7)+'" y="'+(Y(c.y_mm)-7)+'" width="14" height="14" fill="#8E2D1F" stroke="#13110E" stroke-width="3"/><text x="'+(X(c.x_mm)+12)+'" y="'+(Y(c.y_mm)+18)+'" font-size="15">'+esc(c.label)+' ?</text>'});
-  if(v.live_fix)g+='<circle cx="'+X(v.live_fix.x_mm)+'" cy="'+Y(v.live_fix.y_mm)+'" r="7" fill="#13110E" stroke="#FBE4C8" stroke-width="2"/>';
+    g+='<circle cx="'+X(c.x_mm)+'" cy="'+Y(c.y_mm)+'" r="'+Math.max(6,(c.spread_mm||0)*sc)+'" fill="#B8231C" fill-opacity=".2" stroke="#B8231C" stroke-width="2"/><rect x="'+(X(c.x_mm)-7)+'" y="'+(Y(c.y_mm)-7)+'" width="14" height="14" fill="#B8231C" stroke="#17191C" stroke-width="3"/><text x="'+(X(c.x_mm)+12)+'" y="'+(Y(c.y_mm)+18)+'" font-size="15">'+esc(c.label)+' ?</text>'});
+  if(v.live_fix)g+='<circle cx="'+X(v.live_fix.x_mm)+'" cy="'+Y(v.live_fix.y_mm)+'" r="7" fill="#17191C" stroke="#FFFEFA" stroke-width="2"/>';
   svg.innerHTML=g;
 }
 function apply(s){
   S=s;
   $('pinChip').textContent=s.pin_configured?'PIN needed to connect, save, send':'No PIN set on the server: writes are off';
   $('pinChip').className='chip '+(s.pin_configured?'off':'bad');
-  $('modeStamp').textContent=s.enabled?'LIVE':'MOCK';$('modeStamp').className='stamp sm '+(s.enabled?'measured':'fallback');
+  $('modeStamp').textContent=s.enabled?'LIVE':'MOCK';$('modeStamp').className='led '+(s.enabled?'l-live':'l-mock');
   if(!$('tagPort').value&&s.defaults.tag_port)$('tagPort').value=s.defaults.tag_port;
   if(!$('carPort').value&&s.defaults.car_port)$('carPort').value=s.defaults.car_port;
   var ck=JSON.stringify(s.config);if(ck!==lastCfg&&document.activeElement!==$('cfg')){lastCfg=ck;$('cfg').value=JSON.stringify(s.config,null,2)}
