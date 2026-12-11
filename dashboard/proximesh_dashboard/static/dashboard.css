@@ -195,3 +195,11 @@ body.disc #map,body.disc #topo{filter:grayscale(.8)}
 
 /* embedded in the deck: the deck's own Live/Replay switch drives the source */
 .embed #modeSeg,.embed #recSel{display:none}
+
+/* ---------- venue room (venue file `room`): walls and furniture, faint, under every live layer ---------- */
+.room-walls{fill:var(--paper-hi);stroke:var(--brown-shadow);stroke-width:6;stroke-linejoin:round}
+.room-item{fill:var(--paper-lo);stroke:var(--brown-shadow);stroke-width:2;stroke-linejoin:round}
+.room-item.door{fill:var(--sticker);stroke:var(--ochre);stroke-dasharray:6 4}
+.room-item.window{fill:var(--sticker);stroke:var(--slate);stroke-opacity:.6}
+.room-item.pillar{fill:var(--brown-shadow)}
+svg text.room-label{font-size:28px;fill:var(--maroon-soft);fill-opacity:.8}

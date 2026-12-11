@@ -91,6 +91,58 @@ class ZoneTests(unittest.TestCase):
         a = s.snapshot(6)["alerts"][0]
         self.assertEqual((a["code"], a["severity"], a["active"]), ("INTRUSION", "CRIT", True))
 
+    def stuck(self, s, now):
+        return [a for a in s.snapshot(now)["alerts"] if a["code"] == "STUCK_IN_ZONE"]
+
+    def test_expired_lease_with_holder_inside_raises_stuck_in_zone(self):
+        s = DashboardState()
+        s.ingest(self.zs(0, "GRANTED", "6", 4000))
+        self.assertEqual(self.stuck(s, 100), [])
+        s.ingest(self.zs(4000, "UNCERTAIN", "6", 0))               # lease ran out, holder kept
+        s.ingest(self.zs(4200, "UNCERTAIN", "6", 0))
+        a = self.stuck(s, 4300)
+        self.assertEqual(len(a), 1)                                # raised once, not per heartbeat
+        self.assertEqual((a[0]["severity"], a[0]["active"], a[0]["subject"]), ("CRIT", True, "6"))
+        self.assertEqual(a[0]["text"], "node 6 lost inside the zone; zone stays reserved")
+        logged = [l for l in s.snapshot(4300)["log"] if "STUCK_IN_ZONE" in l["text"]]
+        self.assertEqual(len(logged), 1)
+
+    def test_stuck_in_zone_closes_when_the_zone_leaves_uncertain(self):
+        s = DashboardState()
+        s.ingest(self.zs(4000, "UNCERTAIN", "6", 0))
+        self.assertTrue(self.stuck(s, 4100)[0]["active"])
+        s.ingest(self.zs(5000, "GRANTED", "6", 3000))              # evacuation GRANT
+        a = self.stuck(s, 5100)
+        self.assertEqual((len(a), a[0]["active"]), (1, False))
+        s.ingest(self.zs(6000, "UNCERTAIN", "6", 0))               # stuck again: a new alert
+        self.assertEqual(len(self.stuck(s, 6100)), 2)
+        s.ingest(self.zs(7000, "FREE"))                            # operator clear
+        self.assertFalse(self.stuck(s, 7100)[0]["active"])
+
+    def test_uncertain_without_holder_or_with_lease_time_is_not_stuck(self):
+        s = DashboardState()
+        s.ingest(self.zs(0, "UNCERTAIN"))
+        s.ingest(self.zs(100, "UNCERTAIN", "6", None))
+        s.ingest(self.zs(200, "UNCERTAIN", "6", 500))
+        self.assertEqual(self.stuck(s, 300), [])
+
+    def test_stuck_in_zone_survives_replay(self):
+        import json, tempfile
+        from pathlib import Path
+        from proximesh_dashboard.replay import ReplaySession
+        events = [self.zs(0, "GRANTED", "6", 4000), self.zs(4000, "UNCERTAIN", "6", 0)]
+        events += [self.zs(4000 + 200 * i, "UNCERTAIN", "6", 0) for i in range(1, 11)]
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "run.jsonl"
+            path.write_text("".join(json.dumps(e) + chr(10) for e in events), encoding="utf-8")
+            now = [1000.0]
+            session = ReplaySession(path, loop=False, clock=lambda: now[0])
+            now[0] += 10.0
+            snap = session.snapshot()
+        self.assertEqual(snap["zone"]["state"], "UNCERTAIN")
+        self.assertEqual([a["code"] for a in snap["alerts"]], ["STUCK_IN_ZONE"])
+        self.assertTrue(any("STUCK_IN_ZONE" in l["text"] for l in snap["log"]))
+
 
 class NodeTests(unittest.TestCase):
     def test_node_goes_offline_and_recovers(self):

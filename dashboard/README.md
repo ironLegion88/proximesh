@@ -24,7 +24,10 @@ The page is laid out for a 1920x1080 projector, a 1600x900 iframe and a tablet i
 
 All layers come from the same event stream, so Replay reproduces them (the recorder stores decoded events with the frame header's hop count).
 
-- **Fixed nodes** (`nodes` in the venue file, below): role glyph, label, time since the node last originated a frame, and its hops to the bridge. A node not heard for more than 5 s (or never) is grey. The bridge is the link everything arrives through, so it counts as heard whenever any event arrives. Hops come from the frame header: `hop_count + 1` of the latest frame from that origin (`hop_count` is incremented by each forwarder, so 1 means heard directly by the bridge). The legend notes that fixed nodes have no UWB radio and were placed by UWB survey, while vehicles are tracked live.
+- **Room** (`room` in the venue file, below): the walls and furniture, drawn first, faint, under the grid and every live layer. It is static context from the venue file, not from the event stream. The map's extent is the `width_mm` x `height_mm` box from the frame's origin, grown to take in the room, so a room around a calibrated frame (origin away from the room's corner, negative coordinates) is drawn whole.
+
+- **Fixed nodes** (`nodes` in the venue file, below): role glyph, label, time since the node last originated a frame, and its hops to the bridge. A node not heard for more than 5 s (or never) is grey. The bridge is the link everything arrives through, so it counts as heard whenever any event arrives. Hops are the shortest route: the bridge passes every flood copy of a frame, so the value is the fewest `hop_count + 1` over the frames that origin sent in the last 1.5 s (`hop_count` is incremented by each forwarder, so 1 means heard directly by the bridge). On a healthy ring it holds steady; when a relay on the short route fails it rises cleanly once the window has passed (about 2 s, plus the mesh's own reroute time) and falls again as soon as a short copy returns. Replay applies the same rule to the recorded header hop counts. The legend notes that fixed nodes have no UWB radio and were placed by UWB survey, while vehicles are tracked live.
+- **STUCK_IN_ZONE.** The coordinator logs this alert on its console but does not send it over the mesh, so the model derives it from the zone status: zone `UNCERTAIN`, a holder, and no lease time left (the holder's lease ran out while it was inside). It raises a CRIT alert, "STUCK_IN_ZONE: node N lost inside the zone; zone stays reserved", in the alerts panel and the event log. It closes when the zone leaves that state (an evacuation GRANT, the operator clear). Replay derives it the same way.
 - **Links.** Each node sends NEIGHBOR_REPORT (type 0x02) every 2 s. Entries with `hops = 1` are direct neighbours and are drawn between nodes that have a position (a vehicle counts at its live position when its estimate is at most 5 s old); entries with `hops >= 2` are routing-table entries and are not drawn. The line is coloured by RSSI (at least -60 dBm, -75 to -60, below -75, unknown) and widened with it; the two directions of a pair are merged, using the strongest RSSI and the freshest report. A link whose latest report is older than 5 s is grey and dashed, and it is removed after 20 s. Nodes in a report that have no position are listed in the snapshot's `graph.unplaced`. The legend says links are limited in firmware to fit the room.
 - **Vehicles.** The UGV (node 30, 2-D estimates) keeps a trail of the last 10 s. The car (node 6, ROUTE_1D) is drawn at its along-route `s` mapped onto the venue `route.points` (held at the end of the route and flagged when `s` is outside it). Both show the estimate state, the zone state and their role in it (HOLDER, QUEUED, WAITING, IDLE), and the coordinator's own health view from ZONE_STATUS. Node IDs 6 and 30 are the defaults from `apps/common/demo_registration.h`; the venue file's `car` and `ugv` nodes override them.
 - **Emergency stop.** A COMMAND (type 0x34) with opcode 1 shows a banner naming the sending node ("PRESSED") and, once ZONE_STATUS arrives with `run_enable = 0`, "STOP" until `run_enable` returns. A STOP command that the coordinator does not act on within 5 s disappears. `run_enable = 0` with no STOP command shows "RUN OFF" without a node.
@@ -45,8 +48,21 @@ copy `arena.example.json`, set it from the same numbers the nodes use, and start
   `apps/common/demo_registration.h`;
 - route `points`: the taped route in the arena frame, starting where the car's `s = 0` is;
 - `nodes`: one entry per mesh node, `{"id", "label", "role", "x_mm", "y_mm"}`. `id` is the node ID the frames carry (1 to 239), `role` is one of `coordinator`, `bridge`, `relay`, `far`, `anchor`, `lane_ref`, `car`, `ugv`. Leave `x_mm` and `y_mm` as `null` until the node is surveyed (it is listed but not drawn); the survey on `/calibrate` fills them. `car` and `ugv` nodes keep `null`: vehicles are drawn at their live position.
+- `room` (optional): the room in the same frame, in millimetres. `walls` is the wall polygon, `[[x, y], ...]` (at least three points). `items` lists furniture and fixtures, each `{"kind", "label", ...}` with `kind` one of `table`, `bench`, `shelf`, `door`, `window`, `pillar`, an optional `label`, and either a rectangle (`x_min_mm`, `y_min_mm`, `x_max_mm`, `y_max_mm`) or a polygon (`points`, at least three). Unknown keys in `room` or an item are refused when the file loads. `/api/config` returns every item as a polygon (`points`).
+
+```json
+"room": {
+  "walls": [[4600, 3100], [-2000, 3100], [-2000, -3500], [4600, -3500]],
+  "items": [
+    {"kind": "table", "label": "Arena", "x_min_mm": 250, "y_min_mm": -1550, "x_max_mm": 2550, "y_max_mm": 650},
+    {"kind": "door", "label": "Door", "x_min_mm": 4500, "y_min_mm": 1850, "x_max_mm": 4600, "y_max_mm": 3000}
+  ]
+}
+```
 
 The file only changes what the map draws; nodes never read it. The survey is the only thing that writes to it (see Calibrators).
+
+`venue.json` is the demo lab: a 6.6 m x 6.6 m room whose zone frame has +x toward the door wall and +y toward the whiteboard wall, with its origin 4.6 m from the door wall and 3.1 m from the whiteboard wall, so the zone square (`zone_config.h`) sits at the mouth of the aisle by the door-wall bench and the car's lane runs 1.6 m from the whiteboard wall. Its anchors are the planned positions until the calibration replaces them, its furniture is estimated from photos (to about 0.3 m), and its nodes are listed without positions for the survey.
 
 ## Replay
 
