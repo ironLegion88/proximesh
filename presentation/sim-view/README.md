@@ -54,9 +54,9 @@ wait) are thinned to one per 8 px of the timeline.
 ## Sprites
 
 Original SVG sprites live in `../assets/stickers/svg/` (`sim-car`, `sim-ugv`, `sim-robot`, `sim-person`, `sim-handheld`,
-`sim-anchor`, `sim-mesh-node`). Agents are drawn top-down facing +x, rotated by heading and tinted by state (WAITING
-ochre, IN_ZONE olive, STOPPED brick, FAULT ink, DONE faded). The Canva cat stickers and paper tiles are local-only and
-optional; see `../README.md`.
+`sim-anchor`, `sim-mesh-node`). Their line work is drawn as neutral ink (colour removed on the canvas, the SVGs are
+unchanged). Agents are drawn top-down facing +x, rotated by heading and tinted by state (WAITING amber, IN_ZONE green,
+STOPPED red, FAULT ink, DONE faded).
 
 ## Trace assumptions made by the viewer
 

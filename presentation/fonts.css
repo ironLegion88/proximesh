@@ -1,3 +1,19 @@
-@font-face{font-family:'Londrina Solid';font-weight:400;font-display:block;src:url(assets/fonts/londrina-solid-400.woff2) format('woff2')}
-@font-face{font-family:'Londrina Solid';font-weight:900;font-display:block;src:url(assets/fonts/londrina-solid-900.woff2) format('woff2')}
-@font-face{font-family:'Schoolbell';font-weight:400;font-display:block;src:url(assets/fonts/schoolbell-400.woff2) format('woff2')}
+/* Bundled fonts (latin subsets, woff2, SIL OFL 1.1; see assets/fonts/README.md). Nothing loads from the network.
+   url() paths resolve relative to this file, so keep it one level above assets/. */
+/* scheme A, datasheet */
+@font-face{font-family:'IBM Plex Sans Condensed';font-weight:500;font-display:block;src:url(assets/fonts/ibm-plex-sans-condensed-500.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Sans Condensed';font-weight:600;font-display:block;src:url(assets/fonts/ibm-plex-sans-condensed-600.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Sans Condensed';font-weight:700;font-display:block;src:url(assets/fonts/ibm-plex-sans-condensed-700.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Sans';font-weight:400 600;font-display:block;src:url(assets/fonts/ibm-plex-sans-var.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Mono';font-weight:400;font-display:block;src:url(assets/fonts/ibm-plex-mono-400.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Mono';font-weight:500;font-display:block;src:url(assets/fonts/ibm-plex-mono-500.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Mono';font-weight:600 700;font-display:block;src:url(assets/fonts/ibm-plex-mono-600.woff2) format('woff2')}
+@font-face{font-family:'Caveat';font-weight:600 700;font-display:block;src:url(assets/fonts/caveat-var.woff2) format('woff2')}
+/* scheme B, PCB */
+@font-face{font-family:'Chakra Petch';font-weight:500;font-display:block;src:url(assets/fonts/chakra-petch-500.woff2) format('woff2')}
+@font-face{font-family:'Chakra Petch';font-weight:600;font-display:block;src:url(assets/fonts/chakra-petch-600.woff2) format('woff2')}
+@font-face{font-family:'Chakra Petch';font-weight:700;font-display:block;src:url(assets/fonts/chakra-petch-700.woff2) format('woff2')}
+@font-face{font-family:'B612';font-weight:400;font-display:block;src:url(assets/fonts/b612-400.woff2) format('woff2')}
+@font-face{font-family:'B612';font-weight:700;font-display:block;src:url(assets/fonts/b612-700.woff2) format('woff2')}
+@font-face{font-family:'B612 Mono';font-weight:400;font-display:block;src:url(assets/fonts/b612-mono-400.woff2) format('woff2')}
+@font-face{font-family:'B612 Mono';font-weight:700;font-display:block;src:url(assets/fonts/b612-mono-700.woff2) format('woff2')}

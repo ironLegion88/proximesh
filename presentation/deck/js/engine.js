@@ -4,8 +4,8 @@
   const FOLLOWER = P.has('follower'), STATIC = P.has('static'), PRINT = P.has('print');
   const NOFRAMES = FOLLOWER || STATIC || PRINT;
   const OFFSET = +(P.get('offset') || 0);
-  if (P.has('pacetest')) { const tb = document.createElement('div'); tb.textContent = 'TEST CLOCK ' + P.get('pacetest') + 'x, NOT REAL TIME'; tb.style.cssText = 'position:fixed;left:50%;top:0;transform:translateX(-50%);z-index:200;background:#8E2D1F;color:#F6E0B4;font:900 28px "Londrina Solid",Impact,sans-serif;letter-spacing:.08em;padding:4px 28px 0;border:3px solid #13110E;border-top:0'; document.body.appendChild(tb); }
-  const T_SLIDE = matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 850;
+  if (P.has('pacetest')) { const tb = document.createElement('div'); tb.textContent = 'TEST CLOCK ' + P.get('pacetest') + 'x, NOT REAL TIME'; tb.style.cssText = 'position:fixed;left:50%;top:0;transform:translateX(-50%);z-index:200;background:#B8231C;color:#fff;font:600 26px "IBM Plex Mono",Consolas,monospace;letter-spacing:.04em;padding:6px 28px;border:2.5px solid #17191C;border-top:0'; document.body.appendChild(tb); }
+  const T_SLIDE = matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 700;
   const EASE = 'cubic-bezier(.65,0,.35,1)';
   const $ = (s, r = document) => r.querySelector(s);
   const stage = $('#stage'), viewport = $('#viewport');
@@ -13,37 +13,35 @@
   const chan = 'BroadcastChannel' in window ? new BroadcastChannel('proximesh-deck') : null;
 
   /* ---------- text binding: slide strings are plain text; every number carries its source in the slide's ev field or notes ---------- */
-  const tpl = (str) => String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const tpl = (str) => String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/`([^`]+)`/g, '<span class="m">$1</span>');
   function mockPanel(s) {
     const sim = s.scene === 'sim';
-    const dots = Array.from({ length: sim ? 14 : 5 }, (_, i) => `<circle r="9" fill="${i % 4 === 0 ? '#8E2D1F' : '#662121'}" stroke="#FBE4C8" stroke-width="3"><animateMotion dur="${6 + i % 5}s" repeatCount="indefinite" begin="-${i}s" path="M${60 + i * 40} ${60 + (i * 53) % 380}C${200 + i * 20} ${40 + (i * 31) % 300} ${500 - i * 12} ${300 - (i * 17) % 200} ${680 - i * 20} ${120 + (i * 41) % 300}S${100 + i * 30} ${480 - (i * 23) % 120} ${60 + i * 40} ${60 + (i * 53) % 380}"/></circle>`).join('');
-    const tiles = sim ? '' : [0, 1, 2].map(i => `<rect x="${24 + i * 240}" y="24" width="216" height="100" fill="#F6E0B4" stroke="#662121" stroke-width="3"/><rect x="${40 + i * 240}" y="46" width="90" height="14" fill="#662121" opacity=".5"/><rect x="${40 + i * 240}" y="76" width="140" height="30" fill="#662121" opacity=".8"/>`).join('');
-    return `<svg viewBox="0 0 760 560" style="width:100%;height:100%">${tiles}<g fill="none" stroke="#662121" stroke-opacity=".35" stroke-width="3"><path d="M0 250C120 210 240 320 380 270S640 200 760 280"/><path d="M0 420C140 370 300 470 460 420S660 400 760 450"/><path d="M200 ${sim ? 0 : 140}C230 260 170 380 230 560"/></g>${dots}<rect x="0" y="526" width="760" height="34" fill="#662121"/><text x="380" y="551" text-anchor="middle" style="font-family:var(--font-label);font-size:22px;letter-spacing:.08em;fill:#F6E0B4">ILLUSTRATION, NOT DATA</text></svg>`;
+    const dots = Array.from({ length: sim ? 14 : 5 }, (_, i) => `<circle r="9" fill="${i % 4 === 0 ? '#D3261E' : '#2364D2'}" stroke="#FFFEFA" stroke-width="3"><animateMotion dur="${6 + i % 5}s" repeatCount="indefinite" begin="-${i}s" path="M${60 + i * 40} ${60 + (i * 53) % 380}C${200 + i * 20} ${40 + (i * 31) % 300} ${500 - i * 12} ${300 - (i * 17) % 200} ${680 - i * 20} ${120 + (i * 41) % 300}S${100 + i * 30} ${480 - (i * 23) % 120} ${60 + i * 40} ${60 + (i * 53) % 380}"/></circle>`).join('');
+    const tiles = sim ? '' : [0, 1, 2].map(i => `<rect x="${24 + i * 240}" y="24" width="216" height="100" fill="#FFFEFA" stroke="#17191C" stroke-width="2.5"/><rect x="${40 + i * 240}" y="46" width="90" height="12" fill="#62666B"/><rect x="${40 + i * 240}" y="76" width="140" height="28" fill="#17191C"/>`).join('');
+    return `<svg viewBox="0 0 760 560" style="width:100%;height:100%">${tiles}<g fill="none" stroke="#17191C" stroke-opacity=".3" stroke-width="3" stroke-dasharray="22 6 4 6"><path d="M0 250C120 210 240 320 380 270S640 200 760 280"/><path d="M0 420C140 370 300 470 460 420S660 400 760 450"/><path d="M200 ${sim ? 0 : 140}C230 260 170 380 230 560"/></g>${dots}<rect x="0" y="522" width="760" height="38" fill="#17191C"/><text x="380" y="548" text-anchor="middle" style="font:600 20px 'IBM Plex Mono',monospace;letter-spacing:.06em;fill:#F6F4EC">ILLUSTRATION, NOT DATA</text></svg>`;
   }
-  const ctx = { tpl, mockPanel };
+  const ctx = { tpl, mockPanel, i: 0, n: 0, meta: {}, b: false };
 
   /* ---------- rendering ---------- */
-  function jitter(el, seed) {
-    const kids = [...el.childNodes]; el.innerHTML = ''; let n = seed * 17;
-    kids.forEach(x => {
-      if (x.nodeType === 3) [...x.textContent].forEach(c => {
-        if (c === ' ') { el.append(' '); return; }
-        const sp = document.createElement('span'); sp.className = 'ch'; sp.textContent = c; n++;
-        sp.style.setProperty('--r', (Math.sin(n * 12.9) * 3).toFixed(1) + 'deg'); sp.style.setProperty('--y', (Math.cos(n * 7.7) * 2).toFixed(1) + 'px'); el.append(sp);
-      }); else { if (x.nodeType === 1) jitter(x, seed + 1); el.append(x); }
-    });
-  }
   function mount(i, o = {}) {
     const s = slides[i], el = document.createElement('section');
-    el.className = 'slide' + (o.static ? ' static' : '') + (o.paper ? ' paper pp' : '');
+    const b = s.scheme === 'b', framed = s.layout !== 'scene';
+    el.className = 'slide ' + (b ? 'pcb sb' : 'sa') + (framed ? '' : ' bare') + (o.static ? ' static' : '');
     el.dataset.i = i; el.dataset.id = s.id;
     el.style.setProperty('--base', (o.base || 0) + 'ms');
-    el.innerHTML = DeckLayouts[s.layout](s, ctx);
-    if (s.limit || s.ev) el.insertAdjacentHTML('beforeend', DeckLayouts.limitLine(s));
-    el.querySelectorAll('[data-jitter]').forEach(t => jitter(t, i));
+    Object.assign(ctx, { i, n: slides.length, meta: (window.DECK && window.DECK.meta) || {}, b });
+    el.innerHTML = framed ? (b ? DeckLayouts.frameB(s, ctx) : DeckLayouts.frameA(s, ctx)) + DeckLayouts[s.layout](s, ctx) + (b ? DeckLayouts.endB(s, ctx) : DeckLayouts.endA(s, ctx))
+      : DeckLayouts[s.layout](s, ctx);
     if (s.layout === 'scene') initScene(el, s, o);
     return el;
   }
+
+  /* callouts are stacked by measured height, so measure again once the web fonts have loaded */
+  const settle = (el) => {
+    const run = () => { try { DeckLayouts.settle(el); } catch (e) { console.error(e); } };
+    run();
+    if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(run);
+  };
 
   /* ---------- scene slides (iframe + offline fallback) ---------- */
   const scenes = new WeakMap();
@@ -96,7 +94,6 @@
   function setMode(el, m) {
     const st = scenes.get(el); if (!st) return; st.mode = m;
     el.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x.dataset.m === m));
-    el.querySelectorAll('.react .stk').forEach(k => { k.style.animation = 'none'; void k.offsetWidth; k.style.animation = ''; });
     st.fr.removeAttribute('src'); start(el);
   }
   function stopScene(el) { const st = scenes.get(el); if (st && st.fr) st.fr.removeAttribute('src'); }
@@ -108,7 +105,7 @@
   }
   let prog;
   function buildProgress() {
-    prog = document.createElement('div'); prog.className = 'progress'; prog.innerHTML = '<span class="cnt"></span>' + slides.map((s, i) => `<button class="pg" title="${i + 1}. ${s.title.replace('|', ' ')}" style="--r:${[-6, 5, -3, 7, -5][i % 5]}deg" data-i="${i}"></button>`).join('');
+    prog = document.createElement('div'); prog.className = 'progress'; prog.innerHTML = '<span class="cnt"></span>' + slides.map((s, i) => `<button class="pg" title="${i + 1}. ${s.title.replace('|', ' ')}" data-i="${i}"></button>`).join('');
     prog.addEventListener('click', e => { const b = e.target.closest('.pg'); if (b) goTo(+b.dataset.i); });
     stage.appendChild(prog);
     if (!document.getElementById('prog-style')) { }
@@ -117,6 +114,7 @@
     $('.cnt', prog).textContent = `${String(cur + 1).padStart(2, '0')} / ${slides.length}`;
     prog.querySelectorAll('.pg').forEach((b, i) => { b.classList.toggle('done', i < cur); b.classList.toggle('cur', i === cur); });
     stage.classList.toggle('stage-scene', slides[cur].layout === 'scene');
+    stage.classList.toggle('stage-b', slides[cur].scheme === 'b');
   }
 
   /* ---------- navigation ---------- */
@@ -133,7 +131,7 @@
     if (i === cur) return;
     const dir = i > cur ? 1 : -1, out = curEl, inn = mount(i, { base: 250, noframes: NOFRAMES });
     busy = true; announce(i);
-    inn.style.transform = `translateX(${dir * 115}%)`; stage.insertBefore(inn, prog);
+    inn.style.transform = `translateX(${dir * 115}%)`; stage.insertBefore(inn, prog); settle(inn);
     inn.classList.add('play');
     const opt = { duration: T_SLIDE, easing: EASE, fill: 'forwards' };
     const a1 = out.animate([{ transform: 'translateX(0)' }, { transform: `translateX(${-dir * 115}%)` }], opt);
@@ -146,10 +144,9 @@
   }
   function replayBuilds() {
     if (busy) return; const old = curEl, el = mount(cur, { base: 0, noframes: NOFRAMES });
-    stage.insertBefore(el, prog); el.classList.add('play'); stopScene(old); old.remove(); curEl = el; shown(el);
+    stage.insertBefore(el, prog); settle(el); el.classList.add('play'); stopScene(old); old.remove(); curEl = el; shown(el);
   }
   const next = () => goTo(cur + 1), prev = () => goTo(cur - 1);
-  const target = () => (FOLLOWER ? cur : cur);
 
   /* ---------- overview, fullscreen, windows ---------- */
   let ov;
@@ -162,7 +159,7 @@
     ov.innerHTML = '<div class="grid">' + slides.map((s, i) => `<div class="th ${i === cur ? 'cur' : ''}" data-i="${i}"><div class="inner"></div><span class="n">${i + 1}</span></div>`).join('') + '</div>';
     ov.classList.add('on');
     const th = ov.querySelectorAll('.th'), w = th[0].clientWidth;
-    th.forEach((t, i) => { const inner = $('.inner', t); inner.style.transform = `scale(${w / 1920})`; inner.appendChild(mount(i, { static: true, paper: true, noframes: true })); });
+    th.forEach((t, i) => { const inner = $('.inner', t); inner.style.transform = `scale(${w / 1920})`; const m = mount(i, { static: true, noframes: true }); inner.appendChild(m); settle(m); });
     ov.onclick = e => { const t = e.target.closest('.th'); toggleOverview(false); if (t) goTo(+t.dataset.i); };
   }
   function fullscreen() { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); }
@@ -209,14 +206,14 @@
     await (document.fonts && document.fonts.ready);
     if (PRINT) {
       document.body.classList.add('print'); stage.innerHTML = '';
-      slides.forEach((s, i) => stage.appendChild(mount(i, { static: true, paper: true, noframes: true })));
+      slides.forEach((s, i) => { const m = mount(i, { static: true, noframes: true }); stage.appendChild(m); settle(m); });
       if (P.has('autoprint')) setTimeout(() => print(), 800);
       window.__ready = true; return;
     }
     buildProgress();
     let start0 = clamp((+(P.get('s') || location.hash.slice(1) || 1)) - 1 + (FOLLOWER ? 0 : 0));
     if (STATIC || FOLLOWER) start0 = clamp(start0 + (STATIC && !FOLLOWER ? OFFSET : 0));
-    cur = start0; curEl = mount(cur, { static: STATIC, noframes: NOFRAMES }); stage.insertBefore(curEl, prog);
+    cur = start0; curEl = mount(cur, { static: STATIC, noframes: NOFRAMES }); stage.insertBefore(curEl, prog); settle(curEl);
     if (!STATIC) curEl.classList.add('play');
     updateProgress(); shown(curEl); announce();
     if (STATIC || FOLLOWER) prog.style.display = 'none';
@@ -230,7 +227,7 @@
     if (FOLLOWER && chan) chan.postMessage({ type: 'hello' });
     window.__ready = true;
   }
-  function swapStatic(n) { if (n === cur) return; const el = mount(n, { static: true, noframes: true }); stage.insertBefore(el, prog); curEl.remove(); curEl = el; cur = n; el.classList.add('static'); }
+  function swapStatic(n) { if (n === cur) return; const el = mount(n, { static: true, noframes: true }); stage.insertBefore(el, prog); settle(el); curEl.remove(); curEl = el; cur = n; el.classList.add('static'); }
   window.__deck = { goTo, next, prev, get cur() { return cur; }, get busy() { return busy; } };
   boot().catch(e => { document.body.insertAdjacentHTML('beforeend', `<pre style="position:fixed;left:20px;top:20px;background:#fff;color:#900;padding:20px;z-index:999">Deck failed to load: ${e}\nServe this folder over HTTP (python serve.py), not file://</pre>`); });
 })();

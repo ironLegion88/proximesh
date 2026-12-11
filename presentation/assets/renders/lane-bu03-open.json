@@ -1,0 +1,171 @@
+{
+ "image": "lane-bu03-open.png",
+ "width": 2400,
+ "height": 2000,
+ "view": {
+  "azimuth": -55,
+  "elevation": 22
+ },
+ "components": [
+  {
+   "name": "tray",
+   "what": "Printed tray (box body)",
+   "x": 1800.8,
+   "y": 740.2,
+   "bbox": [
+    973,
+    80,
+    2219,
+    1495
+   ],
+   "visible_px": 718329
+  },
+  {
+   "name": "lid",
+   "what": "Printed lid, engraved LANE",
+   "x": 689.2,
+   "y": 1273.8,
+   "bbox": [
+    180,
+    628,
+    1194,
+    1919
+   ],
+   "visible_px": 970680
+  },
+  {
+   "name": "ups_pcb",
+   "what": "HW-465A UPS board (18650 charger and 5 V boost)",
+   "x": 1281.2,
+   "y": 327.2,
+   "bbox": [
+    1069,
+    232,
+    1471,
+    558
+   ],
+   "visible_px": 28464
+  },
+  {
+   "name": "ups_holders",
+   "what": "18650 cell holder of the UPS board",
+   "x": 1160.2,
+   "y": 668.2,
+   "bbox": [
+    925,
+    298,
+    1460,
+    1295
+   ],
+   "visible_px": 270502
+  },
+  {
+   "name": "ups_back_parts",
+   "what": "Components on the back of the UPS board",
+   "x": 1478.2,
+   "y": 449.8,
+   "bbox": [
+    1471,
+    337,
+    1485,
+    562
+   ],
+   "visible_px": 3101
+  },
+  {
+   "name": "uwb_pcb",
+   "what": "Ai-Thinker BU03-Kit board",
+   "x": 1448.2,
+   "y": 977.8,
+   "bbox": [
+    1276,
+    605,
+    1618,
+    1379
+   ],
+   "visible_px": 219204
+  },
+  {
+   "name": "uwb_antenna",
+   "what": "Ai-Thinker BU03-Kit UWB antenna",
+   "x": 1437.8,
+   "y": 609.8,
+   "bbox": [
+    1362,
+    538,
+    1513,
+    680
+   ],
+   "visible_px": 17327
+  },
+  {
+   "name": "uwb_header_plastic",
+   "what": "Ai-Thinker BU03-Kit header plastic",
+   "x": 1626.8,
+   "y": 976.8,
+   "bbox": [
+    1619,
+    703,
+    1634,
+    1252
+   ],
+   "visible_px": 8697
+  },
+  {
+   "name": "uwb_usb1",
+   "what": "Ai-Thinker BU03-Kit USB-C port",
+   "x": 1321.2,
+   "y": 1281.8,
+   "bbox": [
+    1268,
+    1226,
+    1374,
+    1337
+   ],
+   "visible_px": 9738
+  },
+  {
+   "name": "uwb_usb2",
+   "what": "Ai-Thinker BU03-Kit second USB-C port",
+   "x": 1543.8,
+   "y": 1340.2,
+   "bbox": [
+    1491,
+    1284,
+    1596,
+    1395
+   ],
+   "visible_px": 9700
+  },
+  {
+   "name": "switch_body",
+   "what": "Power switch body",
+   "x": 1865.2,
+   "y": 1255.2,
+   "bbox": [
+    1816,
+    1159,
+    2062,
+    1353
+   ],
+   "visible_px": 16039
+  },
+  {
+   "name": "switch_bezel",
+   "what": "Power switch bezel",
+   "x": 2101.8,
+   "y": 1312.2,
+   "bbox": [
+    2040,
+    1268,
+    2163,
+    1356
+   ],
+   "visible_px": 7894
+  }
+ ],
+ "not_visible": [
+  "cell",
+  "ups_usbc"
+ ]
+}

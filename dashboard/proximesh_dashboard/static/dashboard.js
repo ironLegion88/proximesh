@@ -17,12 +17,13 @@
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
   const fmtAge = ms => ms == null ? "?" : ms < 10000 ? Math.round(ms) + " ms" : (ms / 1000).toFixed(1) + " s";
   const m2 = mm => (mm / 1000).toFixed(2);
-  const COL = {ink: "#13110E", maroon: "#662121", brick: "#8E2D1F", ochre: "#7A5410", olive: "#4B5A28", slate: "#3E4A56",
-               paper: "#F6E0B4", sticker: "#FBE4C8"};
-  const ZCOL = {FREE: COL.olive, GRANTED: COL.ochre, CLEARING: COL.slate, UNCERTAIN: COL.brick, BOOT_GRACE: COL.slate, UNKNOWN: COL.brick};
-  const GREY = "#B9B2A3";                // a fixed node that has not been heard for more than 5 s
-  const ROLE = {coordinator: {ch: "C", fill: COL.maroon}, bridge: {ch: "B", fill: COL.ink}, relay: {ch: "R", fill: COL.olive},
-                far: {ch: "F", fill: COL.ochre}, anchor: {ch: "A", fill: COL.slate}, lane_ref: {ch: "L", fill: COL.slate}};
+  // scheme A palette (presentation/tokens.css): ink on grid paper, status fills ok / warn / bad / idle, blue for data
+  const COL = {ink: "#17191C", ink2: "#3C4044", paper: "#F6F4EC", hi: "#FFFEFA", lane: "#E0DCD2",
+               ok: "#1D7A3A", warn: "#8A5A00", bad: "#B8231C", idle: "#4A4F55", dat: "#2364D2"};
+  const ZCOL = {FREE: COL.ok, GRANTED: COL.warn, CLEARING: COL.idle, UNCERTAIN: COL.bad, BOOT_GRACE: COL.idle, UNKNOWN: COL.bad};
+  const GREY = "#B4B8BD";                // a fixed node that has not been heard for more than 5 s
+  const ROLE = {coordinator: {ch: "C", fill: COL.ink}, bridge: {ch: "B", fill: COL.dat}, relay: {ch: "R", fill: COL.ok},
+                far: {ch: "F", fill: COL.warn}, anchor: {ch: "A", fill: COL.idle}, lane_ref: {ch: "L", fill: COL.idle}};
   const quality = p => p.status === "CURRENT" ? "VALID" : p.status;   // VALID / DEGRADED / STALE (LOST, INVALID shown as is)
 
   /* ---------- connection ---------- */
@@ -87,7 +88,30 @@
 
   /* ---------- map ---------- */
   const K = .2, M = 64;                  // px per mm, margin
-  let mapDyn = null;
+  let mapDyn = null, frame = null;
+  function mapFrame() {   // drawn extent (mm): width_mm x height_mm from the frame's origin, grown to take in the venue's room
+    let x0 = 0, x1 = cfg.width_mm, y0 = 0, y1 = cfg.height_mm;
+    const r = cfg.room;
+    if (r) for (const [x, y] of r.walls.concat(...r.items.map(i => i.points))) {
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+    }
+    return {x0, x1, y0, y1, X: x => M + (x - x0) * K, Y: y => M + (y1 - y) * K};
+  }
+  function roomLayer(X, Y) {   // the venue's walls and furniture (venue file `room`): context only, under every other layer
+    const r = cfg.room; if (!r) return "";
+    const poly = pts => pts.map(p => `${X(p[0])},${Y(p[1])}`).join(" ");
+    let h = `<g class="room"><polygon class="room-walls" points="${poly(r.walls)}"/>`;
+    for (const it of r.items) h += `<polygon class="room-item ${esc(it.kind)}" points="${poly(it.points)}"/>`;
+    for (const it of r.items) {
+      if (!it.label) continue;
+      const xs = it.points.map(p => p[0]), ys = it.points.map(p => p[1]);
+      const w = Math.max(...xs) - Math.min(...xs), ht = Math.max(...ys) - Math.min(...ys);
+      const cx = X((Math.max(...xs) + Math.min(...xs)) / 2), cy = Y((Math.max(...ys) + Math.min(...ys)) / 2);
+      const turn = ht > 1.5 * w ? ` transform="rotate(-90 ${cx} ${cy})"` : "";   // tall, narrow items read along their length
+      h += `<text class="room-label" x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="middle"${turn}>${esc(it.label)}</text>`;
+    }
+    return h + `</g>`;
+  }
   function routeLen(pts) { let l = 0; for (let i = 1; i < pts.length; i++) l += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); return l; }
   function routeAt(s) {
     const pts = cfg.route.points; let rest = Math.max(0, s);
@@ -98,20 +122,23 @@
     }
   }
   function buildMap() {
-    const svg = $("map"), W = cfg.width_mm, H = cfg.height_mm, z = cfg.zone;
-    const X = x => M + x * K, Y = y => M + (H - y) * K;
+    const svg = $("map"), z = cfg.zone;
+    frame = mapFrame();
+    const {X, Y, x0, x1, y0, y1} = frame, W = x1 - x0, H = y1 - y0;
     svg.setAttribute("viewBox", `0 0 ${W * K + 2 * M} ${H * K + 2 * M}`);
     svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
     let h = `<defs>` + Object.entries(ZCOL).map(([k, c]) => `<pattern id="hz-${k}" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" stroke="${c}" stroke-width="3.5"/></pattern>`).join("") + `</defs>`;
-    h += `<rect x="${X(0)}" y="${Y(H)}" width="${W * K}" height="${H * K}" fill="${COL.paper}" stroke="${COL.maroon}" stroke-width="4"/>`;
-    for (let mm = 1000; mm < W; mm += 1000) h += `<line class="chart-grid" x1="${X(mm)}" y1="${Y(0)}" x2="${X(mm)}" y2="${Y(H)}"/>`;
-    for (let mm = 1000; mm < H; mm += 1000) h += `<line class="chart-grid" x1="${X(0)}" y1="${Y(mm)}" x2="${X(W)}" y2="${Y(mm)}"/>`;
-    for (let mm = 0; mm <= W; mm += 1000) h += `<text class="axis" x="${X(mm)}" y="${Y(0) + 20}" text-anchor="middle">${mm / 1000} m</text>`;
-    for (let mm = 1000; mm <= H; mm += 1000) h += `<text class="axis" x="${X(0) - 8}" y="${Y(mm) + 5}" text-anchor="end">${mm / 1000}</text>`;
-    // the car's taped route: tape under a dashed maroon line
+    h += `<rect x="${X(x0)}" y="${Y(y1)}" width="${W * K}" height="${H * K}" fill="${COL.paper}" stroke="${COL.ink}" stroke-width="3.5"/>`;
+    h += roomLayer(X, Y);
+    const g0 = v => (Math.floor(v / 1000) + 1) * 1000;   // first whole metre inside the extent
+    for (let mm = g0(x0); mm < x1; mm += 1000) h += `<line class="chart-grid" x1="${X(mm)}" y1="${Y(y0)}" x2="${X(mm)}" y2="${Y(y1)}"/>`;
+    for (let mm = g0(y0); mm < y1; mm += 1000) h += `<line class="chart-grid" x1="${X(x0)}" y1="${Y(mm)}" x2="${X(x1)}" y2="${Y(mm)}"/>`;
+    for (let mm = Math.ceil(x0 / 1000) * 1000; mm <= x1; mm += 1000) h += `<text class="axis" x="${X(mm)}" y="${Y(y0) + 20}" text-anchor="middle">${mm / 1000} m</text>`;
+    for (let mm = g0(y0); mm <= y1; mm += 1000) h += `<text class="axis" x="${X(x0) - 8}" y="${Y(mm) + 5}" text-anchor="end">${mm / 1000}</text>`;
+    // the car's taped route: a light band under a dashed ink line
     const pts = cfg.route.points.map(p => `${X(p[0])},${Y(p[1])}`).join(" ");
-    h += `<polyline points="${pts}" fill="none" stroke="#DAD4C8" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>`;
-    h += `<polyline points="${pts}" fill="none" stroke="${COL.maroon}" stroke-width="4" stroke-dasharray="12 8" stroke-linecap="round" stroke-linejoin="round"/>`;
+    h += `<polyline points="${pts}" fill="none" stroke="${COL.lane}" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>`;
+    h += `<polyline points="${pts}" fill="none" stroke="${COL.ink2}" stroke-width="4" stroke-dasharray="12 8" stroke-linecap="round" stroke-linejoin="round"/>`;
     const re = cfg.route.points[cfg.route.points.length - 1];
     h += `<text class="axis" x="${X(re[0])}" y="${Y(re[1]) + 46}" text-anchor="end" style="font-size:22px">car route ${esc(cfg.route.id || "")}</text>`;
     const tick = (s, col, w, label) => {
@@ -119,11 +146,11 @@
       return `<line x1="${X(r.x) - nx * a}" y1="${Y(r.y) + ny * a}" x2="${X(r.x) + nx * a}" y2="${Y(r.y) - ny * a}" stroke="${col}" stroke-width="${w * 1.4}" stroke-linecap="round"/>` +
         (label ? `<text class="mlab" x="${X(r.x) - nx * a - 4}" y="${Y(r.y) + ny * a + 24}" text-anchor="end" style="fill:${col}">${label}</text>` : "");
     };
-    h += tick(z.s_entry_mm, COL.maroon, 2.5, "") + tick(z.s_exit_mm, COL.maroon, 2.5, "") + tick(z.s_stop_line_mm, COL.brick, 6, "STOP");
+    h += tick(z.s_entry_mm, COL.ink2, 2.5, "") + tick(z.s_exit_mm, COL.ink2, 2.5, "") + tick(z.s_stop_line_mm, COL.bad, 6, "STOP");
     for (const a of cfg.anchors) {
       const x = X(a.x_mm), y = Y(a.y_mm);
-      h += `<path d="M${x + 3} ${y - 19}L${x + 21} ${y + 15}L${x - 15} ${y + 15}z" fill="${COL.ink}"/><path d="M${x} ${y - 22}L${x + 18} ${y + 12}L${x - 18} ${y + 12}z" fill="${COL.maroon}" stroke="${COL.sticker}" stroke-width="3" stroke-linejoin="round"/>`;
-      h += `<text class="mlab" x="${x}" y="${y + (a.y_mm > H / 2 ? 44 : -32)}" text-anchor="middle">${esc(a.id)}</text>`;
+      h += `<path d="M${x} ${y - 22}L${x + 18} ${y + 12}L${x - 18} ${y + 12}z" fill="${COL.ink}" stroke="${COL.hi}" stroke-width="3" stroke-linejoin="round"/>`;
+      h += `<text class="mlab" x="${x}" y="${y + (a.y_mm > y0 + H / 2 ? 44 : -32)}" text-anchor="middle">${esc(a.id)}</text>`;
     }
     h += `<g id="mapdyn"></g>`;
     svg.innerHTML = h; mapDyn = $("mapdyn");
@@ -131,20 +158,20 @@
   function drawMap() {
     if (!cfg) return;
     if (!mapDyn) buildMap();
-    const H = cfg.height_mm, z = cfg.zone, X = x => M + x * K, Y = y => M + (H - y) * K;
-    const zs = snap ? snap.zone.state : "UNKNOWN", zc = ZCOL[zs] || COL.brick, zx = X(z.x_min_mm), zy = Y(z.y_max_mm);
+    const z = cfg.zone, {X, Y} = frame;
+    const zs = snap ? snap.zone.state : "UNKNOWN", zc = ZCOL[zs] || COL.bad, zx = X(z.x_min_mm), zy = Y(z.y_max_mm);
     const zw = (z.x_max_mm - z.x_min_mm) * K, zh = (z.y_max_mm - z.y_min_mm) * K;
     let h = `<rect x="${zx}" y="${zy}" width="${zw}" height="${zh}" fill="url(#hz-${ZCOL[zs] ? zs : "UNKNOWN"})" opacity=".55"/>`;
     h += `<rect x="${zx}" y="${zy}" width="${zw}" height="${zh}" fill="none" stroke="${zc}" stroke-width="4" stroke-dasharray="14 7"/>`;
     const zl = `${z.id} ${zs}${snap && snap.zone.holder ? " - " + snap.zone.holder : ""}`;
-    h += `<rect x="${zx + 6}" y="${zy + 6}" width="${zl.length * 14 + 18}" height="36" fill="${zc}" stroke="${COL.ink}" stroke-width="2"/><text x="${zx + 15}" y="${zy + 30}" style="fill:#fff;font-size:24px">${esc(zl)}</text>`;
+    h += `<rect x="${zx + 6}" y="${zy + 6}" width="${zl.length * 14 + 18}" height="36" fill="${zc}" stroke="${COL.ink}" stroke-width="2"/><text class="zlab" x="${zx + 15}" y="${zy + 30}" style="fill:#fff;font-size:24px">${esc(zl)}</text>`;
     if (snap) {
       h += links(X, Y) + trails(X, Y) + fixedNodes(X, Y);
       for (const p of Object.values(snap.poses)) h += pose(p, X, Y);
     }
     mapDyn.innerHTML = h;
   }
-  const rssiCol = r => r == null ? COL.slate : r >= -60 ? COL.olive : r >= -75 ? COL.ochre : COL.brick;
+  const rssiCol = r => r == null ? COL.idle : r >= -60 ? COL.ok : r >= -75 ? COL.warn : COL.bad;
   function links(X, Y) {
     const g = snap.graph; if (!g) return "";
     let h = "";
@@ -162,7 +189,7 @@
       const t = p.trail || []; if (t.length < 2) continue;
       for (let i = 1; i < t.length; i++) {
         const f = 1 - t[i][2] / 10000;
-        h += `<line x1="${X(t[i - 1][0])}" y1="${Y(t[i - 1][1])}" x2="${X(t[i][0])}" y2="${Y(t[i][1])}" stroke="${COL.maroon}" stroke-opacity="${(.12 + .6 * Math.max(0, f)).toFixed(2)}" stroke-width="${(3 + 4 * Math.max(0, f)).toFixed(1)}" stroke-linecap="round"/>`;
+        h += `<line x1="${X(t[i - 1][0])}" y1="${Y(t[i - 1][1])}" x2="${X(t[i][0])}" y2="${Y(t[i][1])}" stroke="${COL.dat}" stroke-opacity="${(.12 + .6 * Math.max(0, f)).toFixed(2)}" stroke-width="${(3 + 4 * Math.max(0, f)).toFixed(1)}" stroke-linecap="round"/>`;
       }
     }
     return h;
@@ -179,14 +206,14 @@
       if (role === "anchor") return `<polygon ${g()} points="${pts([[0, -r * 1.2], [r * 1.15, r * .9], [-r * 1.15, r * .9]])}" ${a}/>`;
       return `<circle cx="${x + dx}" cy="${y + dy}" r="${r}" ${a}/>`;
     };
-    return el(3, 3, COL.ink, "") + el(0, 0, fill, `stroke="${line}" stroke-width="3.5" ${dash ? 'stroke-dasharray="6 4"' : ""}`);
+    return el(0, 0, fill, `stroke="${line}" stroke-width="3" ${dash ? 'stroke-dasharray="6 4"' : ""}`);
   }
   function fixedNodes(X, Y) {   // placed by UWB survey: they have no UWB radio, so these never move
     let h = "";
     for (const n of snap.venue_nodes || []) {
       if (n.vehicle || !n.placed) continue;
       const px = X(n.x_mm), py = Y(n.y_mm), st = ROLE[n.role] || ROLE.relay, dead = n.stale, never = n.age_ms == null;
-      h += shape(n.role, px, py, 19, dead ? GREY : st.fill, dead ? COL.slate : COL.sticker, dead);
+      h += shape(n.role, px, py, 19, dead ? GREY : st.fill, dead ? COL.idle : COL.ink, dead);
       h += `<text x="${px}" y="${py + 8}" text-anchor="middle" style="font-size:22px;font-weight:700;fill:${dead ? COL.ink : "#ffffff"}">${st.ch}</text>`;
       const anc = "middle";
       const sub = never ? "not heard yet" : fmtAge(n.age_ms) + " ago" + (hopTxt(n) ? ", " + hopTxt(n) : "");
@@ -196,7 +223,7 @@
     return h;
   }
   function pose(p, X, Y) {
-    const q = quality(p), cur = q === "VALID", car = p.kind ? p.kind === "car" : p.y_mm == null, col = car ? COL.slate : COL.maroon;
+    const q = quality(p), cur = q === "VALID", car = p.kind ? p.kind === "car" : p.y_mm == null, col = car ? COL.ink : COL.dat;
     const rt = p.y_mm == null ? routeAt(p.x_mm) : null;
     const m = p.map || (p.y_mm == null ? rt && {x_mm: rt.x, y_mm: rt.y, ang_rad: rt.ang} : {x_mm: p.x_mm, y_mm: p.y_mm});
     if (!m) return "";
@@ -206,16 +233,16 @@
       if (p.sigma_mm) { const a = routeAt(p.x_mm - p.sigma_mm), b = routeAt(p.x_mm + p.sigma_mm);
         unc = `<line x1="${X(a.x)}" y1="${Y(a.y)}" x2="${X(b.x)}" y2="${Y(b.y)}" stroke="${col}" stroke-opacity=".3" stroke-width="30" stroke-linecap="butt"/>`; }
     } else if (p.sigma_mm) unc = `<circle cx="${X(x)}" cy="${Y(y)}" r="${p.sigma_mm * K}" fill="${col}" fill-opacity=".18" stroke="${col}" stroke-width="2.5" stroke-dasharray="6 4"/>`;
-    const px = X(x), py = Y(y), fill = cur ? col : COL.paper, line = cur ? COL.sticker : (q === "STALE" || q === "DEGRADED" ? COL.ochre : COL.brick);
+    const px = X(x), py = Y(y), fill = cur ? col : COL.paper, line = cur ? COL.ink : (q === "STALE" || q === "DEGRADED" ? COL.warn : COL.bad);
     const dash = cur ? "" : `stroke-dasharray="6 4"`;
     let body;
-    if (car) body = `<g transform="translate(${px} ${py}) rotate(${-ang * 180 / Math.PI})"><rect x="-22" y="-14" width="52" height="34" rx="5" fill="${COL.ink}"/><rect x="-26" y="-18" width="52" height="34" rx="5" fill="${fill}" stroke="${line}" stroke-width="3.5" ${dash}/></g>`;
-    else body = `<circle cx="${px + 3}" cy="${py + 3}" r="20" fill="${COL.ink}"/><circle cx="${px}" cy="${py}" r="20" fill="${fill}" stroke="${line}" stroke-width="3.5" ${dash}/>`;
+    if (car) body = `<g transform="translate(${px} ${py}) rotate(${-ang * 180 / Math.PI})"><rect x="-26" y="-18" width="52" height="34" rx="5" fill="${fill}" stroke="${line}" stroke-width="3.5" ${dash}/></g>`;
+    else body = `<circle cx="${px}" cy="${py}" r="20" fill="${fill}" stroke="${line}" stroke-width="3.5" ${dash}/>`;
     const cls = cur ? "" : (q === "STALE" || q === "DEGRADED" ? "warn" : "bad");
     const lab = `${(p.label || p.mobile).toUpperCase()} ${q} ${fmtAge(p.age_ms)}`;
     const z = p.zone, zl = z ? `zone ${z.state} - ${z.role}${z.wait ? " (" + z.wait + ")" : ""}${z.health && z.health !== q ? " - coordinator sees " + z.health : ""}` : "";
     const note = [zl, m.clamped ? "s outside the route" : ""].filter(Boolean).join(" - ");
-    const right = px < (cfg.width_mm * K) / 2 + M, ty = car || y > cfg.height_mm * .75 ? py + 46 : py - 30, anc = right ? "start" : "end", tx = px + (right ? 30 : -30);
+    const right = px < M + (frame.x1 - frame.x0) * K / 2, ty = car || y > frame.y0 + (frame.y1 - frame.y0) * .75 ? py + 46 : py - 30, anc = right ? "start" : "end", tx = px + (right ? 30 : -30);
     return unc + body + `<text class="mlab ${cls}" x="${tx}" y="${ty}" text-anchor="${anc}">${esc(lab)}</text>` +
       (note ? `<text class="mlab sm" x="${tx}" y="${ty + 24}" text-anchor="${anc}">${esc(note)}</text>` : "");
   }
@@ -282,11 +309,11 @@
     let h = "";
     for (const l of allLinks) {
       const a = pos[l.a], b = pos[l.b], stale = l.status === "STALE", w = l.rssi_dbm == null ? 2 : Math.max(2, Math.min(7, (l.rssi_dbm + 95) / 8));
-      h += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${stale ? COL.brick : COL.maroon}" stroke-opacity="${stale ? .8 : .7}" stroke-width="${w.toFixed(1)}" ${stale ? 'stroke-dasharray="6 5"' : ""}/>`;
+      h += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${stale ? COL.bad : COL.dat}" stroke-opacity="${stale ? .8 : .7}" stroke-width="${w.toFixed(1)}" ${stale ? 'stroke-dasharray="6 5"' : ""}/>`;
     }
     for (const n of names) {
-      const [x, y] = pos[n], nd = byName[n], c = !nd ? COL.slate : ({UP: COL.olive, STALE: COL.ochre, OFFLINE: COL.brick})[nodeState(nd)];
-      h += `<circle cx="${x + 2}" cy="${y + 2}" r="13" fill="${COL.ink}"/><circle cx="${x}" cy="${y}" r="13" fill="${c}" stroke="${COL.sticker}" stroke-width="3"/>` +
+      const [x, y] = pos[n], nd = byName[n], c = !nd ? COL.idle : ({UP: COL.ok, STALE: COL.warn, OFFLINE: COL.bad})[nodeState(nd)];
+      h += `<circle cx="${x}" cy="${y}" r="13" fill="${c}" stroke="${COL.ink}" stroke-width="2.5"/>` +
         `<text class="mlab" x="${x}" y="${y + (y > cy ? 32 : -20)}" text-anchor="middle" style="font-size:15px">${esc(n)}</text>`;
     }
     const lq = allLinks.length ? "" : `<text class="axis" x="150" y="125" text-anchor="middle">no links reported</text>`;
@@ -414,7 +441,6 @@
 
   /* ---------- start ---------- */
   window.PM = {onSnapshot: f => listeners.push(f), snapshot: () => snap, get config() { return cfg; }, get mode() { return mode; }, toast};
-  const cat = new Image(); cat.onload = () => { $("cat").hidden = false; }; cat.src = "/assets/stickers/cat-3.webp";
   fetch("/api/config").then(r => r.json()).then(c => { cfg = c; mapDyn = null; drawMap(); });
   addEventListener("resize", () => {});
   if (mode === "replay") loadRecordings();

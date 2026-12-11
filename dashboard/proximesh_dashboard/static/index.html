@@ -5,11 +5,9 @@
 <link rel="stylesheet" href="/static/dashboard.css">
 </head>
 <body class="paper">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough"><feTurbulence baseFrequency=".04" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.5"/></filter></svg>
 <div id="app">
  <header id="hdr">
-  <h1 id="title" class="display rough">ProxiMesh</h1>
-  <i id="cat" class="stk stk-cat-3 cutout" hidden></i>
+  <h1 id="title">ProxiMesh</h1>
   <div id="provwrap">
    <div id="prov" class="band">CONNECTING</div>
    <span id="provnote" class="nt"></span>
@@ -30,9 +28,8 @@
  <main id="grid">
   <div id="colL">
    <section class="tile" id="mapTile" aria-label="Arena map">
-    <i class="tape-img corner"></i>
     <div class="th"><span class="label">Arena</span>
-     <span class="legend"><span><svg width="16" height="14"><path d="M8 1L15 13H1z" fill="#13110E"/></svg>anchor</span><span><i class="hatch"></i>zone</span><span><i class="dash"></i>car route</span><span><i class="dot"></i>UGV</span><span><i class="box"></i>car</span><span><svg width="18" height="14"><circle cx="9" cy="7" r="6" fill="#4B5A28" stroke="#13110E" stroke-width="2"/></svg>fixed node</span><span><svg width="18" height="14"><circle cx="9" cy="7" r="6" fill="#B9B2A3" stroke="#3E4A56" stroke-width="2" stroke-dasharray="3 2"/></svg>silent 5 s</span><span><i class="lk"></i>link, by RSSI</span></span></div>
+     <span class="legend"><span><svg width="16" height="14"><path d="M8 1L15 13H1z" fill="#17191C"/></svg>anchor</span><span><i class="hatch"></i>zone</span><span><i class="dash"></i>car route</span><span><i class="dot"></i>UGV</span><span><i class="box"></i>car</span><span><svg width="18" height="14"><circle cx="9" cy="7" r="6" fill="#1D7A3A" stroke="#17191C" stroke-width="2"/></svg>fixed node</span><span><svg width="18" height="14"><circle cx="9" cy="7" r="6" fill="#B4B8BD" stroke="#4A4F55" stroke-width="2" stroke-dasharray="3 2"/></svg>silent 5 s</span><span><i class="lk"></i>link, by RSSI</span></span></div>
     <svg id="map" role="img" aria-label="Arena map with anchors, fixed nodes, links, zone, route and positions"></svg>
     <p class="nt" id="mapNote">Fixed nodes have no UWB radio: their positions were placed by UWB survey. Vehicles are tracked live. Links limited in firmware to fit the room.</p>
    </section>

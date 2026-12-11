@@ -22,6 +22,7 @@ NODE_STALE_MS = 5000      # a venue node not heard for this long is drawn grey
 TRAIL_MS = 10000          # length of a 2-D vehicle's trail
 VEHICLE_LINK_MS = 5000    # a vehicle older than this is not used as a link endpoint
 STOP_PRESS_MS = 5000      # a STOP command not followed by run_enable = 0 is shown as pressed for this long
+HOPS_WINDOW_MS = 1500     # a node's hop count is the fewest hops over the frames it originated in this window
 STOP_LINK_MS = 10000      # run_enable = 0 this soon after a STOP command is attributed to its sender
 DEFAULT_IDS = {"car": "6", "ugv": "30"}     # apps/common/demo_registration.h, used when the venue lists none
 HEALTH_NAMES = {0: "LOST", 1: "DEGRADED", 2: "VALID"}
@@ -76,13 +77,14 @@ class DashboardState:
         self.bridge_log: deque = deque(maxlen=60)   # the bridge's own LOG text, kept apart from the event log
         self.provenance: dict = {"origin": None, "replay": None}
         self.event_count = 0
-        self.heard: dict[str, dict] = {}        # node id -> {rx_ms, hop_count} from frames it originated
+        self.heard: dict[str, dict] = {}        # node id -> {rx_ms, copies} from frames it originated
         self.reports: dict[str, dict] = {}      # node id -> latest NEIGHBOR_REPORT {rx_ms, entries}
         self.trails: dict[str, deque] = {}      # mobile -> deque[(rx_ms, x_mm, y_mm)]
         self.last_event_ms: float | None = None
         self._press: dict | None = None         # last STOP command {node, t_ms, command_id}
         self._stop: dict | None = None          # active stop {node, since_ms} while run_enable = 0
         self._stop_alert: int | None = None
+        self._stuck_alert: int | None = None    # STUCK_IN_ZONE derived from the zone status, open while it holds
         self._stale_open: dict[str, int] = {}   # mobile -> alert id while stale
         self._offline_open: dict[str, int] = {}
         self._alert_seq = 0
@@ -108,8 +110,26 @@ class DashboardState:
         if nid is None or typ.startswith("ingest."):
             return
         hops = (src.get("via") or {}).get("hops")
-        prev = self.heard.get(str(nid)) or {}
-        self.heard[str(nid)] = {"rx_ms": t, "hop_count": prev.get("hop_count") if hops is None else hops}
+        h = self.heard.setdefault(str(nid), {"rx_ms": t, "copies": deque()})
+        h["rx_ms"] = t
+        if hops is None:
+            return          # no header hop count (a synthetic event): the last known value stands
+        copies = h["copies"]
+        copies.append((t, hops))
+        while t - copies[0][0] > HOPS_WINDOW_MS:
+            copies.popleft()
+
+    @staticmethod
+    def _hops(h: dict) -> int | None:
+        """Hops to the bridge for a heard node: the fewest over the flood copies in the recent window.
+
+        The bridge passes every copy of a flooded frame, so the latest copy alone jumps between routes.
+        Copies of one frame arrive within milliseconds, far inside the window, so the minimum over the
+        window is the shortest route of the frames in it. When a relay fails the short copies stop and
+        the value rises once the window has passed them; when it returns the next short copy lowers it
+        at once. `hop_count` is incremented by each forwarder, so 0 means heard straight from the origin.
+        """
+        return min((n for _, n in h["copies"]), default=None)
 
     def _log(self, t, typ, p):
         if typ in ("pose.est", "node.status", "zone.state", "link.neighbor", "node.neighbors"):
@@ -193,6 +213,7 @@ class DashboardState:
         z.run_enable = p["run_enable"] if "run_enable" in p else z.run_enable
         z.health = {str(h["node"]): HEALTH_NAMES.get(h["health"], str(h["health"])) for h in p.get("health") or []}
         self._set_run_enable(p.get("run_enable"), t)
+        self._derive_stuck(rem, t)
         if z.state == "FREE":
             z.waiting.clear()
 
@@ -205,7 +226,31 @@ class DashboardState:
     def _on_zone_clearance(self, e, p, t):
         self.zone.last_clearance = {"basis": p.get("basis"), "lease_id": p.get("lease_id"), "rx_ms": t}
 
+    def _derive_stuck(self, rem, t):
+        """STUCK_IN_ZONE, from the zone status: the coordinator does not send its alert over the mesh.
+
+        Its lease ran out while the holder was inside, so the zone is UNCERTAIN with the holder kept and
+        no lease time left. It stays open until the status leaves that state (an evacuation GRANT, an
+        operator clear, or the holder leaving and the zone freeing).
+        """
+        z = self.zone
+        stuck = z.state == "UNCERTAIN" and bool(z.holder) and rem == 0
+        if stuck and self._stuck_alert is None:
+            self._stuck_alert = self._open_logged(
+                "STUCK_IN_ZONE", "CRIT",
+                f"node {z.holder} lost inside the zone; zone stays reserved", t, z.holder)
+        elif not stuck and self._stuck_alert is not None:
+            self._close(self._stuck_alert, t)
+            self._stuck_alert = None
+
+    def _open_logged(self, code, severity, text, t, subject):
+        """A derived alert: raised like any other and also written to the event log."""
+        self.log.appendleft({"t_ms": t, "type": "alert", "text": f"mobile={subject} code={code} detail={text}"})
+        return self._open(code, severity, text, t, subject)
+
     def _on_alert(self, e, p, t):
+        if p.get("code") == "STUCK_IN_ZONE" and self._stuck_alert is not None:
+            return    # already raised from the zone status
         self._open(p.get("code", "ALERT"), p.get("severity", "WARN"), p.get("detail", ""), t,
                    p.get("mobile"))
 
@@ -303,7 +348,8 @@ class DashboardState:
             rx, hops = None, None
             h = self.heard.get(nid)
             if h:
-                rx, hops = h["rx_ms"], None if h["hop_count"] is None else h["hop_count"] + 1
+                hc = self._hops(h)
+                rx, hops = h["rx_ms"], None if hc is None else hc + 1
             if n["role"] == "bridge" and self.last_event_ms is not None:
                 rx, hops = self.last_event_ms, 0     # everything on this page arrived through the bridge
             age = None if rx is None else round(now_ms - rx)
@@ -311,7 +357,7 @@ class DashboardState:
                          "x_mm": xy[0] if xy else None, "y_mm": xy[1] if xy else None, "placed": xy is not None,
                          "age_ms": age, "stale": age is None or age > NODE_STALE_MS, "hops": hops})
         unlisted = [{"id": nid, "age_ms": round(now_ms - h["rx_ms"]),
-                     "hops": None if h["hop_count"] is None else h["hop_count"] + 1}
+                     "hops": None if self._hops(h) is None else self._hops(h) + 1}
                     for nid, h in sorted(self.heard.items(), key=lambda kv: (len(kv[0]), kv[0]))
                     if nid not in listed and nid not in (self.vehicle_id("car"), self.vehicle_id("ugv"))]
         return rows, positions, unlisted

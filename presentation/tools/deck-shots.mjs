@@ -2,7 +2,7 @@
 //   node presentation/tools/deck-shots.mjs [outdir] [first] [last]
 // LIVE_SCENES=1 renders scene slides live (not static) so the offline fallback panels show as they do on stage.
 import { spawn } from 'node:child_process';
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
 
 const EDGE = process.env.BROWSER || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
@@ -11,8 +11,9 @@ const first = +(process.argv[3] || 1), last = +(process.argv[4] || 99);
 const base = process.env.DECK || 'http://localhost:8080/presentation/deck/index.html';
 const PORT = 9333 + Math.floor(Math.random() * 500);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+const PROFILE = path.join(process.env.TEMP || '.', 'pm-deck-' + PORT);   // throwaway browser profile, removed at the end
 const proc = spawn(EDGE, ['--headless=new', '--disable-gpu', '--hide-scrollbars', `--remote-debugging-port=${PORT}`, '--window-size=1920,1080',
-  '--user-data-dir=' + path.join(process.env.TEMP || '.', 'pm-deck-' + PORT), 'about:blank'], { stdio: 'ignore' });
+  '--user-data-dir=' + PROFILE, 'about:blank'], { stdio: 'ignore' });
 let tgt;
 for (let i = 0; i < 50; i++) { try { tgt = (await (await fetch(`http://127.0.0.1:${PORT}/json`)).json()).find(t => t.type === 'page'); if (tgt) break; } catch (e) {} await sleep(200); }
 const ws = new WebSocket(tgt.webSocketDebuggerUrl); await new Promise(r => ws.onopen = r);
@@ -37,4 +38,6 @@ for (let i = first; i <= Math.min(n, last); i++) {
   console.log(i, bad && bad.length ? 'OVERFLOW ' + JSON.stringify(bad) : 'ok');
 }
 if (logs.length) console.log(logs.join('\n'));
-proc.kill(); process.exit(0);
+proc.kill(); await sleep(1500);
+try { rmSync(PROFILE, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); } catch (e) { console.log('profile left at ' + PROFILE); }
+process.exit(0);
