@@ -24,15 +24,22 @@ the builds); Shift+P (print mode, see below).
 - `slides.json` holds all text, notes, stamps and layout fields. Budgets are in seconds and add to exactly 900 (15:00
   of talk); `meta.qa_seconds` adds the 5:00 of questions clocked after the last slide. Each note starts with
   `[m:ss, start-end, max N words]`, N being about 2.7 words per budgeted second.
-- Layouts (`js/layouts.js`): `cover`, `split`, `art`, `lab` (polaroids), `cards`, `scene`, `limits`, `closing`,
-  `thanks`. Native drawings are in `js/art.js` (car, UGV, anchors on stands, mesh nodes, coordinator, zone tape, stop
-  line); the halftone cat stickers come from `../assets/stickers` (local only, see `../README.md`).
-- Every slide carries a stamp (`tags`: type and text): LIVE, RECORDED, MOCK, SIMULATED, ILLUSTRATIVE, HOST-TESTED,
-  DESIGNED, PLANNED. Stamp styles are in `css/deck.css`.
-- `ev` (evidence chips, the source in the tooltip) and `limit` (one line, bottom right) back the claim slides. Every
+- Layouts (`js/layouts.js`): `cover`, `split`, `art`, `system` (mesh schematic plus timing capture), `lab`, `cards`,
+  `hw` (a render with callouts), `scene`, `limits`, `closing`, `thanks`. Native line drawings are in `js/art.js` (car,
+  UGV, anchors on stands, mesh nodes, coordinator, zone, stop line, the Glyph wiring figure, the mesh schematic and the
+  timing capture).
+- Two schemes (`../STYLE.md`): every slide is scheme A, the datasheet sheet, unless it sets `"scheme": "b"`, the PCB
+  scheme used for the hardware slides. `droppable: true` marks an optional slide: the title block says OPTIONAL SHEET
+  and the presenter window says it can be dropped when running late. Optional slides have `budget: 0`.
+- Every slide carries provenance LEDs (`tags`: type and text): LIVE, RECORDED, MOCK, SIMULATED, ILLUSTRATIVE,
+  HOST-TESTED, DESIGNED, PLANNED. The LED styles are in `../tokens.css`.
+- `hw` slides take `renders` (`src`, pixel `w` and `h`, `crop`, the slide `box` to fit it in, optional `label`, `ref`
+  and `stamp`) and `parts` (callouts: `side` l or r, or a fixed `box`; `ref`, `name`, `t`; `at`, the pixel points the
+  leader lines end at, taken from the render's JSON in `../assets/renders`). Side callouts stack by measured height.
+- `ev` (evidence chips in the sheet header, the source in the tooltip) back the claim slides. Every
   number on a slide comes from a repository file or a command run on the commit cited, and its source is in `ev` or the
   notes.
-- `lab` items take a build photo from `../assets/photos/<name>.jpg` (git-ignored) and fall back to the render named in
+- `lab` items (`ref`, `cap`) take a build photo from `../assets/photos/<name>.jpg` (git-ignored) and fall back to the render named in
   `render` when the file is missing.
 
 ## Embeds
