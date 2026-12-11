@@ -157,10 +157,12 @@ scenario.
    position has to go away, so switch the whole car off (main switch) while it is inside the zone. Its lease runs
    out, the coordinator raises STUCK_IN_ZONE and keeps the zone reserved, and other requests are refused. The
    dashboard shows a CRIT alert "STUCK_IN_ZONE: node 6 lost inside the zone; zone stays reserved" in the alerts
-   panel and the event log, with the zone card at UNCERTAIN, holder 6 and no lease time. Switch the car back on: its
-   position returns and the coordinator issues an evacuation GRANT (GRANT_EVAC), so it can drive out; the alert
-   closes when the zone leaves UNCERTAIN. The operator clear (hold the coordinator's BOOT button for 2 s) also frees
-   the zone; there is no console command for it.
+   panel and the event log, with the zone card at UNCERTAIN, holder 6 and no lease time. Switching the car back on
+   does not free the zone: a restarted car holds no lease (it keeps it in RAM only), so the coordinator answers its
+   request with WAIT and the zone stays reserved. Carry the car past the exit line, then hold the coordinator's BOOT
+   button for 2 s (operator clear): the zone goes FREE and the alert closes. There is no console command for it.
+   A car whose position drops out and comes back without restarting is given an evacuation GRANT (GRANT_EVAC)
+   instead.
 7. **Proximity share.** Simulation only (ILLUSTRATIVE).
 
 ### Fallback ladder
@@ -241,8 +243,10 @@ Sequence (type the numbers into the injector):
 6. **Stuck in the zone:** only if it worked at the rehearsal. `0.5`, `2.95`, then `4.2`: the car is granted and
    inside the zone. Unplug the car Glyph's USB lead (it renews nothing while off; `uwb off` is stored, so it comes
    back the same). Its lease runs out: the alerts panel shows STUCK_IN_ZONE for node 6 and the zone card stays
-   UNCERTAIN with holder 6; a request from the UGV is refused. Plug it back in and `arm` it: the coordinator issues an
-   evacuation GRANT, then `5.0`, `5.6`. Or hold the coordinator's BOOT button for 2 s (operator clear).
+   UNCERTAIN with holder 6; a request from the UGV is refused. Plugging it back in does not free the zone: a
+   restarted car holds no lease. Type `5.0` (past the exit), then hold the coordinator's BOOT button for 2 s
+   (operator clear): the zone goes FREE. A car whose position pauses and returns without restarting is given an
+   evacuation GRANT instead.
 
 If the tag chain fails, stop `proximesh_ros.bench` and restart the injector with `--ugv 1.0,0.5` (then
 `ugv <x>,<y>` moves the UGV); say that the UGV position is stepped. If more fails, use Replay (below).
