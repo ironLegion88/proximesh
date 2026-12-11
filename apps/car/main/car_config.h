@@ -97,11 +97,11 @@
 #define CAR_POS_GAIN 0.3f
 
 /* Taped route and zone, along-route metres (placeholders, set from the lane survey) */
-#define CAR_ROUTE_LEN_M 6.0f
-#define CAR_ROUTE_ANCHOR_X 3.0f
-#define CAR_ROUTE_ANCHOR_Y 1.5f
+#define CAR_ROUTE_LEN_M 4.70f
+#define CAR_ROUTE_ANCHOR_X 5.00f
+#define CAR_ROUTE_ANCHOR_Y 0.00f
 #define CAR_ROUTE_ANCHOR_Z 0.30f
-#define CAR_ROUTE_TAG_Z 0.10f
+#define CAR_ROUTE_TAG_Z 0.16f
 
 /* BU03 UART2 range (uwb.c). Bench capture (host/uwb/README.md): slot 0 is in millimetres and the
  * documented checksum (sum mod 256) holds, so frames failing it are dropped. */
@@ -113,8 +113,8 @@
 
 static inline car_cfg_t car_default_cfg(void) {
     /* Stop and exit lines are the coordinator's registered route lines (demo_registration.h). */
-    car_cfg_t c = {.request_point_m = 2.0f, .stop_line_m = DEMO_ROUTE_STOP_MM / 1000.0f, .brake_margin_m = 0.10f,
-                   .exit_line_m = DEMO_ROUTE_EXIT_MM / 1000.0f, .route_end_m = 5.5f, .v_cruise_mps = 0.20f,
+    car_cfg_t c = {.request_point_m = 1.40f, .stop_line_m = DEMO_ROUTE_STOP_MM / 1000.0f, .brake_margin_m = 0.10f,
+                   .exit_line_m = DEMO_ROUTE_EXIT_MM / 1000.0f, .route_end_m = 4.40f, .v_cruise_mps = 0.20f,
                    .v_approach_mps = 0.12f, .v_cross_mps = 0.15f, .t_cross_max_ms = 4000,
                    .entry_margin_ms = 1000, .t_retry_ms = 500};
     return c;
