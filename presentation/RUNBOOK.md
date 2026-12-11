@@ -144,16 +144,23 @@ scenario.
 2. **Shared zone (crossroads).** The car runs its lane: request, GRANT, cross, release, CLEARANCE. Next pass, the
    UGV drives into the square first: INTRUSION, and the car waits at the stop line. The UGV leaves: GRANT within
    about a second.
-3. **Mesh failure.** Switch relay R1 off: within about 5 s the coordinator's traffic reaches the bridge through F
-   and R2, and its hop count goes from 2 to 3. Switch R1 on: the route comes back.
+3. **Mesh failure.** Switch relay R1 off (power). The coordinator's traffic reroutes through F and R2 in about 1 s
+   (measured), and the dashboard's hop count for it goes from 2 to 3. R1 turns grey after 5 s. Switch R1 on: the
+   route comes back and the hop count returns to 2.
 4. **Emergency.** Press the far node's BOOT button: the STOP banner names node 4, and the car and the UGV stop
    within 0.5 s. Resume: hold the coordinator's BOOT button for 2 s (or `resume` on its console), then `arm` the
    car.
 5. **Coordinator lost.** With the car cruising, switch the coordinator off: the car stops as its `run_enable`
    lapses, and the UGV is held. Switch it on: boot grace, then FREE.
-6. **Stuck in the zone (warehouse).** Only if it worked at the rehearsal: the car's motor kill switch while it
-   crosses, so it stops inside; its lease runs out (STUCK_IN_ZONE) and the zone stays reserved. Carry the car past
-   the exit line, then hold the coordinator's BOOT button for 2 s (operator clear).
+6. **Stuck in the zone (warehouse).** Only if it worked at the rehearsal. Cutting the car's motors does not make it
+   stuck: a stopped car keeps renewing its lease (RENEW every 4 s) and the coordinator keeps granting. The car's
+   position has to go away, so switch the whole car off (main switch) while it is inside the zone. Its lease runs
+   out, the coordinator raises STUCK_IN_ZONE and keeps the zone reserved, and other requests are refused. The
+   dashboard shows a CRIT alert "STUCK_IN_ZONE: node 6 lost inside the zone; zone stays reserved" in the alerts
+   panel and the event log, with the zone card at UNCERTAIN, holder 6 and no lease time. Switch the car back on: its
+   position returns and the coordinator issues an evacuation GRANT (GRANT_EVAC), so it can drive out; the alert
+   closes when the zone leaves UNCERTAIN. The operator clear (hold the coordinator's BOOT button for 2 s) also frees
+   the zone; there is no console command for it.
 7. **Proximity share.** Simulation only (ILLUSTRATIVE).
 
 ### Fallback ladder
