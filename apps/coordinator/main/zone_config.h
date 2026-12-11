@@ -64,7 +64,7 @@ static inline void zone_config_load(pm_zone_timing_t *t, pm_zone_geom_t *g) {
          * than l_front + delta_max (here 120 + 568 mm) before the entry line (X-02 check). */
         .s_stop_mm = DEMO_ROUTE_STOP_MM, .s_entry_mm = DEMO_ROUTE_ENTRY_MM, .s_exit_mm = DEMO_ROUTE_EXIT_MM,
         /* Zone rectangle in the arena frame for planar mobiles (mm). PLACEHOLDER: survey. */
-        .x_min_mm = 2600, .x_max_mm = 3400, .y_min_mm = 1100, .y_max_mm = 1900,
+        .x_min_mm = 1300, .x_max_mm = 1800, .y_min_mm = 1650, .y_max_mm = 2150,
         .k_x100 = 245, /* k = 2.45 */
         .margin_mm = 50,
         .n_mobiles = ZC_REGISTER_UGV ? 2 : 1,
