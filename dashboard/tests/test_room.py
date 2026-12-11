@@ -1,5 +1,6 @@
 import json
 import pathlib
+import re
 
 import pytest
 from fastapi.testclient import TestClient
@@ -12,6 +13,8 @@ from proximesh_dashboard.recorder import Recorder
 
 DASH = pathlib.Path(__file__).resolve().parents[1]
 EXAMPLE = DASH / "arena.example.json"
+VENUE = DASH / "venue.json"
+ZONE_CONFIG = DASH.parent / "apps" / "coordinator" / "main" / "zone_config.h"
 
 WALLS = [[0, 0], [6000, 0], [6000, 4000], [0, 4000]]
 
@@ -103,3 +106,20 @@ def test_api_config_carries_the_room(tmp_path, restore_arena):
     with TestClient(app) as c:
         assert c.get("/api/config").json()["room"] == {"walls": WALLS, "items": []}
 
+
+def test_lab_venue_loads_and_keeps_the_built_zone(restore_arena):
+    arena = config.load_arena(VENUE)
+    z = arena["zone"]
+    built = re.search(r"\.x_min_mm = (\d+), \.x_max_mm = (\d+), \.y_min_mm = (\d+), \.y_max_mm = (\d+)",
+                      ZONE_CONFIG.read_text(encoding="utf-8"))
+    assert [z["x_min_mm"], z["x_max_mm"], z["y_min_mm"], z["y_max_mm"]] == [int(v) for v in built.groups()]
+    (sx, sy), (ex, ey) = arena["route"]["points"]
+    assert sy == ey and z["y_min_mm"] < sy < z["y_max_mm"]                     # straight along +x through the square
+    assert z["s_entry_mm"] == z["x_min_mm"] - sx and z["s_exit_mm"] == z["x_max_mm"] - sx
+    assert z["s_entry_mm"] - z["s_stop_line_mm"] > 688                          # X-02 stop gap
+    assert ex - sx > z["s_exit_mm"]                                             # the lane runs on past the exit
+    assert all(n["x_mm"] is None and n["y_mm"] is None for n in arena["nodes"])  # placed by the survey
+    xs = [p[0] for p in arena["room"]["walls"]]
+    ys = [p[1] for p in arena["room"]["walls"]]
+    for x, y in [(sx, sy), (ex, ey)] + [(a["x_mm"], a["y_mm"]) for a in arena["anchors"]]:
+        assert min(xs) < x < max(xs) and min(ys) < y < max(ys)

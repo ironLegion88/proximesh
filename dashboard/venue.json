@@ -1,0 +1,211 @@
+{
+  "width_mm": 4600,
+  "height_mm": 3100,
+  "anchors": [
+    {
+      "id": "A1",
+      "x_mm": 3800,
+      "y_mm": -1100
+    },
+    {
+      "id": "A2",
+      "x_mm": -1250,
+      "y_mm": 1600
+    },
+    {
+      "id": "A3",
+      "x_mm": 4100,
+      "y_mm": 2600
+    }
+  ],
+  "route": {
+    "id": "R1",
+    "points": [
+      [
+        -600,
+        1500
+      ],
+      [
+        4100,
+        1500
+      ]
+    ]
+  },
+  "zone": {
+    "id": "Z1",
+    "x_min_mm": 2600,
+    "x_max_mm": 3400,
+    "y_min_mm": 1100,
+    "y_max_mm": 1900,
+    "s_entry_mm": 3200,
+    "s_exit_mm": 4000,
+    "s_stop_line_mm": 2400
+  },
+  "nodes": [
+    {
+      "id": 1,
+      "label": "Bridge",
+      "role": "bridge",
+      "x_mm": null,
+      "y_mm": null
+    },
+    {
+      "id": 2,
+      "label": "Relay 1",
+      "role": "relay",
+      "x_mm": null,
+      "y_mm": null
+    },
+    {
+      "id": 3,
+      "label": "Relay 2",
+      "role": "relay",
+      "x_mm": null,
+      "y_mm": null
+    },
+    {
+      "id": 4,
+      "label": "Far node",
+      "role": "far",
+      "x_mm": null,
+      "y_mm": null
+    },
+    {
+      "id": 6,
+      "label": "Car",
+      "role": "car",
+      "x_mm": null,
+      "y_mm": null
+    },
+    {
+      "id": 7,
+      "label": "Coordinator",
+      "role": "coordinator",
+      "x_mm": null,
+      "y_mm": null
+    },
+    {
+      "id": 30,
+      "label": "UGV",
+      "role": "ugv",
+      "x_mm": null,
+      "y_mm": null
+    }
+  ],
+  "room": {
+    "walls": [
+      [
+        4600,
+        3100
+      ],
+      [
+        -2000,
+        3100
+      ],
+      [
+        -2000,
+        -3500
+      ],
+      [
+        4600,
+        -3500
+      ]
+    ],
+    "items": [
+      {
+        "kind": "table",
+        "label": "Arena",
+        "x_min_mm": 250,
+        "y_min_mm": -1550,
+        "x_max_mm": 2550,
+        "y_max_mm": 650
+      },
+      {
+        "kind": "bench",
+        "label": "Bench",
+        "x_min_mm": 3800,
+        "y_min_mm": -3500,
+        "x_max_mm": 4600,
+        "y_max_mm": 1100
+      },
+      {
+        "kind": "bench",
+        "label": "Bench",
+        "x_min_mm": -600,
+        "y_min_mm": -3500,
+        "x_max_mm": 3800,
+        "y_max_mm": -2750
+      },
+      {
+        "kind": "shelf",
+        "label": "Cabinet",
+        "x_min_mm": -1500,
+        "y_min_mm": -3500,
+        "x_max_mm": -600,
+        "y_max_mm": -2900
+      },
+      {
+        "kind": "bench",
+        "label": "Bench",
+        "x_min_mm": -2000,
+        "y_min_mm": -1900,
+        "x_max_mm": -1250,
+        "y_max_mm": 1800
+      },
+      {
+        "kind": "shelf",
+        "label": "Cabinet",
+        "x_min_mm": -2000,
+        "y_min_mm": 1900,
+        "x_max_mm": -1400,
+        "y_max_mm": 2900
+      },
+      {
+        "kind": "table",
+        "label": "Low cabinet",
+        "x_min_mm": -1100,
+        "y_min_mm": 2650,
+        "x_max_mm": 0,
+        "y_max_mm": 3100
+      },
+      {
+        "kind": "table",
+        "label": "Lectern",
+        "x_min_mm": 3850,
+        "y_min_mm": 2550,
+        "x_max_mm": 4350,
+        "y_max_mm": 3050
+      },
+      {
+        "kind": "door",
+        "label": "Door",
+        "x_min_mm": 4500,
+        "y_min_mm": 1850,
+        "x_max_mm": 4600,
+        "y_max_mm": 3000
+      },
+      {
+        "kind": "window",
+        "label": "Window",
+        "x_min_mm": 2800,
+        "y_min_mm": -3500,
+        "x_max_mm": 3800,
+        "y_max_mm": -3400
+      },
+      {
+        "kind": "window",
+        "x_min_mm": 1200,
+        "y_min_mm": -3500,
+        "x_max_mm": 2300,
+        "y_max_mm": -3400
+      },
+      {
+        "kind": "window",
+        "x_min_mm": -100,
+        "y_min_mm": -3500,
+        "x_max_mm": 700,
+        "y_max_mm": -3400
+      }
+    ]
+  }
+}
