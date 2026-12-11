@@ -31,9 +31,9 @@ All layers come from the same event stream, so Replay reproduces them (the recor
 
 The Events panel lists mesh events and alerts. The bridge writes a LOG record for every frame it hears; these are kept out of the panel, still recorded, and shown (with their text) as `bridge_log` in the snapshot and behind the panel's "bridge debug" toggle. Unrecognised frames appear as one line naming the link or frame type and its length.
 
-The coloured band in the header says where the data comes from: `LIVE`, `RECORDED <run id>`, `MOCK` (also shown for a recorded mock run), and a separate striped `DISCONNECTED` when the browser has no data (the panels dim). Mock data is always labelled.
+The LED label in the header says where the data comes from: `LIVE` (green), `RECORDED <run id>` (amber), `MOCK` (pink, also shown for a recorded mock run), and a separate red `DISCONNECTED` when the browser has no data (the panels dim). Mock data is always labelled.
 
-The style comes from `presentation/` (`tokens.css`, `fonts.css`, `assets/`), served at `/tokens.css`, `/fonts.css` and `/assets`. The cat stickers and paper tiles are local-only; see `presentation/README.md`. The page is readable without them.
+The style comes from `presentation/` (`tokens.css`, `fonts.css`, `assets/`), served at `/tokens.css`, `/fonts.css` and `/assets`. The page needs nothing from the network.
 
 ## Venue geometry (`--arena`)
 
@@ -66,7 +66,7 @@ If `GET /api/commands` reports `enabled: true`, a `Commands` button opens a draw
 
 ## Style audit
 
-`python presentation/tools/contrast_check.py` checks the scrapbook tokens and `static/dashboard.css` against WCAG contrast (text 4.5:1, graphics 3:1).
+`python presentation/tools/contrast_check.py` checks the presentation tokens and `static/dashboard.css` against WCAG contrast (text 4.5:1, graphics 3:1).
 
 ## Bridge commands (PIN)
 
@@ -78,7 +78,7 @@ With `--serial <bridge port>` and a PIN (`--pin 1234` or `PROXIMESH_PIN`), the d
 
 ## Calibrators (`/calibrate`)
 
-A scrapbook page for a tablet (`?embed=1` for the deck) with three calibrators (`?tab=car` and `?tab=nodes` open the other tabs). Serial ports are opened only when you press Connect on the page, never at startup, and Connect, load, save and every car command need the PIN. They are off in `--mock` and refuse the bridge's own port.
+A page for a tablet (`?embed=1` for the deck) with three calibrators (`?tab=car` and `?tab=nodes` open the other tabs). Serial ports are opened only when you press Connect on the page, never at startup, and Connect, load, save and every car command need the PIN. They are off in `--mock` and refuse the bridge's own port.
 
 ```
 python -m proximesh_dashboard --serial COM5 --pin 1234 --tag-port COM7 --car-port COM9 --cal-config ugv_uwb.json
