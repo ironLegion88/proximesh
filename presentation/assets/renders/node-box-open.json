@@ -1,0 +1,155 @@
+{
+ "image": "node-box-open.png",
+ "width": 2400,
+ "height": 1800,
+ "view": {
+  "azimuth": -70,
+  "elevation": 48
+ },
+ "components": [
+  {
+   "name": "base",
+   "what": "Printed base tray (box body)",
+   "x": 1394.2,
+   "y": 903.8,
+   "bbox": [
+    96,
+    177,
+    2303,
+    1622
+   ],
+   "visible_px": 1227156
+  },
+  {
+   "name": "ups_pcb",
+   "what": "HW-465A UPS board (18650 charger and 5 V boost)",
+   "x": 1349.8,
+   "y": 994.2,
+   "bbox": [
+    193,
+    795,
+    1466,
+    1135
+   ],
+   "visible_px": 15658
+  },
+  {
+   "name": "ups_holder",
+   "what": "18650 cell holder (the cell sits inside)",
+   "x": 836.2,
+   "y": 759.2,
+   "bbox": [
+    216,
+    382,
+    1414,
+    1134
+   ],
+   "visible_px": 555482
+  },
+  {
+   "name": "ups_usbc",
+   "what": "UPS board USB-C charging socket",
+   "x": 210.2,
+   "y": 799.8,
+   "bbox": [
+    200,
+    729,
+    241,
+    828
+   ],
+   "visible_px": 272
+  },
+  {
+   "name": "carrier_pcb",
+   "what": "Node carrier PCB",
+   "x": 1645.2,
+   "y": 1019.8,
+   "bbox": [
+    1535,
+    761,
+    2200,
+    1396
+   ],
+   "visible_px": 40936
+  },
+  {
+   "name": "glyph_sockets",
+   "what": "Female sockets for the Glyph",
+   "x": 1931.8,
+   "y": 1199.2,
+   "bbox": [
+    1587,
+    1039,
+    1999,
+    1354
+   ],
+   "visible_px": 10884
+  },
+  {
+   "name": "glyph",
+   "what": "Glyph ESP32-S3 module",
+   "x": 1814.8,
+   "y": 1037.8,
+   "bbox": [
+    1555,
+    760,
+    2054,
+    1370
+   ],
+   "visible_px": 160966
+  },
+  {
+   "name": "glyph_usbc",
+   "what": "Glyph USB-C port",
+   "x": 1680.8,
+   "y": 1322.8,
+   "bbox": [
+    1621,
+    1290,
+    1740,
+    1355
+   ],
+   "visible_px": 4204
+  },
+  {
+   "name": "connectors",
+   "what": "JST-XH connectors for the UPS and UWB leads",
+   "x": 2002.8,
+   "y": 1030.8,
+   "bbox": [
+    1431,
+    813,
+    2173,
+    1209
+   ],
+   "visible_px": 58426
+  },
+  {
+   "name": "power_switch",
+   "what": "Power toggle switch",
+   "x": 441.2,
+   "y": 387.2,
+   "bbox": [
+    204,
+    333,
+    695,
+    495
+   ],
+   "visible_px": 24962
+  },
+  {
+   "name": "carrier_screws",
+   "what": "Carrier mounting screws",
+   "x": 1722.8,
+   "y": 782.8,
+   "bbox": [
+    1679,
+    736,
+    1768,
+    830
+   ],
+   "visible_px": 6315
+  }
+ ],
+ "not_visible": []
+}

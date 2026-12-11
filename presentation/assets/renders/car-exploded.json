@@ -1,0 +1,441 @@
+{
+ "image": "car-exploded.png",
+ "width": 2600,
+ "height": 2200,
+ "view": {
+  "azimuth": 40,
+  "elevation": 30
+ },
+ "components": [
+  {
+   "name": "body",
+   "what": "Printed chassis tub (PETG)",
+   "x": 1244.8,
+   "y": 1697.2,
+   "bbox": [
+    820,
+    1297,
+    1746,
+    1912
+   ],
+   "visible_px": 233263
+  },
+  {
+   "name": "deck",
+   "what": "Printed deck carrying the board standoffs and the two toggle switches",
+   "x": 1284.8,
+   "y": 1082.8,
+   "bbox": [
+    820,
+    878,
+    1746,
+    1267
+   ],
+   "visible_px": 134596
+  },
+  {
+   "name": "deck_spacer",
+   "what": "Printed spacer frame between body and deck",
+   "x": 1331.8,
+   "y": 1301.2,
+   "bbox": [
+    820,
+    939,
+    1746,
+    1373
+   ],
+   "visible_px": 41982
+  },
+  {
+   "name": "mast",
+   "what": "Printed mast carrying the BU03-Kit",
+   "x": 1799.8,
+   "y": 946.8,
+   "bbox": [
+    1637,
+    474,
+    1952,
+    1438
+   ],
+   "visible_px": 243132
+  },
+  {
+   "name": "cover",
+   "what": "Optional printed lattice cover over the board",
+   "x": 1301.2,
+   "y": 278.2,
+   "bbox": [
+    927,
+    66,
+    1672,
+    571
+   ],
+   "visible_px": 141352
+  },
+  {
+   "name": "clamp_FL",
+   "what": "Printed motor clamp, front left",
+   "x": 1521.8,
+   "y": 1599.8,
+   "bbox": [
+    1449,
+    1550,
+    1605,
+    1647
+   ],
+   "visible_px": 8488
+  },
+  {
+   "name": "wheel_FL",
+   "what": "Printed 60 mm wheel with rubber bands, front left",
+   "x": 1746.2,
+   "y": 1934.8,
+   "bbox": [
+    1584,
+    1737,
+    1907,
+    2133
+   ],
+   "visible_px": 89752
+  },
+  {
+   "name": "motor_FL",
+   "what": "N20 encoder gear motor, front left",
+   "x": 1479.8,
+   "y": 1745.8,
+   "bbox": [
+    1350,
+    1671,
+    1618,
+    1823
+   ],
+   "visible_px": 19651
+  },
+  {
+   "name": "clamp_FR",
+   "what": "Printed motor clamp, front right",
+   "x": 700.8,
+   "y": 1255.8,
+   "bbox": [
+    650,
+    1206,
+    764,
+    1313
+   ],
+   "visible_px": 7534
+  },
+  {
+   "name": "wheel_FR",
+   "what": "Printed 60 mm wheel with rubber bands, front right",
+   "x": 488.8,
+   "y": 1407.8,
+   "bbox": [
+    328,
+    1210,
+    650,
+    1606
+   ],
+   "visible_px": 89131
+  },
+  {
+   "name": "motor_FR",
+   "what": "N20 encoder gear motor, front right",
+   "x": 754.2,
+   "y": 1440.8,
+   "bbox": [
+    616,
+    1364,
+    885,
+    1514
+   ],
+   "visible_px": 19461
+  },
+  {
+   "name": "clamp_RL",
+   "what": "Printed motor clamp, rear left",
+   "x": 1885.8,
+   "y": 1382.8,
+   "bbox": [
+    1835,
+    1333,
+    1949,
+    1440
+   ],
+   "visible_px": 7536
+  },
+  {
+   "name": "wheel_RL",
+   "what": "Printed 60 mm wheel with rubber bands, rear left",
+   "x": 2111.2,
+   "y": 1717.8,
+   "bbox": [
+    1949,
+    1520,
+    2271,
+    1916
+   ],
+   "visible_px": 89761
+  },
+  {
+   "name": "motor_RL",
+   "what": "N20 encoder gear motor, rear left",
+   "x": 1844.2,
+   "y": 1528.2,
+   "bbox": [
+    1714,
+    1453,
+    1983,
+    1605
+   ],
+   "visible_px": 19671
+  },
+  {
+   "name": "clamp_RR",
+   "what": "Printed motor clamp, rear right",
+   "x": 1107.8,
+   "y": 1021.2,
+   "bbox": [
+    1053,
+    1016,
+    1126,
+    1076
+   ],
+   "visible_px": 260
+  },
+  {
+   "name": "wheel_RR",
+   "what": "Printed 60 mm wheel with rubber bands, rear right",
+   "x": 821.8,
+   "y": 1218.2,
+   "bbox": [
+    695,
+    992,
+    1002,
+    1389
+   ],
+   "visible_px": 53821
+  },
+  {
+   "name": "motor_RR",
+   "what": "N20 encoder gear motor, rear right",
+   "x": 1045.8,
+   "y": 1222.8,
+   "bbox": [
+    1012,
+    1189,
+    1082,
+    1250
+   ],
+   "visible_px": 2858
+  },
+  {
+   "name": "battery",
+   "what": "3S 2600 mAh battery pack",
+   "x": 1296.8,
+   "y": 1488.8,
+   "bbox": [
+    1023,
+    1337,
+    1576,
+    1665
+   ],
+   "visible_px": 123630
+  },
+  {
+   "name": "bms",
+   "what": "Optional TDT 3S battery management board",
+   "x": 1324.8,
+   "y": 1299.2,
+   "bbox": [
+    1095,
+    1207,
+    1504,
+    1404
+   ],
+   "visible_px": 29886
+  },
+  {
+   "name": "board",
+   "what": "Car controller PCB, 100 x 70 mm",
+   "x": 1299.2,
+   "y": 869.8,
+   "bbox": [
+    927,
+    683,
+    1672,
+    1075
+   ],
+   "visible_px": 114241
+  },
+  {
+   "name": "bu03_pcb",
+   "what": "BU03-Kit UWB board",
+   "x": 2072.2,
+   "y": 573.2,
+   "bbox": [
+    1980,
+    363,
+    2162,
+    801
+   ],
+   "visible_px": 63402
+  },
+  {
+   "name": "bu03_parts",
+   "what": "BU03-Kit module and antenna",
+   "x": 2166.2,
+   "y": 586.2,
+   "bbox": [
+    1989,
+    329,
+    2187,
+    798
+   ],
+   "visible_px": 16456
+  },
+  {
+   "name": "toggle_main",
+   "what": "Main power toggle switch",
+   "x": 961.8,
+   "y": 1123.8,
+   "bbox": [
+    914,
+    1000,
+    1013,
+    1229
+   ],
+   "visible_px": 8611
+  },
+  {
+   "name": "toggle",
+   "what": "Motor kill toggle switch",
+   "x": 1129.8,
+   "y": 1194.2,
+   "bbox": [
+    1082,
+    1070,
+    1181,
+    1300
+   ],
+   "visible_px": 8662
+  },
+  {
+   "name": "glyph_s3",
+   "what": "Glyph ESP32-S3 on sockets",
+   "x": 1195.8,
+   "y": 699.8,
+   "bbox": [
+    1036,
+    611,
+    1359,
+    793
+   ],
+   "visible_px": 33225
+  },
+  {
+   "name": "drv8833_right",
+   "what": "DRV8833 motor driver, right side",
+   "x": 1104.8,
+   "y": 633.2,
+   "bbox": [
+    1033,
+    589,
+    1187,
+    674
+   ],
+   "visible_px": 6785
+  },
+  {
+   "name": "drv8833_left",
+   "what": "DRV8833 motor driver, left side",
+   "x": 1439.2,
+   "y": 677.8,
+   "bbox": [
+    1353,
+    625,
+    1530,
+    729
+   ],
+   "visible_px": 10876
+  },
+  {
+   "name": "mp1584_5v",
+   "what": "MP1584 buck, 5 V logic rail",
+   "x": 1300.2,
+   "y": 574.2,
+   "bbox": [
+    1210,
+    523,
+    1385,
+    621
+   ],
+   "visible_px": 7910
+  },
+  {
+   "name": "mp1584_motor_right",
+   "what": "MP1584 buck, 10 V right motor rail",
+   "x": 1386.2,
+   "y": 608.8,
+   "bbox": [
+    1299,
+    560,
+    1474,
+    656
+   ],
+   "visible_px": 9044
+  },
+  {
+   "name": "mp1584_motor_left",
+   "what": "MP1584 buck, 10 V left motor rail",
+   "x": 1545.8,
+   "y": 663.2,
+   "bbox": [
+    1480,
+    618,
+    1612,
+    717
+   ],
+   "visible_px": 6151
+  },
+  {
+   "name": "sockets_glyph",
+   "what": "Female sockets for the Glyph",
+   "x": 1229.8,
+   "y": 917.2,
+   "bbox": [
+    1120,
+    814,
+    1338,
+    1003
+   ],
+   "visible_px": 17026
+  },
+  {
+   "name": "sockets_drv_right",
+   "what": "Female sockets for the right DRV8833",
+   "x": 1100.8,
+   "y": 838.8,
+   "bbox": [
+    1036,
+    781,
+    1195,
+    913
+   ],
+   "visible_px": 7736
+  },
+  {
+   "name": "sockets_drv_left",
+   "what": "Female sockets for the left DRV8833",
+   "x": 1442.2,
+   "y": 878.2,
+   "bbox": [
+    1355,
+    817,
+    1528,
+    944
+   ],
+   "visible_px": 11958
+  }
+ ],
+ "not_visible": []
+}

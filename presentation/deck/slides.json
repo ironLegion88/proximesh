@@ -331,32 +331,38 @@
     {
      "cap": "Car controller",
      "photo": "../assets/photos/car-controller.jpg",
-     "render": "../../hardware/pcb/car-controller/docs/car-controller-top.png"
+     "render": "../../hardware/pcb/car-controller/docs/car-controller-top.png",
+     "ref": "PCB1"
     },
     {
      "cap": "Node carrier",
      "photo": "../assets/photos/node-carrier.jpg",
-     "render": "../../hardware/pcb/node-carrier/docs/node-carrier-top.png"
+     "render": "../../hardware/pcb/node-carrier/docs/node-carrier-top.png",
+     "ref": "PCB2"
     },
     {
      "cap": "Keys board",
      "photo": "../assets/photos/node-keys.jpg",
-     "render": "../../hardware/pcb/node-keys/docs/node-keys-top.png"
+     "render": "../../hardware/pcb/node-keys/docs/node-keys-top.png",
+     "ref": "PCB3"
     },
     {
      "cap": "Demo car",
      "photo": "../assets/photos/demo-car.jpg",
-     "render": "../../hardware/cad/demo-car/out/preview-assembly-front-left.png"
+     "render": "../../hardware/cad/demo-car/out/preview-assembly-front-left.png",
+     "ref": "CAD1"
     },
     {
      "cap": "Anchor on its stand",
      "photo": "../assets/photos/anchor.jpg",
-     "render": "../../hardware/cad/uwb-mounts/out/preview/anchor_A1_assembly.png"
+     "render": "../../hardware/cad/uwb-mounts/out/preview/anchor_A1_assembly.png",
+     "ref": "CAD2"
     },
     {
      "cap": "Node box",
      "photo": "../assets/photos/node-box.jpg",
-     "render": "../../hardware/cad/node-box/out/preview/assembly.png"
+     "render": "../../hardware/cad/node-box/out/preview/assembly.png",
+     "ref": "CAD3"
     }
    ],
    "tags": [
@@ -375,7 +381,589 @@
      "id": "hardware/cad/*/out/checks*: 586 pairs (uwb-mounts), 411 and 429 (node-box), demo car: none"
     }
    ],
-   "notes": "[0:50, 6:30-7:20, max 135 words] Everything physical was designed for the lab's own tools. [click] Three boards, single-sided, generated from Python into KiCad, with gerbers and laser files; all three are now etched, and assembly is under way today. The design rule check reports zero violations on all three. [click] The car, the anchor stands and the node box are parametric models for the lab's printer, and the interference checks pass: 586 pairs on the UWB boxes and stands, and 411 and 429 on the node box. Where there is a build photo, it replaces the render."
+   "notes": "[0:50, 6:30-7:20, max 135 words] Everything physical was designed for the lab's own tools. [click] Three boards, single-sided, generated from Python into KiCad, with gerbers and laser files; all three are now etched, and assembly is under way today. The design rule check reports zero violations on all three. [click] The car, the anchor stands and the node box are parametric models for the lab's printer, and the interference checks pass: 586 pairs on the UWB boxes and stands, and 411 and 429 on the node box. Where there is a build photo, it replaces the render.",
+   "scheme": "b"
+  },
+  {
+   "id": "car",
+   "budget": 0,
+   "droppable": true,
+   "scheme": "b",
+   "layout": "hw",
+   "title": "Demo car",
+   "sheet": "Demo car, exploded",
+   "lead": "Printed 4WD skid-steer chassis around the controller board. CAD interference check: none.",
+   "renders": [
+    {
+     "src": "../assets/renders/car-exploded.png",
+     "w": 2600,
+     "h": 2200,
+     "crop": [
+      300,
+      40,
+      2300,
+      2160
+     ],
+     "box": [
+      560,
+      270,
+      800,
+      740
+     ],
+     "stamp": false,
+     "alt": "Exploded CAD render of the demo car: lattice cover, MP1584 and DRV8833 modules and the Glyph S3 above the controller board, deck with two toggle switches, spacer, BMS and battery, body tub, the mast with the BU03 kit, four N20 motors with clamps, and four wheels"
+    }
+   ],
+   "callouts": {
+    "top": 290,
+    "gap": 10,
+    "lim": {
+     "l": 980,
+     "r": 1000
+    },
+    "lx": 128,
+    "rx": 1372,
+    "w": 420
+   },
+   "parts": [
+    {
+     "side": "l",
+     "ref": "U4–U6",
+     "name": "MP1584 bucks",
+     "t": "5 V logic, 10 V per motor side.",
+     "at": [
+      [
+       1300.2,
+       574.2
+      ]
+     ]
+    },
+    {
+     "side": "l",
+     "ref": "U2 U3",
+     "name": "DRV8833 drivers",
+     "t": "One per side, two N20s each.",
+     "at": [
+      [
+       1104.8,
+       633.2
+      ]
+     ]
+    },
+    {
+     "side": "l",
+     "ref": "U1",
+     "name": "Glyph S3 (ESP32-S3)",
+     "t": "Lease client, run_enable watchdog. Its BOOT button arms the car.",
+     "at": [
+      [
+       1195.8,
+       699.8
+      ]
+     ]
+    },
+    {
+     "side": "l",
+     "ref": "REV A",
+     "name": "Controller PCB",
+     "t": "100 × 70 mm, etched; DRC: 0 violations.",
+     "at": [
+      [
+       1299.2,
+       869.8
+      ]
+     ]
+    },
+    {
+     "side": "l",
+     "ref": "J2 J3",
+     "name": "Power, kill switches",
+     "t": "Kill cuts the motor rails only.",
+     "at": [
+      [
+       961.8,
+       1123.8
+      ],
+      [
+       1129.8,
+       1194.2
+      ]
+     ]
+    },
+    {
+     "side": "l",
+     "ref": "PRINT",
+     "name": "Body, deck spacer",
+     "t": "Tub with motor pockets; 5 mm spacer.",
+     "at": [
+      [
+       1244.8,
+       1697.2
+      ],
+      [
+       1331.8,
+       1301.2
+      ]
+     ]
+    },
+    {
+     "side": "r",
+     "ref": "PRINT",
+     "name": "Lattice cover",
+     "t": "Optional cover (not fitted for the demo).",
+     "at": [
+      [
+       1301.2,
+       278.2
+      ]
+     ]
+    },
+    {
+     "side": "r",
+     "ref": "J8",
+     "name": "BU03 UWB on the mast",
+     "t": "Antenna about 160 mm up; nearest metal 47.7 mm away.",
+     "at": [
+      [
+       2072.2,
+       573.2
+      ],
+      [
+       1799.8,
+       946.8
+      ]
+     ]
+    },
+    {
+     "side": "r",
+     "ref": "J1",
+     "name": "3S battery, BMS",
+     "t": "2600 mAh between the axles; BMS optional.",
+     "at": [
+      [
+       1296.8,
+       1488.8
+      ]
+     ]
+    },
+    {
+     "side": "r",
+     "ref": "J4–J7",
+     "name": "4 × N20 with encoder",
+     "t": "12 V, 120 rpm; encoders on J9–J12.",
+     "at": [
+      [
+       1844.2,
+       1528.2
+      ],
+      [
+       1479.8,
+       1745.8
+      ]
+     ]
+    }
+   ],
+   "note": "NOTE: MOTORS SHOWN SLID OUT ALONG THEIR SHAFTS. MODULES ARE STAND-INS, SIZES APPROXIMATE.",
+   "tags": [
+    {
+     "type": "designed",
+     "text": "DESIGNED"
+    }
+   ],
+   "ev": [
+    {
+     "k": "CAD",
+     "id": "hardware/cad/demo-car/render_exploded.py; component points from the render's JSON; hardware/cad/demo-car/out/checks: no interference"
+    }
+   ],
+   "notes": "[optional, 0:00 budget: show only if ahead] The demo car, exploded. In the middle is the controller board with the Glyph, one DRV8833 driver per side and three MP1584 bucks. The BU03 sits on the mast, about 160 mm up. The 3S battery lies between the axles, and there are four N20 motors with encoders. The lattice cover is optional and is not fitted for the demo. The modules are drawn as stand-ins, so their sizes are approximate. The car arms from the Glyph's own BOOT button: a short press arms it through the arm checks, and a 1.5 s hold disarms it."
+  },
+  {
+   "id": "pcb",
+   "budget": 0,
+   "droppable": true,
+   "scheme": "b",
+   "layout": "hw",
+   "title": "Car controller PCB",
+   "sheet": "Car controller, rev A",
+   "lead": "Rev A: 100 × 70 mm, single-sided, laser-etched in the lab. DRC: 0 violations. Etched; assembly is under way.",
+   "renders": [
+    {
+     "src": "../../hardware/pcb/car-controller/docs/car-controller-top.png",
+     "w": 1176,
+     "h": 872,
+     "crop": [
+      185,
+      150,
+      990,
+      722
+     ],
+     "box": [
+      560,
+      300,
+      800,
+      600
+     ],
+     "stamp": false,
+     "alt": "Top render of the car controller board: the Glyph S3 footprint in the middle, two DRV8833 module sites, three MP1584 buck sites on the rear edge, the battery terminal, switch leads, encoder headers and the BU03 port"
+    }
+   ],
+   "callouts": {
+    "top": 290,
+    "gap": 12,
+    "lim": {
+     "l": 960,
+     "r": 960
+    },
+    "lx": 128,
+    "rx": 1392,
+    "w": 400
+   },
+   "parts": [
+    {
+     "side": "l",
+     "ref": "J8",
+     "name": "BU03 port",
+     "t": "5 V, GND and RX from the UWB kit on the mast.",
+     "at": [
+      [
+       318,
+       228
+      ]
+     ]
+    },
+    {
+     "side": "l",
+     "ref": "U2",
+     "name": "DRV8833, right",
+     "t": "Front and rear right N20s; on sockets.",
+     "at": [
+      [
+       455,
+       262
+      ]
+     ]
+    },
+    {
+     "side": "l",
+     "ref": "D1",
+     "name": "5 V feed",
+     "t": "5 V to the Glyph; its USB-C cannot back-feed the buck.",
+     "at": [
+      [
+       349,
+       293
+      ]
+     ]
+    },
+    {
+     "side": "l",
+     "ref": "U1",
+     "name": "Glyph S3 (ESP32-S3)",
+     "t": "On sockets. BOOT arms the car; a 1.5 s hold disarms.",
+     "at": [
+      [
+       330,
+       450
+      ]
+     ]
+    },
+    {
+     "side": "l",
+     "ref": "J9–J12",
+     "name": "Encoders, LED",
+     "t": "Four N20 encoder headers; status LED D2.",
+     "at": [
+      [
+       325,
+       590
+      ],
+      [
+       493,
+       632
+      ]
+     ]
+    },
+    {
+     "side": "r",
+     "ref": "U4",
+     "name": "MP1584, 5 V",
+     "t": "Logic rail for the Glyph and the BU03.",
+     "at": [
+      [
+       800,
+       253
+      ]
+     ]
+    },
+    {
+     "side": "r",
+     "ref": "J2 J3",
+     "name": "Main, kill leads",
+     "t": "Kill cuts both motor bucks; the Glyph stays powered.",
+     "at": [
+      [
+       918,
+       258
+      ],
+      [
+       918,
+       300
+      ]
+     ]
+    },
+    {
+     "side": "r",
+     "ref": "U5 U6",
+     "name": "MP1584, 10 V",
+     "t": "One motor rail per side, after the kill switch.",
+     "at": [
+      [
+       800,
+       393
+      ],
+      [
+       800,
+       611
+      ]
+     ]
+    },
+    {
+     "side": "r",
+     "ref": "J1",
+     "name": "3S battery in",
+     "t": "5.08 mm screw terminal.",
+     "at": [
+      [
+       937,
+       478
+      ]
+     ]
+    },
+    {
+     "side": "r",
+     "ref": "U3",
+     "name": "DRV8833, left",
+     "t": "Front and rear left N20s; on sockets.",
+     "at": [
+      [
+       639,
+       618
+      ]
+     ]
+    }
+   ],
+   "note": "NOTE: RENDER OF THE DESIGN. THE ETCHED BOARD IS BEING ASSEMBLED.",
+   "tags": [
+    {
+     "type": "designed",
+     "text": "DESIGNED"
+    }
+   ],
+   "ev": [
+    {
+     "k": "DRC",
+     "id": "hardware/pcb/car-controller/drc.txt: violations 0, unconnected 0; parts from hardware/pcb/car-controller/README.md"
+    }
+   ],
+   "notes": "[optional, 0:00 budget: show only if ahead] The car controller, rev A: single-sided and laser-etched here. The Glyph sits on sockets in the middle, with one DRV8833 per side. Three bucks: 5 V logic, and a 10 V motor rail per side after the kill switch, so killing the motors never resets the Glyph. D1 feeds the Glyph and stops its USB-C back-feeding the buck. The board is etched and being assembled today; this is the render of the design. The car arms from the Glyph's own BOOT button: a short press arms it through the arm checks, a 1.5 s hold disarms it."
+  },
+  {
+   "id": "boxes",
+   "budget": 0,
+   "droppable": true,
+   "scheme": "b",
+   "layout": "hw",
+   "title": "Anchors and nodes",
+   "sheet": "Anchor, lane and node boxes",
+   "lead": "Printed boxes, shown open and without their stands. Each runs from one 18650 cell on an HW-465A UPS board.",
+   "renders": [
+    {
+     "src": "../assets/renders/anchor-dwm-open.png",
+     "w": 2400,
+     "h": 2000,
+     "crop": [
+      141,
+      80,
+      2259,
+      1920
+     ],
+     "box": [
+      128,
+      340,
+      520,
+      450
+     ],
+     "ref": "A1–A3",
+     "label": "Anchor box",
+     "stamp": true,
+     "alt": "Open anchor box: printed tray with the Qorvo DWM3001CDK held by clamp tabs, the UPS board with its 18650 holder, a power switch, and the lid engraved A1"
+    },
+    {
+     "src": "../assets/renders/lane-bu03-open.png",
+     "w": 2400,
+     "h": 2000,
+     "crop": [
+      180,
+      80,
+      2220,
+      1920
+     ],
+     "box": [
+      700,
+      340,
+      520,
+      450
+     ],
+     "ref": "LANE",
+     "label": "Lane-reference box",
+     "stamp": true,
+     "alt": "Open lane-reference box: printed tray with the Ai-Thinker BU03-Kit, the UPS board with its 18650 holder, a power switch, and the lid engraved LANE"
+    },
+    {
+     "src": "../assets/renders/node-box-open.png",
+     "w": 2400,
+     "h": 1800,
+     "crop": [
+      96,
+      177,
+      2304,
+      1623
+     ],
+     "box": [
+      1272,
+      340,
+      520,
+      450
+     ],
+     "ref": "NODE",
+     "label": "Node box",
+     "stamp": true,
+     "alt": "Open node box: base tray with the Glyph S3 on the node carrier board, JST-XH leads, the 18650 holder of the UPS board and a power switch"
+    }
+   ],
+   "parts": [
+    {
+     "r": 0,
+     "box": [
+      128,
+      818
+     ],
+     "w": 250,
+     "ref": "UWB",
+     "name": "DWM3001CDK",
+     "t": "Qorvo anchor, clamped in.",
+     "at": [
+      [
+       858.2,
+       916.8
+      ]
+     ]
+    },
+    {
+     "r": 0,
+     "box": [
+      398,
+      818
+     ],
+     "w": 250,
+     "ref": "PWR",
+     "name": "UPS board",
+     "t": "18650 holder, 5 V boost, power switch.",
+     "at": [
+      [
+       1228.2,
+       713.2
+      ]
+     ]
+    },
+    {
+     "r": 1,
+     "box": [
+      700,
+      818
+     ],
+     "w": 250,
+     "ref": "PWR",
+     "name": "UPS board",
+     "t": "18650 holder, 5 V boost, power switch.",
+     "at": [
+      [
+       1160.2,
+       668.2
+      ]
+     ]
+    },
+    {
+     "r": 1,
+     "box": [
+      970,
+      818
+     ],
+     "w": 250,
+     "ref": "UWB",
+     "name": "BU03-Kit",
+     "t": "Ai-Thinker; the car's lane reference.",
+     "at": [
+      [
+       1448.2,
+       977.8
+      ]
+     ]
+    },
+    {
+     "r": 2,
+     "box": [
+      1272,
+      818
+     ],
+     "w": 250,
+     "ref": "PWR",
+     "name": "UPS board",
+     "t": "18650 holder, 5 V boost, power switch.",
+     "at": [
+      [
+       836.2,
+       759.2
+      ],
+      [
+       441.2,
+       387.2
+      ]
+     ]
+    },
+    {
+     "r": 2,
+     "box": [
+      1542,
+      818
+     ],
+     "w": 250,
+     "ref": "U1",
+     "name": "Glyph S3",
+     "t": "On the node carrier PCB.",
+     "at": [
+      [
+       1814.8,
+       1037.8
+      ]
+     ]
+    }
+   ],
+   "note": "NOTE: STANDS NOT SHOWN. MODULES ARE STAND-INS, SIZES APPROXIMATE.",
+   "tags": [
+    {
+     "type": "designed",
+     "text": "DESIGNED"
+    }
+   ],
+   "ev": [
+    {
+     "k": "CAD",
+     "id": "hardware/cad/uwb-mounts/render_closeups.py and hardware/cad/node-box/render_closeup.py; points from each render's JSON; interference checks: 586 pairs (uwb-mounts), 411 and 429 (node-box)"
+    }
+   ],
+   "notes": "[optional, 0:00 budget: show only if ahead] The boxes, open and without their stands. Each anchor box holds a Qorvo DWM3001CDK, the lane-reference box a BU03, and every fixed node a Glyph on its carrier board. All of them run from one 18650 on an HW-465A UPS board, with a power switch, so nothing on the table needs a cable."
   },
   {
    "id": "live",
