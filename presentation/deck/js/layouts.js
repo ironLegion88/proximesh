@@ -118,7 +118,7 @@
     <svg class="t-fig a-fade" style="--d:300ms" viewBox="0 0 660 700" aria-hidden="true">${DeckArt.glyph()}</svg>
     <div class="leds t-leds a-fade" style="--d:250ms">${prov(s, ctx)}</div>`;
 
-  /* ---------- B: a render with callouts; tips sit on image pixels taken from the render's JSON ---------- */
+  /* ---------- B (dark) or A (light): a render with callouts; tips sit on image pixels taken from the render's JSON ---------- */
   L.hw = (s, ctx) => {
     const parts = [];
     let imgs = '';
@@ -127,7 +127,7 @@
       const sc = Math.min(bw / cw, bh / ch), ox = bx + (bw - cw * sc) / 2 - c0 * sc, oy = by + (bh - ch * sc) / 2 - c1 * sc;
       imgs += `<img class="rend a-fade" style="--d:${150 + ri * 120}ms;left:${ox.toFixed(1)}px;top:${oy.toFixed(1)}px;width:${(r.w * sc).toFixed(1)}px;height:${(r.h * sc).toFixed(1)}px" src="${esc(r.src)}" alt="${esc(r.alt || '')}">`;
       if (r.label) imgs += `<div class="rlab a-fade" style="--d:${200 + ri * 120}ms;left:${bx}px;top:${by - 52}px;width:${bw}px"><span class="ref">${esc(r.ref || '')}</span>${esc(r.label)}</div>`;
-      if (r.stamp) imgs += `<div class="rstamp a-fade" style="--d:600ms;left:${bx + bw}px;top:${by - 50}px">${tagB('designed')}</div>`;
+      if (r.stamp) imgs += `<div class="rstamp a-fade" style="--d:600ms;left:${bx + bw}px;top:${by - 50}px">${ctx.b ? tagB('designed') : led('designed')}</div>`;
       r._sc = sc; r._ox = ox; r._oy = oy;
     });
     (s.parts || []).forEach((p, i) => {

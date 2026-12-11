@@ -6,8 +6,8 @@ schemes. The tokens and shared components are in `tokens.css`; the fonts are bun
 
 | Scheme | Look | Where |
 |---|---|---|
-| A, "Datasheet and logic analyzer" (light, the default) | A drawing sheet on grid paper: ink line art, jumper-wire accents, red-pen notes, LED provenance labels, mono numbers, schematic block diagrams and logic-analyzer strips | Every slide except the hardware section, the dashboard, the calibration pages, the simulation viewer |
-| B, "PCB" (dark) | A board: green soldermask, cream silkscreen, gold pads and traces, callouts with leader lines ending on the part | The hardware slides only: Made in the lab, the demo car exploded, the car controller PCB, the anchor and node boxes |
+| A, "Datasheet and logic analyzer" (light, the default) | A drawing sheet on grid paper: ink line art, jumper-wire accents, red-pen notes, LED provenance labels, mono numbers, schematic block diagrams and logic-analyzer strips | Every slide except Made in the lab and the car controller PCB, the dashboard, the calibration pages, the simulation viewer. The demo car and the anchor and node boxes are scheme A |
+| B, "PCB" (dark) | A board: green soldermask, cream silkscreen, gold pads and traces, callouts with leader lines ending on the part | Two hardware slides only: Made in the lab and the car controller PCB |
 
 No other slide uses scheme B. A page or slide opts in with the class `pcb` (deck: `"scheme": "b"` in `slides.json`).
 
@@ -71,7 +71,7 @@ below 15 px. Titles are in sentence case.
 
 - **Board:** soldermask background with faint traces, plated mounting holes in the corners and fiducials.
 - **Heading:** a silkscreen-white number pad, the title in Chakra Petch, provenance as an LED on a pad (`.tag`).
-- **Renders:** CAD and board renders on the mask with a soft drop shadow. Renders of designed parts carry DESIGNED;
+- **Renders:** CAD and board renders on the mask with a soft drop shadow (in scheme A the `hw` layout puts CAD renders on paper with a faint ink shadow, ink-bordered paper-hi callouts with an ink reference chip, ink leader lines ending in a ring and dot on the part, a LED instead of the tag, and the note in grey mono bottom left). Renders of designed parts carry DESIGNED;
   stand-in modules are size-approximate and the slide's note says so.
 - **Callouts:** dark-green boxes with a silk border and 8 px corners, a gold reference chip (`U1`, `J8`, `PRINT`), a
   name and one short line. Leader lines are silk, end in a gold ring with a dot on the part, and start from the box

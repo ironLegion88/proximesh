@@ -29,7 +29,7 @@ the builds); Shift+P (print mode, see below).
   UGV, anchors on stands, mesh nodes, coordinator, zone, stop line, the Glyph wiring figure, the mesh schematic and the
   timing capture).
 - Two schemes (`../STYLE.md`): every slide is scheme A, the datasheet sheet, unless it sets `"scheme": "b"`, the PCB
-  scheme used for the hardware slides. `droppable: true` marks an optional slide: the title block says OPTIONAL SHEET
+  scheme used for Made in the lab and the car controller PCB. The `hw` layout (a render with callouts) is drawn in either scheme. `droppable: true` marks an optional slide: the title block says OPTIONAL SHEET
   and the presenter window says it can be dropped when running late. Optional slides have `budget: 0`.
 - Every slide carries provenance LEDs (`tags`: type and text): LIVE, RECORDED, MOCK, SIMULATED, ILLUSTRATIVE,
   HOST-TESTED, DESIGNED, PLANNED. The LED styles are in `../tokens.css`.
