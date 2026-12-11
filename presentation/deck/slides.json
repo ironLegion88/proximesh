@@ -388,7 +388,6 @@
    "id": "car",
    "budget": 0,
    "droppable": true,
-   "scheme": "b",
    "layout": "hw",
    "title": "Demo car",
    "sheet": "Demo car, exploded",
@@ -419,7 +418,7 @@
     "gap": 10,
     "lim": {
      "l": 980,
-     "r": 1000
+     "r": 866
     },
     "lx": 128,
     "rx": 1372,
@@ -772,7 +771,6 @@
    "id": "boxes",
    "budget": 0,
    "droppable": true,
-   "scheme": "b",
    "layout": "hw",
    "title": "Anchors and nodes",
    "sheet": "Anchor, lane and node boxes",
@@ -792,7 +790,7 @@
       128,
       340,
       520,
-      450
+      390
      ],
      "ref": "A1–A3",
      "label": "Anchor box",
@@ -813,7 +811,7 @@
       700,
       340,
       520,
-      450
+      390
      ],
      "ref": "LANE",
      "label": "Lane-reference box",
@@ -834,7 +832,7 @@
       1272,
       340,
       520,
-      450
+      390
      ],
      "ref": "NODE",
      "label": "Node box",
@@ -847,7 +845,7 @@
      "r": 0,
      "box": [
       128,
-      818
+      760
      ],
      "w": 250,
      "ref": "UWB",
@@ -864,7 +862,7 @@
      "r": 0,
      "box": [
       398,
-      818
+      760
      ],
      "w": 250,
      "ref": "PWR",
@@ -881,7 +879,7 @@
      "r": 1,
      "box": [
       700,
-      818
+      760
      ],
      "w": 250,
      "ref": "PWR",
@@ -898,7 +896,7 @@
      "r": 1,
      "box": [
       970,
-      818
+      760
      ],
      "w": 250,
      "ref": "UWB",
@@ -915,7 +913,7 @@
      "r": 2,
      "box": [
       1272,
-      818
+      760
      ],
      "w": 250,
      "ref": "PWR",
@@ -936,7 +934,7 @@
      "r": 2,
      "box": [
       1542,
-      818
+      760
      ],
      "w": 250,
      "ref": "U1",
