@@ -21,10 +21,6 @@
   --font-body:'IBM Plex Sans','Segoe UI',Arial,sans-serif;
   --font-mono:'IBM Plex Mono',Consolas,monospace;
   --font-pen:'Caveat','Segoe Print',cursive;
-  /* legacy names, kept as aliases so older markup still resolves to the datasheet palette */
-  --maroon:var(--ink); --maroon-soft:var(--ink-2); --brick:var(--bad); --ochre:var(--warn); --olive:var(--ok); --slate:var(--idle);
-  --sticker:var(--paper-lo); --polaroid:var(--paper-hi); --tape-gray:var(--rule);
-  --font-display:var(--font-title); --font-label:var(--font-mono);
   /* motion */
   --ease-slide:cubic-bezier(.65,0,.35,1); --ease-out:cubic-bezier(.22,1,.36,1); --ease-pop:cubic-bezier(.34,1.56,.64,1);
   --t-slide:850ms; --t-enter:700ms; --stagger:110ms;
@@ -97,11 +93,6 @@ table.scrap tr:last-child td,table.ds tr:last-child td{border-bottom:0}
 .btn.ghost:hover{background:var(--paper-lo);color:var(--ink)}
 .btn.running{background:var(--dat);border-color:var(--dat)}
 .btn:disabled,.btn[disabled]{opacity:.45;cursor:not-allowed}
-
-/* ---------- stamps (legacy class): a bordered mono label; prefer .led for provenance ---------- */
-.stamp{display:inline-block;font:600 .9em/1 var(--font-mono);text-transform:uppercase;letter-spacing:.04em;padding:.25em .55em;border:2.5px solid currentColor;color:var(--ink);background:var(--paper-hi)}
-.stamp.sm{font-size:16px}.stamp.lg{font-size:30px}
-.stamp.measured,.stamp.live{color:var(--ok)}.stamp.fallback,.stamp.mock{color:var(--warn)}.stamp.missed{color:#fff;background:var(--bad);border-color:var(--bad)}
 
 /* ---------- red-pen margin note ---------- */
 .ink-pen{fill:none;stroke:var(--pen);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
