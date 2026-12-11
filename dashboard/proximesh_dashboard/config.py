@@ -6,6 +6,10 @@ placeholders so the map is drawable before registration exists.
 `nodes` lists the mesh nodes the map labels: `{id, label, role, x_mm, y_mm}` with the node ID the frames carry.
 Fixed nodes (every role except `car` and `ugv`) have no UWB radio; their positions come from the survey on
 `/calibrate` and are written back to the venue file. Vehicles are tracked live, so their position stays null.
+
+`room` (optional) is the venue's floor plan in the same zone frame: `walls`, a polygon of `[x, y]` points, and
+`items`, the furniture and fixtures, each `{kind, label}` with either a rectangle (`x_min_mm` .. `y_max_mm`) or a
+polygon (`points`). The map draws it under everything else; nothing else reads it.
 """
 import contextlib
 import json
@@ -17,6 +21,8 @@ from pathlib import Path
 ROLES = ("coordinator", "bridge", "relay", "far", "anchor", "lane_ref", "car", "ugv")
 VEHICLE_ROLES = ("car", "ugv")
 NODE_ID_MIN, NODE_ID_MAX = 1, 239      # IF-WIRE 4.2: 240 and above are reserved
+ROOM_KINDS = ("table", "bench", "shelf", "door", "window", "pillar")
+_RECT_KEYS = ("x_min_mm", "y_min_mm", "x_max_mm", "y_max_mm")
 
 ARENA = {
     "width_mm": 6000, "height_mm": 4000,
@@ -85,6 +91,68 @@ def parse_nodes(raw, where: str = "nodes") -> list[dict]:
     return out
 
 
+def _points(raw, what, least):
+    if not isinstance(raw, list) or len(raw) < least:
+        raise ValueError(f"{what} must be a list of at least {least} [x, y] points")
+    out = []
+    for p in raw:
+        if not isinstance(p, list) or len(p) != 2:
+            raise ValueError(f"{what}: every point must be [x, y]")
+        x, y = (_coord(v, f"{what}: point") for v in p)
+        if x is None or y is None:
+            raise ValueError(f"{what}: point coordinates must be numbers")
+        out.append([x, y])
+    return out
+
+
+def parse_room(raw, where: str = "room") -> dict | None:
+    """Validate a venue `room` and return it with every item as a polygon: `{walls, items: [{kind, label, points}]}`.
+
+    Rectangles become their four corners, so the map draws one shape. Unknown keys are refused, so a typo is not
+    silently left off the map.
+    """
+    if raw is None:
+        return None
+    if not isinstance(raw, dict):
+        raise ValueError(f"{where} must be an object")
+    extra = set(raw) - {"walls", "items"}
+    if extra:
+        raise ValueError(f"{where}: unknown key {', '.join(sorted(extra))}")
+    if "walls" not in raw:
+        raise ValueError(f"{where} needs walls")
+    walls = _points(raw["walls"], f"{where}: walls", 3)
+    items = raw.get("items", [])
+    if not isinstance(items, list):
+        raise ValueError(f"{where}: items must be a list")
+    out = []
+    for i, it in enumerate(items):
+        what = f"{where}: item {i}"
+        if not isinstance(it, dict):
+            raise ValueError(f"{what} must be an object")
+        extra = set(it) - {"kind", "label", "points", *_RECT_KEYS}
+        if extra:
+            raise ValueError(f"{what}: unknown key {', '.join(sorted(extra))}")
+        if it.get("kind") not in ROOM_KINDS:
+            raise ValueError(f"{what}: kind {it.get('kind')!r} is not one of {', '.join(ROOM_KINDS)}")
+        label = it.get("label", "")
+        if not isinstance(label, str):
+            raise ValueError(f"{what}: label must be text")
+        rect = [k for k in _RECT_KEYS if k in it]
+        if ("points" in it) == bool(rect):
+            raise ValueError(f"{what} needs either points or x_min_mm, y_min_mm, x_max_mm and y_max_mm")
+        if rect:
+            if len(rect) != 4:
+                raise ValueError(f"{what}: a rectangle needs x_min_mm, y_min_mm, x_max_mm and y_max_mm")
+            x0, y0, x1, y1 = (_coord(it[k], f"{what}: {k}") for k in _RECT_KEYS)
+            if None in (x0, y0, x1, y1) or not (x0 < x1 and y0 < y1):
+                raise ValueError(f"{what}: the rectangle needs numbers with x_min_mm < x_max_mm and y_min_mm < y_max_mm")
+            pts = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
+        else:
+            pts = _points(it["points"], f"{what}: points", 3)
+        out.append({"kind": it["kind"], "label": label.strip(), "points": pts})
+    return {"walls": walls, "items": out}
+
+
 def node_by_id(arena: dict, node_id) -> dict | None:
     return next((n for n in arena.get("nodes") or [] if str(n["id"]) == str(node_id)), None)
 
@@ -105,6 +173,9 @@ def load_arena(path) -> dict:
         if not {"id", "x_mm", "y_mm"} <= a.keys():
             raise ValueError(f"{path}: every anchor needs id, x_mm and y_mm")
     arena["nodes"] = parse_nodes(arena.get("nodes"), f"{path}: nodes")
+    room = parse_room(arena.pop("room", None), f"{path}: room")
+    if room is not None:
+        arena["room"] = room
     ARENA.clear()
     ARENA.update(arena)
     _SOURCE["path"] = str(path)
