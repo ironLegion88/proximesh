@@ -5,35 +5,35 @@
 <link rel="stylesheet" href="../tokens.css">
 <style>
  html,body{height:100%;margin:0;overflow:hidden}
- body{display:grid;grid-template-columns:1.55fr 1fr;grid-template-rows:1fr auto;gap:14px;padding:14px 18px 0;background:var(--paper);font-size:22px}
- .frame{position:relative;width:100%;flex:none;aspect-ratio:16/9;border:4px solid var(--maroon);box-shadow:6px 6px 0 var(--maroon);background:var(--paper);overflow:hidden}
+ body{display:grid;grid-template-columns:1.55fr 1fr;grid-template-rows:1fr auto;gap:14px;padding:14px 18px 0;background:var(--paper);color:var(--ink);font:400 22px var(--font-body)}
+ .frame{position:relative;width:100%;flex:none;aspect-ratio:16/9;border:3px solid var(--ink);background:var(--paper);overflow:hidden}
  .frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
  .left{display:flex;flex-direction:column;gap:8px;min-height:0;width:min(100%,calc((100vh - 300px) / .96))}
  .right{display:flex;flex-direction:column;gap:12px;min-height:0}
- .lab{font-family:var(--font-label);text-transform:uppercase;letter-spacing:.06em;font-size:20px}
+ .lab{font:600 18px var(--font-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2)}
  .next{width:70%}
- .notes{flex:1;min-height:0;overflow:auto;background:var(--sticker);padding:16px 20px;font-size:25px;line-height:1.4;border:3px solid var(--maroon)}
- .bgt{display:inline-block;margin-right:10px;background:var(--maroon);color:var(--paper-hi);font-family:var(--font-label);font-size:24px;padding:3px 12px 1px;letter-spacing:.06em}
+ .notes{flex:1;min-height:0;overflow:auto;background:var(--paper-hi);padding:16px 20px;font-size:25px;line-height:1.4;border:3px solid var(--ink)}
+ .bgt{display:inline-block;margin-right:10px;background:var(--ink);color:var(--paper-hi);font:600 20px var(--font-mono);padding:3px 12px;letter-spacing:.04em}
  /* pace bar: full-width band + progress track. Light text only on these dark fills. */
- #testbanner{position:fixed;left:0;right:0;top:0;z-index:50;background:var(--brick);color:var(--paper-hi);font-family:var(--font-display);font-weight:900;font-size:34px;text-align:center;letter-spacing:.08em;padding:4px 0 0;border-bottom:4px solid var(--ink)}
- #pace{grid-column:1/3;margin:0 -18px;color:var(--paper-hi);background:var(--maroon);transition:background .35s}
- #pace.ahead{background:var(--olive)} #pace.ok{background:var(--maroon)} #pace.warn{background:var(--ochre)} #pace.bad{background:var(--brick)}
+ #testbanner{position:fixed;left:0;right:0;top:0;z-index:50;background:var(--bad);color:var(--paper-hi);font:700 30px var(--font-mono);text-align:center;letter-spacing:.08em;padding:4px 0;border-bottom:3px solid var(--ink)}
+ #pace{grid-column:1/3;margin:0 -18px;color:var(--paper-hi);background:var(--ink);transition:background .35s}
+ #pace.ahead{background:var(--ok)} #pace.ok{background:var(--ink)} #pace.warn{background:var(--warn)} #pace.bad{background:var(--bad)}
  #pace .row1{display:flex;align-items:center;gap:22px;padding:8px 24px 4px;white-space:nowrap}
- #pace .big{font-family:var(--font-display);font-weight:900;line-height:1}
- #pace .lbl{font-family:var(--font-label);text-transform:uppercase;letter-spacing:.06em;font-size:17px;display:block}
- #pace .tot .big{font-size:58px}
- #pace .state{font-size:66px;border:5px solid currentColor;padding:2px 18px 0;transform:rotate(-1.5deg);flex:1;text-align:center}
- #pace .sl{background:var(--paper-hi);color:var(--maroon);padding:2px 16px 0;border:4px solid var(--ink);text-align:center;min-width:210px}
- #pace .sl .big{font-size:58px} #pace .sl.over{background:var(--brick);color:var(--paper-hi);border-color:var(--paper-hi)}
+ #pace .big{font-family:var(--font-mono);font-weight:600;line-height:1}
+ #pace .lbl{font:500 15px var(--font-mono);text-transform:uppercase;letter-spacing:.06em;display:block;opacity:.85}
+ #pace .tot .big{font-size:52px}
+ #pace .state{font:700 60px/1 var(--font-title);border:4px solid currentColor;padding:4px 18px;flex:1;text-align:center;letter-spacing:.02em}
+ #pace .sl{background:var(--paper-hi);color:var(--ink);padding:4px 16px;border:3px solid var(--ink);text-align:center;min-width:210px}
+ #pace .sl .big{font-size:52px} #pace .sl.over{background:var(--bad);color:var(--paper-hi);border-color:var(--paper-hi)}
  #pace .qa{font-size:34px}
  #pace .btns{display:grid;grid-template-columns:1fr 1fr;gap:4px}
- button{font-family:var(--font-label);text-transform:uppercase;letter-spacing:.06em;font-size:17px;background:var(--paper-hi);color:var(--maroon);border:0;padding:4px 10px 1px;cursor:pointer}
- button:hover{background:var(--sticker)}
+ button{font:600 15px var(--font-mono);text-transform:uppercase;letter-spacing:.06em;background:var(--paper-hi);color:var(--ink);border:0;padding:5px 10px;cursor:pointer}
+ button:hover{background:var(--paper-lo)}
  .track{position:relative;height:30px;margin:6px 24px 14px;background:rgba(0,0,0,.35);border:3px solid var(--paper-hi)}
  .track .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--paper-hi);opacity:.9}
- .track .seg{position:absolute;top:0;bottom:0;width:2px;background:rgba(19,17,14,.7)}
+ .track .seg{position:absolute;top:0;bottom:0;width:2px;background:rgba(23,25,28,.7)}
  .track .talkend{position:absolute;top:-8px;bottom:-8px;width:6px;background:var(--ink);box-shadow:0 0 0 2px var(--paper-hi)}
- .track .cur{position:absolute;top:0;bottom:0;background:rgba(246,224,180,.3);border-left:4px solid var(--paper-hi);border-right:4px solid var(--paper-hi);z-index:1}
+ .track .cur{position:absolute;top:0;bottom:0;background:rgba(246,244,236,.3);border-left:4px solid var(--paper-hi);border-right:4px solid var(--paper-hi);z-index:1}
  .track .mark{position:absolute;top:-16px;width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-top:15px solid var(--paper-hi);margin-left:-11px;z-index:2}
 </style></head>
 <body>
@@ -55,7 +55,7 @@ const P=new URLSearchParams(location.search),SPEED=P.has('pacetest')&&+P.get('pa
 if(SPEED!==1){const t=document.createElement('div');t.id='testbanner';t.textContent='TEST CLOCK '+SPEED+'x, NOT REAL TIME';document.body.prepend(t)}
 const ch=new BroadcastChannel('proximesh-deck');let slides=[],total=0,n=0,meta={talk_seconds:900,total_seconds:1200};
 let budget=[],start=[],arrival=0;
-fetch('slides.json').then(r=>r.json()).then(j=>{slides=j.slides;meta=j.meta||meta;let c=0;budget=slides.map(s=>s.budget||60);start=budget.map(b=>{const x=c;c+=b;return x});
+fetch('slides.json').then(r=>r.json()).then(j=>{slides=j.slides;meta=j.meta||meta;let c=0;budget=slides.map(s=>s.budget??60);start=budget.map(b=>{const x=c;c+=b;return x});
  meta.total_seconds=c+(meta.qa_seconds||0);const C=meta.total_seconds;
  const tr=document.getElementById('track');start.forEach((x,i)=>{if(i){const d=document.createElement('div');d.className='seg';d.style.left=(x/C*100)+'%';tr.appendChild(d)}});
  document.getElementById('ttalk').style.left=(meta.talk_seconds/C*100)+'%';render()});
@@ -69,7 +69,7 @@ addEventListener('keydown',e=>{const k=e.key;if(['ArrowRight','ArrowDown','PageD
 let t0=0,acc=0,run=false;const fmt=s=>{const neg=s<0;s=Math.abs(Math.round(s));return (neg?'-':'')+String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 const elapsed=()=>acc+(run?(performance.now()-t0)/1000*SPEED:0); /* monotonic: immune to system clock changes; computed from timestamps so throttled background tabs catch up */
 /* pace = seconds behind plan: time already lost when this slide began + overrun on the current slide.
-   >60 brick, >15 amber, <-10 olive (ahead), else maroon. Not started: always ON PACE. */
+   >60 red, >15 amber, <-10 green (ahead), else ink. Not started: always ON PACE. */
 function paceNow(){const el=elapsed();if(!budget.length)return{el,behind:0,se:0};const se=Math.max(0,el-arrival);return{el,se,behind:arrival-start[n]+Math.max(0,se-budget[n])}}
 function tick(){const {el,se,behind}=paceNow(),tot=meta.total_seconds,talk=meta.talk_seconds,started=run||acc>0;
  clock.textContent=fmt(el);const left=talk-el;rem.textContent=left>=0?fmt(left):'+'+fmt(-left);
