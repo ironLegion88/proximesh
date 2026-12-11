@@ -21,7 +21,7 @@ from .model import DashboardState
 from .replay import Catalog, ReplaySession, serve_replay
 
 STATIC = Path(__file__).parent / "static"
-PRESENTATION = Path(__file__).resolve().parents[2] / "presentation"   # shared scrapbook style (tokens, fonts, art)
+PRESENTATION = Path(__file__).resolve().parents[2] / "presentation"   # shared presentation style (tokens, fonts, assets)
 PUSH_PERIOD_S = 0.2
 
 

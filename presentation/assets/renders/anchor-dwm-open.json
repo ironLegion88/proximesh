@@ -1,0 +1,210 @@
+{
+ "image": "anchor-dwm-open.png",
+ "width": 2400,
+ "height": 2000,
+ "view": {
+  "azimuth": -125,
+  "elevation": 22
+ },
+ "components": [
+  {
+   "name": "tray",
+   "what": "Printed tray (box body)",
+   "x": 614.2,
+   "y": 747.8,
+   "bbox": [
+    141,
+    80,
+    1462,
+    1494
+   ],
+   "visible_px": 644601
+  },
+  {
+   "name": "lid",
+   "what": "Printed lid, engraved A1",
+   "x": 1712.8,
+   "y": 1274.8,
+   "bbox": [
+    1171,
+    631,
+    2258,
+    1919
+   ],
+   "visible_px": 1028331
+  },
+  {
+   "name": "clamp_tab_1",
+   "what": "Printed clamp tab 1, holds the UWB board down",
+   "x": 1269.2,
+   "y": 763.8,
+   "bbox": [
+    1220,
+    712,
+    1317,
+    815
+   ],
+   "visible_px": 8049
+  },
+  {
+   "name": "clamp_tab_2",
+   "what": "Printed clamp tab 2, holds the UWB board down",
+   "x": 828.2,
+   "y": 879.2,
+   "bbox": [
+    779,
+    827,
+    876,
+    930
+   ],
+   "visible_px": 8050
+  },
+  {
+   "name": "clamp_tab_3",
+   "what": "Printed clamp tab 3, holds the UWB board down",
+   "x": 1222.8,
+   "y": 1211.8,
+   "bbox": [
+    1220,
+    1173,
+    1224,
+    1250
+   ],
+   "visible_px": 304
+  },
+  {
+   "name": "clamp_tab_4",
+   "what": "Printed clamp tab 4, holds the UWB board down",
+   "x": 828.2,
+   "y": 1319.8,
+   "bbox": [
+    779,
+    1268,
+    876,
+    1371
+   ],
+   "visible_px": 8050
+  },
+  {
+   "name": "ups_pcb",
+   "what": "HW-465A UPS board (18650 charger and 5 V boost)",
+   "x": 1130.2,
+   "y": 358.2,
+   "bbox": [
+    962,
+    232,
+    1366,
+    1277
+   ],
+   "visible_px": 31142
+  },
+  {
+   "name": "ups_holders",
+   "what": "18650 cell holder of the UPS board",
+   "x": 1228.2,
+   "y": 713.2,
+   "bbox": [
+    972,
+    299,
+    1510,
+    1312
+   ],
+   "visible_px": 323530
+  },
+  {
+   "name": "ups_back_parts",
+   "what": "Components on the back of the UPS board",
+   "x": 955.2,
+   "y": 478.8,
+   "bbox": [
+    948,
+    338,
+    961,
+    1172
+   ],
+   "visible_px": 3316
+  },
+  {
+   "name": "uwb_pcb",
+   "what": "Qorvo DWM3001CDK board",
+   "x": 858.2,
+   "y": 916.8,
+   "bbox": [
+    633,
+    548,
+    1046,
+    1242
+   ],
+   "visible_px": 219062
+  },
+  {
+   "name": "uwb_antenna",
+   "what": "Qorvo DWM3001CDK UWB antenna",
+   "x": 784.2,
+   "y": 578.2,
+   "bbox": [
+    675,
+    498,
+    892,
+    658
+   ],
+   "visible_px": 25338
+  },
+  {
+   "name": "uwb_usb1",
+   "what": "Qorvo DWM3001CDK USB-C port",
+   "x": 674.8,
+   "y": 977.2,
+   "bbox": [
+    639,
+    926,
+    709,
+    1028
+   ],
+   "visible_px": 6378
+  },
+  {
+   "name": "uwb_usb2",
+   "what": "Qorvo DWM3001CDK second USB-C port",
+   "x": 674.8,
+   "y": 1094.2,
+   "bbox": [
+    639,
+    1043,
+    709,
+    1145
+   ],
+   "visible_px": 6378
+  },
+  {
+   "name": "switch_body",
+   "what": "Power switch body",
+   "x": 533.8,
+   "y": 1261.2,
+   "bbox": [
+    371,
+    1157,
+    618,
+    1371
+   ],
+   "visible_px": 29533
+  },
+  {
+   "name": "switch_bezel",
+   "what": "Power switch bezel",
+   "x": 332.2,
+   "y": 1310.8,
+   "bbox": [
+    270,
+    1266,
+    394,
+    1355
+   ],
+   "visible_px": 7956
+  }
+ ],
+ "not_visible": [
+  "cell",
+  "ups_usbc"
+ ]
+}

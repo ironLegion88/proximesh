@@ -181,7 +181,7 @@ class StaticMountTests(unittest.TestCase):
             rec = Recorder(d, "S-s")
             app = create_app(MockSource(seed=1, speed=500), EventFactory("S-s", "MOCK", "mock"), rec)
             with TestClient(app) as c:
-                for url, needle in (("/tokens.css", "--maroon"), ("/fonts.css", "Londrina"),
+                for url, needle in (("/tokens.css", "--paper"), ("/fonts.css", "IBM Plex"),
                                     ("/assets/fonts/README.md", ""), ("/static/dashboard.css", "")):
                     r = c.get(url)
                     self.assertEqual(r.status_code, 200, url)

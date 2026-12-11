@@ -1,7 +1,3 @@
-# Assets derived from the Canva "Red Bold Scrapbook" template: third-party, kept local only.
-# Fetch them with: python presentation/tools/fetch_local_assets.py <path to a FleetMesh presentation folder>
-assets/stickers/*.webp
-assets/paper/paper-*.jpg
 # Build photos for the deck (local until chosen and cleared for the repository)
 assets/photos/
 # Generated captures

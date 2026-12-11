@@ -5,11 +5,12 @@ values from the day. Details of each tool are in `deck/README.md`, `sim-view/REA
 
 ## The night before
 
-1. **Local assets.** `python presentation/tools/fetch_local_assets.py <FleetMesh presentation folder>` copies the cat
-   stickers and paper tiles (git-ignored). Without them everything still renders, plainer.
-2. **Build photos.** Put them in `presentation/assets/photos/` (git-ignored): `car-controller.jpg`, `node-carrier.jpg`,
+The fonts, CAD renders and sprites the deck, the dashboard and the simulation viewer use are in the repository, so
+there is nothing to fetch.
+
+1. **Build photos.** Put them in `presentation/assets/photos/` (git-ignored): `car-controller.jpg`, `node-carrier.jpg`,
    `node-keys.jpg`, `demo-car.jpg`, `anchor.jpg`, `node-box.jpg`.
-3. **PDF backup.** With the deck served (below):
+2. **PDF backup.** With the deck served (below):
    `msedge --headless --print-to-pdf=<backup folder>\proximesh-deck.pdf "http://localhost:8080/presentation/deck/index.html?print=1"`.
    Keep it outside the repository and on a USB stick. Scene slides show `assets/print/*.png` in print mode, so capture
    those first (see "Rehearsal" below).
@@ -53,7 +54,9 @@ python -m proximesh_dashboard --serial <bridge port> --host 0.0.0.0 --pin <PIN> 
 
 From the repository root: `python presentation/deck/serve.py`, then open
 http://localhost:8080/presentation/deck/ in Edge. F for fullscreen, S for the presenter window (notes, timer, pace).
-The simulation viewer is served by the same server; it needs nothing else.
+The simulation viewer is served by the same server; it needs nothing else. Slides 9 to 11 (demo car, car controller
+PCB, anchors and nodes) are optional, with no time in the plan: show them only when ahead, or type 12 and Enter on
+slide 8 to go straight to the live demo.
 
 ### 5. Tablet
 
@@ -63,8 +66,8 @@ The simulation viewer is served by the same server; it needs nothing else.
 
 ### 6. Check before the audience arrives
 
-- Slide 9 shows the dashboard with **LINK OK**, and its provenance stamp is LIVE, not MOCK.
-- Slides 7 and 10 play the simulations.
+- Slide 12 shows the dashboard with **LINK OK**, and its provenance label is LIVE, not MOCK.
+- Slides 7 and 13 play the simulations.
 - The tablet shows the same live state as the laptop.
 - The map shows every fixed node, none grey, with links between them, and the car and UGV with state VALID.
 - A STOP from any node shows the red banner naming that node, and it clears when `run_enable` returns.
@@ -269,21 +272,21 @@ If the tag chain fails, stop `proximesh_ros.bench` and restart the injector with
 ## Rehearsal (this is the fallback)
 
 1. Run the whole demo once with the dashboard recording (`--record-dir`).
-2. During it, capture slide 9 at 1920x1080 for print mode: save it as `presentation/assets/print/live-replay.png`.
+2. During it, capture slide 12 at 1920x1080 for print mode: save it as `presentation/assets/print/live-replay.png`.
 3. **Restart the dashboard after the rehearsal.** Replay plays the newest recording with at least 10 events that is
    not the file currently being written. While the rehearsal is still the active file, Replay would pick an older one.
 4. Move failed or short runs out of `<record folder>`, so the newest file is the good rehearsal.
 
 ## If something fails during the talk
 
-| What fails | Do this | Stamp the audience sees |
+| What fails | Do this | Label the audience sees |
 |---|---|---|
-| Mesh or vehicles misbehave | On slide 9, switch the deck to **Replay**: it plays the rehearsal | RECORDED |
+| Mesh or vehicles misbehave | On slide 12, switch the deck to **Replay**: it plays the rehearsal | RECORDED |
 | Dashboard not running | The slide shows an offline panel: start the dashboard, press Retry, or press Show replay once it is up | RECORDED |
 | Laptop cannot serve | Present from the PDF backup; scene slides show the captured images | as printed |
 | Tablet cannot connect | Check it is on the hotspot, the firewall rule, and `--host 0.0.0.0` | n/a |
 
-Never switch to `--mock` for the talk: its pages are stamped MOCK and show no ProxiMesh behaviour.
+Never switch to `--mock` for the talk: its pages are labelled MOCK and show no ProxiMesh behaviour.
 
 ## Afterwards
 
