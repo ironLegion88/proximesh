@@ -22,8 +22,8 @@
  * PLACEHOLDER: lane survey. The car stops at the stop line without a lease and
  * releases the lease once past the exit line. The coordinator requires
  * s_entry - s_stop > l_front + delta_max (pm_zone_config_check). */
-#define DEMO_ROUTE_STOP_MM 3000
-#define DEMO_ROUTE_ENTRY_MM 3800
-#define DEMO_ROUTE_EXIT_MM 4600
+#define DEMO_ROUTE_STOP_MM 2400
+#define DEMO_ROUTE_ENTRY_MM 3200
+#define DEMO_ROUTE_EXIT_MM 4000
 
 #endif
