@@ -21,7 +21,7 @@ the builds); Shift+P (print mode, see below).
 
 ## Editing
 
-- `slides.json` holds all text, notes, stamps and layout fields. Budgets are in seconds and add to exactly 900 (15:00
+- `slides.json` holds all text, notes, provenance tags and layout fields. Budgets are in seconds and add to exactly 900 (15:00
   of talk); `meta.qa_seconds` adds the 5:00 of questions clocked after the last slide. Each note starts with
   `[m:ss, start-end, max N words]`, N being about 2.7 words per budgeted second.
 - Layouts (`js/layouts.js`): `cover`, `split`, `art`, `system` (mesh schematic plus timing capture), `lab`, `cards`,
