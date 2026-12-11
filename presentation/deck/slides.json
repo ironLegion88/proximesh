@@ -252,7 +252,8 @@
      "id": "core/net/README.md; ctest --preset host at a510a56: pm_net 141 checks, 0 failed"
     }
    ],
-   "notes": "[0:55, 3:05-4:00, max 148 words] The mesh is a small C library, portable and host-tested. [click] It drops duplicates with a per-origin window. It floods broadcasts once per node with a few milliseconds of jitter. It learns reverse paths for unicast and falls back to flooding. Commands are acknowledged end to end and delivered once. [click] Every node sits on one fixed channel, which is how the UGV's own Wi-Fi and the mesh can share a radio. 141 checks, none failed, on a seeded network simulator, and the same library runs on the boards in the live demo."
+   "notes": "[0:55, 3:05-4:00, max 148 words] The mesh is a small C library, portable and host-tested. [click] It drops duplicates with a per-origin window. It floods broadcasts once per node with a few milliseconds of jitter. It learns reverse paths for unicast and falls back to flooding. Commands are acknowledged end to end and delivered once. [click] Every node sits on one fixed channel, which is how the UGV's own Wi-Fi and the mesh can share a radio. 141 checks, none failed, on a seeded network simulator, and the same library runs the fixed-node ring on the boards, with allowed-link lists setting who hears whom.",
+   "lead": "The same C library runs the fixed-node ring on the boards, with allowed-link lists setting who hears whom."
   },
   {
    "id": "positions",
@@ -323,7 +324,7 @@
    "layout": "lab",
    "title": "Made in the lab",
    "paras": [
-    "Three single-sided boards, generated from Python into KiCad, with gerbers and laser files for the lab. DRC reports 0 violations on all three.",
+    "Three single-sided boards, generated from Python into KiCad, with gerbers and laser files for the lab. DRC reports 0 violations on all three. All three are etched; assembly is under way.",
     "The car, the anchor stands and the node box are parametric build123d parts, with interference checks."
    ],
    "items": [
@@ -374,7 +375,7 @@
      "id": "hardware/cad/*/out/checks*: 586 pairs (uwb-mounts), 411 and 429 (node-box), demo car: none"
     }
    ],
-   "notes": "[0:50, 6:30-7:20, max 135 words] Everything physical was designed for the lab's own tools. [click] Three boards, single-sided, generated from Python into KiCad, with gerbers and laser files ready. The design rule check reports zero violations on all three. [click] The car, the anchor stands and the node box are parametric models for the lab's printer, and the interference checks pass: 586 pairs on the UWB boxes and stands, and 411 and 429 on the node box. Where there is a build photo, it replaces the render."
+   "notes": "[0:50, 6:30-7:20, max 135 words] Everything physical was designed for the lab's own tools. [click] Three boards, single-sided, generated from Python into KiCad, with gerbers and laser files; all three are now etched, and assembly is under way today. The design rule check reports zero violations on all three. [click] The car, the anchor stands and the node box are parametric models for the lab's printer, and the interference checks pass: 586 pairs on the UWB boxes and stands, and 411 and 429 on the node box. Where there is a build photo, it replaces the render."
   },
   {
    "id": "live",
@@ -540,7 +541,8 @@
      "id": "ctest --preset host at commit a510a56: 605 + 141 + 6355 checks; core/loc 294+28+3+3; apps/car/tests 59+49+340+819+24+44+21; all passed"
     }
    ],
-   "notes": "[1:10, 12:30-13:40, max 189 words] What did I check? [click] The portable code is host-tested: 7,101 checks in the main suite and none failed, at commit a510a56, plus the positioning library and the car logic. The coordination explorer found no violated invariant. [click] The boards pass design rules with zero violations and the printed parts pass interference checks in CAD. [click] On the bench: the BU03 pair, a synthetic pass through the car calibrator, and the UGV tag path reaching the coordinator. The anchor calibrator recovers positions within ten centimetres on synthetic captures and flags a wrong point or a missing anchor."
+   "notes": "[1:10, 12:30-13:40, max 189 words] What did I check? [click] The portable code is host-tested: 7,101 checks in the main suite and none failed, at commit a510a56, plus the positioning library and the car logic. The coordination explorer found no violated invariant. [click] The boards pass design rules with zero violations and the printed parts pass interference checks in CAD. [click] On the bench: the emergency stop end to end, from a node's BOOT button through the coordinator's latch to the car disarming, the UGV stand-in held and the STOP banner on the dashboard; the BU03 pair, a synthetic pass through the car calibrator, and the UGV tag path reaching the coordinator. The anchor calibrator recovers positions within ten centimetres on synthetic captures and flags a wrong point or a missing anchor.",
+   "lead": "On the bench, end to end: a node's BOOT button sends STOP, the coordinator latches it and drops `run_enable` at the next heartbeat, the car disarms, the UGV stand-in is held and the dashboard shows the STOP banner."
   },
   {
    "id": "future",
@@ -548,7 +550,7 @@
    "layout": "limits",
    "title": "Future work",
    "limits": [
-    "Etch the three boards; assemble the node boxes, anchor stands and demo car",
+    "Finish assembling the three etched boards, the node boxes, anchor stands and demo car",
     "Run the car wheels-down on the floor: motors, encoders, stop line",
     "Put the tag on the UGV: merge the mesh link, run the ROS layer on its Jetson",
     "Calibrate the anchors at marked points where they stand"
@@ -565,7 +567,7 @@
      "text": "PLANNED"
     }
    ],
-   "notes": "[0:40, 13:40-14:20, max 108 words] What comes next. [click] First, finishing the build: etch the boards, assemble the boxes, stands and car from the parts already designed, run the car wheels-down, and move the tag onto the UGV with the mesh link merged into its repository. The anchors get a full calibration at marked points. [click] Then the research: ranging across the two UWB families, an evaluation campaign with recorded runs, a gateway board that serves the dashboard, and mesh commands to vehicles.",
+   "notes": "[0:40, 13:40-14:20, max 108 words] What comes next. [click] First, finishing the build: the boards are etched, so assemble them and the boxes, stands and car from the parts already designed, run the car wheels-down, and move the tag onto the UGV with the mesh link merged into its repository. The anchors get a full calibration at marked points. [click] Then the research: ranging across the two UWB families, an evaluation campaign with recorded runs, a gateway board that serves the dashboard, and mesh commands to vehicles.",
    "left_h": "To finish",
    "right_h": "Next"
   },
