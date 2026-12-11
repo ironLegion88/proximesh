@@ -3,7 +3,7 @@
    mesh nodes, coordinator, zone, stop line; the Glyph wiring figure, the mesh schematic and the timing capture.
    Each A.name(ctx) returns SVG markup. */
 (function (g) {
-  const INK = '#17191C', PAPER = '#FFFEFA', PAP2 = '#ECE9DF', GREY = '#62666B', DAT = '#2364D2', UWB = '#C99400', PEN = '#D3261E';
+  const INK = '#17191C', PAPER = '#FFFEFA', PAP2 = '#ECE9DF', GREY = '#62666B', DAT = '#2364D2', UWB = '#A87D00', PEN = '#D3261E';
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const defs = (id) => `<defs>
     <pattern id="ht-${id}" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="12" stroke="${INK}" stroke-width="1.6" opacity=".28"/></pattern>

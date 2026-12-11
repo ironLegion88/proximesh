@@ -107,7 +107,7 @@ body{font-size:32px;line-height:1.35}
 .sa .mesh .rf{font:600 18px var(--font-mono);fill:var(--grey)}
 .sa .mesh .lk{fill:none;stroke:var(--dat);stroke-width:4.5;stroke-linejoin:round}
 .sa .mesh .usb{fill:none;stroke:#6C7075;stroke-width:4}
-.sa .mesh .uwb{fill:none;stroke:#C99400;stroke-width:3;stroke-dasharray:10 8}
+.sa .mesh .uwb{fill:none;stroke:var(--sig-dk);stroke-width:3;stroke-dasharray:10 8}
 .sa .mesh .cl{stroke:#8E9296;stroke-width:2;stroke-dasharray:22 6 4 6}
 .sa .mesh .zn{fill:url(#a-hatch);stroke:var(--ink);stroke-width:3;stroke-dasharray:12 7}
 .sa .mesh .stop{stroke:var(--ink);stroke-width:7}

@@ -126,7 +126,7 @@ table.scrap tr:last-child td,table.ds tr:last-child td{border-bottom:0}
 /* =====================================================================
    Scheme B "PCB": put class="pcb" on the slide or page root.
    ===================================================================== */
-.pcb{--mask:#0C5634;--mask2:#0A4A2D;--mask-dk:#073D24;--silk:#F3F1E7;--silk-2:#C6DCCF;--gold:#E2B33F;--cu:#C77B3A;--trace:#167246;
+.pcb{--mask:#0C5634;--mask2:#0A4A2D;--mask-dk:#073D24;--silk:#F3F1E7;--silk-2:#C6DCCF;--gold:#E4B643;--cu:#C77B3A;--trace:#167246;
   --font-title:'Chakra Petch','Bahnschrift',sans-serif;--font-body:'B612','Segoe UI',sans-serif;--font-mono:'B612 Mono',Consolas,monospace;
   background-color:var(--mask);color:var(--silk);font-family:var(--font-body);
   background-image:radial-gradient(1300px 900px at 18% -5%,#16774A 0%,transparent 62%),radial-gradient(1000px 760px at 105% 110%,#073D24 0%,transparent 70%)}
