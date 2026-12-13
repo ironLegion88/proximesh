@@ -118,8 +118,10 @@ def test_lab_venue_loads_and_keeps_the_built_zone(restore_arena):
     assert z["s_entry_mm"] == z["x_min_mm"] - sx and z["s_exit_mm"] == z["x_max_mm"] - sx
     assert z["s_entry_mm"] - z["s_stop_line_mm"] > 688                          # X-02 stop gap
     assert ex - sx > z["s_exit_mm"]                                             # the lane runs on past the exit
-    assert all(n["x_mm"] is None and n["y_mm"] is None for n in arena["nodes"])  # placed by the survey
+    vehicles = [n for n in arena["nodes"] if n["role"] in ("car", "ugv")]
+    assert vehicles and all(n["x_mm"] is None and n["y_mm"] is None for n in vehicles)  # placed by their own estimates
+    placed = [(n["x_mm"], n["y_mm"]) for n in arena["nodes"] if n["x_mm"] is not None]
     xs = [p[0] for p in arena["room"]["walls"]]
     ys = [p[1] for p in arena["room"]["walls"]]
-    for x, y in [(sx, sy), (ex, ey)] + [(a["x_mm"], a["y_mm"]) for a in arena["anchors"]]:
+    for x, y in [(sx, sy), (ex, ey)] + [(a["x_mm"], a["y_mm"]) for a in arena["anchors"]] + placed:
         assert min(xs) < x < max(xs) and min(ys) < y < max(ys)
