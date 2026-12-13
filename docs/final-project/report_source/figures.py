@@ -1,0 +1,323 @@
+"""Figures for the final report. Numbers come from data-recordings.json, the simulator trace in
+presentation/sim-view/data, dashboard/venue.json and the generated hardware renders; photos are in photos/."""
+import json
+import math
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Rectangle
+from PIL import Image, ImageDraw
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[2]
+FIG = HERE / "figures"
+FIG.mkdir(exist_ok=True)
+INK, MUTE, BLUE, GOLD, GREEN, RED = "#222222", "#666666", "#1f4e79", "#8a6d1d", "#2e7d32", "#c0392b"
+VAL = {"valid": "#2e7d32", "degraded": "#e6a700", "lost": "#c0392b"}
+plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9, "axes.edgecolor": MUTE, "axes.labelcolor": INK,
+                     "xtick.color": INK, "ytick.color": INK, "axes.spines.top": False, "axes.spines.right": False,
+                     "savefig.dpi": 220, "figure.dpi": 100})
+
+
+def save(fig, name, ext="png"):
+    kw = {"pil_kwargs": {"quality": 88}} if ext == "jpg" else {}
+    fig.savefig(FIG / f"{name}.{ext}", bbox_inches="tight", facecolor="white", **kw)
+    plt.close(fig)
+
+
+def bx(ax, x, y, w, h, text, fc="#ffffff", ec=BLUE, fs=8.5, lw=1.2, bold=False):
+    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.004,rounding_size=0.012", fc=fc, ec=ec, lw=lw, zorder=3))
+    ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=fs, color=INK,
+            fontweight="bold" if bold else "normal", linespacing=1.25, zorder=4)
+
+
+def arr(ax, p, q, ls="-", color=MUTE, style="-|>", rad=0.0, lw=1.1, conn=None):
+    ax.add_patch(FancyArrowPatch(p, q, arrowstyle=style, mutation_scale=9, lw=lw, color=color, linestyle=ls,
+                                 connectionstyle=conn or f"arc3,rad={rad}", shrinkA=1, shrinkB=1, zorder=2))
+
+
+def lab(ax, x, y, text, ha="center", color=MUTE, fs=6.8, bg=True):
+    ax.text(x, y, text, ha=ha, va="center", fontsize=fs, color=color, linespacing=1.2, zorder=5,
+            bbox=dict(fc="white", ec="none", pad=1.0) if bg else None)
+
+
+# ---------------------------------------------------------------- architecture
+def architecture():
+    fig, ax = plt.subplots(figsize=(9.6, 6.0))
+    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+    for y0, h, text, fc in [(0.85, 0.14, "1  Ranging\n    stock vendor\n    firmware", "#eaf1f8"),
+                            (0.47, 0.36, "2  Positions,\n    on the\n    vehicles", "#f3f7ee"),
+                            (0.17, 0.28, "3  Mesh\n4  Coordination", "#fbf5e6"),
+                            (0.01, 0.15, "5  Observer", "#f4f4f4")]:
+        ax.add_patch(Rectangle((0.0, y0), 1.0, h, fc=fc, ec="none", zorder=0))
+        ax.text(0.01, y0 + h / 2, text, ha="left", va="center", fontsize=7.6, color=MUTE, fontweight="bold", linespacing=1.3)
+    # ranging references
+    bx(ax, 0.18, 0.87, 0.32, 0.09, "Qorvo DWM3001CDK anchors A1, A2, A3\nDS-TWR, channel 9, a block every 200 ms", fs=7.8)
+    bx(ax, 0.62, 0.87, 0.32, 0.09, "Ai-Thinker BU03-Kit lane reference\nat the end of the car's lane", fs=7.8)
+    # UGV
+    ax.add_patch(FancyBboxPatch((0.17, 0.485), 0.37, 0.33, boxstyle="round,pad=0.003,rounding_size=0.012", fc="none", ec=GOLD, lw=1.2, ls="--", zorder=1))
+    ax.text(0.53, 0.795, "UGV (built separately)", ha="right", fontsize=7.8, color=GOLD, fontweight="bold")
+    bx(ax, 0.19, 0.655, 0.13, 0.085, "Qorvo tag\nDWM3001CDK", fs=8)
+    bx(ax, 0.37, 0.64, 0.15, 0.115, "Jetson: parse,\n2-D solve, filter", ec=GOLD, fs=8)
+    bx(ax, 0.27, 0.50, 0.25, 0.08, "UGV Glyph S3, node 30\nmotor hold on run_enable", ec=GOLD, fs=8)
+    arr(ax, (0.32, 0.6975), (0.37, 0.6975)); lab(ax, 0.345, 0.722, "USB")
+    arr(ax, (0.445, 0.64), (0.445, 0.58)); lab(ax, 0.47, 0.61, "USB")
+    arr(ax, (0.255, 0.87), (0.255, 0.74), ls=(0, (3, 2)), color=BLUE, style="<|-|>"); lab(ax, 0.255, 0.80, "UWB", color=BLUE)
+    # car
+    ax.add_patch(FancyBboxPatch((0.58, 0.485), 0.405, 0.33, boxstyle="round,pad=0.003,rounding_size=0.012", fc="none", ec=GREEN, lw=1.2, ls="--", zorder=1))
+    ax.text(0.975, 0.795, "Demo car (4WD, printed chassis)", ha="right", fontsize=7.8, color=GREEN, fontweight="bold")
+    bx(ax, 0.61, 0.655, 0.14, 0.085, "BU03-Kit tag\non the mast", fs=8)
+    bx(ax, 0.60, 0.50, 0.18, 0.11, "Car controller PCB\n2 x DRV8833, 4 x N20,\n3 x MP1584, kill switch", ec=GREEN, fs=7.4)
+    bx(ax, 0.82, 0.50, 0.15, 0.24, "Car Glyph S3\nnode 6\n\nROUTE_1D:\nrange + encoders\n\nlease client", ec=GREEN, fs=8)
+    arr(ax, (0.75, 0.6975), (0.82, 0.6975)); lab(ax, 0.785, 0.722, "UART")
+    arr(ax, (0.78, 0.555), (0.82, 0.555), style="<|-|>")
+    arr(ax, (0.68, 0.87), (0.68, 0.74), ls=(0, (3, 2)), color=BLUE, style="<|-|>"); lab(ax, 0.68, 0.80, "UWB", color=BLUE)
+    # mesh
+    ax.add_patch(FancyBboxPatch((0.17, 0.19), 0.815, 0.22, boxstyle="round,pad=0.003,rounding_size=0.012", fc="#fffdf7", ec=GOLD, lw=1.2, zorder=1))
+    bx(ax, 0.20, 0.255, 0.11, 0.09, "Relay R1\nnode 2", ec=GOLD, fs=8)
+    bx(ax, 0.34, 0.255, 0.11, 0.09, "Relay R2\nnode 3", ec=GOLD, fs=8)
+    bx(ax, 0.48, 0.255, 0.15, 0.09, "Node F, node 4\ne-stop button", ec=GOLD, fs=8)
+    bx(ax, 0.67, 0.245, 0.29, 0.11, "Zone coordinator, node 7\nleases; ZONE_STATUS with\nrun_enable every 150 ms", ec=RED, fs=8)
+    ax.text(0.575, 0.215, "ESP-NOW on fixed channel 1: duplicate suppression, flooding, reverse-path unicast, acknowledged commands",
+            ha="center", va="center", fontsize=7.2, color=GOLD)
+    for x in (0.395, 0.895):
+        arr(ax, (x, 0.50), (x, 0.41), style="<|-|>")
+        lab(ax, x - 0.012, 0.455, "down: positions, requests\nup: grants, ZONE_STATUS", ha="right", fs=6.6)
+    # observer
+    bx(ax, 0.17, 0.035, 0.14, 0.09, "Bridge B, node 1\nGlyph S3", ec=MUTE, fs=8)
+    bx(ax, 0.42, 0.025, 0.54, 0.11, "Laptop dashboard: map, zone card, event log, JSONL recorder,\nreplay, in-place calibrators. It watches; it never grants,\nnever sends run_enable or positions", ec=MUTE, fs=7.8)
+    arr(ax, (0.235, 0.19), (0.235, 0.125)); lab(ax, 0.245, 0.157, "hears every frame", ha="left", bg=False)
+    arr(ax, (0.31, 0.08), (0.42, 0.08)); lab(ax, 0.365, 0.10, "USB")
+    save(fig, "fig-architecture")
+
+
+# ---------------------------------------------------------------- mesh on the boards
+def mesh_ring(R):
+    ring = R["ring"]
+    fig, (ax, bx2) = plt.subplots(1, 2, figsize=(9.6, 3.6), gridspec_kw={"width_ratios": [1.9, 1], "wspace": 0.32})
+    ax.set_xlim(-0.19, 1.69); ax.set_ylim(-0.1, 1.1); ax.axis("off")
+    pos = {"1": (0.0, 0.5), "2": (0.47, 0.88), "3": (0.47, 0.12), "7": (1.0, 0.88), "4": (1.0, 0.12),
+           "6": (1.51, 0.42), "30": (1.51, 1.02)}
+    name = {"1": "Bridge B", "2": "Relay R1", "3": "Relay R2", "7": "Coordinator", "4": "Node F", "6": "Car", "30": "UGV"}
+    links = ring["links"]  # "a->b": a's neighbour report lists b
+    drawn = set()
+    tpos = {("4", "7"): 0.28}
+    for k in links:
+        a, b = k.split("->")
+        pair = tuple(sorted((a, b), key=int))
+        if pair in drawn:
+            continue
+        drawn.add(pair)
+        back = f"{b}->{a}" in links
+        pa, pb = pos[pair[0]], pos[pair[1]]
+        if back or pair == ("7", "30"):
+            rssi = max(links[x]["rssi_med"] for x in (k, f"{b}->{a}") if x in links)
+            ax.plot([pa[0], pb[0]], [pa[1], pb[1]], color=BLUE, lw=2.0, zorder=1)
+            t = tpos.get(pair, 0.5)
+            ax.text(pa[0] + (pb[0] - pa[0]) * t, pa[1] + (pb[1] - pa[1]) * t, f"{rssi:.0f} dBm", fontsize=6.6, color=BLUE,
+                    ha="center", va="center", bbox=dict(fc="white", ec="none", pad=0.6), zorder=2)
+        else:
+            ax.plot([pa[0], pb[0]], [pa[1], pb[1]], color="#bbbbbb", lw=0.8, ls=(0, (2, 2)), zorder=0)
+    mh = ring["min_hops_by_origin"]
+    for n, (x, y) in pos.items():
+        fc = "#fde2df" if n == "7" else ("#eef3e8" if n in ("6", "30") else "#ffffff")
+        ax.add_patch(FancyBboxPatch((x - 0.15, y - 0.075), 0.30, 0.15, boxstyle="round,pad=0.005,rounding_size=0.02", fc=fc, ec=INK, lw=1.0, zorder=3))
+        sub = "bridge" if n == "1" else f"{mh[n] + 1} link{'s' if mh[n] else ''} to B"
+        ax.text(x, y + 0.02, name[n], ha="center", va="center", fontsize=7.2, fontweight="bold", zorder=4)
+        ax.text(x, y - 0.035, sub, ha="center", va="center", fontsize=6.5, color=MUTE, zorder=4)
+    ax.text(0.75, -0.09, "solid: links in the allowed-link lists, median RSSI from the neighbour reports\n"
+            "dotted: frames the car heard that the lists exclude", ha="center", fontsize=6.4, color=MUTE, linespacing=1.3)
+    order = ["2", "3", "7", "4", "6", "30"]
+    H = ring["hops_by_origin"]
+    cols = ["#1f4e79", "#4f81bd", "#9dc3e6", "#d9e7f5", "#f2f2f2"]
+    for i, n in enumerate(order):
+        tot = sum(H[n].values()); left = 0
+        for h in range(5):
+            c = H[n].get(str(h), 0) / tot
+            if c:
+                bx2.barh(i, c, left=left, color=cols[h], edgecolor="white", height=0.62)
+                if c > 0.07:
+                    bx2.text(left + c / 2, i, str(h), ha="center", va="center", fontsize=7, color="white" if h < 2 else INK)
+                left += c
+    bx2.set_yticks(range(len(order))); bx2.set_yticklabels([name[n] for n in order], fontsize=8)
+    bx2.invert_yaxis(); bx2.set_xlim(0, 1); bx2.set_xlabel("share of copies that reached the bridge", fontsize=8)
+    bx2.set_title("Relays each copy passed (number in bar)", fontsize=8.5, color=INK)
+    save(fig, "fig-mesh-ring")
+
+
+# ---------------------------------------------------------------- arena and the tag fixes
+def arena(R):
+    v = json.loads((REPO / "dashboard" / "venue.json").read_text(encoding="utf-8"))
+    T = R["tag"]
+    fig, (ax, bx2) = plt.subplots(1, 2, figsize=(9.6, 4.2), gridspec_kw={"width_ratios": [1.0, 1.05], "wspace": 0.42})
+    ax.add_patch(Rectangle((0, 0), 2.4, 2.4, fc="#f7f7f7", ec=INK, lw=1.0))
+    z = v["zone"]
+    ax.add_patch(Rectangle((z["x_min_mm"] / 1000, z["y_min_mm"] / 1000), (z["x_max_mm"] - z["x_min_mm"]) / 1000,
+                           (z["y_max_mm"] - z["y_min_mm"]) / 1000, fc="#fde2df", ec=RED, lw=1.0, hatch="//", alpha=0.8))
+    ax.text((z["x_min_mm"] + z["x_max_mm"]) / 2000, z["y_max_mm"] / 1000 + 0.05, "shared zone", fontsize=6.5, color=RED, ha="center")
+    (sx, sy), (ex, ey) = [(p[0] / 1000, p[1] / 1000) for p in v["route"]["points"]]
+    ax.plot([sx, ex], [sy, ey], color=GREEN, lw=2.2, solid_capstyle="butt")
+    stop = sx + z["s_stop_line_mm"] / 1000
+    ax.plot([stop, stop], [sy - 0.09, sy + 0.09], color=GREEN, lw=2.0)
+    ax.text(stop, sy - 0.17, "stop line", fontsize=6.5, color=GREEN, ha="center")
+    ax.text(sx, sy + 0.12, "car lane", fontsize=6.5, color=GREEN, ha="left")
+    ax.plot([2.35], [1.90], marker="s", color=GREEN, ms=6)
+    ax.text(2.30, 1.78, "BU03 lane\nreference", fontsize=6.3, color=GREEN, ha="right", va="top")
+    for a in v["anchors"]:
+        left = a["x_mm"] < 1000
+        ax.plot(a["x_mm"] / 1000, a["y_mm"] / 1000, marker="^", color=BLUE, ms=9, zorder=5)
+        ax.text(a["x_mm"] / 1000 + (0.08 if left else -0.08), a["y_mm"] / 1000 + (-0.13 if a["y_mm"] > 1000 else 0.09),
+                a["id"], fontsize=8, color=BLUE, fontweight="bold", ha="left" if left else "right")
+    tr = T["track"]
+    sc = ax.scatter([p[1] for p in tr], [p[2] for p in tr], c=[p[0] / 60 for p in tr], cmap="viridis", s=4, lw=0, zorder=4)
+    cb = fig.colorbar(sc, ax=ax, fraction=0.045, pad=0.03); cb.set_label("minute of the session", fontsize=7.5); cb.ax.tick_params(labelsize=7)
+    ax.set_xlim(-0.6, 2.8); ax.set_ylim(-0.6, 2.8); ax.set_aspect("equal")
+    ax.set_xlabel("x (m), arena frame"); ax.set_ylabel("y (m)")
+    ax.set_title("Qorvo tag fixes (VALID, one per second)", fontsize=8.5)
+    pm = T["validity_per_min"]
+    mins = sorted(int(k) for k in pm)
+    bottoms = [0.0] * len(mins)
+    for k in ("valid", "degraded", "lost"):
+        vals = [pm[str(m)].get(k, 0) / sum(pm[str(m)].values()) for m in mins]
+        bx2.bar(mins, vals, bottom=bottoms, color=VAL[k], width=0.9, label=k.upper())
+        bottoms = [b + x for b, x in zip(bottoms, vals)]
+    bx2.set_xlim(-1, mins[-1] + 1); bx2.set_ylim(0, 1)
+    bx2.set_xlabel("minute of the session"); bx2.set_ylabel("share of fixes in the minute")
+    bx2.legend(fontsize=7, loc="lower right", frameon=True, ncol=3)
+    bx2.set_title("Validity the solver assigned, per minute", fontsize=8.5)
+    save(fig, "fig-arena")
+
+
+# ---------------------------------------------------------------- lease state machine
+def lease_machine():
+    fig, ax = plt.subplots(figsize=(9.6, 4.4))
+    ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
+    W, H = 0.15, 0.10
+    S = {"BOOT_GRACE": (0.085, 0.50), "FREE": (0.32, 0.50), "GRANTED": (0.60, 0.86), "CLEARING": (0.885, 0.50), "UNCERTAIN": (0.60, 0.12)}
+    fc = {"BOOT_GRACE": "#f2f2f2", "FREE": "#e3f1e0", "GRANTED": "#dce8f5", "CLEARING": "#fbf0d5", "UNCERTAIN": "#fde2df"}
+    for s, (x, y) in S.items():
+        bx(ax, x - W / 2, y - H / 2, W, H, s.replace("_", " "), fc=fc[s], ec=INK, fs=8.8, bold=True)
+    c = "#444444"
+    arr(ax, (0.16, 0.50), (0.245, 0.50), color=c)
+    lab(ax, 0.20, 0.62, "grace over; every\nvehicle confirmed\noutside", color=c)
+    arr(ax, (0.085, 0.45), (0.525, 0.12), color=c, conn="angle,angleA=-90,angleB=180,rad=0")
+    lab(ax, 0.265, 0.035, "grace over; some vehicle not confirmed outside (LOST counts as inside)", color=c)
+    arr(ax, (0.36, 0.55), (0.525, 0.85), color=c)
+    lab(ax, 0.435, 0.76, "REQUEST at the queue\nhead; everyone else\nconfirmed outside", ha="right", color=c)
+    arr(ax, (0.675, 0.85), (0.85, 0.55), color=c)
+    lab(ax, 0.79, 0.76, "RELEASE naming the\ncurrent lease (X-01)", ha="left", color=c)
+    arr(ax, (0.81, 0.50), (0.395, 0.50), color=c)
+    lab(ax, 0.715, 0.50, "holder confirmed\noutside: 3 VALID\nfixes over 300 ms", color=c)
+    arr(ax, (0.58, 0.81), (0.58, 0.17), color=c)
+    lab(ax, 0.57, 0.66, "lease\nexpired", ha="right", color=c)
+    arr(ax, (0.62, 0.17), (0.62, 0.81), color=c)
+    lab(ax, 0.63, 0.31, "evacuation\nlease to the\nlast holder", ha="left", color=c)
+    arr(ax, (0.86, 0.45), (0.675, 0.13), color=c)
+    lab(ax, 0.80, 0.27, "holder stale, or 3 s\nwithout confirmation", ha="left", color=c)
+    arr(ax, (0.525, 0.15), (0.35, 0.45), color=c)
+    lab(ax, 0.415, 0.25, "holder released and\nconfirmed outside, or\noperator clear", ha="right", color=c)
+    save(fig, "fig-lease")
+
+
+# ---------------------------------------------------------------- coordinator loss in the simulator
+def sim_timeline():
+    s = (REPO / "presentation" / "sim-view" / "data" / "crossroads.js").read_text(encoding="utf-8")
+    key = 'PM_SIM.traces["crossroads"] = '
+    j = json.loads(s[s.index(key) + len(key):s.rindex("}") + 1])
+    t = j["frames"]["t"]; dt = j["frames"]["dt"]
+    t0, t1 = 34.0, 74.0
+    fig, (a1, a2) = plt.subplots(2, 1, figsize=(9.6, 4.2), sharex=True, gridspec_kw={"height_ratios": [2.4, 1], "hspace": 0.12})
+    for a in (a1, a2):
+        a.axvspan(41.34, 56.34, color="#efefef", zorder=0); a.axvspan(56.34, 65.34, color="#fbf0d5", zorder=0, alpha=0.7)
+    idx = [i for i, tt in enumerate(t) if t0 <= tt <= t1]
+    for aid, d in j["frames"]["agents"].items():
+        xs, ys = d["x"], d["y"]
+        sp = [math.nan] + [math.hypot(xs[i] - xs[i - 1], ys[i] - ys[i - 1]) / dt for i in range(1, len(xs))]
+        sp = [x if x < 2.0 else math.nan for x in sp]  # a vehicle that leaves the map re-enters at its start: not motion
+        hi = aid == "v4"
+        a1.plot([t[i] for i in idx], [sp[i] for i in idx], color=RED if hi else "#9aa5b1", lw=1.7 if hi else 0.8, zorder=3 if hi else 2,
+                label="V4: inside the zone when the coordinator goes" if hi else None)
+    a1.plot([], [], color="#9aa5b1", lw=0.8, label="the other seven vehicles")
+    a1.set_ylabel("speed (m/s)"); a1.set_ylim(-0.05, 1.32)
+    a1.legend(fontsize=7, loc="upper center", bbox_to_anchor=(0.37, 0.98), frameon=False, ncol=1)
+    for x, txt, row in [(41.34, "unplugged", 0), (41.79, "all stop, +0.45 s", 1), (47.63, "V4 lease expires", 0),
+                        (56.34, "power back", 0), (65.34, "evacuation lease", 0), (69.10, "normal grants", 1)]:
+        a1.axvline(x, color=MUTE, lw=0.6, ls=":")
+        a1.annotate(txt, (x, 1.0 + 0.075 * row), xycoords=("data", "axes fraction"), xytext=(2, 3), textcoords="offset points",
+                    fontsize=6.8, color=INK, ha="left", va="bottom", annotation_clip=False)
+    segs, cur, tc = [], "GRANTED", t0
+    for e in j["events"]:
+        if not (t0 <= e["t"] <= t1):
+            continue
+        if e["kind"] == "fault":
+            segs.append((tc, e["t"], cur)); cur, tc = "NO COORDINATOR", e["t"]
+        elif e["kind"] == "recover" and "boots" in e["text"]:
+            segs.append((tc, e["t"], cur)); cur, tc = "BOOT_GRACE", e["t"]
+        elif e["who"] == "C" and "->" in e["text"] and e["text"].startswith("Zone 1:"):
+            segs.append((tc, e["t"], cur)); cur, tc = e["text"].split("->")[1].split("(")[0].strip(), e["t"]
+    segs.append((tc, t1, cur))
+    col = {"GRANTED": "#9dc3e6", "CLEARING": "#f5d78e", "FREE": "#a9d18e", "UNCERTAIN": "#f4a9a0", "BOOT_GRACE": "#d9d9d9", "NO COORDINATOR": "#ffffff"}
+    for a, b, st in segs:
+        a2.add_patch(Rectangle((a, 0.2), b - a, 0.5, fc=col.get(st, "#ffffff"), ec=INK, lw=0.5))
+        if b - a > 1.7:
+            a2.text((a + b) / 2, 0.45, st.replace("_", " "), ha="center", va="center", fontsize=6.6)
+    a2.annotate("UNCERTAIN for 0.05 s", (65.36, 0.7), xytext=(61.0, 0.88), fontsize=6.4, color=INK, ha="center", va="center",
+                arrowprops=dict(arrowstyle="-", lw=0.6, color=INK))
+    a2.set_ylim(0, 1); a2.set_yticks([]); a2.spines["left"].set_visible(False)
+    a2.set_xlabel("simulated time (s)"); a2.set_xlim(t0, t1)
+    a2.text(t0 + 0.2, 0.88, "zone state at the coordinator", fontsize=6.8, color=MUTE, va="center")
+    save(fig, "fig-sim-timeline")
+
+
+# ---------------------------------------------------------------- images
+def crop_dark(im, thr=24, pad=12):
+    g = im.convert("L").point(lambda p: 255 if p > thr else 0)
+    b = g.getbbox()
+    return im.crop((max(b[0] - pad, 0), max(b[1] - pad, 0), min(b[2] + pad, im.width), min(b[3] + pad, im.height))) if b else im
+
+
+def whiten_background(im, thresh=28):
+    im = im.convert("RGB")
+    for xy in [(0, 0), (im.width - 1, 0), (0, im.height - 1), (im.width - 1, im.height - 1)]:
+        if sum(im.getpixel(xy)) < 3 * thresh:
+            ImageDraw.floodfill(im, xy, (255, 255, 255), thresh=thresh)
+    return im
+
+
+def shrink(im, max_w=1500):
+    return im if im.width <= max_w else im.resize((max_w, int(im.height * max_w / im.width)), Image.LANCZOS)
+
+
+def image_panels(ims, labels, name, width=9.6, ext="png"):
+    ratios = [im.width / im.height for im in ims]
+    h = width / (sum(ratios) + 0.04 * (len(ims) - 1))
+    fig, axs = plt.subplots(1, len(ims), figsize=(width, h + 0.3), gridspec_kw={"width_ratios": ratios, "wspace": 0.04})
+    for a, im, l in zip(axs, ims, labels):
+        a.imshow(im); a.set_xticks([]); a.set_yticks([])
+        for s in a.spines.values():
+            s.set_visible(False)
+        a.set_xlabel(l, fontsize=8.5, color=INK, labelpad=4)
+    save(fig, name, ext)
+
+
+def images():
+    pcb = REPO / "hardware" / "pcb" / "car-controller" / "docs"
+    image_panels([shrink(crop_dark(Image.open(pcb / f"car-controller-{s}.png").convert("RGB"))) for s in ("top", "bottom")],
+                 ["(a) component side", "(b) copper side, as etched"], "fig-pcb")
+    ph = HERE / "photos"
+    exploded = whiten_background(Image.open(REPO / "presentation" / "assets" / "renders" / "car-exploded.png"))
+    image_panels([shrink(exploded), shrink(Image.open(ph / "car-built.jpg"))],
+                 ["(a) exploded CAD model", "(b) as built, with the BU03 mast"], "fig-car", ext="jpg")
+    image_panels([shrink(Image.open(ph / "anchors-and-car.jpg")), shrink(Image.open(ph / "anchor-box-open.jpg"))],
+                 ["(a) anchor boxes A1 to A3 beside the car", "(b) anchor box with the lid off"], "fig-anchors", ext="jpg")
+
+
+def all_figs():
+    R = json.loads((HERE / "data-recordings.json").read_text(encoding="utf-8"))
+    architecture(); mesh_ring(R); arena(R); lease_machine(); sim_timeline(); images()
+
+
+if __name__ == "__main__":
+    all_figs()
