@@ -13508,5 +13508,20 @@
   "runner_not_lost": 14271,
   "bridge_distinct_not_lost": 12264,
   "delivered_frac": 0.8594
+ },
+ "car_at_mark": {
+  "distinct_by_status": {
+   "LOST": 11,
+   "VALID": 2726,
+   "DEGRADED": 395
+  },
+  "valid_first_min": 36.4,
+  "valid_last_min": 47.6,
+  "valid_span_min": 11.2,
+  "abs_s_mm_p50": 14,
+  "abs_s_mm_p95": 68,
+  "abs_s_mm_max": 166,
+  "sigma_mm_p50": 84.0,
+  "sigma_mm_p95": 117.0
  }
 }

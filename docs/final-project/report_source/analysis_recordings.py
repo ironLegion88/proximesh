@@ -12,6 +12,9 @@ Sessions used (dashboard session ids, UTC):
   L-20261211T100303Z  arena demonstration, R1 and R2 off, bridge links set to "all"
   tag-demo.jsonl      the UGV-side tag runner log written during the demonstration
 
+In the ring session the car stood on its start mark (s = 0) throughout, so its ROUTE_1D estimates there
+are a stationary test against a known position.
+
 The bridge streams every received copy of a mesh frame to the host before its own duplicate check, so
 the event counts include flood copies. Distinct reports are counted here by their content
 (coordinator heartbeats by epoch and hb_seq; positions by x, y, sigma and reported age).
@@ -177,11 +180,36 @@ def ugv_delivery(demo, tag):
             "bridge_distinct_not_lost": len(seen), "delivered_frac": round(len(seen) / len(sent), 4)}
 
 
+def car_at_mark(name, node=6):
+    """The car's ROUTE_1D estimates while it stood on its start mark (s = 0) for the whole session.
+
+    Distinct estimates are keyed by content as in mesh_session; s is the payload's x_mm."""
+    t0, seen, valid_t = None, {}, []
+    for e in events(name):
+        mono = e["time"]["host_rx_mono_ns"] / 1e9
+        t0 = mono if t0 is None else t0
+        if e["type"] != "pose.est" or e["source"].get("node_id") != node:
+            continue
+        p, status = e["payload"], e["quality"]["status"]
+        key = (p.get("x_mm"), p.get("sigma_mm"), e["time"].get("age_reported_ms"), status)
+        seen.setdefault(key, (status, p.get("x_mm"), p.get("sigma_mm")))
+        if status == "VALID":
+            valid_t.append(mono - t0)
+    valid = [v for v in seen.values() if v[0] == "VALID"]
+    s = [abs(v[1]) for v in valid]
+    sig = [v[2] for v in valid]
+    return {"distinct_by_status": dict(collections.Counter(v[0] for v in seen.values())),
+            "valid_first_min": round(valid_t[0] / 60, 1), "valid_last_min": round(valid_t[-1] / 60, 1),
+            "valid_span_min": round((valid_t[-1] - valid_t[0]) / 60, 1),
+            "abs_s_mm_p50": q(s, 0.5), "abs_s_mm_p95": q(s, 0.95), "abs_s_mm_max": max(s),
+            "sigma_mm_p50": q(sig, 0.5), "sigma_mm_p95": q(sig, 0.95)}
+
+
 def main():
     data = {"source": "dashboard recordings of 2026-12-11 (dashboard session ids in UTC)",
             "sessions": [session_summary(s) for s in SESSIONS],
             "ring": mesh_session(RING), "demo": mesh_session(DEMO), "tag": tag_runner(TAG),
-            "ugv_delivery": ugv_delivery(DEMO, TAG)}
+            "ugv_delivery": ugv_delivery(DEMO, TAG), "car_at_mark": car_at_mark(RING)}
     out = HERE / "data-recordings.json"
     out.write_text(json.dumps(data, indent=1), encoding="utf-8")
     print("wrote", out)
