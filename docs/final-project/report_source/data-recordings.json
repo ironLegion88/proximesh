@@ -17674,6 +17674,37 @@
     }
    }
   },
+  "tag_gaps": {
+   "window": [
+    "04:12:32.354",
+    "07:32:40.061"
+   ],
+   "gaps_over_1s": 153,
+   "gaps_over_4s": 39,
+   "gap_s_max": 5.98,
+   "outage_gap_s": [
+    42.4
+   ],
+   "lost_reports": {
+    "bridge_silent_over_0_5s": 2555,
+    "bridge_fresh": 199,
+    "runner_lost_or_silent": 61
+   },
+   "lease_lapses": {
+    "58:5": {
+     "gap_start": "06:41:44.628",
+     "gap_s": 5.78
+    },
+    "59:2": {
+     "gap_start": "07:06:17.586",
+     "gap_s": 5.78
+    },
+    "59:3": {
+     "gap_start": "07:13:48.733",
+     "gap_s": 5.84
+    }
+   }
+  },
   "notes": [
    {
     "t": "02:39:38.158",

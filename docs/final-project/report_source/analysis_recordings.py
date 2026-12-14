@@ -27,6 +27,7 @@ for positions, so the UGV's positions are matched one to one against the tag run
 was written on the same laptop clock (pose_match); car estimates, which have no such log, are counted by content
 (s, sigma, reported age and status) and are therefore distinct values, not frames.
 """
+import bisect
 import collections
 import json
 import math
@@ -417,7 +418,7 @@ def events_1214():
     hb_seen = {}  # health is counted once per heartbeat, not per received copy
     types = collections.Counter()
     n, first, last_line = 0, None, None
-    hb, ugv_copies = [], []
+    hb, ugv_copies, hb30 = [], [], []
     trans, lastk = [], None
     clear = {}
     pose = {6: {}, 30: {}}
@@ -461,6 +462,8 @@ def events_1214():
                 if new_heartbeat(hb_seen, p, e["time"]["host_rx_mono_ns"] / 1e9):
                     for hh in p.get("health") or []:
                         health[(int(t // 60), hh["node"])][hh["health"]] += 1
+                        if hh["node"] == 30:
+                            hb30.append((t, hh["health"]))
                 k = (p["state"], p.get("holder"), p.get("lease_id"), bool(p.get("run_enable")), p["epoch"])
                 if k != lastk:
                     trans.append([round(t, 3), p["state"], p.get("holder"), p.get("lease_id"), bool(p.get("run_enable")),
@@ -506,7 +509,7 @@ def events_1214():
     return {"t0": t0, "t1": t1, "events": n, "types": dict(types), "hb": hb_delivery(hb, stalls), "ugv_copies": ugv_copies,
             "trans": trans, "clear": clear, "pose": pose, "zgaps": zgaps, "pose_gaps": {k: v[1] for k, v in pgap.items()},
             "route_2_to_4": r24, "seen7": seen7, "min_hops": dict(min_hops), "all_gaps": allgaps,
-            "health": health}
+            "health": health, "hb30": sorted(hb30)}
 
 
 def wall_of(hms_s, ref):
@@ -522,6 +525,42 @@ def health_window(health, a, b):
         if a <= minute * 60 and (minute + 1) * 60 <= b:
             out[str(node)].update(c)
     return {"window": [hms(a), hms(b)], "counts": {k: {str(h): n for h, n in sorted(v.items())} for k, v in out.items()}}
+
+
+def tag_gaps_1214(E, rows, a, b, outage, leases):
+    """The tag's delivery between a and b: gaps of more than 1 s between its positions at the bridge during which
+    the tag runner kept producing VALID fixes without a pause of 1 s, the coordinator's LOST reports for the tag
+    by what the bridge and the runner showed at the time, and the gap in which each lease lapsed."""
+    ug = sorted(c[0] for c in E["ugv_copies"])
+    rt = [r["t"] for r in rows]
+
+    def runner_valid(u, v):
+        rr = rows[bisect.bisect_left(rt, u):bisect.bisect_right(rt, v)]
+        return bool(rr) and all(r["validity"] == "valid" for r in rr) and max([y["t"] - x["t"] for x, y in zip(rr, rr[1:])] + [0]) < 1.0
+    gaps = [(u, v) for u, v in zip(ug, ug[1:]) if v - u > 1.0 and a <= u and v <= b and runner_valid(u, v)]
+    in_outage = [(u, v) for u, v in gaps if u <= outage[1] and v >= outage[0]]
+    other = [(u, v) for u, v in gaps if (u, v) not in in_outage]
+    cause = collections.Counter()
+    for t, h in E["hb30"]:
+        if not a <= t <= b or h != 0:
+            continue
+        i = bisect.bisect_right(rt, t) - 1
+        j = bisect.bisect_right(ug, t) - 1
+        if i < 0 or t - rt[i] > 1.0 or rows[i]["validity"] == "lost":
+            cause["runner_lost_or_silent"] += 1
+        elif j < 0 or t - ug[j] > 0.5:
+            cause["bridge_silent_over_0_5s"] += 1
+        else:
+            cause["bridge_fresh"] += 1
+    lapse = {}
+    for L in leases.values():
+        if L["uncertain"] and not L["clearing"] and not L["run_enable_off"]:
+            g = next(((u, v) for u, v in gaps if u <= L["uncertain"] <= v + 1.0 and v - u > 4.0), None)
+            if g:
+                lapse[L["lease_id"]] = {"gap_start": hms(g[0]), "gap_s": round(g[1] - g[0], 2)}
+    return {"window": [hms(a), hms(b)], "gaps_over_1s": len(other), "gaps_over_4s": sum(1 for u, v in other if v - u > 4.0),
+            "gap_s_max": round(max(v - u for u, v in other), 2), "outage_gap_s": [round(v - u, 1) for u, v in in_outage],
+            "lost_reports": dict(cause), "lease_lapses": lapse}
 
 
 def session_1214():
@@ -625,6 +664,7 @@ def session_1214():
                 "status": dict(collections.Counter(r[1] for r in recs)), "age_ms_p50": q(ages, 0.5), "age_ms_p95": q(ages, 0.95)}
     rows = T.pop("all_rows")
     lr = T["longest_run"]
+    tag_gaps = tag_gaps_1214(E, rows, wall_of(lr["start"], E["t0"]), E["t1"], og, leases)
     ugv_e2e = pose_match(E["ugv_copies"], rows, wall_of(lr["start"], E["t0"]), wall_of(lr["end"], E["t0"]))
     # timeline for the figure: the first two complete cycles
     g3 = leases["58:3"]["granted"] if "58:3" in leases else None
@@ -676,6 +716,7 @@ def session_1214():
         "ingest_gaps": [{"start": hms(a), "gap_s": round(b - a, 1)} for a, b in E["all_gaps"]],
         "zone_status_gaps": [{"start": hms(a), "gap_s": round(b - a, 1)} for a, b in E["zgaps"]],
         "coordinator_health": health_window(E["health"], wall_of(T["longest_run"]["start"], E["t0"]), E["t1"]),
+        "tag_gaps": tag_gaps,
         "notes": [{"t": hms(n["t"]), "text": n["text"]} for n in notes],
         "timeline": tl,
     }
