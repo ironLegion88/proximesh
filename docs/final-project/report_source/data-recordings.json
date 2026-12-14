@@ -13518,6 +13518,8 @@
   "delivered": 12292,
   "delivered_frac": 0.8613,
   "chance_matches": 0,
+  "bridge_messages": 13463,
+  "bridge_copies": 33323,
   "latency_ms_p50": 38,
   "latency_ms_p95": 135,
   "latency_ms_p99": 208
@@ -16540,9 +16542,11 @@
     "07:32:40.258"
    ],
    "runner_not_lost": 59987,
-   "delivered": 54527,
-   "delivered_frac": 0.909,
+   "delivered": 54522,
+   "delivered_frac": 0.9089,
    "chance_matches": 102,
+   "bridge_messages": 55971,
+   "bridge_copies": 99802,
    "latency_ms_p50": 26,
    "latency_ms_p95": 108,
    "latency_ms_p99": 157

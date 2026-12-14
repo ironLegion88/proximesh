@@ -23,8 +23,8 @@ held on tape-measured marks for timed holds, which gives errors against known po
 The bridge streams every received copy of a mesh frame to the host before its own duplicate check, so
 the event counts include flood copies. Coordinator heartbeats are counted on (epoch, hb_seq), with the
 16-bit hb_seq unwrapped (it wraps every 2.7 h at 150 ms). The recorder keeps no origin sequence number
-for positions, so the UGV's positions are matched one by one against the tag runner's own log, which
-was written on the same laptop clock; car estimates, which have no such log, are counted by content
+for positions, so the UGV's positions are matched one to one against the tag runner's own log, which
+was written on the same laptop clock (pose_match); car estimates, which have no such log, are counted by content
 (s, sigma, reported age and status) and are therefore distinct values, not frames.
 """
 import collections
@@ -110,30 +110,47 @@ def hb_delivery(samples, stalls=()):
 def pose_match(copies, rows, a, b):
     """End-to-end delivery of the tag runner's non-LOST fixes to the bridge, between wall times a and b.
 
-    copies are (host wall time, status, x_mm, y_mm) of every copy of a UGV position received at the bridge;
-    rows are the runner's fixes, stamped on the same laptop's clock when computed. A fix counts as delivered
-    when a non-LOST copy with the same x and y (to the millimetre) arrives within 0.5 s after it. The same
-    match against a window 5 s later estimates how often an unrelated copy matches by chance."""
+    copies are (host wall time, status, x_mm, y_mm, sigma_mm, reported age) of every copy of a UGV position
+    received at the bridge; rows are the runner's fixes, stamped on the same laptop's clock when computed.
+    The recorder keeps no frame sequence number, so copies with identical contents that arrive within 150 ms
+    of the first are taken as one message (the flood's copies; the runner produces a fix every 200 ms).
+    Fixes are then matched in time order, one to one: a fix counts as delivered when an unused non-LOST
+    message with the same x and y (to the millimetre) arrived 0 to 0.5 s after it, and that message cannot
+    match another fix. A stationary tag repeats coordinates, so without the one-to-one rule one delivered
+    message could account for several fixes. The same match against a window 5 s later estimates how often
+    an unrelated message matches by chance."""
     import bisect
-    idx = collections.defaultdict(list)
-    for t, st, x, y in copies:
-        if st != "LOST" and a - 5 <= t <= b + 6:
-            idx[(x, y)].append(t)
-    for v in idx.values():
-        v.sort()
-    sent = [r for r in rows if a <= r["t"] <= b and r["validity"] != "lost"]
+    idx, first = collections.defaultdict(list), {}
+    n_copies = 0
+    for t, st, x, y, sg, age in sorted(copies, key=lambda c: c[0]):
+        if st == "LOST" or not (a - 5 <= t <= b + 6):
+            continue
+        n_copies += 1
+        k = (x, y, sg, age)
+        if k in first and t - first[k] <= 0.15:
+            continue
+        first[k] = t
+        idx[(x, y)].append(t)
+    sent = sorted((r for r in rows if a <= r["t"] <= b and r["validity"] != "lost"), key=lambda r: r["t"])
 
     def match(lo, hi):
-        lat = []
+        used, lat = collections.defaultdict(set), []
         for r in sent:
-            ts = idx.get((round(r["x"] * 1000), round(r["y"] * 1000)), [])
+            key = (round(r["x"] * 1000), round(r["y"] * 1000))
+            ts = idx.get(key, [])
             i = bisect.bisect_left(ts, r["t"] + lo)
-            if i < len(ts) and ts[i] <= r["t"] + hi:
-                lat.append(1000 * (ts[i] - r["t"]))
+            while i < len(ts) and ts[i] <= r["t"] + hi:
+                if i not in used[key]:
+                    used[key].add(i)
+                    lat.append(1000 * (ts[i] - r["t"]))
+                    break
+                i += 1
         return lat
     lat, chance = match(0.0, 0.5), match(5.0, 5.5)
+    n_msgs = sum(len(v) for v in idx.values())
     return {"window": [hms(a), hms(b)], "runner_not_lost": len(sent), "delivered": len(lat),
             "delivered_frac": round(len(lat) / len(sent), 4), "chance_matches": len(chance),
+            "bridge_messages": n_msgs, "bridge_copies": n_copies,
             "latency_ms_p50": round(q(lat, 0.5)), "latency_ms_p95": round(q(lat, 0.95)), "latency_ms_p99": round(q(lat, 0.99))}
 
 
@@ -262,7 +279,7 @@ def ugv_delivery(demo, tag):
     for e in events(demo):
         t = wall(e["time"]["host_rx_wall"])
         if e["type"] == "pose.est" and e["source"]["node_id"] == 30:
-            copies.append((t, e["quality"]["status"], e["payload"]["x_mm"], e["payload"]["y_mm"]))
+            copies.append((t, e["quality"]["status"], e["payload"]["x_mm"], e["payload"]["y_mm"], e["payload"].get("sigma_mm"), e["time"].get("age_reported_ms")))
         walls.append(t)
     rows = list(events(tag))
     t0, t1 = walls[0], walls[-1]
@@ -444,7 +461,7 @@ def events_1214():
             elif typ == "pose.est":
                 node = src["node_id"]
                 if node == 30:
-                    ugv_copies.append((t, e["quality"]["status"], p.get("x_mm"), p.get("y_mm")))
+                    ugv_copies.append((t, e["quality"]["status"], p.get("x_mm"), p.get("y_mm"), p.get("sigma_mm"), e["time"].get("age_reported_ms")))
                 key = (p.get("x_mm"), p.get("y_mm"), p.get("sigma_mm"), e["time"].get("age_reported_ms"), e["quality"]["status"])
                 if key not in pose[node]:
                     pose[node][key] = (round(t, 3), e["quality"]["status"], p.get("x_mm"), p.get("y_mm"), p.get("sigma_mm"),
