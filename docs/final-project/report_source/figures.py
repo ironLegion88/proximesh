@@ -96,10 +96,10 @@ def architecture():
 # ---------------------------------------------------------------- mesh on the boards
 def mesh_ring(R):
     ring = R["ring"]
-    fig, (ax, bx2) = plt.subplots(1, 2, figsize=(9.6, 3.6), gridspec_kw={"width_ratios": [1.9, 1], "wspace": 0.32})
-    ax.set_xlim(-0.19, 1.69); ax.set_ylim(-0.1, 1.1); ax.axis("off")
-    pos = {"1": (0.0, 0.5), "2": (0.47, 0.88), "3": (0.47, 0.12), "7": (1.0, 0.88), "4": (1.0, 0.12),
-           "6": (1.51, 0.42), "30": (1.51, 1.02)}
+    fig, (ax, bx2) = plt.subplots(1, 2, figsize=(8.0, 3.2), gridspec_kw={"width_ratios": [2.3, 1], "wspace": 0.30})
+    ax.set_xlim(-0.23, 1.89); ax.set_ylim(-0.12, 1.14); ax.axis("off")
+    pos = {"1": (0.0, 0.5), "2": (0.40, 0.88), "3": (0.40, 0.12), "7": (1.04, 0.88), "4": (1.04, 0.12),
+           "6": (1.66, 0.42), "30": (1.66, 1.02)}
     name = {"1": "Bridge B", "2": "Relay R1", "3": "Relay R2", "7": "Coordinator", "4": "Node F", "6": "Car", "30": "UGV"}
     links = ring["links"]  # "a->b": a's neighbour report lists b
     drawn = set()
@@ -116,19 +116,20 @@ def mesh_ring(R):
             rssi = max(links[x]["rssi_med"] for x in (k, f"{b}->{a}") if x in links)
             ax.plot([pa[0], pb[0]], [pa[1], pb[1]], color=BLUE, lw=2.0, zorder=1)
             t = tpos.get(pair, 0.5)
-            ax.text(pa[0] + (pb[0] - pa[0]) * t, pa[1] + (pb[1] - pa[1]) * t, f"{rssi:.0f} dBm", fontsize=6.6, color=BLUE,
-                    ha="center", va="center", bbox=dict(fc="white", ec="none", pad=0.6), zorder=2)
+            dy = {("2", "7"): 0.06, ("3", "4"): 0.06, ("7", "30"): -0.065}.get(pair, 0.0)
+            ax.text(pa[0] + (pb[0] - pa[0]) * t, pa[1] + (pb[1] - pa[1]) * t + dy, f"{rssi:.0f} dBm", fontsize=6.6, color=BLUE,
+                    ha="center", va="center", bbox=None if dy else dict(fc="white", ec="none", pad=0.6), zorder=2)
         else:
             ax.plot([pa[0], pb[0]], [pa[1], pb[1]], color="#bbbbbb", lw=0.8, ls=(0, (2, 2)), zorder=0)
     mh = ring["min_hops_by_origin"]
     for n, (x, y) in pos.items():
         fc = "#fde2df" if n == "7" else ("#eef3e8" if n in ("6", "30") else "#ffffff")
-        ax.add_patch(FancyBboxPatch((x - 0.15, y - 0.075), 0.30, 0.15, boxstyle="round,pad=0.005,rounding_size=0.02", fc=fc, ec=INK, lw=1.0, zorder=3))
+        ax.add_patch(FancyBboxPatch((x - 0.20, y - 0.085), 0.40, 0.17, boxstyle="round,pad=0.005,rounding_size=0.02", fc=fc, ec=INK, lw=1.0, zorder=3))
         sub = "bridge" if n == "1" else f"{mh[n] + 1} link{'s' if mh[n] else ''} to B"
-        ax.text(x, y + 0.02, name[n], ha="center", va="center", fontsize=7.2, fontweight="bold", zorder=4)
-        ax.text(x, y - 0.035, sub, ha="center", va="center", fontsize=6.5, color=MUTE, zorder=4)
-    ax.text(0.75, -0.09, "solid: links in the allowed-link lists, median RSSI from the neighbour reports\n"
-            "dotted: frames the car heard that the lists exclude", ha="center", fontsize=6.4, color=MUTE, linespacing=1.3)
+        ax.text(x, y + 0.025, name[n], ha="center", va="center", fontsize=7.0, fontweight="bold", zorder=4)
+        ax.text(x, y - 0.04, sub, ha="center", va="center", fontsize=6.6, color=MUTE, zorder=4)
+    ax.text(0.83, -0.11, "solid: links in the allowed-link lists, median RSSI from the neighbour reports\n"
+            "dotted: frames the car heard that the lists exclude", ha="center", fontsize=7.0, color=MUTE, linespacing=1.3)
     order = ["2", "3", "7", "4", "6", "30"]
     H = ring["hops_by_origin"]
     cols = ["#1f4e79", "#4f81bd", "#9dc3e6", "#d9e7f5", "#f2f2f2"]
@@ -173,7 +174,7 @@ def arena_frame(ax, A):
 
 def accuracy(R):
     A = R["s1214"]
-    fig, (ax, bx2) = plt.subplots(1, 2, figsize=(9.6, 4.3), gridspec_kw={"width_ratios": [1.0, 1.1], "wspace": 0.30})
+    fig, (ax, bx2) = plt.subplots(1, 2, figsize=(8.0, 3.8), gridspec_kw={"width_ratios": [1.0, 1.1], "wspace": 0.30})
     arena_frame(ax, A)
     for p in A["tag_points"]:
         if p["config"] != "cal":
@@ -189,7 +190,7 @@ def accuracy(R):
                 bbox=dict(fc="white", ec="none", pad=0.4, alpha=0.8))
     ax.set_xlim(-0.15, 2.55); ax.set_ylim(-0.15, 2.55); ax.set_aspect("equal")
     ax.set_xlabel("x (m), arena frame"); ax.set_ylabel("y (m)")
-    ax.set_title("Qorvo tag: true point (+), mean fix (o), median error in cm", fontsize=8.2)
+    ax.set_title("Qorvo tag: true (+), mean fix (o), median error (cm)", fontsize=7.6)
     # the car on its lane marks
     roles = A["arena"]["mark_roles"]
     fit = {"L0", "L3", "L5"}
@@ -205,10 +206,11 @@ def accuracy(R):
     bx2.axvspan(z["L3"], z["L4"], color="#fde2df", zorder=0)
     bx2.text((z["L3"] + z["L4"]) / 2, -150, "zone", fontsize=6.5, color=RED, ha="center")
     for name, sm in z.items():
-        bx2.text(sm, -195, name + ("*" if name in fit else ""), fontsize=7, ha="center", color=INK)
+        ha, dx = {"L0": ("right", -0.012), "L1": ("left", 0.012), "L4": ("right", -0.012), "L5": ("left", 0.012)}.get(name, ("center", 0.0))
+        bx2.text(sm + dx, -195, name + ("*" if name in fit else ""), fontsize=7, ha=ha, color=INK)
     bx2.set_ylim(-215, 310); bx2.set_xlim(-0.1, 1.7)
     bx2.set_xlabel("true position along the route, s (m)"); bx2.set_ylabel("estimate minus true s (mm)")
-    bx2.set_title("Car ROUTE_1D on the lane marks (* used in the range fit)", fontsize=8.2)
+    bx2.set_title("Car ROUTE_1D on its lane marks (* used in the fit)", fontsize=7.6)
     bx2.legend(fontsize=6.6, loc="upper center", bbox_to_anchor=(0.62, 1.0), frameon=False)
     save(fig, "fig-accuracy")
 
@@ -230,7 +232,7 @@ def car_outside_limits(T, age_s=0.010):
 def lease_run(R):
     T = R["s1214"]["timeline"]
     g = R["s1214"]["arena"]["marks_s_m"]
-    fig, (a1, a2) = plt.subplots(2, 1, figsize=(9.6, 3.9), sharex=True, gridspec_kw={"height_ratios": [2.6, 1], "hspace": 0.10})
+    fig, (a1, a2) = plt.subplots(2, 1, figsize=(8.0, 3.6), sharex=True, gridspec_kw={"height_ratios": [2.6, 1], "hspace": 0.10})
     a1.axhspan(g["L3"], g["L4"], color="#fde2df", zorder=0)
     a1.text(1.5, (g["L3"] + g["L4"]) / 2, "zone", fontsize=6.8, color=RED, va="center")
     lo, hi = car_outside_limits(T)
@@ -262,10 +264,10 @@ def lease_run(R):
         if b <= a or st is None:
             continue
         a2.add_patch(Rectangle((a, 0.2), b - a, 0.5, fc=col.get(st, "#ffffff"), ec=INK, lw=0.5))
-        if b - a > 6:
-            a2.text((a + b) / 2, 0.45, st, ha="center", va="center", fontsize=6.4)
+        if b - a > 10:
+            a2.text((a + b) / 2, 0.45, st, ha="center", va="center", fontsize=6.2)
     a2.set_ylim(0, 1); a2.set_yticks([]); a2.spines["left"].set_visible(False)
-    a2.text(0.5, 0.88, "zone state at the coordinator; green lines: clearance RELEASE+POSITION", fontsize=6.6, color=MUTE, va="center")
+    a2.text(0.5, 0.88, "zone state at the coordinator", fontsize=6.6, color=MUTE, va="center")
     a2.legend(handles=[Rectangle((0, 0), 1, 1, fc=col[k], ec=INK, lw=0.5, label=k) for k in ("GRANTED", "CLEARING", "UNCERTAIN", "FREE")],
               fontsize=6.4, ncol=4, loc="upper right", bbox_to_anchor=(1.0, 1.12), frameon=False, handlelength=1.2)
     a2.set_xlim(0, T["span_s"]); a2.set_xlabel(f"time (s) from {T['t0'][:8]} UTC, 14 December")
@@ -274,32 +276,32 @@ def lease_run(R):
 
 # ---------------------------------------------------------------- lease state machine
 def lease_machine():
-    fig, ax = plt.subplots(figsize=(9.6, 4.4))
+    fig, ax = plt.subplots(figsize=(5.8, 2.8))
     ax.set_xlim(0, 1); ax.set_ylim(0, 1); ax.axis("off")
-    W, H = 0.15, 0.10
-    S = {"BOOT_GRACE": (0.085, 0.50), "FREE": (0.32, 0.50), "GRANTED": (0.60, 0.86), "CLEARING": (0.885, 0.50), "UNCERTAIN": (0.60, 0.12)}
+    W, H = 0.19, 0.11
+    S = {"BOOT_GRACE": (0.10, 0.50), "FREE": (0.34, 0.50), "GRANTED": (0.60, 0.88), "CLEARING": (0.895, 0.50), "UNCERTAIN": (0.60, 0.12)}
     fc = {"BOOT_GRACE": "#f2f2f2", "FREE": "#e3f1e0", "GRANTED": "#dce8f5", "CLEARING": "#fbf0d5", "UNCERTAIN": "#fde2df"}
     for s, (x, y) in S.items():
-        bx(ax, x - W / 2, y - H / 2, W, H, s.replace("_", " "), fc=fc[s], ec=INK, fs=8.8, bold=True)
-    c = "#444444"
-    arr(ax, (0.16, 0.50), (0.245, 0.50), color=c)
-    lab(ax, 0.20, 0.62, "grace over; every\nvehicle confirmed\noutside", color=c)
-    arr(ax, (0.085, 0.45), (0.525, 0.12), color=c, conn="angle,angleA=-90,angleB=180,rad=0")
-    lab(ax, 0.265, 0.035, "grace over; some vehicle not confirmed outside (LOST counts as inside)", color=c)
-    arr(ax, (0.36, 0.55), (0.525, 0.85), color=c)
-    lab(ax, 0.435, 0.76, "REQUEST at the queue\nhead; everyone else\nconfirmed outside", ha="right", color=c)
-    arr(ax, (0.675, 0.85), (0.85, 0.55), color=c)
-    lab(ax, 0.79, 0.76, "RELEASE naming the\ncurrent lease (X-01)", ha="left", color=c)
-    arr(ax, (0.81, 0.50), (0.395, 0.50), color=c)
-    lab(ax, 0.715, 0.50, "holder confirmed\noutside: 3 VALID\nfixes over 300 ms", color=c)
-    arr(ax, (0.58, 0.81), (0.58, 0.17), color=c)
-    lab(ax, 0.57, 0.66, "lease\nexpired", ha="right", color=c)
-    arr(ax, (0.62, 0.17), (0.62, 0.81), color=c)
-    lab(ax, 0.63, 0.31, "evacuation\nlease to the\nlast holder", ha="left", color=c)
-    arr(ax, (0.86, 0.45), (0.675, 0.13), color=c)
-    lab(ax, 0.80, 0.27, "holder stale, or 3 s\nwithout confirmation", ha="left", color=c)
-    arr(ax, (0.525, 0.15), (0.35, 0.45), color=c)
-    lab(ax, 0.415, 0.25, "holder released and\nconfirmed outside, or\noperator clear", ha="right", color=c)
+        bx(ax, x - W / 2, y - H / 2, W, H, s.replace("_", " "), fc=fc[s], ec=INK, fs=7.8, bold=True)
+    c = "#444444"; L = 7.2
+    arr(ax, (0.195, 0.50), (0.245, 0.50), color=c)
+    lab(ax, 0.22, 0.645, "grace over; all\nconfirmed outside", color=c, fs=L)
+    arr(ax, (0.10, 0.445), (0.505, 0.12), color=c, conn="angle,angleA=-90,angleB=180,rad=0")
+    lab(ax, 0.02, 0.03, "grace over; a vehicle not confirmed outside (LOST counts as inside)", ha="left", color=c, fs=L)
+    arr(ax, (0.38, 0.555), (0.505, 0.86), color=c)
+    lab(ax, 0.44, 0.80, "REQUEST at queue\nhead; all others\ntest OUTSIDE", ha="right", color=c, fs=L)
+    arr(ax, (0.695, 0.86), (0.86, 0.555), color=c)
+    lab(ax, 0.78, 0.80, "RELEASE of the\ncurrent lease", ha="left", color=c, fs=L)
+    arr(ax, (0.80, 0.50), (0.435, 0.50), color=c)
+    lab(ax, 0.72, 0.59, "holder outside:\n3 VALID fixes\nover 300 ms", color=c, fs=L, bg=False)
+    arr(ax, (0.58, 0.825), (0.58, 0.175), color=c)
+    lab(ax, 0.57, 0.66, "lease\nexpired", ha="right", color=c, fs=L)
+    arr(ax, (0.62, 0.175), (0.62, 0.825), color=c)
+    lab(ax, 0.63, 0.32, "evacuation\nlease", ha="left", color=c, fs=L)
+    arr(ax, (0.865, 0.445), (0.695, 0.13), color=c)
+    lab(ax, 0.84, 0.24, "holder stale,\nor 3 s without\nconfirmation", ha="left", color=c, fs=L)
+    arr(ax, (0.505, 0.15), (0.36, 0.445), color=c)
+    lab(ax, 0.40, 0.24, "holder released\nand outside, or\noperator clear", ha="right", color=c, fs=L)
     save(fig, "fig-lease")
 
 
@@ -310,7 +312,7 @@ def sim_timeline():
     j = json.loads(s[s.index(key) + len(key):s.rindex("}") + 1])
     t = j["frames"]["t"]; dt = j["frames"]["dt"]
     t0, t1 = 34.0, 74.0
-    fig, (a1, a2) = plt.subplots(2, 1, figsize=(9.6, 4.2), sharex=True, gridspec_kw={"height_ratios": [2.4, 1], "hspace": 0.12})
+    fig, (a1, a2) = plt.subplots(2, 1, figsize=(8.0, 3.4), sharex=True, gridspec_kw={"height_ratios": [2.4, 1], "hspace": 0.12})
     for a in (a1, a2):
         a.axvspan(41.34, 56.34, color="#efefef", zorder=0); a.axvspan(56.34, 65.34, color="#fbf0d5", zorder=0, alpha=0.7)
     idx = [i for i, tt in enumerate(t) if t0 <= tt <= t1]
@@ -320,10 +322,10 @@ def sim_timeline():
         sp = [x if x < 2.0 else math.nan for x in sp]  # a vehicle that leaves the map re-enters at its start: not motion
         hi = aid == "v4"
         a1.plot([t[i] for i in idx], [sp[i] for i in idx], color=RED if hi else "#9aa5b1", lw=1.7 if hi else 0.8, zorder=3 if hi else 2,
-                label="V4: inside the zone when the coordinator goes" if hi else None)
+                label="V4, inside the zone at the fault" if hi else None)
     a1.plot([], [], color="#9aa5b1", lw=0.8, label="the other seven vehicles")
     a1.set_ylabel("speed (m/s)"); a1.set_ylim(-0.05, 1.32)
-    a1.legend(fontsize=7, loc="upper center", bbox_to_anchor=(0.37, 0.98), frameon=False, ncol=1)
+    a1.legend(fontsize=7, loc="center", bbox_to_anchor=(0.39, 0.55), frameon=False, ncol=1)
     for x, txt, row in [(41.34, "unplugged", 0), (41.79, "all stop, +0.45 s", 1), (47.63, "V4 lease expires", 0),
                         (56.34, "power back", 0), (65.34, "evacuation lease", 0), (69.10, "normal grants", 1)]:
         a1.axvline(x, color=MUTE, lw=0.6, ls=":")
@@ -343,8 +345,8 @@ def sim_timeline():
     col = {"GRANTED": "#9dc3e6", "CLEARING": "#f5d78e", "FREE": "#a9d18e", "UNCERTAIN": "#f4a9a0", "BOOT_GRACE": "#d9d9d9", "NO COORDINATOR": "#ffffff"}
     for a, b, st in segs:
         a2.add_patch(Rectangle((a, 0.2), b - a, 0.5, fc=col.get(st, "#ffffff"), ec=INK, lw=0.5))
-        if b - a > 1.7:
-            a2.text((a + b) / 2, 0.45, st.replace("_", " "), ha="center", va="center", fontsize=6.6)
+        if b - a > 2.6:
+            a2.text((a + b) / 2, 0.45, st.replace("_", " "), ha="center", va="center", fontsize=6.4)
     a2.annotate("UNCERTAIN for 0.05 s", (65.36, 0.7), xytext=(61.0, 0.88), fontsize=6.4, color=INK, ha="center", va="center",
                 arrowprops=dict(arrowstyle="-", lw=0.6, color=INK))
     a2.set_ylim(0, 1); a2.set_yticks([]); a2.spines["left"].set_visible(False)
