@@ -488,7 +488,9 @@ def to_pdf(docx_path, pdf_path):
         doc = w.Documents.Open(str(docx_path))
         doc.Fields.Update()
         doc.Save()
-        doc.ExportAsFixedFormat(str(pdf_path), 17)  # wdExportFormatPDF
+        # wdExportFormatPDF, with a bookmark for every heading
+        doc.ExportAsFixedFormat(OutputFileName=str(pdf_path), ExportFormat=17, OpenAfterExport=False, OptimizeFor=0,
+                                CreateBookmarks=1, DocStructureTags=True)
         pages = doc.ComputeStatistics(2)
         doc.Close(False)
         return pages
