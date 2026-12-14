@@ -21,8 +21,11 @@ estimates there are a stationary test against a known position. On 14 December t
 held on tape-measured marks for timed holds, which gives errors against known positions.
 
 The bridge streams every received copy of a mesh frame to the host before its own duplicate check, so
-the event counts include flood copies. Distinct reports are counted here by their content
-(coordinator heartbeats by epoch and hb_seq; positions by x, y, sigma and reported age).
+the event counts include flood copies. Coordinator heartbeats are counted on (epoch, hb_seq), with the
+16-bit hb_seq unwrapped (it wraps every 2.7 h at 150 ms). The recorder keeps no origin sequence number
+for positions, so the UGV's positions are matched one by one against the tag runner's own log, which
+was written on the same laptop clock; car estimates, which have no such log, are counted by content
+(s, sigma, reported age and status) and are therefore distinct values, not frames.
 """
 import collections
 import json
@@ -48,9 +51,90 @@ ARENA1214 = {"top_m": 2.4, "lane_y_m": 1.90, "lane_x0_m": 0.30, "lane_x1_m": 2.0
              "bu03_ref_m": [2.35, 1.90], "bu03_z_m": 0.065, "anchor_z_m": 0.085, "tag_z_m": 0.10}
 
 
+def sigma_mm(r):
+    """Standard deviation the coordinator derives from a planar covariance: the square root of its largest eigenvalue."""
+    a, b, c = r["pxx"], r["pyy"], r["pxy"]
+    return 1000 * math.sqrt((a + b) / 2 + math.sqrt(((a - b) / 2) ** 2 + c * c))
+
+
+def zone_dist_m(x, y):
+    """Distance from a point to the 14 December zone rectangle (0 inside)."""
+    x0, x1, y0, y1 = ARENA1214["zone_m"]
+    return math.hypot(max(x0 - x, 0, x - x1), max(y0 - y, 0, y - y1))
+
+
 def q(xs, p):
     xs = sorted(xs)
     return xs[min(len(xs) - 1, int(p * len(xs)))] if xs else None
+
+
+def hb_delivery(samples, stalls=()):
+    """Coordinator heartbeats received at the bridge, from (host time, epoch, hb_seq) of every copy.
+
+    Each copy's hb_seq is unwrapped to the value nearest the highest already seen in its epoch. Frames that
+    were already buffered when the port opened arrive as a burst in the first second, followed by a forward
+    jump of more than 1000 to the live stream; that burst is dropped. stalls are windows in which the host
+    received nothing from the bridge; heartbeats missing inside one are counted as lost at the host."""
+    by = collections.defaultdict(list)
+    for t, ep, s in sorted(samples):
+        by[ep].append((t, s))
+    copies, distinct, expected, stale, at_host = collections.Counter(), 0, 0, 0, 0
+    for ep, rows in by.items():
+        for i in range(1, len(rows)):
+            if rows[i][0] - rows[0][0] > 1.0:
+                break
+            if rows[i][1] - rows[i - 1][1] > 1000:
+                stale += i
+                rows = rows[i:]
+                break
+        u, vals, first_t = None, collections.Counter(), {}
+        for t, s in rows:
+            v = s if u is None else s + 65536 * round((u - s) / 65536)
+            u = v if u is None or v > u else u
+            vals[v] += 1
+            first_t.setdefault(v, t)
+        distinct += len(vals)
+        expected += max(vals) - min(vals) + 1
+        copies.update(vals.values())
+        seq_t = sorted((t, v) for v, t in first_t.items())
+        for a, b in stalls:
+            before = [v for t, v in seq_t if t <= a]
+            after = [v for t, v in seq_t if t >= b]
+            if before and after:
+                at_host += after[0] - before[-1] - 1
+    return {"distinct": distinct, "expected": expected, "epochs": sorted(by), "delivered_frac": round(distinct / expected, 4),
+            "copies": {str(k): v for k, v in sorted(copies.items())}, "stale_dropped": stale, "lost_at_host": at_host,
+            "delivered_frac_excl_host": round(distinct / (expected - at_host), 4)}
+
+
+def pose_match(copies, rows, a, b):
+    """End-to-end delivery of the tag runner's non-LOST fixes to the bridge, between wall times a and b.
+
+    copies are (host wall time, status, x_mm, y_mm) of every copy of a UGV position received at the bridge;
+    rows are the runner's fixes, stamped on the same laptop's clock when computed. A fix counts as delivered
+    when a non-LOST copy with the same x and y (to the millimetre) arrives within 0.5 s after it. The same
+    match against a window 5 s later estimates how often an unrelated copy matches by chance."""
+    import bisect
+    idx = collections.defaultdict(list)
+    for t, st, x, y in copies:
+        if st != "LOST" and a - 5 <= t <= b + 6:
+            idx[(x, y)].append(t)
+    for v in idx.values():
+        v.sort()
+    sent = [r for r in rows if a <= r["t"] <= b and r["validity"] != "lost"]
+
+    def match(lo, hi):
+        lat = []
+        for r in sent:
+            ts = idx.get((round(r["x"] * 1000), round(r["y"] * 1000)), [])
+            i = bisect.bisect_left(ts, r["t"] + lo)
+            if i < len(ts) and ts[i] <= r["t"] + hi:
+                lat.append(1000 * (ts[i] - r["t"]))
+        return lat
+    lat, chance = match(0.0, 0.5), match(5.0, 5.5)
+    return {"window": [hms(a), hms(b)], "runner_not_lost": len(sent), "delivered": len(lat),
+            "delivered_frac": round(len(lat) / len(sent), 4), "chance_matches": len(chance),
+            "latency_ms_p50": round(q(lat, 0.5)), "latency_ms_p95": round(q(lat, 0.95)), "latency_ms_p99": round(q(lat, 0.99))}
 
 
 def events(name):
@@ -83,7 +167,7 @@ def session_summary(name):
 def mesh_session(name):
     """Per-origin hop counts, coordinator heartbeat delivery, link quality, and the position streams."""
     hop_by_origin = collections.defaultdict(collections.Counter)
-    hb = collections.Counter()
+    hb = []
     links = collections.defaultdict(lambda: {"rssi": [], "pdr": []})
     zone_states, health = collections.Counter(), collections.defaultdict(collections.Counter)
     run_enable = collections.Counter()
@@ -98,7 +182,7 @@ def mesh_session(name):
             hop_by_origin[src["node_id"]][h] += 1
         p = e.get("payload") or {}
         if t == "zone.state":
-            hb[(p["epoch"], p["hb_seq"])] += 1
+            hb.append((mono, p["epoch"], p["hb_seq"]))
             zone_states[p["state"]] += 1
             run_enable[bool(p.get("run_enable"))] += 1
             for entry in p.get("health") or []:
@@ -120,13 +204,7 @@ def mesh_session(name):
     out = {"hops_by_origin": {str(k): {str(h): c for h, c in sorted(v.items())} for k, v in sorted(hop_by_origin.items())},
            "min_hops_by_origin": {str(k): min(v) for k, v in sorted(hop_by_origin.items())}}
     if hb:
-        by_epoch = collections.defaultdict(list)
-        for (ep, s) in hb:
-            by_epoch[ep].append(s)
-        expected = sum(max(v) - min(v) + 1 for v in by_epoch.values())
-        out["heartbeat"] = {"events": sum(hb.values()), "distinct": len(hb), "expected": expected,
-                            "epochs": sorted(by_epoch), "delivered_frac": round(len(hb) / expected, 4),
-                            "copies": {str(k): v for k, v in sorted(collections.Counter(hb.values()).items())}}
+        out["heartbeat"] = {"events": len(hb)} | hb_delivery(hb)
     out["zone_states"] = dict(zone_states)
     out["run_enable"] = {str(k): v for k, v in run_enable.items()}
     out["coordinator_health"] = {str(k): {str(h): c for h, c in sorted(v.items())} for k, v in sorted(health.items())}
@@ -179,21 +257,16 @@ def tag_runner(name):
 
 
 def ugv_delivery(demo, tag):
-    """Share of the runner's non-LOST fixes, inside the dashboard session window, seen at the bridge at least once."""
-    from datetime import datetime
-    walls = []
-    seen = set()
+    """End-to-end delivery of the runner's non-LOST fixes to the bridge over the dashboard session (pose_match)."""
+    walls, copies = [], []
     for e in events(demo):
-        if e["type"] == "pose.est" and e["source"]["node_id"] == 30 and e["quality"]["status"] != "LOST":
-            p = e["payload"]
-            seen.add((p["x_mm"], p["y_mm"], p["sigma_mm"], e["time"].get("age_reported_ms")))
-        walls.append(e["time"]["host_rx_wall"])
-    t0 = datetime.fromisoformat(walls[0].replace("Z", "+00:00")).timestamp()
-    t1 = datetime.fromisoformat(walls[-1].replace("Z", "+00:00")).timestamp()
-    rows = [r for r in events(tag) if t0 <= r["t"] <= t1]
-    sent = [r for r in rows if r["validity"] != "lost"]
-    return {"window_s": round(t1 - t0, 1), "runner_blocks": len(rows), "runner_not_lost": len(sent),
-            "bridge_distinct_not_lost": len(seen), "delivered_frac": round(len(seen) / len(sent), 4)}
+        t = wall(e["time"]["host_rx_wall"])
+        if e["type"] == "pose.est" and e["source"]["node_id"] == 30:
+            copies.append((t, e["quality"]["status"], e["payload"]["x_mm"], e["payload"]["y_mm"]))
+        walls.append(t)
+    rows = list(events(tag))
+    t0, t1 = walls[0], walls[-1]
+    return {"window_s": round(t1 - t0, 1), "runner_blocks": sum(1 for r in rows if t0 <= r["t"] <= t1)} | pose_match(copies, rows, t0, t1)
 
 
 def car_at_mark(name, node=6):
@@ -288,6 +361,7 @@ def tag_1214(holds):
                     "err_m_p50": round(statistics.median(er), 3), "err_m_p95": round(q(er, 0.95), 3), "err_m_max": round(max(er), 3),
                     "sd_x_m": round(statistics.pstdev(ex), 3), "sd_y_m": round(statistics.pstdev(ey), 3),
                     "hdop_p50": q([x["hdop"] for x in v if x.get("hdop") is not None], 0.5),
+                    "sigma_mm_p50": round(statistics.median(sigma_mm(x) for x in v)), "zone_dist_m": round(zone_dist_m(h["x"], h["y"]), 3),
                     "cloud": [[round(x["x"], 3), round(x["y"], 3)] for x in v[::3]]})
     # the longest continuous calibrated run, for rate and validity
     a, b, c, f = max(((a, b, c, f) for a, b, c, f in cfg_of if c == "cal"), key=lambda z: z[1] - z[0])
@@ -313,7 +387,7 @@ def events_1214():
     health = collections.defaultdict(collections.Counter)
     types = collections.Counter()
     n, first, last_line = 0, None, None
-    hb = collections.Counter()
+    hb, ugv_copies = [], []
     trans, lastk = [], None
     clear = {}
     pose = {6: {}, 30: {}}
@@ -353,7 +427,7 @@ def events_1214():
             if src.get("node_id") is not None and h is not None:
                 min_hops[src["node_id"]] = min(min_hops[src["node_id"]], h)
             if typ == "zone.state":
-                hb[(p["epoch"], p["hb_seq"])] += 1
+                hb.append((e["time"]["host_rx_mono_ns"] / 1e9, p["epoch"], p["hb_seq"]))
                 for hh in p.get("health") or []:
                     health[(int(t // 60), hh["node"])][hh["health"]] += 1
                 k = (p["state"], p.get("holder"), p.get("lease_id"), bool(p.get("run_enable")), p["epoch"])
@@ -369,6 +443,8 @@ def events_1214():
                 clear.setdefault(key, round(t, 3))
             elif typ == "pose.est":
                 node = src["node_id"]
+                if node == 30:
+                    ugv_copies.append((t, e["quality"]["status"], p.get("x_mm"), p.get("y_mm")))
                 key = (p.get("x_mm"), p.get("y_mm"), p.get("sigma_mm"), e["time"].get("age_reported_ms"), e["quality"]["status"])
                 if key not in pose[node]:
                     pose[node][key] = (round(t, 3), e["quality"]["status"], p.get("x_mm"), p.get("y_mm"), p.get("sigma_mm"),
@@ -394,12 +470,9 @@ def events_1214():
     lastev = json.loads(last_line)
     t0, t1 = wall(first["time"]["host_rx_wall"]), wall(lastev["time"]["host_rx_wall"])
     m0 = first["time"]["host_rx_mono_ns"] / 1e9
+    stalls = [(a, b) for a, b in allgaps]
     allgaps = [[round(t0 + a - m0, 3), round(t0 + b - m0, 3)] for a, b in allgaps]
-    by_epoch = collections.defaultdict(list)
-    for (ep, s) in hb:
-        by_epoch[ep].append(s)
-    expected = sum(max(v) - min(v) + 1 for v in by_epoch.values())
-    return {"t0": t0, "t1": t1, "events": n, "types": dict(types), "hb": hb, "by_epoch": by_epoch, "expected": expected,
+    return {"t0": t0, "t1": t1, "events": n, "types": dict(types), "hb": hb_delivery(hb, stalls), "ugv_copies": ugv_copies,
             "trans": trans, "clear": clear, "pose": pose, "zgaps": zgaps, "pose_gaps": {k: v[1] for k, v in pgap.items()},
             "route_2_to_4": r24, "seen7": seen7, "min_hops": dict(min_hops), "all_gaps": allgaps,
             "health": health}
@@ -480,6 +553,14 @@ def session_1214():
     for L in leases.values():
         for k in ("granted", "clearing", "uncertain", "free", "clearance_t", "run_enable_off"):
             L[k + "_s"] = car_s_at(L[k]) if L[k] else None
+        # where the tag (the UGV) stood relative to the zone: just before the grant and while the lease ran
+        if L["granted"]:
+            before = [r for r in T["all_rows"] if L["granted"] - 2.0 <= r["t"] <= L["granted"] and r["validity"] != "lost"]
+            during = [r for r in T["all_rows"] if L["granted"] + 1.0 <= r["t"] <= L["granted"] + 8.0 and r["validity"] != "lost"]
+            if before and during:
+                L["tag"] = {"dist_max_before_m": round(max(zone_dist_m(r["x"], r["y"]) for r in before), 3),
+                            "dist_med_during_m": round(statistics.median(zone_dist_m(r["x"], r["y"]) for r in during), 3),
+                            "sigma_mm_during": round(statistics.median(sigma_mm(r) for r in during))}
     # coordinator outage: the gap in the zone status after which the coordinator came back with a new epoch
     def epoch_at(t, after):
         tr = [x for x in trans if (x[0] >= t if after else x[0] <= t)]
@@ -511,9 +592,9 @@ def session_1214():
         ages = [r[5] for r in recs if r[5] is not None]
         return {"distinct": len(recs), "span_s": round(span, 1), "distinct_per_s": round(len(recs) / span, 2),
                 "status": dict(collections.Counter(r[1] for r in recs)), "age_ms_p50": q(ages, 0.5), "age_ms_p95": q(ages, 0.95)}
-    rows = [r for r in T.pop("all_rows") if E["t0"] <= r["t"] <= E["t1"]]
-    sent = [r for r in rows if r["validity"] != "lost"]
-    bridge_ok = sum(1 for u in ugv if u[1] != "LOST")
+    rows = T.pop("all_rows")
+    lr = T["longest_run"]
+    ugv_e2e = pose_match(E["ugv_copies"], rows, wall_of(lr["start"], E["t0"]), wall_of(lr["end"], E["t0"]))
     # timeline for the figure: the first two complete cycles
     g3 = leases["58:3"]["granted"] if "58:3" in leases else None
     tl = None
@@ -533,8 +614,7 @@ def session_1214():
     return {
         "session": {"file": S1214, "events": E["events"], "duration_s": round(E["t1"] - E["t0"], 1), "start": hms(E["t0"]),
                     "end": hms(E["t1"]), "types": E["types"], "min_hops_by_origin": {str(k): v for k, v in sorted(E["min_hops"].items())}},
-        "heartbeat": {"distinct": len(E["hb"]), "expected": E["expected"], "epochs": sorted(E["by_epoch"]),
-                      "delivered_frac": round(len(E["hb"]) / E["expected"], 4)},
+        "heartbeat": E["hb"],
         "arena": ARENA1214,
         "anchors": [{"id": f"A{i + 1}", "x": a["x"], "y": a["y"], "z": a["z"], "bias_m": a["bias"],
                      "rms_m": cal["calibration"]["anchors"][a["mac"]]["rms_m"]} for i, a in enumerate(cal["anchors"])],
@@ -544,7 +624,7 @@ def session_1214():
                           "residuals_mm": carfit["fit"]["residuals_mm"], "independent_marks": carfit["independent_marks_for_accuracy"]},
         "tag_first_fix_after_a3_s": round(first_fix - a3_on, 1) if first_fix and a3_on else None,
         "tag_points": T["points"], "tag_runs": T["runs"], "tag_longest_run": T["longest_run"],
-        "ugv_delivery": {"runner_not_lost": len(sent), "bridge_distinct_not_lost": bridge_ok, "delivered_frac": round(bridge_ok / len(sent), 4)},
+        "ugv_delivery": ugv_e2e,
         "streams": {"6": stream(car), "30": stream(ugv)},
         "car_marks": marks,
         "transitions": [[hms(tr[0])] + tr[1:] for tr in trans],
