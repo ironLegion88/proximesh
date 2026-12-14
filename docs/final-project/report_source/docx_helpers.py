@@ -72,7 +72,7 @@ def _run(p, text, bold=None, italic=None, color=None, size=None, font=None, mono
     return r
 
 
-TOKEN = re.compile(r"(\*\*.+?\*\*|\*.+?\*|`.+?`|\[\[[A-Z-]+\]\])")
+TOKEN = re.compile(r"(\*\*.+?\*\*|\*.+?\*|`.+?`|~[^~\s]+~|\[\[[A-Z-]+\]\])")
 
 
 def markup(p, text, size=None, color=None, bold=None):
@@ -88,6 +88,8 @@ def markup(p, text, size=None, color=None, bold=None):
             _run(p, part[1:-1], italic=True, size=size, color=color, bold=bold)
         elif part.startswith("`"):
             _run(p, part[1:-1], mono=True, size=size, color=color)
+        elif part.startswith("~") and part.endswith("~") and len(part) > 2:
+            _run(p, part[1:-1], size=size, color=color, bold=bold).font.subscript = True
         else:
             _run(p, part, size=size, color=color, bold=bold)
     return p
@@ -245,3 +247,62 @@ def toc(d):
 
 def page_break(d):
     d.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
+
+
+# ---------------------------------------------------------------- equations (Office Math, OMML)
+# Small builders that return OMML fragments; equation() places one as a numbered display equation.
+_MNS = ('xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" '
+        'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"')
+
+
+def _esc(t):
+    return t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def mr(text, plain=False):
+    """A math run; plain=True sets it upright (names, units, operators written as words)."""
+    sty = '<m:rPr><m:sty m:val="p"/></m:rPr>' if plain else ""
+    return (f'<m:r>{sty}<w:rPr><w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math"/></w:rPr>'
+            f'<m:t xml:space="preserve">{_esc(text)}</m:t></m:r>')
+
+
+def msub(base, sub):
+    return f"<m:sSub><m:e>{base}</m:e><m:sub>{sub}</m:sub></m:sSub>"
+
+
+def msup(base, sup):
+    return f"<m:sSup><m:e>{base}</m:e><m:sup>{sup}</m:sup></m:sSup>"
+
+
+def msubsup(base, sub, sup):
+    return f"<m:sSubSup><m:e>{base}</m:e><m:sub>{sub}</m:sub><m:sup>{sup}</m:sup></m:sSubSup>"
+
+
+def mfrac(num, den, linear=False):
+    pr = '<m:fPr><m:type m:val="lin"/></m:fPr>' if linear else ""
+    return f"<m:f>{pr}<m:num>{num}</m:num><m:den>{den}</m:den></m:f>"
+
+
+def mrad(e):
+    return f'<m:rad><m:radPr><m:degHide m:val="1"/></m:radPr><m:deg/><m:e>{e}</m:e></m:rad>'
+
+
+def mdel(e, beg="(", end=")"):
+    return f'<m:d><m:dPr><m:begChr m:val="{beg}"/><m:endChr m:val="{end}"/></m:dPr><m:e>{e}</m:e></m:d>'
+
+
+def equation(d, omml, number):
+    """A display equation, centred, with its number at the right margin."""
+    from docx.oxml import parse_xml
+    p = d.add_paragraph()  # kept with its "where" clause; the lead-in may end on the previous page
+    pf = p.paragraph_format; pf.space_before = Pt(2); pf.space_after = Pt(6); pf.keep_together = True
+    pf.keep_with_next = True
+    s = d.sections[0]
+    w = s.page_width - s.left_margin - s.right_margin
+    from docx.enum.text import WD_TAB_ALIGNMENT
+    pf.tab_stops.add_tab_stop(int(w / 2), WD_TAB_ALIGNMENT.CENTER)
+    pf.tab_stops.add_tab_stop(w, WD_TAB_ALIGNMENT.RIGHT)
+    p.add_run("\t")
+    p._p.append(parse_xml(f"<m:oMath {_MNS}>{omml}</m:oMath>"))
+    _run(p, f"\t({number})")
+    return p
