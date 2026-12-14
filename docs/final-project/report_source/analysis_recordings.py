@@ -187,6 +187,7 @@ def mesh_session(name):
     hb = []
     links = collections.defaultdict(lambda: {"rssi": [], "pdr": []})
     zone_states, health = collections.Counter(), collections.defaultdict(collections.Counter)
+    hb_seen = set()  # health is counted once per heartbeat, not per received copy
     run_enable = collections.Counter()
     pos = collections.defaultdict(dict)  # node -> key -> (first_rx_s, status, x, y, hops-list)
     t0 = None
@@ -202,8 +203,10 @@ def mesh_session(name):
             hb.append((mono, p["epoch"], p["hb_seq"]))
             zone_states[p["state"]] += 1
             run_enable[bool(p.get("run_enable"))] += 1
-            for entry in p.get("health") or []:
-                health[entry["node"]][entry["health"]] += 1
+            if (p["epoch"], p["hb_seq"]) not in hb_seen:
+                hb_seen.add((p["epoch"], p["hb_seq"]))
+                for entry in p.get("health") or []:
+                    health[entry["node"]][entry["health"]] += 1
         elif t == "node.neighbors":
             for entry in p.get("entries") or []:
                 if entry.get("hops") == 1 and entry.get("rssi_dbm") is not None:
@@ -402,6 +405,7 @@ def events_1214():
     rmono = re.compile(r'"host_rx_mono_ns":(\d+)')
     mprev, allgaps = None, []
     health = collections.defaultdict(collections.Counter)
+    hb_seen = set()  # health is counted once per heartbeat, not per received copy
     types = collections.Counter()
     n, first, last_line = 0, None, None
     hb, ugv_copies = [], []
@@ -445,8 +449,10 @@ def events_1214():
                 min_hops[src["node_id"]] = min(min_hops[src["node_id"]], h)
             if typ == "zone.state":
                 hb.append((e["time"]["host_rx_mono_ns"] / 1e9, p["epoch"], p["hb_seq"]))
-                for hh in p.get("health") or []:
-                    health[(int(t // 60), hh["node"])][hh["health"]] += 1
+                if (p["epoch"], p["hb_seq"]) not in hb_seen:
+                    hb_seen.add((p["epoch"], p["hb_seq"]))
+                    for hh in p.get("health") or []:
+                        health[(int(t // 60), hh["node"])][hh["health"]] += 1
                 k = (p["state"], p.get("holder"), p.get("lease_id"), bool(p.get("run_enable")), p["epoch"])
                 if k != lastk:
                     trans.append([round(t, 3), p["state"], p.get("holder"), p.get("lease_id"), bool(p.get("run_enable")),
@@ -502,7 +508,7 @@ def wall_of(hms_s, ref):
 
 
 def health_window(health, a, b):
-    """Health the coordinator reported for each vehicle in its status copies between a and b (whole minutes)."""
+    """Health the coordinator reported for each vehicle in its distinct heartbeats between a and b (whole minutes)."""
     out = collections.defaultdict(collections.Counter)
     for (minute, node), c in health.items():
         if a <= minute * 60 and (minute + 1) * 60 <= b:
