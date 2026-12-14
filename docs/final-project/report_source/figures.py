@@ -1,5 +1,5 @@
 """Figures for the final report. Numbers come from data-recordings.json, the simulator trace in
-presentation/sim-view/data, dashboard/venue.json and the generated hardware renders; photos are in photos/."""
+presentation/sim-view/data and the generated hardware renders; photos are in photos/."""
 import json
 import math
 from pathlib import Path
@@ -147,47 +147,115 @@ def mesh_ring(R):
     save(fig, "fig-mesh-ring")
 
 
-# ---------------------------------------------------------------- arena and the tag fixes
-def arena(R):
-    v = json.loads((REPO / "dashboard" / "venue.json").read_text(encoding="utf-8"))
-    T = R["tag"]
-    fig, (ax, bx2) = plt.subplots(1, 2, figsize=(9.6, 4.2), gridspec_kw={"width_ratios": [1.0, 1.05], "wspace": 0.42})
-    ax.add_patch(Rectangle((0, 0), 2.4, 2.4, fc="#f7f7f7", ec=INK, lw=1.0))
-    z = v["zone"]
-    ax.add_patch(Rectangle((z["x_min_mm"] / 1000, z["y_min_mm"] / 1000), (z["x_max_mm"] - z["x_min_mm"]) / 1000,
-                           (z["y_max_mm"] - z["y_min_mm"]) / 1000, fc="#fde2df", ec=RED, lw=1.0, hatch="//", alpha=0.8))
-    ax.text((z["x_min_mm"] + z["x_max_mm"]) / 2000, z["y_max_mm"] / 1000 + 0.05, "shared zone", fontsize=6.5, color=RED, ha="center")
-    (sx, sy), (ex, ey) = [(p[0] / 1000, p[1] / 1000) for p in v["route"]["points"]]
-    ax.plot([sx, ex], [sy, ey], color=GREEN, lw=2.2, solid_capstyle="butt")
-    stop = sx + z["s_stop_line_mm"] / 1000
-    ax.plot([stop, stop], [sy - 0.09, sy + 0.09], color=GREEN, lw=2.0)
-    ax.text(stop, sy - 0.17, "stop line", fontsize=6.5, color=GREEN, ha="center")
-    ax.text(sx, sy + 0.12, "car lane", fontsize=6.5, color=GREEN, ha="left")
-    ax.plot([2.35], [1.90], marker="s", color=GREEN, ms=6)
-    ax.text(2.30, 1.78, "BU03 lane\nreference", fontsize=6.3, color=GREEN, ha="right", va="top")
-    for a in v["anchors"]:
-        left = a["x_mm"] < 1000
-        ax.plot(a["x_mm"] / 1000, a["y_mm"] / 1000, marker="^", color=BLUE, ms=9, zorder=5)
-        ax.text(a["x_mm"] / 1000 + (0.08 if left else -0.08), a["y_mm"] / 1000 + (-0.13 if a["y_mm"] > 1000 else 0.09),
-                a["id"], fontsize=8, color=BLUE, fontweight="bold", ha="left" if left else "right")
-    tr = T["track"]
-    sc = ax.scatter([p[1] for p in tr], [p[2] for p in tr], c=[p[0] / 60 for p in tr], cmap="viridis", s=4, lw=0, zorder=4)
-    cb = fig.colorbar(sc, ax=ax, fraction=0.045, pad=0.03); cb.set_label("minute of the session", fontsize=7.5); cb.ax.tick_params(labelsize=7)
-    ax.set_xlim(-0.6, 2.8); ax.set_ylim(-0.6, 2.8); ax.set_aspect("equal")
+# ---------------------------------------------------------------- arena: accuracy against marked points (14 December)
+def arena_frame(ax, A):
+    """Arena top, zone, lane with its marks, the BU03 lane reference and the anchors, from the s1214 block."""
+    g = A["arena"]
+    ax.add_patch(Rectangle((0, 0), g["top_m"], g["top_m"], fc="#f7f7f7", ec=INK, lw=1.0, zorder=0))
+    x0, x1, y0, y1 = g["zone_m"]
+    ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fc="#fde2df", ec=RED, lw=1.0, hatch="//", alpha=0.8, zorder=1))
+    ax.text((x0 + x1) / 2, y1 + 0.05, "shared zone", fontsize=6.5, color=RED, ha="center")
+    ly = g["lane_y_m"]
+    ax.plot([g["lane_x0_m"], g["lane_x1_m"]], [ly, ly], color=GREEN, lw=2.0, solid_capstyle="butt", zorder=2)
+    for name, sm in g["marks_s_m"].items():
+        x = g["lane_x0_m"] + sm
+        ax.plot([x, x], [ly - 0.04, ly + 0.04], color=GREEN, lw=1.0, zorder=2)
+    ax.text(g["lane_x0_m"], ly - 0.13, "car lane, L0 to L5", fontsize=6.3, color=GREEN, ha="left")
+    rx, ry = g["bu03_ref_m"]
+    ax.plot([rx], [ry], marker="s", color=GREEN, ms=5.5, zorder=3)
+    ax.text(rx - 0.04, ry - 0.10, "BU03\nreference", fontsize=6.0, color=GREEN, ha="right", va="top", linespacing=1.1)
+    for an in A["anchors"]:
+        left = an["x"] < 1.0
+        ax.plot(an["x"], an["y"], marker="^", color=BLUE, ms=8, zorder=5)
+        ax.text(an["x"] + (0.07 if left else -0.07), an["y"] + (-0.12 if an["y"] > 1.0 else 0.08), an["id"], fontsize=7.5,
+                color=BLUE, fontweight="bold", ha="left" if left else "right")
+
+
+def accuracy(R):
+    A = R["s1214"]
+    fig, (ax, bx2) = plt.subplots(1, 2, figsize=(9.6, 4.3), gridspec_kw={"width_ratios": [1.0, 1.1], "wspace": 0.30})
+    arena_frame(ax, A)
+    for p in A["tag_points"]:
+        if p["config"] != "cal":
+            continue
+        cx, cy = zip(*p["cloud"])
+        ax.scatter(cx, cy, s=1.2, color=GOLD, alpha=0.35, lw=0, zorder=4)
+        mx, my = p["x"] + p["bias_x_m"], p["y"] + p["bias_y_m"]
+        ax.plot([p["x"], mx], [p["y"], my], color=INK, lw=0.9, zorder=6)
+        ax.plot(p["x"], p["y"], marker="+", color=INK, ms=7, mew=1.1, zorder=6)
+        ax.plot(mx, my, marker="o", color=GOLD, ms=3.2, mec=INK, mew=0.5, zorder=7)
+        dy = -0.13 if p["name"] not in ("G7", "G8", "G9") else 0.09
+        ax.text(p["x"], p["y"] + dy, f'{p["name"]} {100 * p["err_m_p50"]:.0f}', fontsize=6.4, ha="center", color=INK, zorder=8,
+                bbox=dict(fc="white", ec="none", pad=0.4, alpha=0.8))
+    ax.set_xlim(-0.15, 2.55); ax.set_ylim(-0.15, 2.55); ax.set_aspect("equal")
     ax.set_xlabel("x (m), arena frame"); ax.set_ylabel("y (m)")
-    ax.set_title("Qorvo tag fixes (VALID, one per second)", fontsize=8.5)
-    pm = T["validity_per_min"]
-    mins = sorted(int(k) for k in pm)
-    bottoms = [0.0] * len(mins)
-    for k in ("valid", "degraded", "lost"):
-        vals = [pm[str(m)].get(k, 0) / sum(pm[str(m)].values()) for m in mins]
-        bx2.bar(mins, vals, bottom=bottoms, color=VAL[k], width=0.9, label=k.upper())
-        bottoms = [b + x for b, x in zip(bottoms, vals)]
-    bx2.set_xlim(-1, mins[-1] + 1); bx2.set_ylim(0, 1)
-    bx2.set_xlabel("minute of the session"); bx2.set_ylabel("share of fixes in the minute")
-    bx2.legend(fontsize=7, loc="lower right", frameon=True, ncol=3)
-    bx2.set_title("Validity the solver assigned, per minute", fontsize=8.5)
-    save(fig, "fig-arena")
+    ax.set_title("Qorvo tag: true point (+), mean fix (o), median error in cm", fontsize=8.2)
+    # the car on its lane marks
+    roles = A["arena"]["mark_roles"]
+    fit = {"L0", "L3", "L5"}
+    for pas, off, mk in [(1, -0.012, "o"), (2, 0.012, "s")]:
+        ms_ = [m for m in A["car_marks"] if m["pass"] == pas]
+        xs = [m["s"] + off for m in ms_]
+        ys = [m["err_mm_mean"] for m in ms_]
+        es = [m["err_mm_sd"] for m in ms_]
+        bx2.errorbar(xs, ys, yerr=es, fmt=mk, ms=4.5, color=BLUE if pas == 1 else GOLD, ecolor=MUTE, elinewidth=0.8, capsize=2,
+                     label=f"pass {pas}: mean and SD of the VALID estimates")
+    bx2.axhline(0, color=INK, lw=0.7)
+    z = A["arena"]["marks_s_m"]
+    bx2.axvspan(z["L3"], z["L4"], color="#fde2df", zorder=0)
+    bx2.text((z["L3"] + z["L4"]) / 2, -150, "zone", fontsize=6.5, color=RED, ha="center")
+    for name, sm in z.items():
+        bx2.text(sm, -195, name + ("*" if name in fit else ""), fontsize=7, ha="center", color=INK)
+    bx2.set_ylim(-215, 310); bx2.set_xlim(-0.1, 1.7)
+    bx2.set_xlabel("true position along the route, s (m)"); bx2.set_ylabel("estimate minus true s (mm)")
+    bx2.set_title("Car ROUTE_1D on the lane marks (* used in the range fit)", fontsize=8.2)
+    bx2.legend(fontsize=6.6, loc="upper center", bbox_to_anchor=(0.62, 1.0), frameon=False)
+    save(fig, "fig-accuracy")
+
+
+# ---------------------------------------------------------------- arena: two lease cycles on real positions
+def lease_run(R):
+    T = R["s1214"]["timeline"]
+    g = R["s1214"]["arena"]["marks_s_m"]
+    fig, (a1, a2) = plt.subplots(2, 1, figsize=(9.6, 3.9), sharex=True, gridspec_kw={"height_ratios": [2.6, 1], "hspace": 0.10})
+    a1.axhspan(g["L3"], g["L4"], color="#fde2df", zorder=0)
+    a1.text(1.5, (g["L3"] + g["L4"]) / 2, "zone", fontsize=6.8, color=RED, va="center")
+    for y, txt in [(0.70, "below about 0.70 m: confirmed outside"), (1.80, "above about 1.80 m: confirmed outside (beyond the lane)")]:
+        a1.axhline(y, color=GREEN, lw=0.8, ls=(0, (4, 2)))
+        a1.text(1.5, y + 0.03, txt, fontsize=6.4, color=GREEN, va="bottom")
+    a1.axhline(g["L5"], color=MUTE, lw=0.6, ls=":"); a1.text(T["span_s"] - 1, g["L5"] + 0.03, "route end", fontsize=6.3, color=MUTE, ha="right")
+    a1.axhline(g["L2"], color=MUTE, lw=0.6, ls=":"); a1.text(T["span_s"] - 1, g["L2"] + 0.03, "stop line", fontsize=6.3, color=MUTE, ha="right")
+    c = [p for p in T["car"] if p[3] == "VALID"]
+    a1.plot([p[0] for p in c], [p[1] / 1000 for p in c], color=BLUE, lw=1.1, marker=".", ms=2.2, zorder=3, label="car estimate s (VALID)")
+    a1.set_ylabel("car s (m)"); a1.set_ylim(-0.1, 2.0)
+    for t, lid, basis in T["clearances"]:
+        a1.axvline(t, color=GREEN, lw=0.9)
+    marks = []
+    for t, st, lid, re_ in T["zone"]:
+        if st == "GRANTED":
+            marks.append((t, f"GRANT {lid}"))
+        elif st == "CLEARING":
+            marks.append((t, "RELEASE"))
+    for i, (t, txt) in enumerate(marks):
+        if 0 <= t <= T["span_s"]:
+            a1.axvline(t, color=INK, lw=0.6, ls=":")
+            a1.annotate(txt, (t, 1.0), xycoords=("data", "axes fraction"), xytext=(2, 2 + 9 * (txt == "RELEASE")), textcoords="offset points",
+                        fontsize=6.4, color=INK, ha="left", va="bottom", annotation_clip=False)
+    col = {"GRANTED": "#9dc3e6", "CLEARING": "#f5d78e", "FREE": "#a9d18e", "UNCERTAIN": "#f4a9a0", "BOOT_GRACE": "#d9d9d9"}
+    zs = T["zone"] + [[T["span_s"], None, None, None]]
+    for (t0, st, lid, _), (t1, *_r) in zip(zs, zs[1:]):
+        a, b = max(t0, 0), min(t1, T["span_s"])
+        if b <= a or st is None:
+            continue
+        a2.add_patch(Rectangle((a, 0.2), b - a, 0.5, fc=col.get(st, "#ffffff"), ec=INK, lw=0.5))
+        if b - a > 6:
+            a2.text((a + b) / 2, 0.45, st, ha="center", va="center", fontsize=6.4)
+    a2.set_ylim(0, 1); a2.set_yticks([]); a2.spines["left"].set_visible(False)
+    a2.text(0.5, 0.88, "zone state at the coordinator; green lines: clearance RELEASE+POSITION", fontsize=6.6, color=MUTE, va="center")
+    a2.legend(handles=[Rectangle((0, 0), 1, 1, fc=col[k], ec=INK, lw=0.5, label=k) for k in ("GRANTED", "CLEARING", "UNCERTAIN", "FREE")],
+              fontsize=6.4, ncol=4, loc="upper right", bbox_to_anchor=(1.0, 1.12), frameon=False, handlelength=1.2)
+    a2.set_xlim(0, T["span_s"]); a2.set_xlabel(f"time (s) from {T['t0'][:8]} UTC, 14 December")
+    save(fig, "fig-lease-run")
 
 
 # ---------------------------------------------------------------- lease state machine
@@ -316,7 +384,7 @@ def images():
 
 def all_figs():
     R = json.loads((HERE / "data-recordings.json").read_text(encoding="utf-8"))
-    architecture(); mesh_ring(R); arena(R); lease_machine(); sim_timeline(); images()
+    architecture(); mesh_ring(R); accuracy(R); lease_run(R); lease_machine(); sim_timeline(); images()
 
 
 if __name__ == "__main__":
