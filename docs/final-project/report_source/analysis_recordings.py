@@ -1,19 +1,24 @@
-"""Read-only analysis of the 2026-12-11 dashboard recordings for the final report.
+"""Read-only analysis of the 2026-12-11 and 2026-12-14 dashboard recordings for the final report.
 
-    python analysis_recordings.py [RECORDINGS_DIR]
+    python analysis_recordings.py [RECORDINGS_DIR] [--only-1214]
 
 RECORDINGS_DIR defaults to dashboard/recordings in this repository. The raw JSONL files are large and
 git-ignored, so they stay on the recording laptop; this script writes the derived numbers to
 data-recordings.json next to it, and the report reads only that file. Nothing is written to the
-recordings directory.
+recordings directory. --only-1214 recomputes the 14 December block and keeps the rest of the file.
 
 Sessions used (dashboard session ids, UTC):
   L-20261211T090051Z  ring session, relays R1 and R2 on, allowed-link lists in force
   L-20261211T100303Z  arena demonstration, R1 and R2 off, bridge links set to "all"
   tag-demo.jsonl      the UGV-side tag runner log written during the demonstration
+  L-20261214T022428Z  re-recorded arena session, all seven boards, allowed-link lists in force
+  tag-fixes-1214*.jsonl, tag-runs-1214.jsonl  the tag runner's fixes and the configuration of each run
+  marks-1214.jsonl    operator marks: timed holds on marked points (with their true coordinates) and notes
+  session-points.json the marked points; ugv_uwb.arena.*-1214.json and car-range-fit-20261214.json the fits
 
-In the ring session the car stood on its start mark (s = 0) throughout, so its ROUTE_1D estimates there
-are a stationary test against a known position.
+In the 11 December ring session the car stood on its start mark (s = 0) throughout, so its ROUTE_1D
+estimates there are a stationary test against a known position. On 14 December the tag and the car were
+held on tape-measured marks for timed holds, which gives errors against known positions.
 
 The bridge streams every received copy of a mesh frame to the host before its own duplicate check, so
 the event counts include flood copies. Distinct reports are counted here by their content
@@ -21,15 +26,26 @@ the event counts include flood copies. Distinct reports are counted here by thei
 """
 import collections
 import json
+import math
+import re
 import statistics
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
-REC = Path(sys.argv[1]) if len(sys.argv) > 1 else REPO / "dashboard" / "recordings"
+_args = [a for a in sys.argv[1:] if not a.startswith("--")]
+REC = Path(_args[0]) if _args else REPO / "dashboard" / "recordings"
 RING, DEMO, TAG = "events-L-20261211T090051Z.jsonl", "events-L-20261211T100303Z.jsonl", "tag-demo.jsonl"
 SESSIONS = ["events-L-20261211T081354Z.jsonl", "events-L-20261211T082421Z.jsonl", RING, DEMO]
+S1214, MARKS1214, RUNS1214 = "events-L-20261214T022428Z.jsonl", "marks-1214.jsonl", "tag-runs-1214.jsonl"
+CAL1214, PAGEFIT1214, CARFIT1214 = "ugv_uwb.arena.cal-1214.json", "ugv_uwb.arena.pagefit-1214.json", "car-range-fit-20261214.json"
+# Arena geometry of 14 December (the firmware's zone_config.h and car_config.h on the bench images).
+ARENA1214 = {"top_m": 2.4, "lane_y_m": 1.90, "lane_x0_m": 0.30, "lane_x1_m": 2.00, "zone_m": [1.30, 1.80, 1.65, 2.15],
+             "marks_s_m": {"L0": 0.0, "L1": 0.10, "L2": 0.25, "L3": 1.00, "L4": 1.50, "L5": 1.60},
+             "mark_roles": {"L0": "start", "L1": "request point", "L2": "stop line", "L3": "zone entry", "L4": "zone exit", "L5": "route end"},
+             "bu03_ref_m": [2.35, 1.90], "bu03_z_m": 0.065, "anchor_z_m": 0.085, "tag_z_m": 0.10}
 
 
 def q(xs, p):
@@ -205,12 +221,365 @@ def car_at_mark(name, node=6):
             "sigma_mm_p50": q(sig, 0.5), "sigma_mm_p95": q(sig, 0.95)}
 
 
+# ================================================================ 14 December
+def wall(s):
+    return datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp()
+
+
+def hms(t):
+    return datetime.fromtimestamp(t, timezone.utc).strftime("%H:%M:%S.%f")[:-3]
+
+
+def jsonl(name):
+    with open(REC / name, encoding="utf-8") as f:
+        for line in f:
+            try:
+                yield json.loads(line)
+            except json.JSONDecodeError:
+                continue
+
+
+def holds_1214():
+    """Completed timed holds from the marks file: (name, true x, true y, true s, start, end)."""
+    marks = list(jsonl(MARKS1214))
+    out = []
+    for i, m in enumerate(marks):
+        if m["event"] != "hold_start":
+            continue
+        end = next((x for x in marks[i + 1:] if x["event"] in ("hold_end", "hold_abort")), None)
+        if end and end["event"] == "hold_end":
+            out.append({"name": m["name"], "x": m.get("x"), "y": m.get("y"), "s": m.get("s"), "t0": m["wall_s"], "t1": end["wall_s"]})
+    notes = [{"t": m["wall_s"], "text": m["text"]} for m in marks if m["event"] == "note"]
+    return out, notes
+
+
+def tag_fix_files_1214():
+    """Fix files of the tag runner with the configuration each run used. The first file, written before the
+    restart wrapper logged runs, used the starting configuration (the calibrated one did not yet exist)."""
+    cfg = {"tag-fixes-1214.jsonl": "start"}
+    for r in jsonl(RUNS1214):
+        if r["event"] == "start":
+            cfg[r["fixes"].replace("\\", "/").split("/")[-1]] = "cal" if "cal-1214" in r["config"] else "start"
+    return {f: c for f, c in cfg.items() if (REC / f).exists() and (REC / f).stat().st_size > 0}
+
+
+def tag_1214(holds):
+    files = tag_fix_files_1214()
+    rows = sorted((r for f in files for r in jsonl(f)), key=lambda r: r["t"])
+    cfg_of = []
+    for f, c in files.items():
+        ts = [r["t"] for r in jsonl(f)]
+        cfg_of.append((min(ts), max(ts), c, f))
+    # accuracy per hold on the G/H points (filtered fixes, VALID only), from 1 s after the hold started
+    pts = []
+    for h in holds:
+        if h["x"] is None or h["name"].startswith(("P", "L")):
+            continue
+        r = [x for x in rows if h["t0"] + 1 <= x["t"] <= h["t1"]]
+        v = [x for x in r if x["validity"] == "valid"]
+        if not v:
+            continue
+        ex = [x["x"] - h["x"] for x in v]; ey = [x["y"] - h["y"] for x in v]
+        er = [math.hypot(a, b) for a, b in zip(ex, ey)]
+        conf = next((c for a, b, c, f in cfg_of if a <= h["t0"] + 1 and h["t1"] <= b + 1), "?")
+        pts.append({"name": h["name"], "x": h["x"], "y": h["y"], "start": hms(h["t0"]), "secs": round(h["t1"] - h["t0"]),
+                    "config": conf, "fixes": len(r), "valid": len(v), "status": dict(collections.Counter(x["validity"] for x in r)),
+                    "bias_x_m": round(statistics.mean(ex), 3), "bias_y_m": round(statistics.mean(ey), 3),
+                    "err_m_p50": round(statistics.median(er), 3), "err_m_p95": round(q(er, 0.95), 3), "err_m_max": round(max(er), 3),
+                    "sd_x_m": round(statistics.pstdev(ex), 3), "sd_y_m": round(statistics.pstdev(ey), 3),
+                    "hdop_p50": q([x["hdop"] for x in v if x.get("hdop") is not None], 0.5),
+                    "cloud": [[round(x["x"], 3), round(x["y"], 3)] for x in v[::3]]})
+    # the longest continuous calibrated run, for rate and validity
+    a, b, c, f = max(((a, b, c, f) for a, b, c, f in cfg_of if c == "cal"), key=lambda z: z[1] - z[0])
+    run = [r for r in jsonl(f)]
+    val = collections.Counter(r["validity"] for r in run)
+    gaps = [y["t"] - x["t"] for x, y in zip(run, run[1:])]
+    hd = [r["hdop"] for r in run if r["n"] >= 3 and r.get("hdop") is not None]
+    rms = [r["rms_m"] for r in run if r["n"] >= 3 and r.get("rms_m") is not None]
+    reasons = collections.Counter(",".join(r["reasons"]) or "none" for r in run)
+    return {"points": pts, "runs": [{"file": f, "config": c, "start": hms(a), "end": hms(b)} for a, b, c, f in sorted(cfg_of)],
+            "longest_run": {"start": hms(a), "end": hms(b), "duration_s": round(b - a, 1), "blocks": len(run),
+                            "blocks_per_s": round((len(run) - 1) / (b - a), 3), "validity": dict(val), "reasons": dict(reasons),
+                            "gap_s_max": round(max(gaps), 2), "gaps_over_1s": sum(1 for g in gaps if g > 1.0),
+                            "hdop_p50": q(hd, 0.5), "hdop_p95": q(hd, 0.95), "rms_m_p50": q(rms, 0.5), "rms_m_p95": q(rms, 0.95)},
+            "all_rows": rows}
+
+
+def events_1214():
+    """One pass over the 14 December dashboard recording."""
+    rx = re.compile(r'"type":"([a-z_.]+)"')
+    rmono = re.compile(r'"host_rx_mono_ns":(\d+)')
+    mprev, allgaps = None, []
+    health = collections.defaultdict(collections.Counter)
+    types = collections.Counter()
+    n, first, last_line = 0, None, None
+    hb = collections.Counter()
+    trans, lastk = [], None
+    clear = {}
+    pose = {6: {}, 30: {}}
+    zprev, zgaps = None, []
+    pgap = {6: [None, []], 30: [None, []]}
+    r24, k24 = [], "x"
+    seen7 = {}
+    min_hops = collections.defaultdict(lambda: 99)
+    with open(REC / S1214, encoding="utf-8") as f:
+        for line in f:
+            n += 1
+            m = rx.search(line, 0, 700)
+            typ = m.group(1) if m else "?"
+            types[typ] += 1
+            last_line = line
+            mm = rmono.search(line)
+            if mm:
+                mono = int(mm.group(1)) / 1e9
+                if mprev is not None and mono - mprev > 5:
+                    allgaps.append([mprev, mono])
+                mprev = mono
+            if first is None:
+                first = json.loads(line)
+            if typ == "pose.est":
+                head = line[:420]
+                node = 6 if '"node_id":6,' in head else (30 if '"node_id":30,' in head else None)
+                if node is None:
+                    continue
+            elif typ not in ("zone.state", "zone.clearance", "node.neighbors"):
+                continue
+            try:
+                e = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            t, p, src = wall(e["time"]["host_rx_wall"]), e["payload"], e["source"]
+            h = src["via"].get("hops")
+            if src.get("node_id") is not None and h is not None:
+                min_hops[src["node_id"]] = min(min_hops[src["node_id"]], h)
+            if typ == "zone.state":
+                hb[(p["epoch"], p["hb_seq"])] += 1
+                for hh in p.get("health") or []:
+                    health[(int(t // 60), hh["node"])][hh["health"]] += 1
+                k = (p["state"], p.get("holder"), p.get("lease_id"), bool(p.get("run_enable")), p["epoch"])
+                if k != lastk:
+                    trans.append([round(t, 3), p["state"], p.get("holder"), p.get("lease_id"), bool(p.get("run_enable")),
+                                  p.get("lease_remaining_ms"), p["epoch"], [hh["health"] for hh in p.get("health") or []]])
+                    lastk = k
+                if zprev is not None and t - zprev > 5:
+                    zgaps.append([round(zprev, 3), round(t, 3)])
+                zprev = t
+            elif typ == "zone.clearance":
+                key = (p.get("lease_id"), p.get("basis"), p.get("time_ms"))
+                clear.setdefault(key, round(t, 3))
+            elif typ == "pose.est":
+                node = src["node_id"]
+                key = (p.get("x_mm"), p.get("y_mm"), p.get("sigma_mm"), e["time"].get("age_reported_ms"), e["quality"]["status"])
+                if key not in pose[node]:
+                    pose[node][key] = (round(t, 3), e["quality"]["status"], p.get("x_mm"), p.get("y_mm"), p.get("sigma_mm"),
+                                       e["time"].get("age_reported_ms"))
+                prev = pgap[node][0]
+                if prev is not None and t - prev > 5:
+                    pgap[node][1].append([round(prev, 3), round(t, 3)])
+                pgap[node][0] = t
+            elif typ == "node.neighbors":
+                rep = src["node_id"]
+                ent = {x["node"]: x for x in p.get("entries") or []}
+                if rep == 2:
+                    x = ent.get("4")
+                    k = x["hops"] if x else None
+                    if k != k24:
+                        r24.append([round(t, 3), k]); k24 = k
+                if rep in (1, 2, 3, 4):
+                    x = ent.get("7")
+                    k = bool(x) and x["age_ms"] < 3000
+                    if seen7.get(rep, (None,))[-1] != k:
+                        seen7.setdefault(rep, []).append(k)
+                        seen7.setdefault(f"{rep}_t", []).append(round(t, 3))
+    lastev = json.loads(last_line)
+    t0, t1 = wall(first["time"]["host_rx_wall"]), wall(lastev["time"]["host_rx_wall"])
+    m0 = first["time"]["host_rx_mono_ns"] / 1e9
+    allgaps = [[round(t0 + a - m0, 3), round(t0 + b - m0, 3)] for a, b in allgaps]
+    by_epoch = collections.defaultdict(list)
+    for (ep, s) in hb:
+        by_epoch[ep].append(s)
+    expected = sum(max(v) - min(v) + 1 for v in by_epoch.values())
+    return {"t0": t0, "t1": t1, "events": n, "types": dict(types), "hb": hb, "by_epoch": by_epoch, "expected": expected,
+            "trans": trans, "clear": clear, "pose": pose, "zgaps": zgaps, "pose_gaps": {k: v[1] for k, v in pgap.items()},
+            "route_2_to_4": r24, "seen7": seen7, "min_hops": dict(min_hops), "all_gaps": allgaps,
+            "health": health}
+
+
+def wall_of(hms_s, ref):
+    """Seconds since the epoch of an HH:MM:SS.fff time on the day of ref."""
+    d = datetime.fromtimestamp(ref, timezone.utc).date()
+    return datetime.fromisoformat(f"{d}T{hms_s}+00:00").timestamp()
+
+
+def health_window(health, a, b):
+    """Health the coordinator reported for each vehicle in its status copies between a and b (whole minutes)."""
+    out = collections.defaultdict(collections.Counter)
+    for (minute, node), c in health.items():
+        if a <= minute * 60 and (minute + 1) * 60 <= b:
+            out[str(node)].update(c)
+    return {"window": [hms(a), hms(b)], "counts": {k: {str(h): n for h, n in sorted(v.items())} for k, v in out.items()}}
+
+
+def session_1214():
+    holds, notes = holds_1214()
+    T = tag_1214(holds)
+    E = events_1214()
+    trans, clear = E["trans"], E["clear"]
+    car = sorted(E["pose"][6].values())
+    ugv = sorted(E["pose"][30].values())
+    # car on the L marks: distinct estimates from 1 s after the hold started to its end
+    marks = []
+    for h in holds:
+        if not h["name"].startswith("L") or h["s"] is None:
+            continue
+        p = [c for c in car if h["t0"] + 1 <= c[0] <= h["t1"]]
+        v = [c for c in p if c[1] == "VALID"]
+        err = [c[2] / 1000 - h["s"] for c in v]
+        if not err:
+            continue
+        ae = [abs(x) for x in err]
+        marks.append({"name": h["name"], "s": h["s"], "start": hms(h["t0"]), "secs": round(h["t1"] - h["t0"]),
+                      "estimates": len(p), "status": dict(collections.Counter(c[1] for c in p)),
+                      "err_mm_mean": round(1000 * statistics.mean(err)), "err_mm_sd": round(1000 * statistics.pstdev(err)),
+                      "abs_mm_p50": round(1000 * statistics.median(ae)), "abs_mm_p95": round(1000 * q(ae, 0.95)),
+                      "sigma_mm_p50": statistics.median(c[4] for c in v)})
+    seen = set()
+    for m in marks:
+        m["pass"] = 2 if m["name"] in seen else 1
+        seen.add(m["name"])
+    # leases: grant, release (CLEARING), clear timeout (UNCERTAIN), end, with the clearance that ended them
+    leases = collections.OrderedDict()
+    for i, tr in enumerate(trans):
+        t, st, holder, lid = tr[0], tr[1], tr[2], tr[3]
+        if lid is None:
+            continue
+        L = leases.setdefault(lid, {"lease_id": lid, "granted": None, "clearing": None, "uncertain": None, "free": None,
+                                    "run_enable_off": None, "evacuation": False})
+        if st == "GRANTED" and L["granted"] is None:
+            L["granted"] = t
+            L["evacuation"] = i > 0 and trans[i - 1][1] == "UNCERTAIN"
+        if st == "CLEARING" and L["clearing"] is None:
+            L["clearing"] = t
+        if st == "UNCERTAIN" and L["uncertain"] is None:
+            L["uncertain"] = t
+        if not tr[4] and L["run_enable_off"] is None:
+            L["run_enable_off"] = t
+        nxt = trans[i + 1] if i + 1 < len(trans) else None
+        if nxt and nxt[1] == "FREE" and L["free"] is None and (nxt[3] in (None, lid)):
+            L["free"] = nxt[0]
+    cl = [{"lease_id": k[0], "basis": k[1], "coord_ms": k[2], "t": v} for k, v in sorted(clear.items(), key=lambda kv: kv[1])]
+    for L in leases.values():
+        c = next((c for c in cl if c["lease_id"] == L["lease_id"]), None)
+        L["clearance"] = c["basis"] if c else None
+        L["clearance_t"] = c["t"] if c else None
+
+    def car_s_at(t):
+        best = min(car, key=lambda c: abs(c[0] - t))
+        return round(best[2] / 1000, 3)
+
+    for L in leases.values():
+        for k in ("granted", "clearing", "uncertain", "free", "clearance_t", "run_enable_off"):
+            L[k + "_s"] = car_s_at(L[k]) if L[k] else None
+    # coordinator outage: the gap in the zone status after which the coordinator came back with a new epoch
+    def epoch_at(t, after):
+        tr = [x for x in trans if (x[0] >= t if after else x[0] <= t)]
+        return (tr[0] if after else tr[-1])[6] if tr else None
+    og = next(g for g in E["zgaps"] if epoch_at(g[1], True) != epoch_at(g[0], False))
+    after = [tr for tr in trans if tr[0] >= og[1]]
+    restart_free = next((tr for tr in after if tr[1] == "FREE"), None)
+    restart_cl = next((c for c in cl if og[1] <= c["t"] and c["basis"].startswith("RESTART")), None)
+    epoch_before = max(tr[6] for tr in trans if tr[0] <= og[0])
+    r24 = [[round(t - og[0], 2), h] for t, h in E["route_2_to_4"] if og[0] - 30 <= t <= og[1] + 30]
+    drop7 = {}
+    for rep in (1, 2, 3, 4):
+        ts, ks = E["seen7"].get(f"{rep}_t", []), E["seen7"].get(rep, [])
+        off = next((t for t, k in zip(ts, ks) if not k and og[0] - 5 <= t <= og[1]), None)
+        on = next((t for t, k in zip(ts, ks) if k and og[1] - 5 <= t <= og[1] + 60), None)
+        drop7[str(rep)] = {"lost_after_s": round(off - og[0], 2) if off else None, "back_after_restart_s": round(on - og[1], 2) if on else None}
+    pg = {str(k): [[round(a - og[0], 1), round(b - a, 1)] for a, b in v if a <= og[1] and b >= og[0]] for k, v in E["pose_gaps"].items()}
+    # first boot of the session: transitions up to the first FREE
+    boot = []
+    for tr in trans:
+        boot.append([hms(tr[0]), tr[1], tr[3], tr[6]])
+        if tr[1] == "FREE":
+            break
+    # streams and delivery of the UGV positions
+    def stream(recs):
+        if len(recs) < 2:
+            return None
+        span = recs[-1][0] - recs[0][0]
+        ages = [r[5] for r in recs if r[5] is not None]
+        return {"distinct": len(recs), "span_s": round(span, 1), "distinct_per_s": round(len(recs) / span, 2),
+                "status": dict(collections.Counter(r[1] for r in recs)), "age_ms_p50": q(ages, 0.5), "age_ms_p95": q(ages, 0.95)}
+    rows = [r for r in T.pop("all_rows") if E["t0"] <= r["t"] <= E["t1"]]
+    sent = [r for r in rows if r["validity"] != "lost"]
+    bridge_ok = sum(1 for u in ugv if u[1] != "LOST")
+    # timeline for the figure: the first two complete cycles
+    g3 = leases["58:3"]["granted"] if "58:3" in leases else None
+    tl = None
+    if g3:
+        a, b = g3 - 20, (leases.get("58:4") or {}).get("clearance_t", g3 + 120) + 12
+        tl = {"t0": hms(a), "car": [[round(c[0] - a, 2), c[2], c[4], c[1]] for c in car if a <= c[0] <= b],
+              "zone": [[round(tr[0] - a, 2), tr[1], tr[3], tr[4]] for tr in trans if a - 30 <= tr[0] <= b],
+              "clearances": [[round(c["t"] - a, 2), c["lease_id"], c["basis"]] for c in cl if a <= c["t"] <= b], "span_s": round(b - a, 1)}
+    cal = json.loads((REC / CAL1214).read_text(encoding="utf-8"))
+    page = json.loads((REC / PAGEFIT1214).read_text(encoding="utf-8"))
+    carfit = json.loads((REC / CARFIT1214).read_text(encoding="utf-8"))
+    nominal = {a["mac"]: (a["x"], a["y"]) for a in cal["anchors"]}
+    page_moves = {a["mac"]: round(math.dist(nominal[a["mac"]], (a["x"], a["y"])), 3) for a in page["anchors"]}
+    first_fix = next((r["t"] for r in sorted((r for f, c in tag_fix_files_1214().items() for r in jsonl(f)), key=lambda r: r["t"])
+                      if r["validity"] == "valid"), None)
+    a3_on = next((n["t"] for n in notes if n["text"] == "A3 on"), None)
+    return {
+        "session": {"file": S1214, "events": E["events"], "duration_s": round(E["t1"] - E["t0"], 1), "start": hms(E["t0"]),
+                    "end": hms(E["t1"]), "types": E["types"], "min_hops_by_origin": {str(k): v for k, v in sorted(E["min_hops"].items())}},
+        "heartbeat": {"distinct": len(E["hb"]), "expected": E["expected"], "epochs": sorted(E["by_epoch"]),
+                      "delivered_frac": round(len(E["hb"]) / E["expected"], 4)},
+        "arena": ARENA1214,
+        "anchors": [{"id": f"A{i + 1}", "x": a["x"], "y": a["y"], "z": a["z"], "bias_m": a["bias"],
+                     "rms_m": cal["calibration"]["anchors"][a["mac"]]["rms_m"]} for i, a in enumerate(cal["anchors"])],
+        "calibration": {"method": cal["calibration"]["method"], "points": [p["name"] for p in cal["calibration"]["points"]],
+                        "page_fit_moves_m": page_moves, "page_fit_failed": {k: v["failed"] for k, v in page["calibration"]["anchors"].items() if "failed" in v}},
+        "car_range_fit": {"marks": carfit["marks"], "k": carfit["fit"]["k"], "b_m": carfit["fit"]["b_m"],
+                          "residuals_mm": carfit["fit"]["residuals_mm"], "independent_marks": carfit["independent_marks_for_accuracy"]},
+        "tag_first_fix_after_a3_s": round(first_fix - a3_on, 1) if first_fix and a3_on else None,
+        "tag_points": T["points"], "tag_runs": T["runs"], "tag_longest_run": T["longest_run"],
+        "ugv_delivery": {"runner_not_lost": len(sent), "bridge_distinct_not_lost": bridge_ok, "delivered_frac": round(bridge_ok / len(sent), 4)},
+        "streams": {"6": stream(car), "30": stream(ugv)},
+        "car_marks": marks,
+        "transitions": [[hms(tr[0])] + tr[1:] for tr in trans],
+        "leases": [{k: (hms(v) if k in ("granted", "clearing", "uncertain", "free", "clearance_t", "run_enable_off") and v else v)
+                    for k, v in L.items()} | {"durations_s": {
+                        "grant_to_release": round(L["clearing"] - L["granted"], 1) if L["clearing"] and L["granted"] else None,
+                        "release_to_uncertain": round(L["uncertain"] - L["clearing"], 1) if L["uncertain"] and L["clearing"] else None,
+                        "grant_to_uncertain": round(L["uncertain"] - L["granted"], 1) if L["uncertain"] and L["granted"] else None,
+                        "estop_to_uncertain": round(L["uncertain"] - L["run_enable_off"], 1) if L["uncertain"] and L["run_enable_off"] else None}}
+                   for L in leases.values()],
+        "clearances": [dict(c, t=hms(c["t"])) for c in cl],
+        "outage": {"last_status": hms(og[0]), "first_status": hms(og[1]), "gap_s": round(og[1] - og[0], 1),
+                   "epoch_before": epoch_before, "epoch_after": after[0][6] if after else None, "state_after": after[0][1] if after else None,
+                   "free_after_s": round(restart_free[0] - og[1], 1) if restart_free else None,
+                   "clearance": restart_cl and {"basis": restart_cl["basis"], "coord_ms": restart_cl["coord_ms"]},
+                   "route_2_to_4": r24, "coordinator_dropped": drop7, "pose_gaps": pg},
+        "boot": boot,
+        "ingest_gaps": [{"start": hms(a), "gap_s": round(b - a, 1)} for a, b in E["all_gaps"]],
+        "zone_status_gaps": [{"start": hms(a), "gap_s": round(b - a, 1)} for a, b in E["zgaps"]],
+        "coordinator_health": health_window(E["health"], wall_of(T["longest_run"]["start"], E["t0"]), E["t1"]),
+        "notes": [{"t": hms(n["t"]), "text": n["text"]} for n in notes],
+        "timeline": tl,
+    }
+
+
 def main():
-    data = {"source": "dashboard recordings of 2026-12-11 (dashboard session ids in UTC)",
-            "sessions": [session_summary(s) for s in SESSIONS],
-            "ring": mesh_session(RING), "demo": mesh_session(DEMO), "tag": tag_runner(TAG),
-            "ugv_delivery": ugv_delivery(DEMO, TAG), "car_at_mark": car_at_mark(RING)}
     out = HERE / "data-recordings.json"
+    if "--only-1214" in sys.argv:
+        data = json.loads(out.read_text(encoding="utf-8"))
+    else:
+        data = {"sessions": [session_summary(s) for s in SESSIONS],
+                "ring": mesh_session(RING), "demo": mesh_session(DEMO), "tag": tag_runner(TAG),
+                "ugv_delivery": ugv_delivery(DEMO, TAG), "car_at_mark": car_at_mark(RING)}
+    data["source"] = "dashboard recordings of 2026-12-11 and 2026-12-14 (dashboard session ids in UTC)"
+    data["s1214"] = session_1214()
     out.write_text(json.dumps(data, indent=1), encoding="utf-8")
     print("wrote", out)
 
