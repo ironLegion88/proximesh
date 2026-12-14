@@ -1,5 +1,5 @@
 """Figures for the final report. Numbers come from data-recordings.json, the simulator trace in
-presentation/sim-view/data and the generated hardware renders; photos are in photos/."""
+presentation/sim-view/data and the generated hardware renders; photos and the dashboard screenshot are in photos/."""
 import json
 import math
 from pathlib import Path
@@ -372,14 +372,20 @@ def image_panels(ims, labels, name, width=9.6, ext="png"):
 
 def images():
     pcb = REPO / "hardware" / "pcb" / "car-controller" / "docs"
-    image_panels([shrink(crop_dark(Image.open(pcb / f"car-controller-{s}.png").convert("RGB"))) for s in ("top", "bottom")],
-                 ["(a) component side", "(b) copper side, as etched"], "fig-pcb")
     ph = HERE / "photos"
+    image_panels([shrink(crop_dark(Image.open(pcb / f"car-controller-{s}.png").convert("RGB"))) for s in ("top", "bottom")]
+                 + [shrink(Image.open(ph / "node-boards.jpg"))],
+                 ["(a) car controller, component side", "(b) car controller, copper side", "(c) node carrier boards,\nnot populated"],
+                 "fig-pcb", ext="jpg")
     exploded = whiten_background(Image.open(REPO / "presentation" / "assets" / "renders" / "car-exploded.png"))
     image_panels([shrink(exploded), shrink(Image.open(ph / "car-built.jpg"))],
                  ["(a) exploded CAD model", "(b) as built, with the BU03 mast"], "fig-car", ext="jpg")
-    image_panels([shrink(Image.open(ph / "anchors-and-car.jpg")), shrink(Image.open(ph / "anchor-box-open.jpg"))],
-                 ["(a) anchor boxes A1 to A3 beside the car", "(b) anchor box with the lid off"], "fig-anchors", ext="jpg")
+    image_panels([shrink(Image.open(ph / "anchors-and-car.jpg")), shrink(Image.open(ph / "anchor-box-back.jpg"))],
+                 ["(a) anchor boxes A1 to A3 beside the car", "(b) the back of an anchor box"], "fig-anchors", ext="jpg")
+    image_panels([shrink(Image.open(ph / "arena-bu03-lane.jpg")), shrink(Image.open(ph / "tag-on-plate.jpg"))],
+                 ["(a) car BU03 on the lane (right), lane reference at the far edge (left)", "(b) the Qorvo tag on a printed plate"],
+                 "fig-arena-photos", ext="jpg")
+    shrink(Image.open(ph / "dashboard-route-end-uncertain.png").convert("RGB"), 1600).save(FIG / "fig-dashboard.png")
 
 
 def all_figs():
