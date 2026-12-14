@@ -401,7 +401,8 @@ def images():
     image_panels([shrink(Image.open(ph / "arena-bu03-lane.jpg")), shrink(Image.open(ph / "tag-on-plate.jpg"))],
                  ["(a) car BU03 on the lane (right), lane reference at the far edge (left)", "(b) the Qorvo tag on a printed plate"],
                  "fig-arena-photos", ext="jpg")
-    shrink(Image.open(ph / "dashboard-route-end-uncertain.png").convert("RGB"), 1600).save(FIG / "fig-dashboard.png")
+    # the arena map and the zone card, without the header, positions table and footer
+    Image.open(ph / "dashboard-route-end-uncertain.png").convert("RGB").crop((18, 86, 1582, 802)).save(FIG / "fig-dashboard.png")
 
 
 def all_figs():
