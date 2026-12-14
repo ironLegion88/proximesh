@@ -68,6 +68,16 @@ def q(xs, p):
     return xs[min(len(xs) - 1, int(p * len(xs)))] if xs else None
 
 
+def new_heartbeat(seen, p, t):
+    """True for the first copy of a heartbeat. The 16-bit hb_seq wraps every 2.7 hours at 150 ms, so a key
+    seen more than 60 s earlier belongs to an earlier lap of the sequence and starts a new heartbeat."""
+    key = (p["epoch"], p["hb_seq"])
+    if key in seen and t - seen[key] <= 60:
+        return False
+    seen[key] = t
+    return True
+
+
 def hb_delivery(samples, stalls=()):
     """Coordinator heartbeats received at the bridge, from (host time, epoch, hb_seq) of every copy.
 
@@ -187,7 +197,7 @@ def mesh_session(name):
     hb = []
     links = collections.defaultdict(lambda: {"rssi": [], "pdr": []})
     zone_states, health = collections.Counter(), collections.defaultdict(collections.Counter)
-    hb_seen = set()  # health is counted once per heartbeat, not per received copy
+    hb_seen = {}  # health is counted once per heartbeat, not per received copy
     run_enable = collections.Counter()
     pos = collections.defaultdict(dict)  # node -> key -> (first_rx_s, status, x, y, hops-list)
     t0 = None
@@ -203,8 +213,7 @@ def mesh_session(name):
             hb.append((mono, p["epoch"], p["hb_seq"]))
             zone_states[p["state"]] += 1
             run_enable[bool(p.get("run_enable"))] += 1
-            if (p["epoch"], p["hb_seq"]) not in hb_seen:
-                hb_seen.add((p["epoch"], p["hb_seq"]))
+            if new_heartbeat(hb_seen, p, mono):
                 for entry in p.get("health") or []:
                     health[entry["node"]][entry["health"]] += 1
         elif t == "node.neighbors":
@@ -405,7 +414,7 @@ def events_1214():
     rmono = re.compile(r'"host_rx_mono_ns":(\d+)')
     mprev, allgaps = None, []
     health = collections.defaultdict(collections.Counter)
-    hb_seen = set()  # health is counted once per heartbeat, not per received copy
+    hb_seen = {}  # health is counted once per heartbeat, not per received copy
     types = collections.Counter()
     n, first, last_line = 0, None, None
     hb, ugv_copies = [], []
@@ -449,8 +458,7 @@ def events_1214():
                 min_hops[src["node_id"]] = min(min_hops[src["node_id"]], h)
             if typ == "zone.state":
                 hb.append((e["time"]["host_rx_mono_ns"] / 1e9, p["epoch"], p["hb_seq"]))
-                if (p["epoch"], p["hb_seq"]) not in hb_seen:
-                    hb_seen.add((p["epoch"], p["hb_seq"]))
+                if new_heartbeat(hb_seen, p, e["time"]["host_rx_mono_ns"] / 1e9):
                     for hh in p.get("health") or []:
                         health[(int(t // 60), hh["node"])][hh["health"]] += 1
                 k = (p["state"], p.get("holder"), p.get("lease_id"), bool(p.get("run_enable")), p["epoch"])
