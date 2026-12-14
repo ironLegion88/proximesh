@@ -214,15 +214,29 @@ def accuracy(R):
 
 
 # ---------------------------------------------------------------- arena: two lease cycles on real positions
+# The coordinator's occupancy test for the car (core/coord/pm_zone.c with apps/coordinator/main/zone_config.h): the car
+# is outside when [s - l_rear - d, s + l_front + d] misses [entry, exit], with d = 2.45 sigma + v_max * age + margin.
+CAR_L_FRONT, CAR_L_REAR, CAR_VMAX, ZONE_MARGIN, ENTRY, EXIT = 0.120, 0.080, 0.300, 0.050, 1.000, 1.500
+
+
+def car_outside_limits(T, age_s=0.010):
+    """s below lo or above hi passes the outside test, for the car's median reported sigma in the timeline window."""
+    vals = sorted(p[2] for p in T["car"] if p[3] == "VALID")
+    sig = vals[len(vals) // 2] / 1000
+    d = 2.45 * sig + CAR_VMAX * age_s + ZONE_MARGIN
+    return ENTRY - CAR_L_FRONT - d, EXIT + CAR_L_REAR + d
+
+
 def lease_run(R):
     T = R["s1214"]["timeline"]
     g = R["s1214"]["arena"]["marks_s_m"]
     fig, (a1, a2) = plt.subplots(2, 1, figsize=(9.6, 3.9), sharex=True, gridspec_kw={"height_ratios": [2.6, 1], "hspace": 0.10})
     a1.axhspan(g["L3"], g["L4"], color="#fde2df", zorder=0)
     a1.text(1.5, (g["L3"] + g["L4"]) / 2, "zone", fontsize=6.8, color=RED, va="center")
-    for y, txt in [(0.70, "below about 0.70 m: confirmed outside"), (1.80, "above about 1.80 m: confirmed outside (beyond the lane)")]:
+    lo, hi = car_outside_limits(T)
+    for y, txt in [(lo, f"confirmable outside below {lo:.2f} m"), (hi, f"confirmable outside above {hi:.2f} m (beyond the lane)")]:
         a1.axhline(y, color=GREEN, lw=0.8, ls=(0, (4, 2)))
-        a1.text(1.5, y + 0.03, txt, fontsize=6.4, color=GREEN, va="bottom")
+        a1.text(1.5 if y > 1 else 86, y + 0.03, txt, fontsize=6.4, color=GREEN, va="bottom")
     a1.axhline(g["L5"], color=MUTE, lw=0.6, ls=":"); a1.text(T["span_s"] - 1, g["L5"] + 0.03, "route end", fontsize=6.3, color=MUTE, ha="right")
     a1.axhline(g["L2"], color=MUTE, lw=0.6, ls=":"); a1.text(T["span_s"] - 1, g["L2"] + 0.03, "stop line", fontsize=6.3, color=MUTE, ha="right")
     c = [p for p in T["car"] if p[3] == "VALID"]
