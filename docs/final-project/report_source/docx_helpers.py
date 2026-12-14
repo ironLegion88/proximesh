@@ -141,6 +141,7 @@ def caption(d, kind, text, keep_next=False):
     for r in p.runs:
         if r.font.name is None:
             set_font(r, HEAD)
+    p.paragraph_format.keep_together = True
     if keep_next: p.paragraph_format.keep_with_next = True
     return p
 
